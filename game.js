@@ -3326,7 +3326,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='653a123d';
+const VER='8d9fd10d';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
@@ -3339,22 +3339,31 @@ async function start(d){
 /* ---------- 2つのデータを、なくさずに合わせる ----------
    b=前に合わせた時のデータ(ないときは null)  l=このスマホ  c=アカウント
    集めたものは消さない。レベルや段階は高いほう。使うと減るもの(コインなど)は、前の時から増えた分と減った分を両方たす。
-   前の時がわからないなら多いほう。 */
+   前の時がわからない時や、片方が昔のデータにもどされていた時は、集めた数が多いほうの分にそろえる
+   (多いほうのコインと両方のキャラを取ると、ガシャを引いたキャラを残したままコインがもどるため)。 */
 const mergeAll=(()=>{const eqv=(a,b)=>{if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;const x=Object.keys(a),y=Object.keys(b);return x.length===y.length&&x.every(k=>eqv(a[k],b[k]))};
 const USED=/^(coins|sc|bag\.\w+|grow\.\w+)$/,dayNo=t=>{const m=String(t||'').match(/\d+/g);return m?m[0]*400+m[1]*32+ +m[2]:0};
+/* 集めた数のめやす。かぶりや育てた分も数える */
+const total=o=>{const v=x=>Object.values(x||{}),n=x=>v(x).reduce((a,b)=>a+(+b||0),0);return v(o.chars).reduce((a,c)=>a+100+(c.n||1)*20+(c.lv||1)*3,0)+Object.keys(o.moves||{}).length*30+n(o.moves)*20+Object.keys(o.gear||{}).length*30+n(o.gear)*20+n(o.skill)*3+((o.stage||0)+(o.stage2||0))*3};
+const ahead=(l,c)=>{const d=total(l)-total(c);return d?d>0?l:c:(l.coins||0)<=(c.coins||0)?l:c};
+/* 前に合わせた時より減っている = 昔のデータにもどされている */
+const rewound=(b,x)=>['chars','moves','gear','skill'].some(t=>Object.entries(b?.[t]||{}).some(([k,v])=>{const w=x[t]?.[k];return w==null||(typeof v==='number'?w<v:(w.lv||1)<(v.lv||1)||(w.n||1)<(v.n||1))}))||(x.stage||0)<(b.stage||0)||(x.stage2||0)<(b.stage2||0);
+let lead=null;
 const further=(a,b)=>(a.lv||1)-(b.lv||1)||(a.xp||0)-(b.xp||0);
 function mergeSave(b,l,c,path=''){
   if(l==null)return c;if(c==null)return l;if(eqv(l,c))return l;
+  if(!path){if(b&&(rewound(b,l)||rewound(b,c)))b=null;lead=b===null?ahead(l,c):null}
+  if(lead&&(path==='grow'||path==='pity'))return lead[path]||{};
   if(path==='daily')return dayNo(c.last)>dayNo(l.last)||dayNo(c.last)===dayNo(l.last)&&(c.n||0)>(l.n||0)?c:l;
   if(/^(kept\.)?chars\.\w+$/.test(path)){const w=further(l,c)>=0?l:c,o=w===l?c:l,r={...w,n:Math.max(l.n||1,c.n||1)};if(l.evo||c.evo)r.evo=w.evo||o.evo;return r}
   if(path==='pals'){const m=new Map();for(const p of[...(Array.isArray(l)?l:[]),...(Array.isArray(c)?c:[])])if(p){const o=m.get(p.tag);m.set(p.tag,o?{...o,mine:o.mine??p.mine,theirs:o.theirs??p.theirs}:p)}return[...m.values()].slice(0,12)}
   if(path==='tags')return[...new Set([...l,...c])].slice(0,20);
-  if(typeof l==='number'&&typeof c==='number'){if(USED.test(path))return b!=null&&typeof b==='number'?Math.max(0,l+c-b):b===undefined&&path.includes('.')?l+c:Math.max(l,c);return Math.max(l,c)}
+  if(typeof l==='number'&&typeof c==='number'){if(USED.test(path)){if(lead&&!path.startsWith('bag'))return lead[path]||0;return b!=null&&typeof b==='number'?Math.max(0,l+c-b):b===undefined&&path.includes('.')?l+c:Math.max(l,c)}return Math.max(l,c)}
   if(Array.isArray(l)||Array.isArray(c)||typeof l!=='object'||typeof c!=='object')return b!==undefined&&eqv(b,l)?c:l;
   const r={};for(const k of new Set([...Object.keys(l),...Object.keys(c)]))r[k]=mergeSave(b===null?null:b?.[k],l[k],c[k],path?path+'.'+k:k);if(!path)giftCoins(b,l,c,r);return r}
 /* プレゼントのコイン: 2台で同じものを受けとっていたら1回分にし、片方だけで受けとったものは消さない */
 function giftCoins(b,l,c,r){const G=typeof GIFTS==='undefined'?[]:GIFTS,has=(o,g)=>!!o?.gifts?.[g.id],sum=f=>G.filter(f).reduce((n,g)=>n+g.c,0);
-  if(b)r.coins=Math.max(0,r.coins-sum(g=>has(l,g)&&has(c,g)&&!has(b,g)));else{const x=sum(g=>has(l,g)&&!has(c,g)),y=sum(g=>has(c,g)&&!has(l,g));r.coins=Math.max((l.coins||0)-x,(c.coins||0)-y,0)+x+y}}
+  if(b)r.coins=Math.max(0,r.coins-sum(g=>has(l,g)&&has(c,g)&&!has(b,g)));else{/* 少ないほうだけが受けとっていた分は、残っているコインの数までたす */const w=lead,o=w===l?c:l;r.coins=(w.coins||0)+Math.min(o.coins||0,sum(g=>has(o,g)&&!has(w,g)))}}
 /* 進み具合のめやす。アカウントのデータが前より減る時に、前の分を控えておくのに使う */
 const richness=o=>{let n=(o.stage||0)*20+(o.stage2||0)*20;for(const c of Object.values(o.chars||{}))n+=50+(c.lv||1)*3+(c.n||1)*5;return n+Object.keys(o.gear||{}).length*20+Object.keys(o.moves||{}).length*10};
 return{eqv,mergeSave,richness}})();
@@ -3394,10 +3403,10 @@ const okSave=raw=>{try{const o=JSON.parse(raw);return o?.chars&&o.moves&&Object.
 const calm=()=>['title','map','home','gacha','friend'].includes(mode)&&$('deal').hidden&&$('scenebtn').hidden&&$('get').hidden&&$('lvup').hidden&&(!!$('clbox')||$('daily').hidden&&!document.querySelector('dialog[open]'));
 function take(o){const cur=store.get('tenohira3');if(cur&&!store.set('tenohira3_alt',cur))return false;const was=S;S=tidy(o,1);if(!save()){S=was;return false}$('coins').textContent=S.coins;first=null;if(mode!=='title')team();else $('tcarry').hidden=true;return true}
 /* 選んでもらう時。閉じても、データはどちらも変わらない */
-const pick=(c,other)=>new Promise(done=>{clAsk=true;const el=$('daily');el.hidden=false;el.setAttribute('aria-label','データを選ぶ');
+const pick=(c,other)=>new Promise(done=>{clAsk=true;const el=$('daily');el.hidden=false;el.setAttribute('aria-label','データを選ぶ');const cn=c?`<small>コインは${mergeSave(null,JSON.parse(JSON.stringify(S)),c).coins}枚になります</small>`:'';
   el.innerHTML=`<div class="panel grow carry" id="clbox"><h2>どのデータで遊びますか？</h2><p>${other?'このスマホには、別のアカウントで遊んだデータがあります。':'アカウントにも、このスマホにも、データがあります。'}</p>${c?`<section><h3>アカウントのデータ</h3>${sumUp(c)}</section>`:''}<section><h3>このスマホのデータ</h3>${sumUp(S)}</section>
-  ${other?`<button class="main wide" id="cl1">${c?'アカウントのデータで遊ぶ':'新しく始める'}</button><button class="wide" id="cl2">${c?'両方を合わせる':'このスマホのデータを使う'}</button>`:'<button class="main wide" id="cl2">両方を合わせる（おすすめ）</button><button class="wide" id="cl1">アカウントのデータだけ使う</button>'}
-  <p>${c?'合わせると、キャラや装備は全部のこり、レベルやステージは進んでいるほうになります。':''}選ばなかったほうも、このスマホの中に1つ分だけ控えます。</p><button class="wide" id="cl0">ログインをやめる</button></div>`;
+  ${other?`<button class="main wide" id="cl1">${c?'アカウントのデータで遊ぶ':'新しく始める'}</button><button class="wide" id="cl2">${c?'両方を合わせる'+cn:'このスマホのデータを使う'}</button>`:`<button class="main wide" id="cl2">両方を合わせる（おすすめ）${cn}</button><button class="wide" id="cl1">アカウントのデータだけ使う</button>`}
+  <p>${c?'合わせると、キャラや装備は全部のこり、レベルやステージは進んでいるほうになります。コインと育てるアイテムは、集めた数が多いほうの分だけのこります。':''}選ばなかったほうも、このスマホの中に1つ分だけ控えます。</p><button class="wide" id="cl0">ログインをやめる</button></div>`;
   const end=v=>{clAsk=false;done(v)};$('cl1').onclick=()=>{se('ok');end('cloud')};$('cl2').onclick=()=>{se('ok');end('merge')};$('cl0').onclick=()=>{se('back');end('stop')}});
 async function clSync(show){if(!auth||clBusy)return clBusy;return clBusy=(async()=>{const me=auth;clState='run';clDraw();try{
    for(let n=0;n<4;n++){let m=jget('tenohira3_cl');const c=await pull();if(auth!==me)return;clRest=0;
