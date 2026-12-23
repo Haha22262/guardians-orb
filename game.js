@@ -2987,7 +2987,9 @@ function pairBox(st){const own=Object.keys(S.chars);if(own.length<2)return Promi
       el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{se('tap');at=+b.dataset.s;draw();el.querySelector(`[data-s="${at}"]`).focus({preventScroll:true})});
       el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,o=two.indexOf(k);se('ok');if(o===1-at)two[o]=two[at];two[at]=k;draw();el.querySelector(`[data-k="${k}"]`).focus({preventScroll:true})});
       $('pback').onclick=()=>{se('back');shut(false)};$('pstart').onclick=()=>{se('ok');[S.sel,S.mate]=two;save();shut(true)}};draw()})}
-function tick(now){ease(now-last);wantRatio();let dt=clamp((now-last)/1000,0,.05);last=now;clock+=dt;beat.value=clock;runLight(dt);const real=dt;runInk(real);if(slowT>0){slowT-=dt;dt*=.06}
+/* タイトルの間は、うしろの3Dは見えないので、はじめの40回だけ描いて(準備のため)、あとは休む */
+let tiN=0;const rest3D=()=>mode==='title'&&++tiN>40;
+function tick(now){if(rest3D()){last=now;requestAnimationFrame(tick);return}ease(now-last);wantRatio();let dt=clamp((now-last)/1000,0,.05);last=now;clock+=dt;beat.value=clock;runLight(dt);const real=dt;runInk(real);if(slowT>0){slowT-=dt;dt*=.06}
   for(const j of[...jobs]){j.t+=dt*1000;const k=Math.min(1,j.t/j.ms);j.f(k);if(k>=1){jobs.delete(j);j.r()}}
   runZap(dt);runBits(dt);runLand(dt);runAltar(dt);if(guest.children[0])guest.children[0].position.y=Math.abs(Math.sin(clock*2.2))*.06;
   frameArena();
@@ -3841,23 +3843,25 @@ function atlas(ch=chapAt(firstOf()),lap=ch>1?0:lapAt(firstOf())){const c2=ch>1,m
 const front2=()=>frontOf(S,CH2+1);
 $('wname').addEventListener('click',()=>{if(mode!=='map'||walking)return;se('tap');atlas()});
 /* ---------- はじまり ---------- */
-/* タイトルの絵: 幻の影が立つ光のオーブと、その前に集まった守り神たち */
-$('tart').innerHTML=`<svg viewBox="0 0 400 400" id="orb" aria-hidden="true"><defs><radialGradient id="ob" cx=".42" cy=".36"><stop offset="0" stop-color="#fffbe2"/><stop offset=".3" stop-color="#ffdf9a"/><stop offset=".62" stop-color="#8f9dff"/><stop offset="1" stop-color="#2b2a86"/></radialGradient><linearGradient id="og" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#c08a35"/><stop offset=".6" stop-color="#ffe9ad"/><stop offset="1" stop-color="#8f5f1e"/></linearGradient></defs><circle cx="200" cy="200" r="150" fill="url(#ob)"/><g fill="none" stroke="url(#og)"><circle cx="200" cy="200" r="158" stroke-width="7"/><circle cx="200" cy="200" r="178" stroke-width="2"/><ellipse cx="200" cy="200" rx="192" ry="58" stroke-width="5" transform="rotate(-24 200 200)"/></g><g fill="#ffe9ad">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30} 200 200)" d="M200 ${i%3?16:4}l5 ${i%3?8:18}-5 8-5-8z"/>`).join('')}</g></svg><svg class="tz" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="tzg"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff6d0" stop-opacity=".85"/><stop offset="1" stop-color="#ffdf9a" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="70" fill="url(#tzg)"/><path d="M100 4l9 78 27-18-18 27 78 9-78 9 18 27-27-18-9 78-9-78-27 18 18-27-78-9 78-9-18-27 27 18z" fill="#fffbe6"/></svg>${['deer','moon','whale','dragon','cat'].map((k,i)=>`<img class="t${i}" alt="" src="${PICS[k]}">`).join('')}${Array.from({length:14},(_,i)=>`<i class="tw" style="left:${(i*61+13)%97}%;top:${(i*37+5)%66}%;animation-delay:${-i*.37}s"></i>`).join('')}`;
+/* ---------- タイトルの絵 ----------
+   奥から: 光のすじ → オーブ(うずまく星雲とガラス) → 稲妻 → 地面 → 武将たちとヒノコネ(kv.js と kv.py で作った絵) → 火の粉。
+   動かすのは場所、向き、うすさだけ(iPhoneでも重くならない)。前の絵は title-old/ にあり、oldtitle.txt を置いて作るともどる */
+$('title').classList.add('n2');
+$('tart').innerHTML=`<i class="ry"></i><i class="ry b"></i><div class="ob2"><i class="hal"></i><i class="gx" style="background-image:url(${PICS['title-orb']})"></i><i class="gx in" style="background-image:url(${PICS['title-orb']})"></i><i class="gls"></i><svg viewBox="0 0 400 400" id="orb"><defs><linearGradient id="og" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6d2"/><stop offset=".3" stop-color="#b87d2c"/><stop offset=".5" stop-color="#ffe9ad"/><stop offset=".72" stop-color="#7d4f17"/><stop offset="1" stop-color="#f3cf7e"/></linearGradient></defs><g fill="none" stroke="url(#og)"><circle cx="200" cy="200" r="169" stroke="#1a1030" stroke-width="13"/><circle cx="200" cy="200" r="169" stroke-width="9"/><circle cx="200" cy="200" r="187" stroke-width="2"/></g><g fill="url(#og)" stroke="#1a1030" stroke-width="1.5">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30} 200 200)" d="${i%3?'M200 6l6 13-6 11-6-11z':'M200 -8l11 26-11 26-11-26z'}"/>`).join('')}</g></svg></div><svg class="bolt" viewBox="0 0 400 400"><g fill="none" stroke-linejoin="round" stroke-linecap="round">${['M352 20l-26 52 20 6-40 58 16 4-34 50','M40 34l30 44-18 10 44 46-14 8 30 40','M326 72l28 26-8 12 30 24M70 78l-34 30 10 10-30 28'].map(d=>`<path d="${d}" stroke="#6f8dff" stroke-width="9" opacity=".35"/><path d="${d}" stroke="#e9f3ff" stroke-width="2.6"/>`).join('')}</g></svg><svg class="gnd" viewBox="0 0 1000 420" preserveAspectRatio="none"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3f86"/><stop offset=".3" stop-color="#231f56"/><stop offset="1" stop-color="#0a1026"/></linearGradient></defs><path d="M0 150L70 120 130 132 210 84 300 96 380 60 470 66 560 48 650 74 740 66 820 104 900 98 1000 140V420H0z" fill="url(#gr)"/><path d="M0 150L70 120 130 132 210 84 300 96 380 60 470 66 560 48 650 74 740 66 820 104 900 98 1000 140" fill="none" stroke="#ffd79a" stroke-width="3" opacity=".75"/><path d="M0 230l120-34 90 26 130-22 110 34 150-28 120 30 140-34 140 26v30H0z" fill="#12153c" opacity=".55"/></svg><img class="cst" alt="" src="${PICS.title}"><img class="cat" alt="" src="${PICS['title-cat']}">${Array.from({length:16},(_,i)=>`<i class="em" style="left:${(i*61+7)%100}%;--s:${2+i*7%4}px;--x:${(i*29%50)-25}px;animation-duration:${4.5+i*13%40/10}s;animation-delay:${-i*.77}s"></i>`).join('')}${Array.from({length:10},(_,i)=>`<i class="tw" style="left:${(i*61+13)%97}%;top:${(i*37+5)%34}%;animation-delay:${-i*.37}s"></i>`).join('')}`;
+/* 題名: 文字の形はそのまま。下に暗いふち、上に金属の色、その上を光が通る */
+$('logo').querySelectorAll('b').forEach(b=>{const t=b.textContent;b.innerHTML=`<u>${t}</u><s aria-hidden="true">${t}</s><em aria-hidden="true">${t}</em>`});
+/* 読みこみ中の画面は、タイトルの絵がそろってから消す */
+function titlePics(){if($('title').hidden)return;const o=new Image();o.src=PICS['title-orb'];return Promise.all([o,...$('tart').querySelectorAll('img')].map(i=>i.decode().catch(()=>{})))}
 /* ---------- クリスマスのタイトル ----------
    イベントの間(eventOn)だけ、最初の画面を雪の夜にする。開くたびに日付を見るので、期限のあとに開けば、ひとりでに元にもどる。
-   キャラの絵はいつもと同じで、帽子などの小物(SVG)だけを上に重ねる */
-const TX_HAT='<g><path d="M14 66C18 34 40 10 66 12c18 2 26 18 27 38 1 8-2 14-7 13-6-1-3-15-12-22 6 12 9 20 9 29z" fill="url(#hr)" stroke="#5c0a14" stroke-width="2.4" stroke-linejoin="round"/><path d="M30 60C34 42 44 28 58 20" fill="none" stroke="#ff9a8a" stroke-width="4" stroke-linecap="round" opacity=".6"/><rect x="6" y="58" width="86" height="21" rx="10.5" fill="url(#hw)" stroke="#8fa0c8" stroke-width="2"/><circle cx="87" cy="62" r="0"/><circle cx="90" cy="64" r="11" fill="url(#hw)" stroke="#8fa0c8" stroke-width="2"/></g>';
-const TX_HOLLY='<g stroke="#083a24" stroke-width="2" stroke-linejoin="round"><path d="M48 52C38 38 24 44 20 32 8 34 6 22-6 24c4 10-4 14 4 22 2 10 14 8 20 14 10 2 20 0 30-8z" fill="#1f8a52"/><path d="M52 52C62 38 76 44 80 32c12 2 14-10 26-8-4 10 4 14-4 22-2 10-14 8-20 14-10 2-20 0-30-8z" fill="#2aa864"/></g><g fill="url(#hr)" stroke="#5c0a14" stroke-width="1.6"><circle cx="42" cy="54" r="9"/><circle cx="58" cy="54" r="9"/><circle cx="50" cy="42" r="9"/></g>';
-/* 小物: [重ねるキャラ, 左, 上, 大きさ(絵の幅が100), 向き, 左右の反転] */
-const TX_ON=[['t4',30,-4,42,-6,1,TX_HAT],['t3',33,3,30,-8,1,TX_HAT],['t2',36,9,34,-4,1,TX_HAT],['t1',41,20,22,0,1,TX_HOLLY]];
-function titleX(){const el=$('title'),on=eventOn();el.classList.toggle('xm',on);el.querySelectorAll('.xmo').forEach(e=>e.remove());if(!on)return;
+   ヒノコネだけ、ぼうしをかぶった絵に変える */
+function titleX(){const el=$('title'),on=eventOn();el.classList.toggle('xm',on);el.querySelectorAll('.xmo').forEach(e=>e.remove());const cat=$('tart').querySelector('.cat');cat.src=PICS[on?'title-catx':'title-cat'];if(!on)return;
   const add=(at,pos,html)=>at.insertAdjacentHTML(pos,html),r=i=>{const x=Math.sin(i*91.7)*4e4;return x-Math.floor(x)};
   /* リース: もみの葉、赤い実、金の玉 */
   const leaf=Array.from({length:210},(_,i)=>{const a=i*360/210,o=165+r(i)*26,l=20+r(i+9)*13;return`<path transform="rotate(${a} 200 200) translate(200 ${200-o}) rotate(${-68+r(i+3)*136})" d="M0 0Q5.5 ${-l*.55} 0 ${-l}Q-5.5 ${-l*.55} 0 0" fill="${['#0f5a3a','#1a7a4c','#2c9a62','#147048'][i%4]}"/>`}).join(''),
     snow=Array.from({length:22},(_,i)=>{const a=(i*16.4+4)*Math.PI/180,q=170+r(i+50)*18;return`<circle cx="${200+Math.sin(a)*q}" cy="${200-Math.cos(a)*q}" r="${2+r(i+70)*3}" fill="#fff" opacity=".9"/>`}).join(''),
     ball=Array.from({length:14},(_,i)=>{const a=(i*360/14+13)*Math.PI/180,x=200+Math.sin(a)*177,y=200-Math.cos(a)*177,g=i%2;return`<circle cx="${x}" cy="${y}" r="${g?10:12}" fill="url(#${g?'xg':'hr'})"/><circle cx="${x-3.5}" cy="${y-4}" r="2.6" fill="#fff" opacity=".85"/>`}).join('');
-  add($('orb'),'afterend',`<svg class="xmo wr" viewBox="0 0 400 400"><defs><linearGradient id="hr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a5c"/><stop offset=".45" stop-color="#d3202f"/><stop offset="1" stop-color="#7c0a1c"/></linearGradient><linearGradient id="hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9d6f2"/></linearGradient><linearGradient id="xg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#e0a63a"/><stop offset="1" stop-color="#8f5f1e"/></linearGradient></defs><circle cx="200" cy="200" r="176" fill="none" stroke="#0b3f2a" stroke-width="22"/>${leaf}${snow}${ball}</svg>`);
-  for(const[c,x,y,w,a,f,g]of TX_ON)add($('tart').querySelector('.'+c),'afterend',`<svg class="xmo ${c}" viewBox="0 0 100 100"><g transform="translate(${x} ${y}) scale(${w/100}) rotate(${a} 50 70) ${f<0?'translate(100 0) scale(-1 1)':''}">${g}</g></svg>`);
+  add($('tart').querySelector('.ob2'),'beforeend',`<svg class="xmo wr" viewBox="0 0 400 400"><defs><linearGradient id="hr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a5c"/><stop offset=".45" stop-color="#d3202f"/><stop offset="1" stop-color="#7c0a1c"/></linearGradient><linearGradient id="hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9d6f2"/></linearGradient><linearGradient id="xg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#e0a63a"/><stop offset="1" stop-color="#8f5f1e"/></linearGradient></defs><circle cx="200" cy="200" r="176" fill="none" stroke="#0b3f2a" stroke-width="22"/>${leaf}${snow}${ball}</svg>`);
   /* 雪: 同じ模様の2枚を、下へずらすだけ(止まって見える人には、止まった雪) */
   add($('tart'),'beforeend','<i class="xmo sn a"></i><i class="xmo sn b"></i>');
   add($('logo'),'afterend',`<span class="xmo rib"><b>クリスマスイベント開催中</b><small>${EVENT.word}</small></span>`)}
@@ -4034,6 +4038,7 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:12,d:'12/24',t:'新しいタイトル画面',b:['最初の画面を描き直しました。シグレたち武将と、最初の相棒のヒノコネがむかえます。']},
   {n:11,d:'12/24',t:'ステータスの緑の「+」と、なかまの画面',b:['装備とアイテムで増えた分が、緑の「+」とゲージの緑でわかるようになりました。','「なかま」で景色を引いて見た時に、空に黒い穴があく不具合を直しました。','「なかま」でキャラを切り替えた時に、キャラがすぐ出るようにしました。']},
   {n:10,d:'12/24',t:'クリスマスの見た目',until:EVENT.until,b:['クリスマスの間、最初の画面が雪の夜になります。12/31の23:59まで。','最大まで重ねたものをガシャで引くと、育成アイテムがもらえるようになりました。キャラと装備は成長のしずく、技は技の巻物です。','進化した「黒傘鬼将シグレ」が、2本の刀を両手でにぎるようになりました。','地図の数字と鍵の印が、カメラに遅れてついてくる不具合を直しました。']},
   {n:9,d:'12/24',t:'ボスに出す2体の選び方',b:['ボスに挑む時に、先に出る1体目と、交代で出る2体目を、その場で選べるようになりました。前に選んだ2体が、最初から入っています。','ガシャの無料10連を全部引いても、下の「無料」の印が消えない不具合を直しました。','iPhoneで、下の余白に前の画面の色が残る不具合を直しました。どの画面でも同じ紺色です。ナビを下げて、余白も小さくしました。','地図で、自分のキャラがボスと重ならないようにしました。','「集める情報と、消し方」から、ゲームにもどれるようにしました。','「育てる」で、キャラと技を切りかえても、×の位置が動かないようにしました。','「限定」の文字は、クリスマスなど期間限定のものだけにつけるようにしました。']},
@@ -4087,7 +4092,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='848ba5bc';
+const VER='5973276e';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
@@ -4096,7 +4101,7 @@ async function start(d){
     /* 前の版のデータ: 進んだところまでの仲間と宝物を渡して、見おわった場面にしるしをつける */
     if(!o.seen){S.seen={};award(S);WORLDS.forEach((w,i)=>{if(S.stage>i*NODES+1)S.seen['open'+i]=1;if(S.stage>i*NODES+giftAt(NODES))S.seen['gift'+i]=1;if(S.stage>(i+1)*NODES){S.seen['after'+i]=1;S.catchup=1}});save()}}}catch{}
   if(d?.P?.hp>0&&d.F?.hp>0&&FIELDS[d.field]&&S.chars[d.P.id]&&MODELS[d.F.id]){S.sel=d.P.id;P=d.P;F=d.F;pair=d.pair&&S.chars[d.mateId]?d.pair:null;mateId=pair?d.mateId:'';vs=false;stNow=d.st||S.stage;cast(P,F);setField(d.field);battle()}else titleScreen();
-  warmUp();requestAnimationFrame(tick);Promise.race([preload([lookOf(S.sel)]),wait(6000)]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>window.LOADED?.())))}
+  warmUp();requestAnimationFrame(tick);Promise.race([Promise.all([preload([lookOf(S.sel)]),titlePics()]),wait(6000)]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>window.LOADED?.())))}
 /* ---------- 2つのデータを、なくさずに合わせる ----------
    b=前に合わせた時のデータ(ないときは null)  l=このスマホ  c=アカウント
    集めたものは消さない。レベルや段階は高いほう。使うと減るもの(コインなど)は、前の時から増えた分と減った分を両方たす。
