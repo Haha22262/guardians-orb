@@ -2169,7 +2169,10 @@ function frameArena(){const W=innerWidth,H=innerHeight,top=(mode==='map'?52:$('h
   cam.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(dist).add(L);cam.lookAt(L);if(Math.abs(roll)>.0005)cam.rotateZ(roll);
   /* 「なかま」では、左の名札にかくれないように右へずらす */
   cam.setViewOffset(W,H,mode==='home'&&choosing===1?-W*.2:0,(bot-top)/2,W,H)}
-function size(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+/* 画面の高さから、上の時計と下の線の場所を引いたもの(--vh)。箱の高さはこれで決める。余白12ずつは箱の計算に入っている */
+function realH(){const u=$('ui'),c=getComputedStyle(u);document.documentElement.style.setProperty('--vh',Math.round(u.clientHeight-Math.max(0,parseFloat(c.paddingTop)-12)-Math.max(0,parseFloat(c.paddingBottom)-12))+'px')}
+new ResizeObserver(realH).observe($('ui'));realH();
+function size(){realH();R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
 let last=0,clock=0,ratio=MAXR;
 const setRatio=r=>{ratio=r;R.setPixelRatio(r);size()};
