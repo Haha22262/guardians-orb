@@ -2832,6 +2832,9 @@ const SE={
   just:t=>{[[79,0],[83,.05],[86,.1],[91,.15],[95,.22]].forEach(([n,d])=>{tone(seG,midi(n),t+d,.55,{type:'triangle',v:.12});tone(seG,midi(n+12),t+d,.4,{type:'sine',v:.06})});hiss(seG,t,.5,{f:5000,to:11000,v:.07,type:'highpass'});tone(seG,196,t,.3,{type:'sine',v:.2,to:98})},
   hush:t=>{hiss(seG,t,2.6,{f:3000,to:120,v:.12,type:'bandpass',a:.4});tone(seG,880,t,2.4,{type:'sine',v:.09,to:55});for(let i=0;i<5;i++)tone(seG,1568,t+.4+i*.5,.06,{type:'triangle',v:.1})},
   myth:t=>{hiss(seG,t,1.4,{f:5000,to:300,v:.3});tone(seG,65,t,1.8,{type:'sine',v:.4,to:32});[[60,0],[67,.12],[72,.24],[76,.36],[79,.48],[84,.6],[88,.76],[91,.92],[96,1.1]].forEach(([n,d])=>{tone(seG,midi(n),t+d,1.6,{type:'sine',v:.12,vib:1});tone(seG,midi(n-12),t+d,.9,{type:'triangle',v:.09})});for(const n of[60,64,67,72,79])tone(seG,midi(n),t+1.4,2.6,{type:'triangle',v:.08})},
+  /* 戦いに入る時: 風が迫る音と、太鼓2回、最後に金属のひびき。ボスは、低い太鼓3回と、下がっていくうなり */
+  gate:t=>{hiss(seG,t,.46,{f:260,to:4200,v:.24,type:'bandpass',q:.9,a:.34});for(const[d,v]of[[0,.3],[.2,.4]]){tone(seG,150,t+d,.2,{type:'sine',v,to:52});hiss(seG,t+d,.05,{f:1400,v:.1})}tone(seG,92,t+.4,.6,{type:'sine',v:.42,to:36});for(const f of[587,880,1318])tone(seG,f,t+.4,.7,{type:'triangle',v:.045})},
+  gateb:t=>{for(let i=0;i<3;i++){const d=i*.26;tone(seG,112-i*12,t+d,.34,{type:'sine',v:.42+i*.05,to:34});hiss(seG,t+d,.1,{f:700,v:.2})}tone(seG,196,t,1.1,{type:'sawtooth',v:.05,to:58});tone(seG,207,t,1.1,{type:'sawtooth',v:.04,to:61});hiss(seG,t,.8,{f:180,to:2400,v:.2,type:'bandpass',q:.8,a:.6});tone(seG,46,t+.78,1.1,{type:'sine',v:.45,to:28})},
   talk:t=>tone(seG,500+Math.random()*220,t,.045,{type:'triangle',v:.06}),warn:t=>{for(let i=0;i<3;i++)tone(seG,233,t+i*.5,.4,{type:'sawtooth',v:.09,to:175})},roar:t=>{hiss(seG,t,1,{f:700,to:110,v:.4,a:.06});tone(seG,120,t,1,{type:'sawtooth',v:.16,to:42})}};
 const se=n=>{if(live())try{SE[n](ac.currentTime+.005)}catch{}};
 /* ---- BGM ----  mel: 8分音符ごとの音(.=のばす -=休み)。1小節8つ。ch: 1小節ごとのコード(ルート,長短) */
@@ -2988,7 +2991,7 @@ function pairBox(st){const own=Object.keys(S.chars);if(own.length<2)return Promi
       el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,o=two.indexOf(k);se('ok');if(o===1-at)two[o]=two[at];two[at]=k;draw();el.querySelector(`[data-k="${k}"]`).focus({preventScroll:true})});
       $('pback').onclick=()=>{se('back');shut(false)};$('pstart').onclick=()=>{se('ok');[S.sel,S.mate]=two;save();shut(true)}};draw()})}
 /* タイトルの間は、うしろの3Dは見えないので、はじめの40回だけ描いて(準備のため)、あとは休む */
-let tiN=0;const rest3D=()=>mode==='title'&&++tiN>40;
+let tiN=0;const rest3D=()=>irisStop||mode==='title'&&++tiN>40;
 function tick(now){if(rest3D()){last=now;requestAnimationFrame(tick);return}ease(now-last);wantRatio();let dt=clamp((now-last)/1000,0,.05);last=now;clock+=dt;beat.value=clock;runLight(dt);const real=dt;runInk(real);if(slowT>0){slowT-=dt;dt*=.06}
   for(const j of[...jobs]){j.t+=dt*1000;const k=Math.min(1,j.t/j.ms);j.f(k);if(k>=1){jobs.delete(j);j.r()}}
   runZap(dt);runBits(dt);runLand(dt);runAltar(dt);if(guest.children[0])guest.children[0].position.y=Math.abs(Math.sin(clock*2.2))*.06;
@@ -3406,10 +3409,32 @@ function keyVisual(kind){const ch=l0=>l0[0].k==='char',l=POOLS[kind],m=l.find(p=
 /* まだ持っていない幻の技は、紋章の形だけを影で見せる */
 const glyph={};function glyphOf(id){if(glyph[id])return glyph[id];const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),[p,q]=(MGL[id]||ICON[id]).split(' '),d=(n,X,Y,z,r)=>{const i=TILE[n];x.save();x.translate(X,Y);x.rotate(r);if(MG[n]){x.scale(z/112,z/112);x.fill(new Path2D(MG[n][0]))}else x.drawImage(sheet,i%4*256,(i>>2)*256,256,256,-z/2,-z/2,z,z);x.restore()};d(p,128,128,170,0);for(let i=0;i<8;i++){const a=i*.785;d(TILE[q]!=null?q:'spark',128+Math.cos(a)*100,128+Math.sin(a)*100,56,a+1.571)}return glyph[id]=c.toDataURL()}
 
+/* ---------- 戦いに入る時の切りかえ ----------
+   黒い幕が、画面の外から真ん中へ回りながら迫って全部かくす → かくれている間に戦いの準備 → 真ん中から開く。
+   gate(ボスか, 準備) を待ってから場面を作り、gateOpen() で開く。冒険、協力ボス、友達対戦の全部で使う */
+const irisCv=document.createElement('canvas');irisCv.id='iris';irisCv.hidden=true;irisCv.setAttribute('aria-hidden','true');$('ui').append(irisCv);
+/* irisStop: 幕がしまる間は、うしろの3Dを止める(止め絵のまま。幕の動きをなめらかにするため) */
+let irisN=0,irisHot=false,irisStop=false;
+/* k: 1=全部見える 0=全部黒い。穴の形は、角が4つと小さい角が4つの星(オーブのかざりと同じ) */
+function drawIris(k,hot,spin){const w=irisCv.width,h=irisCv.height,x=irisCv.getContext('2d'),R=Math.hypot(w,h)*.5;x.clearRect(0,0,w,h);
+  const star=(r,a)=>{for(let i=0;i<=8;i++){const t=i*Math.PI/4+a,q=r*(i%2?.66:1);if(!i)x.moveTo(w/2+Math.cos(t)*q,h/2+Math.sin(t)*q);else{const c=t-Math.PI/8,p=r*.36;x.quadraticCurveTo(w/2+Math.cos(c)*p,h/2+Math.sin(c)*p,w/2+Math.cos(t)*q,h/2+Math.sin(t)*q)}}x.closePath()},
+    veil=(r,a,c)=>{x.beginPath();x.rect(0,0,w,h);if(r>.5)star(r,a);x.fillStyle=c;x.fill('evenodd')},r=k*R*3.1;
+  /* 黒い幕の内がわに、半分すけた幕が2まい、少しずれて回る */
+  veil(r*.7,spin,hot?'#4a0a1466':'#1a1f5a66');veil(r*.84,-spin*.5,hot?'#1c0308a6':'#070920a6');veil(r,spin*1.25,'#04050d');
+  if(k>.02){x.beginPath();star(r,spin*1.25);x.lineWidth=2.4;x.strokeStyle=hot?`rgba(255,96,64,${Math.min(1,k*3)*.9})`:`rgba(255,217,138,${Math.min(1,k*3)*.85})`;x.stroke()}}
+const irisRun=(ms,f)=>new Promise(r=>{const id=++irisN,t0=performance.now(),go=()=>{if(id!==irisN)return r(false);const k=Math.min(1,(performance.now()-t0)/ms);f(k);k<1?requestAnimationFrame(go):r(true)};go()});
+async function gate(hot,job){irisHot=hot;irisStop=true;const u=$('ui'),s=Math.min(1,420/u.clientWidth);irisCv.width=u.clientWidth*s;irisCv.height=u.clientHeight*s;irisCv.style.opacity='';irisCv.hidden=false;se(hot?'gateb':'gate');
+  if(calm){drawIris(0,hot,0);irisCv.style.opacity=0;await irisRun(160,k=>irisCv.style.opacity=k)}
+  /* ふつう: だんだん速く。ボス: 太鼓に合わせて、3回に分けて迫る */
+  else await irisRun(hot?780:430,k=>{let q;if(hot){const i=Math.min(2,k*3|0),p=k*3-i;q=[1,.62,.34,0];q=q[i]+(q[i+1]-q[i])*(1-(1-Math.min(1,p*1.5))**3)}else q=1-k*k*(1.6-.6*k);drawIris(q,hot,(1-q)*(hot?1.1:1.9))});
+  drawIris(0,hot,0);await job}
+/* 場面を作ったあと、2回描いてから開く(はじめて描く時の重さを、黒い間に済ませる) */
+async function gateOpen(){irisStop=false;for(let i=0;i<2;i++)await new Promise(r=>requestAnimationFrame(r));const hot=irisHot;irisRun(calm?160:hot?420:300,k=>{if(calm)irisCv.style.opacity=1-k;else drawIris(1-(1-k)**2,hot,(1-k)*.9)}).then(ok=>{if(ok)irisCv.hidden=true})}
+const gateOff=()=>{irisStop=false;irisN++;irisCv.hidden=true};
 /* ---------- 対戦への入り口 ---------- */
 const any=()=>Object.keys(FIELDS)[Math.random()*5|0];
 let stNow=1;
-async function go(){const id=++run;prep();await ready(P,F,...(pair?[pair]:[]));if(id!==run)return;cast(P,F);zoom=1;spin=0;setField(vs?any():worldOf(stNow).fields[nodeAt(stNow)]);$('nodes').hidden=true;jumpIn(F.boss?[me]:acts);if(F.boss){mood('boss');await intro();if(mode!=='intro')return}battle()}
+async function go(){const id=++run;prep();await gate(!!F.boss,ready(P,F,...(pair?[pair]:[])));if(id!==run)return gateOff();cast(P,F);zoom=1;spin=0;setField(vs?any():worldOf(stNow).fields[nodeAt(stNow)]);$('nodes').hidden=true;if(F.boss)mood('boss');await gateOpen();if(id!==run)return gateOff();jumpIn(F.boss?[me]:acts);if(F.boss){await intro();if(mode!=='intro')return}battle()}
 /* 冒険のステージに挑む。ボスの前には会話が入る */
 async function goStage(st){if(isBoss(st)&&!await pairBox(st))return;stNow=st;const W=worldOf(st);if(isBoss(st)&&st===frontOf(S,st)&&lapAt(st)===0){setLand(W.land);mood('boss');if(!await talk(W.before))return}go()}
 /* ボスの登場シーン */
@@ -3418,8 +3443,8 @@ async function intro(){const id=++run;$('bname').innerHTML=`<small>${worldOf(stN
   await Promise.race([tap,(async()=>{if(!calm){await tween(520,k=>{close=k;foe.root.position.y=4*(1-k*k)});se('big');se('roar');shake(.2);puff({at:foot(foe),n:26,r:.6,tile:['smoke','rock'],col:['#fffdf4','#d8c8a4','#8a6a5a'],v:5,dir:[0,.5,0],size:[.5,.5],life:.9,g:3,vr:4});puff({at:foot(foe),n:1,tile:'ring',col:['#fffdf4'],size:[.5,5],life:.5,drag:0});await tween(300,k=>arena.position.x=Math.sin(k*50)*.09*(1-k))}else close=1;await wait(1500)})()]);
   jobs.clear();foe.root.position.y=0;arena.position.x=0;me.root.visible=true;tween(500,k=>close=1-k)}
 $('gocpu').addEventListener('click',()=>{se('ok');if(choosing===2){if(!first){first=S.sel;home();return}return go()}adventure()});
-$('gomap').addEventListener('click',()=>{if(walking)return;se('ok');goStage(pick)});
-const leave=()=>{run++;pair=null;mateReady();$('deal').hidden=$('scenebtn').hidden=$('five').hidden=true;$('get').hidden=true;$('ring').hidden=true;spin=0;zoom=1;close=0;arena.position.x=0;jobs.clear();aim();dim(0);$('cutin').hidden=true;const two=vs;$('gname').hidden=true;guest.clear();const m=bout;bout=null;ally=null;m?friendHub():two?duo():adventure()};
+$('gomap').addEventListener('click',()=>{if(walking||irisStop)return;se('ok');goStage(pick)});
+const leave=()=>{run++;gateOff();pair=null;mateReady();$('deal').hidden=$('scenebtn').hidden=$('five').hidden=true;$('get').hidden=true;$('ring').hidden=true;spin=0;zoom=1;close=0;arena.position.x=0;jobs.clear();aim();dim(0);$('cutin').hidden=true;const two=vs;$('gname').hidden=true;guest.clear();const m=bout;bout=null;ally=null;m?friendHub():two?duo():adventure()};
 $('back').addEventListener('click',()=>{se('tap');leave()});
 $('again').addEventListener('click',()=>{se('ok');if(bout)return matchNext();vs?go():goAgain?goStage(stNow):leave()});let goAgain=false;
 
@@ -3690,7 +3715,7 @@ const sideOf=(t,name)=>{const q=newSide(t.id,{moves:t.set,evo:t.evo,look:1,duel:
 /* 友達のアイコン。決めていない友達は、チームの1体めの顔 */
 const palFace=p=>p.icon&&PICS[p.icon]?p.icon:p.team[0].id+(p.team[0].evo?'+':'');
 function startScore(i){const p=pals()[i],me3=myTeam(),tag=teamTag(myNick(),me3);myCode();bout={type:'score',pal:p,team:me3,round:0,sum:0,seed:(tag^p.tag)>>>0};nextRound()}
-async function nextRound(){const m=bout,r=m.round,id=++run;vs=false;P=sideOf(m.team[r%m.team.length]);F=sideOf(m.pal.team[r],m.pal.nick);await ready(P,F);if(id!==run)return;P.who={n:myNick(),i:myFace()};F.who={n:m.pal.nick,i:palFace(m.pal)};cast(P,F);zoom=1;spin=0;setField(Object.keys(FIELDS)[(m.seed>>>r*4)%5]);if(!r&&!await versus(P.who,F.who,id))return;battle();$('msg').textContent=`${r+1}戦目！ ${P.name}の技を選んでください。`}
+async function nextRound(){const m=bout,r=m.round,id=++run;vs=false;P=sideOf(m.team[r%m.team.length]);F=sideOf(m.pal.team[r],m.pal.nick);await gate(false,ready(P,F));if(id!==run)return gateOff();P.who={n:myNick(),i:myFace()};F.who={n:m.pal.nick,i:palFace(m.pal)};cast(P,F);zoom=1;spin=0;setField(Object.keys(FIELDS)[(m.seed>>>r*4)%5]);await gateOpen();if(id!==run)return gateOff();if(!r&&!await versus(P.who,F.who,id))return;battle();$('msg').textContent=`${r+1}戦目！ ${P.name}の技を選んでください。`}
 /* ---- 協力ボス戦 ---- */
 let coopPick={pal:-1,boss:0,k:0};const POPO={id:'popo',evo:0,totsu:0,set:['tackle','breeze','guard','rest']};
 const bossAt=i=>i<4?i*5+5:CH2+(i-4)*5+5;
@@ -3700,7 +3725,7 @@ function coopView(el,btn,on){const c=coopPick,open=BOSSES.map((b,i)=>frontOf(S,b
    <p class="note">きみは${nameOf(S.sel)}（レベル${S.chars[S.sel].lv}）で戦います。助っ人も同じレベルになって、毎ターンいっしょに攻撃します。</p>${btn('cgo','2体でボスに挑む','main big')}${btn('fback','もどる','wide')}`;
   const sel=(id,k)=>$(id).querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.v===(c[k]||0));b.addEventListener('click',()=>{se('tap');c[k]=+b.dataset.v;if(k==='pal')c.m=0;const y=$('friend').scrollTop;drawFriend();$('friend').scrollTop=y})});sel('cp','pal');sel('cm','m');sel('cb','boss');sel('ck','k');on('fback',()=>{view='hub';drawFriend()});
   on('cgo',()=>{bout={type:'coop',helper:team[c.m],nick:c.pal<0?'':pals()[c.pal].nick,boss:c.boss,k:c.k};startCoop()})}
-async function startCoop(){const m=bout,b=BOSSES[m.boss],lv=S.chars[S.sel].lv;vs=false;stNow=bossAt(m.boss);pair=null;P=mine(S.sel);F=coopFoe(b,lv,m.k);ally=allySide(m.helper,lv);bond=0;await ready(P,F,ally);if(bout!==m)return;cast(P,F);const h=actor(ally,true);h.root.scale.setScalar(h.z*=.86);h.root.position.set(-1.25,0,1.28);h.home.copy(h.root.position);h.yaw+=.3;acts.push(h);m.actor=h;zoom=1;spin=0;setField(worldOf(stNow).fields[4]);mood('boss');h.root.visible=false;await intro();if(mode!=='intro')return;h.root.visible=true;battle();$('msg').textContent=`${m.nick?esc(m.nick)+'の':''}${ally.name}が助っ人に来てくれた！`}
+async function startCoop(){const m=bout,b=BOSSES[m.boss],lv=S.chars[S.sel].lv;vs=false;stNow=bossAt(m.boss);pair=null;P=mine(S.sel);F=coopFoe(b,lv,m.k);ally=allySide(m.helper,lv);bond=0;await gate(true,ready(P,F,ally));if(bout!==m)return gateOff();cast(P,F);const h=actor(ally,true);h.root.scale.setScalar(h.z*=.86);h.root.position.set(-1.25,0,1.28);h.home.copy(h.root.position);h.yaw+=.3;acts.push(h);m.actor=h;zoom=1;spin=0;setField(worldOf(stNow).fields[4]);mood('boss');h.root.visible=false;await gateOpen();if(bout!==m)return gateOff();await intro();if(mode!=='intro')return;h.root.visible=true;battle();$('msg').textContent=`${m.nick?esc(m.nick)+'の':''}${ally.name}が助っ人に来てくれた！`}
 /* 助っ人の番 */
 async function allyTurn(id){const h=bout?.actor;if(!ally||!h||!F.hp||!P.hp)return;bond=Math.min(BOND,bond+1);await perform(h,foe,ally,F,allyMove(ally,F),1,id)}
 const bondBar=()=>`<div class="stat ally"><b><span>助っ人 ${ally.name}</span><span class="bond ${bond>=BOND?'full':''}">きずな ${Array.from({length:BOND},(_,i)=>`<i class="${i<bond?'on':''}"></i>`).join('')}</span></b></div>`;
@@ -4038,6 +4063,7 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:13,d:'12/24',t:'戦いに入る時の演出',b:['ステージに挑む時、黒い幕が真ん中へ迫る演出と、専用の音がつきました。ボスの時は、もっと重い音になります。']},
   {n:12,d:'12/24',t:'新しいタイトル画面',b:['最初の画面を描き直しました。シグレたち武将と、最初の相棒のヒノコネがむかえます。']},
   {n:11,d:'12/24',t:'ステータスの緑の「+」と、なかまの画面',b:['装備とアイテムで増えた分が、緑の「+」とゲージの緑でわかるようになりました。','「なかま」で景色を引いて見た時に、空に黒い穴があく不具合を直しました。','「なかま」でキャラを切り替えた時に、キャラがすぐ出るようにしました。']},
   {n:10,d:'12/24',t:'クリスマスの見た目',until:EVENT.until,b:['クリスマスの間、最初の画面が雪の夜になります。12/31の23:59まで。','最大まで重ねたものをガシャで引くと、育成アイテムがもらえるようになりました。キャラと装備は成長のしずく、技は技の巻物です。','進化した「黒傘鬼将シグレ」が、2本の刀を両手でにぎるようになりました。','地図の数字と鍵の印が、カメラに遅れてついてくる不具合を直しました。']},
@@ -4092,7 +4118,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='5973276e';
+const VER='c8ec0385';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
