@@ -453,6 +453,11 @@ body:has(#daily:not([hidden])) #tcarry{display:none}
 #gbox .kv.bus .hero.shade{filter:drop-shadow(0 0 5px #b48cff) brightness(0) drop-shadow(0 0 2px #d8c8ff) drop-shadow(0 0 10px #8a5af0)}
 #gbox .kv.mv3>.sky{background:radial-gradient(circle at 50% 42%,#e8f4ffd9,#4a7af080 22%,#0000 60%),linear-gradient(115deg,#0000 46%,#ffffff40 50%,#0000 54%),linear-gradient(#070a1c,#1c2450 42%,#5a1c34 82%,#12060e)}
 #gbox .kv.gr3>.sky{background:radial-gradient(circle at 50% 42%,#fff0c0d9,#c8283a80 24%,#0000 60%),repeating-conic-gradient(from 0deg at 50% 42%,#ffd87a1f 0 6deg,#0000 6deg 14deg),linear-gradient(#100810,#3a1420 44%,#8a5a1c 84%,#180c08)}
+/* 聖夜の3つのガシャ */
+#gbox .kv.xmc>.sky{background:radial-gradient(circle at 50% 42%,#fffbe0 0 7%,#ffd87a99 20%,#0000 54%),repeating-conic-gradient(from 0deg at 50% 42%,#ffffff1c 0 5deg,#0000 5deg 15deg),linear-gradient(#050a26,#16306a 44%,#8a2034 80%,#1c0810)}
+#gbox .kv.xmm>.sky{background:radial-gradient(circle at 50% 42%,#ffffffd9,#6ac8ff80 22%,#0000 60%),linear-gradient(100deg,#0000 20%,#5affb830 34%,#0000 46%,#b08aff30 60%,#0000 74%),linear-gradient(#040824,#12306a 50%,#2a6a9a 84%,#081024)}
+#gbox .kv.xmg>.sky{background:radial-gradient(circle at 50% 42%,#fff4c0d9,#2fae6a80 24%,#0000 60%),repeating-conic-gradient(from 0deg at 50% 42%,#ffd87a1f 0 6deg,#0000 6deg 14deg),linear-gradient(#04140f,#0f4030 46%,#8a2030 86%,#14060a)}
+#gbox .kv h2 small b{font-size:1em;color:#ffe27a;font-weight:700}
 /* 最大レベルのゲージ */
 .xpg.max{position:relative}.xpg.max s{background:linear-gradient(90deg,#e0a030,#fff0b0,#e0a030)}.xpg.max:after{content:'MAX';position:absolute;inset:0;display:grid;place-items:center;font:900 11px/1 sans-serif;letter-spacing:.2em;color:#3a2000}
 /* まだ持っていない幻のキャラは、中の見えないオーブ */
@@ -520,7 +525,7 @@ a.mvl{display:grid;place-items:center;min-height:48px;box-sizing:border-box;bord
    先にこの画面だけを出して、絵(pics.json, orbs.json)、3Dの部品、ゲーム本体(game.js)を読む。
    20秒進まないか失敗したら「もう一度」を出す。読めたものは残して、残りだけ読み直す */
 window.PACK={};
-{const $=i=>document.getElementById(i),SIZE={"pics": 3000254, "orbs": 247757, "game": 754655, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
+{const $=i=>document.getElementById(i),SIZE={"pics": 3002534, "orbs": 247757, "game": 797753, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
  const total=Object.values(SIZE).reduce((a,b)=>a+b),mark=()=>{last=Date.now();goal=Object.keys(SIZE).reduce((a,k)=>a+(done[k]?SIZE[k]:Math.min(got[k]||0,SIZE[k]*.98)),0)/total*96};
  const draw=()=>{if(fin&&shown>=100||!$('ld'))return;shown+=Math.max(0,(goal-shown)*.12);if(goal-shown<.3)shown=Math.max(shown,goal);$('ldo').style.setProperty('--p',shown/100);$('ldb').firstElementChild.style.transform=`scaleX(${shown/100})`;$('ldn').textContent=Math.floor(shown)+'%';$('ldb').setAttribute('aria-valuenow',Math.floor(shown));requestAnimationFrame(draw)};
  const read=async(k,url,json)=>{if(done[k])return;const me=round,r=await fetch(url,{cache:'no-cache',signal:quiet.signal});if(!r.ok)throw Error(k);let t;
@@ -531,8 +536,8 @@ window.PACK={};
  const fail=()=>{if(fin||dead)return;dead=true;round++;quiet.abort();$('ld').classList.add('bad');$('ldt').textContent='読みこめませんでした。電波のよい所で、もう一度ためしてください。';$('ldr').hidden=false};
  window.LOADED=()=>{if(fin)return;fin=true;goal=100;const e=$('ld');setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),650)},260)};
  async function go(){dead=false;quiet=new AbortController();last=Date.now();$('ld').classList.remove('bad');$('ldr').hidden=true;$('ldt').innerHTML='読みこみ中<span>・・・</span>';const me=round;
-   try{await Promise.all([read('pics','pics.json?v=2997abd3',1),read('orbs','orbs.json?v=2997abd3',1),read('game','game.js?v=2997abd3'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
-     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=2997abd3');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
+   try{await Promise.all([read('pics','pics.json?v=5b678d77',1),read('orbs','orbs.json?v=5b678d77',1),read('game','game.js?v=5b678d77'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
+     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=5b678d77');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
  $('ldr').onclick=()=>{if(window.GAME_ON)location.reload();else go()};setInterval(()=>{if(!fin&&!dead&&Date.now()-last>20000)fail()},1000);
  requestAnimationFrame(draw);go()}
 </script>
