@@ -295,10 +295,11 @@ function teamBytes(nick,team){const n=[...new TextEncoder().encode(nick)];return
 const teamTag=(nick,team)=>hash24(teamBytes(nick,team));
 function makeCode(nick,team,res){const b=[res?1:0,...teamBytes(nick,team)];if(res)b.push(res.score>>8,res.score&255,res.vs>>16,res.vs>>8&255,res.vs&255);const h=hash24(b);return CODE_HEAD+pack([...b,h>>8&255,h&255])}
 /* 送られてきた文章の中からコードを見つけて読む。こわれていたら null */
-function readCode(text){const m=/TB1-([A-Za-z0-9_-]{24,120})/.exec(String(text));if(!m)return null;const all=unpack(m[1]),b=all.slice(0,-2),h=hash24(b);if((h>>8&255)!==all[all.length-2]||(h&255)!==all[all.length-1])return null;
-  const k=b[0],n=b[1];if(k>1||n>24||b.length!==2+n+18+(k?5:0))return null;const nick=new TextDecoder().decode(new Uint8Array(b.slice(2,2+n))).slice(0,8),team=[];
-  for(let i=0;i<3;i++){const q=b.slice(2+n+i*6,8+n+i*6),id=CODE_CHARS[q[0]],set=q.slice(2).map(v=>CODE_MOVES[v]),totsu=q[1]>>1;if(!CHARS[id]||totsu>MAX_TOTSU||!set.every(x=>MOVES[x])||!setOk(set))return null;team.push({id,evo:q[1]&1,totsu,set})}
-  if(new Set(team.map(t=>t.id)).size!==3)return null;const r=b.slice(20+n);return{nick:nick||'友達',team,tag:hash24(b.slice(1,20+n)),res:k?{score:r[0]<<8|r[1],vs:r[2]<<16|r[3]<<8|r[4]}:null}}
+function readCode(text,why={}){const m=/TB1-([A-Za-z0-9_-]{14,120})/.exec(String(text).normalize('NFKC').replace(/\u2014/g,'--').replace(/[\u2010-\u2013\u2212]/g,'-'));if(!m)return null;why.k='cut';const all=unpack(m[1]),b=all.slice(0,-2),h=hash24(b);if((h>>8&255)!==all[all.length-2]||(h&255)!==all[all.length-1])return null;why.k='new';
+  /* z=チームの数。始めたばかりの人は1体か2体。3戦できるように、同じキャラをくり返して3体にする */
+  const k=b[0],n=b[1],z=(b.length-2-n-(k?5:0))/6;if(k>1||n>24||![1,2,3].includes(z))return null;const nick=new TextDecoder().decode(new Uint8Array(b.slice(2,2+n))).slice(0,8),team=[];
+  for(let i=0;i<z;i++){const q=b.slice(2+n+i*6,8+n+i*6),id=CODE_CHARS[q[0]],set=q.slice(2).map(v=>CODE_MOVES[v]),totsu=q[1]>>1;if(!CHARS[id]||totsu>MAX_TOTSU||!set.every(x=>MOVES[x])||!setOk(set))return null;team.push({id,evo:q[1]&1,totsu,set})}
+  if(new Set(team.map(t=>t.id)).size!==z)return null;const e=2+n+z*6,r=b.slice(e);for(let i=z;i<3;i++)team.push({...team[i%z],set:[...team[i%z].set]});return{nick:nick||'友達',team,tag:hash24(b.slice(1,e)),res:k?{score:r[0]<<8|r[1],vs:r[2]<<16|r[3]<<8|r[4]}:null}}
 /* スコア勝負: 1戦の点数。勝つと 1000+残り元気(最大500)+早さ(最大500)、負けても あたえたダメージぶん(最大500) */
 const roundScore=(win,p,f,turns)=>win?1000+Math.round(500*p.hp/p.max)+Math.max(0,Math.min(500,(13-turns)*50)):Math.round(500*(1-f.hp/f.max));
 /* 協力ボス戦: 助っ人は、きみのキャラと同じレベルになる。強さは3段階 */
@@ -2120,16 +2121,16 @@ function drawFriend(msg){const el=$('fbody');$('friend').scrollTop=0;
     <h3>ほかの遊び方</h3><div class="two">${btn('fcoop','協力ボス戦<small>助っ人と2体で</small>')}${btn('fduo','1台で対戦<small>スマホを交代で</small>')}</div>`;
     on('fteam',()=>{view='team';draft=teamIds();drawFriend()});on('fsend',()=>shareView(myCode(),'自分のチーム','このコードを友達に送ると、友達がきみのチームと戦えます。'));on('fread',()=>readPaste($('fcode').value));on('fduo',duo);on('fcoop',()=>{view='coop';coopPick={pal:-1,boss:0,k:0};drawFriend()});
     el.querySelectorAll('.pal').forEach(b=>b.addEventListener('click',()=>{se('tap');palView(+b.dataset.i)}))}
-  if(view==='team'){el.innerHTML=`<h3>名前（8文字まで）</h3><input id="fnick" maxlength="8" value="${esc(S.nick||'')}" placeholder="旅人" autocomplete="off"><h3>3体を選ぶ <span id="fcount"></span></h3><div class="lu" id="fgrid"></div><p class="note">選んだ順に1戦目、2戦目、3戦目で戦います。使う技は「技をかえる」で決めた4つです。</p><div class="two stick">${btn('fback','もどる')}${btn('fok','決定','main')}</div>`;
-    const grid=()=>{$('fcount').textContent=`${draft.length}/3`;$('fok').disabled=draft.length!==3;$('fgrid').replaceChildren(...Object.keys(CHARS).filter(k=>S.chars[k]).sort((a,b)=>CHARS[b].r-CHARS[a].r).map(k=>{const b=document.createElement('button'),n=draft.indexOf(k);b.className='lc r'+CHARS[k].r+(n>=0?' sel':'');b.setAttribute('aria-pressed',n>=0);b.innerHTML=`<img alt="" src="${PICS[lookOf(k)]}" style="${auraCss(totsu(S.chars[k]))}"><b>${nameOf(k)}</b>${n>=0?`<em>${n+1}</em>`:''}`;b.addEventListener('click',()=>{if(n>=0)draft.splice(n,1);else if(draft.length<3)draft.push(k);else return se('no');se('tap');grid()});return b}))};grid();
+  if(view==='team'){/* 持っているキャラが3体より少ない時は、その数でよい */const need=Math.min(3,Object.keys(CHARS).filter(k=>S.chars[k]).length);el.innerHTML=`<h3>名前（8文字まで）</h3><input id="fnick" maxlength="8" value="${esc(S.nick||'')}" placeholder="旅人" autocomplete="off"><h3>${need}体を選ぶ <span id="fcount"></span></h3><div class="lu" id="fgrid"></div><p class="note">選んだ順に1戦目、2戦目、3戦目で戦います。${need<3?'3体より少ない時は、同じキャラがもう一度戦います。':''}使う技は「技をかえる」で決めた4つです。</p><div class="two stick">${btn('fback','もどる')}${btn('fok','決定','main')}</div>`;
+    const grid=()=>{$('fcount').textContent=`${draft.length}/${need}`;$('fok').disabled=draft.length!==need;$('fgrid').replaceChildren(...Object.keys(CHARS).filter(k=>S.chars[k]).sort((a,b)=>CHARS[b].r-CHARS[a].r).map(k=>{const b=document.createElement('button'),n=draft.indexOf(k);b.className='lc r'+CHARS[k].r+(n>=0?' sel':'');b.setAttribute('aria-pressed',n>=0);b.innerHTML=`<img alt="" src="${PICS[lookOf(k)]}" style="${auraCss(totsu(S.chars[k]))}"><b>${nameOf(k)}</b>${n>=0?`<em>${n+1}</em>`:''}`;b.addEventListener('click',()=>{if(n>=0)draft.splice(n,1);else if(draft.length<need)draft.push(k);else return se('no');se('tap');grid()});return b}))};grid();
     const keep=()=>{S.nick=$('fnick').value.trim().slice(0,8);save()};on('fback',()=>{keep();view='hub';drawFriend()});on('fok',()=>{keep();S.team=[...draft];save();view='hub';drawFriend('チームを決めました。')})}
   if(view==='coop')coopView(el,btn,on)}
 /* コードを送る画面。コピーできないときは、文字を長押しで選べる */
 function shareView(code,title,note,back){view='share';/* 送るのは対戦コードの1行だけ。文章やURLはつけない */const text=code,el=$('fbody');el.innerHTML=`<h3>${title}</h3><p class="note">${note}</p><textarea id="fout" rows="3" readonly aria-label="送るコード"></textarea><button class="main big" id="fcopy">コピーする</button><p class="fmsg" id="fmsg" role="status"></p><button class="wide" id="fback">もどる</button>`;const o=$('fout');o.value=text;
   $('fcopy').addEventListener('click',async()=>{let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{o.focus();o.select();o.setSelectionRange(0,text.length);try{ok=document.execCommand('copy')}catch{}}se(ok?'coin':'no');$('fmsg').textContent=ok?'コピーしました。LINEなどにはりつけて送ってください。':'コピーできませんでした。上のコードを長押しして、全部選んでコピーしてください。'});$('fback').addEventListener('click',()=>{se('back');back?back():(view='hub',drawFriend())})}
 /* はりつけた文章を読む */
-function readPaste(t){const c=readCode(t);if(!c){se('no');$('fmsg').textContent=t.trim()?'コードを読めませんでした。コードをぜんぶコピーして、はりつけてください。':'友達のコードを、はりつけてください。';$('friend').scrollTop=0;return}
-  if((S.tags||[]).includes(c.tag)){se('no');$('fmsg').textContent='これは自分のコードです。友達のコードを入れてください。';$('friend').scrollTop=0;return}
+function readPaste(t){const why={},c=readCode(t,why);if(!c){se('no');$('fmsg').textContent=!t.trim()?'友達のコードを、はりつけてください。':why.k==='new'?'ゲームが新しくなっているようです。このページを開き直してから、もう一度ためしてください。':why.k==='cut'?'コードの一部が欠けているか、変わっています。友達にもう一度コピーして送ってもらってください。':/GO[12][.-]/.test(t)?'これは引きつぎコードです。友達のコードは「TB1-」で始まります。':'友達のコードが見つかりません。「TB1-」で始まるコードを、ぜんぶはりつけてください。';$('friend').scrollTop=0;return}
+  /* 今の自分と名前もチームも同じ時だけ止める。昔の自分と同じだけなら、友達のコードかもしれない */if(teamTag(myNick(),myTeam())===c.tag){se('no');$('fmsg').textContent='自分のコードと同じです。友達のコードの場合は、「チームを変える」で名前をつけてから、もう一度送ってもらってください。';$('friend').scrollTop=0;return}
   let i=pals().findIndex(p=>p.tag===c.tag);if(i<0){pals().unshift({tag:c.tag,nick:c.nick,team:c.team,mine:null,theirs:null});S.pals=pals().slice(0,12);i=0}const p=pals()[i];let msg='友達のチームを読みこみました！';
   if(c.res){if((S.tags||[]).includes(c.res.vs)){p.theirs??=c.res.score;msg=p.mine==null?`${p.nick}の点数が届きました！次はきみの番です。`:''}else msg='この点数は、ほかのチームと戦ったときのものです。チームだけ読みこみました。'}save();se('chest');palView(i,msg)}
 /* 友達1人の画面: 対戦、点数、助っ人 */
@@ -2142,7 +2143,7 @@ function palView(i,msg=''){view='pal';const p=pals()[i],v=verdict(p),el=$('fbody
 /* ---- スコア勝負 ----  場所は2人とも同じ順番になる */
 const sideOf=(t,name)=>{const q=newSide(t.id,{moves:t.set,evo:t.evo,look:1,duel:1,totsu:t.totsu});if(name)q.name=name+'の'+q.name;return q};
 function startScore(i){const p=pals()[i],me3=myTeam(),tag=teamTag(myNick(),me3);myCode();bout={type:'score',pal:p,team:me3,round:0,sum:0,seed:(tag^p.tag)>>>0};nextRound()}
-async function nextRound(){const m=bout,r=m.round,id=++run;vs=false;P=sideOf(m.team[r]);F=sideOf(m.pal.team[r],m.pal.nick);await ready(P,F);if(id!==run)return;cast(P,F);zoom=1;spin=0;setField(Object.keys(FIELDS)[(m.seed>>>r*4)%5]);battle();$('msg').textContent=`${r+1}戦目！ ${P.name}の技を選んでください。`}
+async function nextRound(){const m=bout,r=m.round,id=++run;vs=false;P=sideOf(m.team[r%m.team.length]);F=sideOf(m.pal.team[r],m.pal.nick);await ready(P,F);if(id!==run)return;cast(P,F);zoom=1;spin=0;setField(Object.keys(FIELDS)[(m.seed>>>r*4)%5]);battle();$('msg').textContent=`${r+1}戦目！ ${P.name}の技を選んでください。`}
 /* ---- 協力ボス戦 ---- */
 let coopPick={pal:-1,boss:0,k:0};const POPO={id:'popo',evo:0,totsu:0,set:['tackle','breeze','guard','rest']};
 const bossAt=i=>i<4?i*5+5:CH2+(i-4)*5+5;
@@ -2449,7 +2450,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='e6fc3275';
+const VER='tb1fix01';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
