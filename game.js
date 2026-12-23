@@ -2688,15 +2688,7 @@ function tick(now){ease(now-last);wantRatio();let dt=clamp((now-last)/1000,0,.05
     if(!calm)for(const o of a.root.children)if(o.userData.float)o.position.y=o.userData.float+Math.sin(clock*1.9+a.t)*.07;
     a.flash.value*=Math.exp(-real*11);
     a.root.rotation.y=a.yaw+(foe&&['home','set'].includes(mode)?a===me?.8:-.8:0)}
-  R.render(scene,cam);footColor(now);keepShaders();requestAnimationFrame(tick)}
-/* 下の余白の色。画面、土地、上に重なる箱のどれかが変わったら、前に見た色をすぐ使い、景色が落ち着くまで何度か読み直す。
-   iPhoneは、動く絵(canvas)だけが変わっても気づかないことがあるので、いちばん下に細い本物の線(#footline)も置く */
-const FOOT={},FOOTAT=[120,450,1000,2000,3500],OVER=['deal','title','daily','lvup','five','get','talk'];let footKey='',footT=0,footN=9,footNext=0;
-function footSet(c){const E=document.documentElement;if(E.style.getPropertyValue('--foot')===c)return;E.style.setProperty('--foot',c);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c}
-function footColor(now){if(now<footNext)return;footNext=now+100;const on=OVER.filter(i=>!$(i).hidden),key=[mode,land?.id,...on].join();
-  if(key!==footKey){footKey=key;footT=now;footN=0;if(FOOT[key])footSet(FOOT[key])}if(footN>=FOOTAT.length||now-footT<FOOTAT[footN])return;footN++;
-  if(on.includes('title')||on.includes('deal'))return footSet(FOOT[key]='rgb(8,12,30)');
-  try{const g=R.getContext(),p=new Uint8Array(4);g.readPixels(g.drawingBufferWidth>>1,2,1,1,g.RGBA,g.UNSIGNED_BYTE,p);if(!p[3])return;let c=[p[0],p[1],p[2]];for(const i of on){const q=getComputedStyle($(i)).backgroundColor.match(/[\d.]+/g).map(Number),a=q[3]??1;c=c.map((v,j)=>v*(1-a)+q[j]*a)}footSet(FOOT[key]=`rgb(${c.map(Math.round)})`)}catch{}}
+  R.render(scene,cam);keepShaders();requestAnimationFrame(tick)}
 /* 指でドラッグ=回す、2本指=大きさ */
 const pts=new Map();let gap=0;
 $('cv').addEventListener('pointerdown',e=>{pts.set(e.pointerId,e);gap=0;tapAt=pts.size===1?{x:e.clientX,y:e.clientY,t:e.timeStamp}:null;$('cv').setPointerCapture(e.pointerId)});
@@ -3522,7 +3514,7 @@ const front2=()=>frontOf(S,CH2+1);
 $('wname').addEventListener('click',()=>{if(mode!=='map'||walking)return;se('tap');atlas()});
 /* ---------- はじまり ---------- */
 /* タイトルの絵: 幻の影が立つ光のオーブと、その前に集まった守り神たち */
-$('tart').innerHTML=`<svg viewBox="0 0 400 400" id="orb" aria-hidden="true"><defs><radialGradient id="ob" cx=".42" cy=".36"><stop offset="0" stop-color="#fffbe2"/><stop offset=".3" stop-color="#ffdf9a"/><stop offset=".62" stop-color="#8f9dff"/><stop offset="1" stop-color="#2b2a86"/></radialGradient><linearGradient id="og" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#c08a35"/><stop offset=".6" stop-color="#ffe9ad"/><stop offset="1" stop-color="#8f5f1e"/></linearGradient></defs><circle cx="200" cy="200" r="150" fill="url(#ob)"/><g fill="none" stroke="url(#og)"><circle cx="200" cy="200" r="158" stroke-width="7"/><circle cx="200" cy="200" r="178" stroke-width="2"/><ellipse cx="200" cy="200" rx="192" ry="58" stroke-width="5" transform="rotate(-24 200 200)"/></g><g fill="#ffe9ad">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30} 200 200)" d="M200 ${i%3?16:4}l5 ${i%3?8:18}-5 8-5-8z"/>`).join('')}</g></svg><svg class="tz" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="tzg"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff6d0" stop-opacity=".85"/><stop offset="1" stop-color="#ffdf9a" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="70" fill="url(#tzg)"/><path d="M100 4l9 78 27-18-18 27 78 9-78 9 18 27-27-18-9 78-9-78-27 18 18-27-78-9 78-9-18-27 27 18z" fill="#fffbe6"/></svg><i class="isle"></i><i class="mist"></i>${['deer','moon','whale','dragon','cat'].map((k,i)=>`<img class="t${i}" alt="" src="${PICS[k]}">`).join('')}${Array.from({length:14},(_,i)=>`<i class="tw" style="left:${(i*61+13)%97}%;top:${(i*37+5)%66}%;animation-delay:${-i*.37}s"></i>`).join('')}`;
+$('tart').innerHTML=`<svg viewBox="0 0 400 400" id="orb" aria-hidden="true"><defs><radialGradient id="ob" cx=".42" cy=".36"><stop offset="0" stop-color="#fffbe2"/><stop offset=".3" stop-color="#ffdf9a"/><stop offset=".62" stop-color="#8f9dff"/><stop offset="1" stop-color="#2b2a86"/></radialGradient><linearGradient id="og" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#c08a35"/><stop offset=".6" stop-color="#ffe9ad"/><stop offset="1" stop-color="#8f5f1e"/></linearGradient></defs><circle cx="200" cy="200" r="150" fill="url(#ob)"/><g fill="none" stroke="url(#og)"><circle cx="200" cy="200" r="158" stroke-width="7"/><circle cx="200" cy="200" r="178" stroke-width="2"/><ellipse cx="200" cy="200" rx="192" ry="58" stroke-width="5" transform="rotate(-24 200 200)"/></g><g fill="#ffe9ad">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30} 200 200)" d="M200 ${i%3?16:4}l5 ${i%3?8:18}-5 8-5-8z"/>`).join('')}</g></svg><svg class="tz" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="tzg"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff6d0" stop-opacity=".85"/><stop offset="1" stop-color="#ffdf9a" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="70" fill="url(#tzg)"/><path d="M100 4l9 78 27-18-18 27 78 9-78 9 18 27-27-18-9 78-9-78-27 18 18-27-78-9 78-9-18-27 27 18z" fill="#fffbe6"/></svg>${['deer','moon','whale','dragon','cat'].map((k,i)=>`<img class="t${i}" alt="" src="${PICS[k]}">`).join('')}${Array.from({length:14},(_,i)=>`<i class="tw" style="left:${(i*61+13)%97}%;top:${(i*37+5)%66}%;animation-delay:${-i*.37}s"></i>`).join('')}`;
 function titleScreen(){show('title');solo(S.sel);setField('open');bgm('home');$('title').onclick=()=>{wake();se('ok');adventure()}}
 /* ---------- 短い引きつぎコード(GO2-) ----------
    データを「0からいくつまで」の数の列にして、1つの大きな数につめ、文字にする。
@@ -3696,7 +3688,7 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS=[
-  {n:9,d:'12/24',t:'ボスに出す2体の選び方',b:['ボスに挑む時に、先に出る1体目と、交代で出る2体目を、その場で選べるようになりました。前に選んだ2体が、最初から入っています。','画面を切り替えた時に、下の余白の色が、前の画面のまま残る不具合を直しました。']},
+  {n:9,d:'12/24',t:'ボスに出す2体の選び方',b:['ボスに挑む時に、先に出る1体目と、交代で出る2体目を、その場で選べるようになりました。前に選んだ2体が、最初から入っています。','iPhoneで、下の余白に前の画面の色が残る不具合を直しました。どの画面でも同じ紺色です。']},
   {n:8,d:'12/24',t:'聖夜の技ガシャと装備ガシャ',until:EVENT.until,b:['クリスマスだけの技14種類と、装備14種類が出ます。それぞれ、初めての10連は無料です。12/31の23:59まで。手に入れたものは、そのあとも使えます。','1%の極と、0.1%の幻も入っています。','アイテム、装備、技の絵を、全部描き直しました。強さや効果は、前と同じです。']},
   {n:7,d:'12/24',t:'クリスマスのログインボーナス',until:EVENT.until,b:['いつものログインボーナスとは別に、もう1つもらえます。全部で7日分です。12/31の23:59まで。','1日1回、カレンダーのボタンか、冒険を開いた時に受けとれます。1日休んでも、全部もらえます。','地図の下の枠を低くして、ボスの顔が見えるようにしました。']},
   {n:6,d:'12/24',t:'素早さと、ボス戦の2体出陣',b:['ステータスに「素早さ」がふえました。高いほうが先に動き、差が大きいと、たまに攻撃をよけます。','ボスとは2体で戦えるようになりました。地図のボスの所で2体目を選べます。戦いの間は「交代」もできます。2体で戦うのに合わせて、ボスを強くしました。','勝った時に選ぶアイテムは、そのワールドの中だけで使えるようになりました。1個の効果は、前の2倍以上です。協力ボス戦のごほうびは、アイテムのかわりに成長のしずくがふえます。','レベル11からは、上がるのに経験値が少し多くいります。今のレベルは下がりません。']},
@@ -3745,7 +3737,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='2b980710';
+const VER='a925b0ac';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}

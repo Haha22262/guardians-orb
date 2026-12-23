@@ -8,7 +8,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800&family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" media="print" onload="this.media='all'">
 <script>
 /* iPhoneのホーム画面から開くと、下に「ページからは何も描けない帯」が残ることがある(iOSの不具合。伸ばしても消えない)。
-   帯は html と body の背景の色になるので、画面を切り替えるたびに、景色の下の端の色(--foot)に合わせる。footColor() を見る */
+   色を画面ごとに変えても、iPhoneが拾わずに前の色が残った。だから帯は、いつでも同じ濃紺(--foot)に決め、
+   景色のほうを、下の端で同じ濃紺へなじませる(#footline)。どの画面でも、これ1つで済む */
+if(navigator.standalone)document.documentElement.classList.add('app');
 window.fullH=()=>window.viewH||innerHeight;
 </script>
 <style>
@@ -22,7 +24,7 @@ html,body{height:100%;background:var(--foot)}
 body{margin:0;overflow:hidden;color:var(--ink);font:500 16px/1.5 var(--text);
   touch-action:none;user-select:none;-webkit-user-select:none}
 [hidden]{display:none!important}
-#cv{position:fixed;inset:0;width:100%;height:100%;background:var(--foot)}#footline{position:fixed;left:0;right:0;bottom:0;height:2px;background:var(--foot);pointer-events:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;}#footline{display:none;position:fixed;left:0;right:0;bottom:0;height:88px;background:linear-gradient(#0a102600,#0a102699 52%,var(--foot) 94%);pointer-events:none}html.app #footline{display:block}
 #ui{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;
   padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) var(--sb) max(14px,env(safe-area-inset-left))}
 #ui>*{width:100%;max-width:620px;margin-inline:auto}
@@ -278,16 +280,17 @@ button:active:not(:disabled){transform:translateY(2px) scale(.985);box-shadow:in
 /* タイトル画面 */
 #title{overflow:hidden;background:linear-gradient(#060a22,#16225c 34%,#4a3f9c 56%,#c9759a 70%,#ffc58a 79%,#3a2a66 80%)}#tart{position:absolute;inset:0;--u:min(1vw,.62vh);left:50%;width:0}#tart>*{position:absolute}#title[hidden]{display:none}
 #orb{width:calc(100*var(--u));left:calc(-50*var(--u));bottom:25%;filter:drop-shadow(0 0 34px #ffd98fb0)}#tart .tz{width:calc(72*var(--u));left:calc(-36*var(--u));bottom:calc(25% + 14*var(--u));filter:drop-shadow(0 0 12px #ffe9ad)}
-#tart .isle{left:-60vw;width:120vw;height:21%;bottom:0;background:radial-gradient(120% 100% at 50% 100%,#2b2560 0 56%,#0000 57%),linear-gradient(#5b4a9a,#0a1026)}#tart .mist{left:-60vw;width:120vw;height:34%;bottom:0;background:linear-gradient(#0000,#0a0820cc 60%,#060a1a)}
+
 #tart .t0,#tart .t1,#tart .t2,#tart .t3,#tart .t4{filter:drop-shadow(0 0 1.5px #fff0c0) drop-shadow(0 5px 9px #060a1ab0)}
 .t0{width:calc(38*var(--u));left:calc(-51*var(--u));bottom:24%}.t1{width:calc(40*var(--u));left:calc(12*var(--u));bottom:25%}.t2{width:calc(44*var(--u));left:calc(9*var(--u));bottom:14%}.t3{width:calc(47*var(--u));left:calc(-52*var(--u));bottom:14%}.t4{width:calc(48*var(--u));left:calc(-24*var(--u));bottom:12.5%}
 .tw{width:5px;height:5px;margin-left:-50vw;translate:0;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px #ffe9ad;animation:tw 2.6s ease-in-out infinite}@keyframes tw{50%{opacity:.1}}@media(prefers-reduced-motion:reduce){.tw{animation:none}}
 #tart{width:100vw;left:0}#tart>*{margin-left:50vw}#tart .tw{margin-left:0}
 #logo,#tapstart{position:relative}#logo{display:grid;justify-items:center;transform:none!important;line-height:1.02;font-size:min(12.4vw,8vh)!important}#logo b{font-weight:800}#logo b+b{font-size:1.75em;letter-spacing:.06em}
-@media(min-aspect-ratio:1/1){#title{background:linear-gradient(#060a22,#16225c 40%,#4a3f9c 68%,#c9759a 84%,#ffc58a 91%,#3a2a66 92%);align-items:flex-start;justify-content:center;gap:6vh;padding:4vh 5vw}#logo{font-size:min(6.4vw,15vh)!important}#tart{--u:min(.5vw,.98vh);left:25vw}#tart .tw{margin-left:-25vw}#orb{bottom:2%}#tart .tz{bottom:12%}.t0,.t1{bottom:15%}.t2,.t3{bottom:-1%}.t4{bottom:-4%}#tart .isle,#tart .mist{left:-90vw;width:160vw;height:14%}}
-#title{padding:max(52px,9vh) 16px max(26px,4vh)}#tart .isle{border-radius:50% 50% 0 0/38% 38% 0 0;background:linear-gradient(#4b3c8a,#1b1a4c 40%,#0a1026);box-shadow:0 -2px 14px #ffd9a080}#goset[hidden]{display:none}.two:has(#goset[hidden]){grid-template-columns:1fr}
-#title{background:linear-gradient(#060a22,#16225c 34%,#4a3f9c 56%,#c9759a 72%,#ffc58a 84%)}
-@media(min-aspect-ratio:1/1){#title{background:linear-gradient(#060a22,#16225c 40%,#4a3f9c 68%,#c9759a 86%,#ffc58a 94%);padding:4vh 5vw}#tart .isle{height:16%}}
+@media(min-aspect-ratio:1/1){#title{background:linear-gradient(#060a22,#16225c 40%,#4a3f9c 68%,#c9759a 84%,#ffc58a 91%,#3a2a66 92%);align-items:flex-start;justify-content:center;gap:6vh;padding:4vh 5vw}#logo{font-size:min(6.4vw,15vh)!important}#tart{--u:min(.5vw,.98vh);left:25vw}#tart .tw{margin-left:-25vw}#orb{bottom:2%}#tart .tz{bottom:12%}.t0,.t1{bottom:15%}.t2,.t3{bottom:-1%}.t4{bottom:-4%}}
+#title{padding:max(52px,9vh) 16px max(26px,4vh)}#goset[hidden]{display:none}.two:has(#goset[hidden]){grid-template-columns:1fr}
+/* 丘ともやも、空と同じ1まいの背景に描く。前は画面からはみ出す別の部品で、iPhoneでは半分だけ描かれないことがあった */
+#title{background:linear-gradient(#0a082000 64%,#0a0820cc 86%,var(--foot) 99%),radial-gradient(150vw 60vh at 50% calc(79% + 60vh),#0a1026 0 72%,#1b1a4c 88%,#4b3c8a 99.5%,#ffd9a000 100%),linear-gradient(#060a22,#16225c 34%,#4a3f9c 56%,#c9759a 72%,#ffc58a 84%)}
+@media(min-aspect-ratio:1/1){#title{background:linear-gradient(#0a082000 78%,#0a0820cc 94%,var(--foot)),radial-gradient(150vw 60vh at 50% calc(84% + 60vh),#0a1026 0 72%,#1b1a4c 88%,#4b3c8a 99.5%,#ffd9a000 100%),linear-gradient(#060a22,#16225c 40%,#4a3f9c 68%,#c9759a 86%,#ffc58a 94%);padding:4vh 5vw}}
 /* 育てる */
 .grow h3{margin:4px 0;font:800 17px/1.4 var(--head);border-bottom:1px solid #c9a55a80}.gc h3{color:#8ff0d0}.gm h3{color:#dcb8ff}.grow .fmsg{margin:0;text-align:center;font-weight:700;color:#ffe9ad;min-height:1.6em}.gh{display:grid;grid-template-columns:46px 1fr;gap:9px;align-items:center}.gh .art{width:46px;height:46px}.gh p,.gs p{margin:0}.grow small{display:block;font-size:12.5px;font-weight:500;color:#d9d2bf}
 .lvl{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin:8px 0;font:800 17px/1 var(--head)}.lvl i{height:10px;border:1px solid var(--gold);background:#060a1a}.lvl s{display:block;height:100%;background:linear-gradient(#b8ffe6,#2fc7a0)}.gs{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #c9a55a40}.gs img{width:40px}.gs button{min-height:44px;padding:4px 14px;font-size:14px;width:auto}
@@ -529,7 +532,7 @@ a.mvl{display:grid;place-items:center;min-height:48px;box-sizing:border-box;bord
    先にこの画面だけを出して、絵(pics.json, orbs.json)、3Dの部品、ゲーム本体(game.js)を読む。
    20秒進まないか失敗したら「もう一度」を出す。読めたものは残して、残りだけ読み直す */
 window.PACK={};
-{const $=i=>document.getElementById(i),SIZE={"pics": 3002534, "orbs": 247757, "game": 800285, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
+{const $=i=>document.getElementById(i),SIZE={"pics": 3002534, "orbs": 247757, "game": 798830, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
  const total=Object.values(SIZE).reduce((a,b)=>a+b),mark=()=>{last=Date.now();goal=Object.keys(SIZE).reduce((a,k)=>a+(done[k]?SIZE[k]:Math.min(got[k]||0,SIZE[k]*.98)),0)/total*96};
  const draw=()=>{if(fin&&shown>=100||!$('ld'))return;shown+=Math.max(0,(goal-shown)*.12);if(goal-shown<.3)shown=Math.max(shown,goal);$('ldo').style.setProperty('--p',shown/100);$('ldb').firstElementChild.style.transform=`scaleX(${shown/100})`;$('ldn').textContent=Math.floor(shown)+'%';$('ldb').setAttribute('aria-valuenow',Math.floor(shown));requestAnimationFrame(draw)};
  const read=async(k,url,json)=>{if(done[k])return;const me=round,r=await fetch(url,{cache:'no-cache',signal:quiet.signal});if(!r.ok)throw Error(k);let t;
@@ -540,8 +543,8 @@ window.PACK={};
  const fail=()=>{if(fin||dead)return;dead=true;round++;quiet.abort();$('ld').classList.add('bad');$('ldt').textContent='読みこめませんでした。電波のよい所で、もう一度ためしてください。';$('ldr').hidden=false};
  window.LOADED=()=>{if(fin)return;fin=true;goal=100;const e=$('ld');setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),650)},260)};
  async function go(){dead=false;quiet=new AbortController();last=Date.now();$('ld').classList.remove('bad');$('ldr').hidden=true;$('ldt').innerHTML='読みこみ中<span>・・・</span>';const me=round;
-   try{await Promise.all([read('pics','pics.json?v=c94c2166',1),read('orbs','orbs.json?v=c94c2166',1),read('game','game.js?v=c94c2166'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
-     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=c94c2166');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
+   try{await Promise.all([read('pics','pics.json?v=f27cf119',1),read('orbs','orbs.json?v=f27cf119',1),read('game','game.js?v=f27cf119'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
+     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=f27cf119');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
  $('ldr').onclick=()=>{if(window.GAME_ON)location.reload();else go()};setInterval(()=>{if(!fin&&!dead&&Date.now()-last>20000)fail()},1000);
  requestAnimationFrame(draw);go()}
 </script>
