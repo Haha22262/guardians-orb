@@ -636,6 +636,11 @@ function part(g,geo,c,p,s=[1,1,1],r=[0,0,0],edge=true){
 const flame=new T.LatheGeometry(new T.SplineCurve([[0,0],[.2,.06],[.29,.2],[.26,.36],[.15,.55],[.05,.74],[0,.84]].map(p=>new T.Vector2(...p))).getPoints(28).map(p=>(p.x=Math.max(0,p.x),p)),32);
 const dome=new T.SphereGeometry(1,32,16,0,Math.PI*2,0,Math.PI*.55);
 const ringC=new T.MeshToonMaterial({color:'#fff',gradientMap:ramp}),rings=[],stage=new T.Mesh(new T.CylinderGeometry(2.05,2.05,.16,64),[mat('#e2412c'),new T.MeshToonMaterial({color:'#fffdf4',gradientMap:ramp}),mat('#e2412c')]);
+/* 舞台の彫りもの: 石を敷きつめた輪と、目もり。色は場所ごとの色にかけ合わせる */
+{const n=1024,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,n,n);x.translate(n/2,n/2);const rn=(()=>{let s=7;return()=>(s=s*16807%2147483647)/2147483647})();
+  for(const[a,b,k]of[[60,150,10],[150,262,18],[262,372,26],[372,448,34]])for(let i=0;i<k;i++){const g=i/k*6.2832+a*.013,h=g+6.2832/k,v=232+rn()*23|0;x.fillStyle=`rgb(${v},${v},${v})`;x.beginPath();x.arc(0,0,b,g,h);x.arc(0,0,a,h,g,true);x.fill();x.strokeStyle='#a4a4ae';x.lineWidth=2.5;x.stroke()}
+  x.strokeStyle='#8c8c9a';for(const[r,w]of[[452,4],[504,5],[60,4]]){x.lineWidth=w;x.beginPath();x.arc(0,0,r,0,7);x.stroke()}x.fillStyle='#8c8c9a';for(let i=0;i<96;i++){x.save();x.rotate(i/96*6.2832);x.fillRect(-2,-498,4,i%8?14:34);x.restore()}
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;stage.material[1].map=t;stage.material[1].needsUpdate=true}
 stage.position.y=-.08;stage.receiveShadow=true;arena.add(stage);
 for(const [r,c] of [[1.8],[.5]]){const m=new T.Mesh(new T.RingGeometry(r-.06,r,64),ringC);m.rotation.x=-Math.PI/2;m.position.y=.004;m.receiveShadow=true;arena.add(m);rings.push(m)}
 const floor=new T.Mesh(new T.PlaneGeometry(9,9),new T.ShadowMaterial({opacity:.28}));floor.rotation.x=-Math.PI/2;floor.position.y=-.165;floor.receiveShadow=true;arena.add(floor);
@@ -2298,13 +2303,14 @@ for(const id of['hiro','hiro+','homu','homu+','auro','auro+']){REALF[id]={};MODE
 let me,foe,acts=[];
 const SIZE=.92,BOSS_SIZE=1.12;
 function actor(q,mine){const root=new T.Group(),body=new T.Group(),z=q.boss?BOSS_SIZE:SIZE;creature(q.look||q.id,body);addAura(body,q.look||q.id,q.au??q.totsu);addHaki(body,q.look||q.id);root.add(body);root.scale.setScalar(z);
-  root.position.set(mine?-.42:.42,0,mine?1.15:q.boss?-1:-1.15);root.rotation.y=mine?Math.PI+.2:.2;arena.add(root);
+  root.position.set(mine?-.46:.46,0,mine?1.34:q.boss?-1.2:-1.34);root.rotation.y=mine?Math.PI+.2:.2;arena.add(root);
   if(q.gear)root.add(gearFloat(q.gear,body.userData.top));
   return{id:q.id,color:TYPES[q.type].color,root,body,z,h:body.userData.top*z,flash:body.userData.flash,home:root.position.clone(),yaw:root.rotation.y,t:Math.random()*6,wink:1+Math.random()*3}}
-function cast(a,b){sweep();acts.forEach(x=>arena.remove(x.root));aim();dim(0);bits.length=0;me=actor(a,true);foe=actor(b,false);acts=[me,foe];mateReady(pair&&a===P);ringOn(true);mapG.visible=false;showMachine()}
+function cast(a,b){sweep();acts.forEach(x=>arena.remove(x.root));aim();dim(0);bits.length=0;me=actor(a,true);foe=actor(b,false);acts=[me,foe];mateReady(pair&&a===P);ringOn(true,STAGE_K);mapG.visible=false;showMachine()}
 /* 1体だけ立たせる(p=地図の上の場所) */
 function solo(id,p){sweep();acts.forEach(x=>arena.remove(x.root));aim();dim(0);bits.length=0;me=actor(mine(id),true);foe=null;acts=[me];me.root.position.set(0,0,0);me.yaw=-Math.PI/2+.25;if(p){me.root.position.copy(p).setY(.02);me.root.scale.setScalar(.5);me.yaw=VIEW}ringOn(!p);mapG.visible=!!p;showMachine()}
-const ringOn=v=>{stage.visible=v;rings.forEach(o=>o.visible=v)};
+/* 丸い舞台。戦いの時は k>1 で広げ、まわりの景色も少し大きくして、間を空ける */
+const STAGE_K=1.5,LAND_K=1.22,ringOn=(v,k=1)=>{stage.visible=v;stage.scale.set(k,1,k);shade.scale.setScalar(k);world3.scale.setScalar(k>1?LAND_K:1);rings.forEach(o=>{o.visible=v;o.scale.setScalar(k)})};
 /* 対戦する場所を決める */
 function setField(id){field=id;const f=FIELDS[id];setLand(id);
   $('field').firstElementChild.textContent=`${f.name}: ${f.note}`}
@@ -2442,7 +2448,7 @@ async function ray(a,b,th,w,ms,o={}){const A=o.from||mid(a),B=mid(b),d=B.clone()
     for(let i=0;i<2;i++){const t=Math.random()*q,g=t*9+k*20+i*3.14,p=A.clone().addScaledVector(d,t).addScaledVector(s,Math.cos(g)*w*1.7).addScaledVector(up,Math.sin(g)*w*1.7);puff({at:p,n:1,tile:o.tile||th.tile,col:th.col,size:[.26,.03],life:.35,v:.3,add:th.add,vr:5})}
     lit(q>=1?B:A,th.lite,11);if(q>=1){shake(.05);puff({at:B,n:2,tile:['streak',th.tile],col:th.col,v:5,size:[.22,.03],life:.35,stretch:.3,add:.6})}});drop(r,h,cap,end)}
 async function surf(a,b,s){const r=toward(a,b),m=add3(MESH.wave,mat('#3f97f2')),f=add3(MESH.wave,mat('#8fd4ff'));m.add(new T.Mesh(MESH.wave,line));for(const o of[m,f])o.rotation.y=Math.atan2(-r.z,r.x);const foam=Array.from({length:9},(_,i)=>{const o=add3(ball,mat(i%3?'#ffffff':'#d9f6ff'));o.add(new T.Mesh(ball,line));o.userData={z:(i/8-.5)*2.3,s:.17+(i*7%4)*.035};return o});aim(mid(b),.95);
-  await tween(860,k=>{const h=Math.sin(Math.min(1,k*1.35)*Math.PI*.5)*(k>.85?(1-k)/.15:1)*s,p=a.home.clone().addScaledVector(r,-.2+k*2.7);m.position.copy(p);m.scale.set(s*.8,Math.max(.01,h*1.15),s);f.position.copy(p).addScaledVector(r,.07);f.position.y=h*.09;f.scale.set(s*.74,Math.max(.01,h*1.1),s*.82);foam.forEach((o,i)=>{const q=o.userData;o.position.set(p.x+r.x*.42*s-r.z*q.z*s,h*1.42+Math.sin(k*26+i*1.7)*.06,p.z+r.z*.42*s+r.x*q.z*s);o.scale.setScalar(Math.max(.01,q.s*s*Math.min(1,h*1.6)))});for(let i=0;i<4;i++){const z=rnd(1);puff({at:V3(p.x+r.x*.5-r.z*z,h*1.35,p.z+r.z*.5+r.x*z),n:1,tile:['bubble','drop','glow'],col:['#ffffff','#c8f4ff','#7cc8ff'],v:1.6,dir:[r.x,.8,r.z],spread:.5,size:[.24,.05],life:.5,g:3})}shake(.03)});drop(m,f,foam)}
+  await tween(860,k=>{const h=Math.sin(Math.min(1,k*1.35)*Math.PI*.5)*(k>.85?(1-k)/.15:1)*s,p=a.home.clone().addScaledVector(r,-.2+k*(a.home.distanceTo(b.home)+.25));m.position.copy(p);m.scale.set(s*.8,Math.max(.01,h*1.15),s);f.position.copy(p).addScaledVector(r,.07);f.position.y=h*.09;f.scale.set(s*.74,Math.max(.01,h*1.1),s*.82);foam.forEach((o,i)=>{const q=o.userData;o.position.set(p.x+r.x*.42*s-r.z*q.z*s,h*1.42+Math.sin(k*26+i*1.7)*.06,p.z+r.z*.42*s+r.x*q.z*s);o.scale.setScalar(Math.max(.01,q.s*s*Math.min(1,h*1.6)))});for(let i=0;i<4;i++){const z=rnd(1);puff({at:V3(p.x+r.x*.5-r.z*z,h*1.35,p.z+r.z*.5+r.x*z),n:1,tile:['bubble','drop','glow'],col:['#ffffff','#c8f4ff','#7cc8ff'],v:1.6,dir:[r.x,.8,r.z],spread:.5,size:[.24,.05],life:.5,g:3})}shake(.03)});drop(m,f,foam)}
 async function stomp(a,b,th){aim(mid(a),.74);await tween(360,k=>{a.root.position.y=Math.sin(k*Math.PI)*1.1;a.body.rotation.x=-.15*Math.sin(k*3.14)});a.root.position.y=0;a.body.rotation.x=0;shake(.12);puff({at:foot(a),n:1,tile:'ring',col:['#fffdf4'],size:[.5,3],life:.4,drag:0});puff({at:foot(a),n:12,r:.3,tile:['smoke','rock'],col:['#fffdf4','#cbb48c'],v:2.4,dir:[0,.6,0],size:[.3,.3],life:.6,g:3});aim(mid(b),.76);
   const A=foot(a),B=foot(b);await tween(200,k=>{const p=A.clone().lerp(B,k);puff({at:p,n:3,r:.15,tile:['rock',th.tile],col:th.col,v:2,dir:[0,1,0],spread:.4,size:[.26,.06],life:.5,g:6,vr:6})})}
 /* 光の柱につつまれる(回復・強化) */
@@ -3050,18 +3056,18 @@ function openArea(){const W=innerWidth,H=fullH(),r=q=>{const e=$(q);return e&&!e
 function frameArena(){if(LS()&&['map','home','fight','end','join','intro'].includes(mode))return frameWide();const W=innerWidth,H=fullH(),top=(mode==='map'?52:$('head').offsetHeight)+14,bot=(mode==='home'?H-$('hp').getBoundingClientRect().top:$('foot').offsetHeight)+14,free=Math.max(H*(mode==='home'?.2:.28),H-top-bot);
   const tan=Math.tan(rad(cam.fov/2)),ga=mode==='gacha'||mode==='join',home=!['fight','end','intro'].includes(mode),hh=ga?2.3:foe?Math.max(me.h,foe.h):me?.h||1.8,big=foe?.z===BOSS_SIZE&&!ga;
   if(mode==='map'||mode==='talk'){const el=mode==='map'?.74:.2,mf=mode==='map'?mapFit(W,H,tan,el):null,d=mf?mf.d:9,L=mode==='map'?spot(0,-.05,.1):V3(0,1.6,0),a=VIEW+clamp(spin,-.45,.45);cam.position.set(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el)).multiplyScalar(d).add(L);cam.lookAt(L);cam.setViewOffset(W,H,0,mf?mf.y:0,W,H);return}
-  let dist=(1-close*.38)*Math.max((home?hh*1.22+.35:hh*1.05+1.9)/(2*tan*free/H),(home?big?5.1:4.3:big?4.3:3.8)/(2*tan*cam.aspect))/zoom+.8;
+  let dist=(1-close*.38)*Math.max((home?hh*1.22+.35:hh*1.05+2.3)/(2*tan*free/H),(home?big?5.1:4.3:big?5.1:4.5)/(2*tan*cam.aspect))/zoom+.8;
   const az=(home?-Math.PI/2+.12+(calm?0:Math.sin(clock*.4)*.12):.62)+spin,el=home?.13:.3-lowV*.2,w=cam2.w,L=new T.Vector3(foe&&close?foe.home.x*close:0,(home?hh*.5:hh*.42)+close*.4,foe?foe.home.z*close:0);
-  L.lerp(cam2.p,w*.8);dist*=(1-w*(1-cam2.z))*(1-kickA);if(shakeA>.002){L.x+=rnd(shakeA);L.y+=rnd(shakeA);L.z+=rnd(shakeA)}
+  /* 引いたぶん、技の時は前と同じ近さまで寄る */L.lerp(cam2.p,w*.8);dist*=(1-w*(1-cam2.z*(mode==='fight'?.8:1)))*(1-kickA);if(shakeA>.002){L.x+=rnd(shakeA);L.y+=rnd(shakeA);L.z+=rnd(shakeA)}
   cam.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(dist).add(L);cam.lookAt(L);if(Math.abs(roll)>.0005)cam.rotateZ(roll);
   /* 「なかま」では、左の名札にかくれないように右へずらす */
   cam.setViewOffset(W,H,mode==='home'&&choosing===1?-W*.2:0,(bot-top)/2,W,H)}
 /* 横画面のカメラ。空いている四角のまん中に、ちょうど入る大きさで写す */
 function frameWide(){const W=innerWidth,H=fullH(),[x0,x1,y0,y1]=openArea(),w=x1-x0-16,h=y1-y0-10,tan=Math.tan(rad(cam.fov/2)),ox=W/2-(x0+x1)/2,oy=H/2-(y0+y1)/2;
   if(mode==='map'){const el=.74,L=spot(0,-.05,.1),a=VIEW+clamp(spin,-.45,.45),d=Math.max(5.1*H/(2*tan*h),4*H/(2*tan*w)),y=spot(0,.3,.1);cam.position.set(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el)).multiplyScalar(d).add(L);cam.lookAt(y);cam.setViewOffset(W,H,ox,oy,W,H);return}
-  const home=mode==='home'||mode==='join',hh=foe?Math.max(me.h,foe.h):mode==='join'?2.3:me?.h||1.8,big=foe?.z===BOSS_SIZE,vh=home?hh*1.22+.2:hh*1.05+.35,vw=home?hh*1.3:big?4.6:4;
+  const home=mode==='home'||mode==='join',hh=foe?Math.max(me.h,foe.h):mode==='join'?2.3:me?.h||1.8,big=foe?.z===BOSS_SIZE,vh=home?hh*1.22+.2:hh*1.05+.7,vw=home?hh*1.3:big?5.4:4.8;
   let dist=(1-close*.38)*Math.max(vh*H/(2*tan*h),vw*H/(2*tan*w))/zoom+(home?0:.2);const az=(home?-Math.PI/2+.12+(calm?0:Math.sin(clock*.4)*.12):.62)+spin,el=home?.13:.26-lowV*.2,k=cam2.w,L=new T.Vector3(foe&&close?foe.home.x*close:0,hh*.5+close*.3,foe?foe.home.z*close:0);
-  L.lerp(cam2.p,k*.8);dist*=(1-k*(1-cam2.z))*(1-kickA);if(shakeA>.002){L.x+=rnd(shakeA);L.y+=rnd(shakeA);L.z+=rnd(shakeA)}cam.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(dist).add(L);cam.lookAt(L);if(Math.abs(roll)>.0005)cam.rotateZ(roll);cam.setViewOffset(W,H,ox,oy,W,H)}
+  L.lerp(cam2.p,k*.8);dist*=(1-k*(1-cam2.z*(mode==='fight'?.8:1)))*(1-kickA);if(shakeA>.002){L.x+=rnd(shakeA);L.y+=rnd(shakeA);L.z+=rnd(shakeA)}cam.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(dist).add(L);cam.lookAt(L);if(Math.abs(roll)>.0005)cam.rotateZ(roll);cam.setViewOffset(W,H,ox,oy,W,H)}
 /* 画面の高さから、上の時計と下の線の場所を引いたもの(--vh)。箱の高さはこれで決める。余白12ずつは箱の計算に入っている */
 function realH(){const u=$('ui'),E=document.documentElement;window.viewH=u.clientHeight;E.style.setProperty('--uh',u.clientHeight+'px');E.classList.toggle('ls',!!LS());
   /* 下に、ページから描けない帯が残っている時(ホーム画面のアプリ)は、その帯がホームバーをよけるので、ナビを端まで下げる */
@@ -3488,13 +3494,16 @@ $('dclose').addEventListener('click',()=>$('det').close());$('det').addEventList
 function gachaHome(){show('gacha');acts.forEach(a=>a.root.visible=false);spin=0;zoom=1;aim();dim(0);mood();setLand('shrine');showMachine(kind);ringOn(true);mapG.visible=false;bgm('gacha');gachaList()}
 /* タブは3つ。1つのタブの中に、出るものが同じ種類のガシャを上から順にならべる */
 /* 期間限定のガシャは、その間だけいちばん上に出す */
+/* 期間限定の帯。残りの日数を大きく出し、最後の1日は、残り時間を1秒ごとに数える */
+const limLeft=()=>{const t=Math.max(0,EVENT.until-Date.now()),p=v=>String(v|0).padStart(2,'0');return t>864e5?`残り<b>${Math.ceil(t/864e5)}</b>日`:`残り<b>${p(t/36e5)}:${p(t/6e4%60)}:${p(t/1e3%60)}</b>`},limBand=()=>`<div class="lmb${EVENT.until-Date.now()<=864e5?' last':''}"><strong>期間限定</strong><span><i class="lmt">${limLeft()}</i><small>${EVENT.word.replace('まで','')}の23:59まで</small></span></div>`;
+setInterval(()=>{if(mode!=='gacha'||EVENT.until-Date.now()>864e5)return;for(const e of document.querySelectorAll('.lmt'))e.innerHTML=limLeft();for(const e of document.querySelectorAll('.lmb'))e.classList.add('last')},1000);
 const LIMG=['xmc','xmm','xmg'],TAB0={char:['char','rep','smk','bus'],move:['move','mv2','mv3'],gear:['gear','gr2','gr3']},TABS={},tabOf=k=>Object.keys(TABS).find(t=>TABS[t].includes(k))||'char';
 /* いま引けるガシャだけの表。開いたままイベントが終わっても、見るたびに作り直すので、残らない */
 const tabFresh=()=>{Object.keys(TAB0).forEach((t,i)=>TABS[t]=eventOn()?[LIMG[i],...TAB0[t]]:TAB0[t]);if(!TABS[tabOf(kind)].includes(kind))kind='char'},freeLeft=()=>{tabFresh();return Object.values(TABS).flat().some(k=>freeTen(S,k))};tabFresh();
 /* それぞれのタブの1つめは id が g1 g10 golu、2つめからは g1-rep のように名前がつく */
 function gachaList(){tabFresh();const tab=tabOf(kind);for(const t in TABS){const b=$('gt-'+t);b.setAttribute('aria-selected',t===tab);b.innerHTML=GNAME[t]+(TABS[t].some(k=>freeTen(S,k))?'<em>無料</em>':'')}
-  $('glist').replaceChildren(...TABS[tab].map((k,i)=>{const w=document.createElement('section'),q=k===tab?'':'-'+k,fr=freeTen(S,k),l=POOLS[k];w.className='gc';w.id='gc-'+k;
-    w.innerHTML=`${keyVisual(k)}<div class="pullbar"><div class="gbar"><span>あつめた数 ${l.filter(ownOf).length}/${l.length}</span><span>あと${PITY-(S.pity[k]||0)}回以内に星5</span></div><div class="two"><button id="g1${q}"${S.coins<COST1?' disabled':''}>1回<small style="display:block">${COST1}コイン</small></button><button class="main" id="g10${q}"${!fr&&S.coins<COST10?' disabled':''}>${fr?'無料で10回<small style="display:block">初回だけ0コイン</small>':`10回<small style="display:block">${COST10}コイン</small>`}</button></div><button class="gpt" id="gpt${q}">ガシャポイント <b>${S.pt?.[k]||0}</b><small>${RATE[k][5.5]?`極 ${TRADE[5.5]}　`:''}幻 ${TRADE[6]}で交換</small></button></div><button class="golu" id="golu${q}"><span>${RARES(k).map(r=>`<i class="o${r===5.5?55:r}">${rareName(r)} <b>${pct(RATE[k][r])}</b></i>`).join('')}</span><b>ラインナップを見る</b></button>`;
+  $('glist').replaceChildren(...TABS[tab].map((k,i)=>{const w=document.createElement('section'),q=k===tab?'':'-'+k,fr=freeTen(S,k),l=POOLS[k];const lim=LIMG.includes(k);w.className=lim?'gc lm':'gc';w.id='gc-'+k;
+    w.innerHTML=`${lim?limBand():''}${keyVisual(k)}<div class="pullbar"><div class="gbar"><span>あつめた数 ${l.filter(ownOf).length}/${l.length}</span><span>あと${PITY-(S.pity[k]||0)}回以内に星5</span></div><div class="two"><button id="g1${q}"${S.coins<COST1?' disabled':''}>1回<small style="display:block">${COST1}コイン</small></button><button class="main" id="g10${q}"${!fr&&S.coins<COST10?' disabled':''}>${fr?'無料で10回<small style="display:block">初回だけ0コイン</small>':`10回<small style="display:block">${COST10}コイン</small>`}</button></div><button class="gpt" id="gpt${q}">ガシャポイント <b>${S.pt?.[k]||0}</b><small>${RATE[k][5.5]?`極 ${TRADE[5.5]}　`:''}幻 ${TRADE[6]}で交換</small></button></div><button class="golu" id="golu${q}"><span>${RARES(k).map(r=>`<i class="o${r===5.5?55:r}">${rareName(r)} <b>${pct(RATE[k][r])}</b></i>`).join('')}</span><b>ラインナップを見る</b></button>`;
     const[a,b]=w.querySelectorAll('.two button');const go=n=>{if(LIMG.includes(k)&&!eventOn()){se('back');drawNav();return gachaList()}kind=k;spin10(n)};a.onclick=()=>go(1);b.onclick=()=>go(10);w.querySelector('.golu').onclick=()=>openLineup(k);w.querySelector('.gpt').onclick=()=>tradeBox(k);return w}))}
 /* 引いたあとは、そのガシャの所にもどる */
 const toGacha=()=>{const w=$('gc-'+kind),b=$('gbox');b.scrollTop=TABS[tabOf(kind)][0]===kind?0:w.offsetTop-b.querySelector('.tabs').offsetHeight};
@@ -3576,7 +3585,7 @@ function tradeBox(k){kind=k;const el=$('daily'),pt=S.pt?.[k]||0,l=POOLS[k].filte
 const hidden6=p=>defOf(p).r===6&&!ownOf(p);
 const KVM={xmc:'pic/kv-xmc.webp'};/* 極の攻撃を見せる、動く絵。最後のコマは透明で、下のラインナップの絵が見える */
 function keyVisual(kind){const ch=l0=>l0[0].k==='char',l=POOLS[kind],m=l.find(p=>p.r===6),five=l.filter(p=>p.r===5).sort((a,b)=>tierOf(b)-tierOf(a)).concat(l.filter(p=>p.r===4)),_=kind==='smk'&&([five[1],five[3]]=[five[3],five[1]]),_2=kind==='bus'&&([five[0],five[2]]=[five[2],five[0]]),pic=p=>p.k==='char'?PICS[p.id]:picOf(p),cls={char:'',move:'mvk',gear:'mvk grk',rep:'rpk',smk:'rpk smk',mv2:'mvk mv2',gr2:'mvk grk gr2',bus:'rpk bus',xmc:'rpk xmc',xmm:'mvk xmm',xmg:'mvk grk xmg',mv3:'mvk mv3',gr3:'mvk grk gr3'}[kind];
-  return`<div class="kv ${cls}"><i class="sky"></i><img class="hero${hidden6(m)?' '+shadeCls(m):''}" alt="" src="${hidden6(m)?shadeOf(m):pic(m)}">${five.slice(0,ch(l)?4:6).map((p,i)=>`<img class="f${i}" alt="" src="${pic(p)}">`).join('')}${KVM[kind]&&!calm?`<img class="mvp" onerror="this.remove()" alt="" src="${KVM[kind]}">`:''}<h2><small>${TITLE(kind)}${LIMG.includes(kind)?` <b>${EVENT.word}</b>`:''}</small>${{char:'星空の召喚',move:'秘技の継承',gear:'神器の目覚め',rep:'鱗牙の覚醒',smk:'残り火の契り',mv2:'毒牙と紫煙',gr2:'甲殻と灯火',bus:'天下の宴',xmc:'聖夜の奇跡',xmm:'星降る夜の技',xmg:'世界樹の贈り物',mv3:'奥義の巻',gr3:'名刀と鎧'}[kind]}</h2><p class="odds">${RATE[kind][5.5]?`極<b>${RATE[kind][5.5]}%</b>`:''}幻の${GNAME[kOf(kind)]}<b>${RATE[kind][6]}%</b></p></div>`}
+  return`<div class="kv ${cls}"><i class="sky"></i><img class="hero${hidden6(m)?' '+shadeCls(m):''}" alt="" src="${hidden6(m)?shadeOf(m):pic(m)}">${five.slice(0,ch(l)?4:6).map((p,i)=>`<img class="f${i}" alt="" src="${pic(p)}">`).join('')}${KVM[kind]&&!calm?`<img class="mvp" onerror="this.remove()" alt="" src="${KVM[kind]}">`:''}<h2><small>${TITLE(kind)}</small>${{char:'星空の召喚',move:'秘技の継承',gear:'神器の目覚め',rep:'鱗牙の覚醒',smk:'残り火の契り',mv2:'毒牙と紫煙',gr2:'甲殻と灯火',bus:'天下の宴',xmc:'聖夜の奇跡',xmm:'星降る夜の技',xmg:'世界樹の贈り物',mv3:'奥義の巻',gr3:'名刀と鎧'}[kind]}</h2><p class="odds">${RATE[kind][5.5]?`極<b>${RATE[kind][5.5]}%</b>`:''}幻の${GNAME[kOf(kind)]}<b>${RATE[kind][6]}%</b></p></div>`}
 /* まだ持っていない幻の技は、紋章の形だけを影で見せる */
 const glyph={};function glyphOf(id){if(glyph[id])return glyph[id];const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),[p,q]=(MGL[id]||ICON[id]).split(' '),d=(n,X,Y,z,r)=>{const i=TILE[n];x.save();x.translate(X,Y);x.rotate(r);if(MG[n]){x.scale(z/112,z/112);x.fill(new Path2D(MG[n][0]))}else x.drawImage(sheet,i%4*256,(i>>2)*256,256,256,-z/2,-z/2,z,z);x.restore()};d(p,128,128,170,0);for(let i=0;i<8;i++){const a=i*.785;d(TILE[q]!=null?q:'spark',128+Math.cos(a)*100,128+Math.sin(a)*100,56,a+1.571)}return glyph[id]=c.toDataURL()}
 
@@ -4268,6 +4277,7 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:17,d:'12/24',t:'バトルの舞台が広くなりました',b:['戦う時の丸い舞台を広げ、カメラを少し引きました。技を出す時は、キャラに近づきます。','期間限定のガシャに、残りの日数が大きく出るようになりました。最後の1日は、残り時間が出ます。']},
   {n:16,d:'12/24',t:'聖夜のキャラガシャと、追加ステージ',until:EVENT.until,big:1,b:['クリスマスだけのキャラガシャが始まりました。14体のキャラが出ます。初めての10連は無料です。12/31の23:59まで。手に入れたキャラは、そのあとも使えます。','極（1%）は「レグナス」と「オルフェ」の2体、0.1%の幻もいます。','雪の村の先に、追加ステージ「暗夜の大聖堂」が開きました。聖夜のガシャのキャラ、技、装備のどれか1つを持って挑む、とてもむずかしいステージです。クリアすると、最後のボスが仲間になります。','設定（歯車）に「お問い合わせ」のボタンができました。']},
   {n:15,d:'12/24',t:'ガシャの演出がパワーアップ',b:['オーブの色が上がるたびに、音が高く厚くなり、光とゆれも強くなります。','極と幻が出る時は、一瞬すべてが静かになります。いそぐ時は「スキップ」でとばせます。']},
   {n:14,d:'12/24',t:'オーラを選べるように',b:['「なかま」の画面の「オーラ」ボタンから、キャラごとにオーラの色を選べるようになりました。凸で手に入れた色と、「なし」から選べます。強さは変わりません。']},
@@ -4326,7 +4336,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='ac910cf5';
+const VER='2508c7f1';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
