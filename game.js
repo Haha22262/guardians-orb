@@ -442,7 +442,9 @@ const LAPTALK=[['yoru','守り神たちが「もう一度、力くらべがし�
 /* 前の版から続けて遊ぶ人への、最初のせりふ */
 const CATCHUP=[['popo','はじめまして！ぼくはポポロン。このゆらゆら島の案内役だよ。'],['popo','きみが前に勝ったボスたちは、黒いモヤにあやつられた守り神だったんだ。'],['popo','本当のすがたに戻って、きみの仲間になりたいんだって！']];
 /* ---------- 期間限定イベント ----------  ステージは 20001〜20005、進み具合は S.xm(1〜6)。終わったあとも、仲間とアイテムは残る */
-const EV=20000,EVENT={name:'クリスマス',until:Date.UTC(2026,11,31,15),word:'12/31まで',W:{name:'聖夜の雪の村',land:'xmas',join:'noel',gift:'suzu',boss:'norg',fields:Array(7).fill('xmas'),
+/* login=イベントのログインボーナス。k=しるし(ほかのイベントと同じにしない) days=7日分 [c=コイン, g=[しずく,巻物]]。日づけは日本時間 */
+const EVLOGIN=['xmas26'];/* 【大事】引きつぎコードが使うので、うしろに足す */
+const EV=20000,EVENT={name:'クリスマス',login:{k:'xmas26',days:[{c:100,g:[3,0]},{c:150,g:[0,3]},{c:200,g:[4,0]},{c:200,g:[0,4]},{c:250,g:[5,0]},{c:300,g:[0,5]},{c:500,g:[8,5]}]},until:Date.UTC(2026,11,31,15),word:'12/31まで',W:{name:'聖夜の雪の村',land:'xmas',join:'noel',gift:'suzu',boss:'norg',fields:Array(7).fill('xmas'),
   foes:[{id:'pen',gear:['drop4',1],moves:['bubble','jab','wave','rest']},{id:'mochi',gear:['mask4',2],moves:['jab','star','thief','rest']},{id:'sheep',gear:['mask4',1],moves:['jab','star','thief','rest']},{id:'bear',gear:['drop4',2],moves:['bubble','jab','wave','rest']},{id:'yuki',gear:['drop4',2],moves:['bubble','whirl','jab','wave']},{id:'moon',gear:['mask4',2],moves:['jab','star','meteor','breaker']}],
   open:[['popo','わあ、見て見て！雪の村だよ！家も木も、キラキラ光ってる！'],['yoru','今夜は聖夜。空からおくりものがとどく、特別な夜なんだ。'],['popo','……あれ？でも、村の人たち、みんな下を向いてるよ。'],['poco','たいへんだ！星の光が、村からどんどん消えていくぞ！'],['popo','だれかが、聖夜をぬすもうとしてるんだ。行こう！']],
   before:[['norg','フハハハ！今年の星も、鐘の音も、すべてワシの袋の中よ。'],['popo','おくりものを待ってる子が、たくさんいるんだよ！返して！'],['norg','待つ、だと？……ワシの家の戸をたたく者は、千年、だれもいなかったわ！'],['norg','ならば今夜は、だれにも来ない夜にしてくれる。凍れ！']],
@@ -2178,7 +2180,7 @@ function cutDraw(x,W,H,k,kind,d,L){const C=CUT[kind],t=k*1.5,g=x.createLinearGra
   if(kind==='plain'||kind==='myth')for(let i=0;i<26;i++){const p=(i*.173+t*(.3+i%5*.12))%1.2-.1,s=H*(.012+i%4*.012)*(1+.5*Math.sin(t*14+i*2));x.save();x.translate(p*W,H*((i*.271)%1));x.fillStyle=kind==='myth'?`hsl(${(i*31+t*200)%360} 100% 75%)`:C[i%2];x.globalAlpha=.85;x.beginPath();for(let a=0;a<8;a++){const r=a%2?s*.28:s*1.6;x.lineTo(Math.cos(a*.7854)*r,Math.sin(a*.7854)*r)}x.fill();x.restore()}
   if(kind==='myth')for(let j=0;j<3;j++){if(((t*11+j*1.7)|0)%3)continue;const r=seedRnd((t*22|0)*7+j);x.strokeStyle=C[j%3];x.lineWidth=H*.012;x.shadowColor=C[1];x.shadowBlur=H*.08;x.globalAlpha=1;x.beginPath();let X=W*r();x.moveTo(X,0);for(let i=1;i<9;i++){X+=(r()-.5)*W*.2;x.lineTo(X,H*i/8)}x.stroke();x.shadowBlur=0}
   x.restore();x.globalAlpha=1}
-async function cutin(q,m){const el=$('cutin'),foe=q===F,d=foe?-1:1,myth=m.r===6,kind=myth?'myth':m.type,C=CUT[kind],id=q.look in PICS?q.look:q.id,pic=PICS[id],D=myth?1750:m.mega?1450:1250,W=innerWidth,H=innerHeight,B=Math.min(H*.46,W*.86,380);
+async function cutin(q,m){const el=$('cutin'),foe=q===F,d=foe?-1:1,myth=m.r===6,kind=myth?'myth':m.type,C=CUT[kind],id=q.look in PICS?q.look:q.id,pic=PICS[id],D=myth?1750:m.mega?1450:1250,W=innerWidth,H=fullH(),B=Math.min(H*.46,W*.86,380);
   let[fx,fy,gap]=FACE[id]||[50,42,20];const iw=clamp(Math.min(W,520)*.25/(gap/100),B*1.15,B*2.1),cx=W*(foe?.62:.38),ex=foe?100-fx:fx,left=cx-iw*ex/100,top=B*.44-iw*fy/100,mask=`-webkit-mask:url(${pic}) center/100% 100%;mask:url(${pic}) center/100% 100%`,box=`left:${left}px;top:${top}px;width:${iw}px;height:${iw}px`,name=[...m.name],fs=Math.min(W*.85/(name.length+.4),B*.27,78);
   el.className=(foe?'foe ':'')+(myth?'myth':'');el.style.setProperty('--a',C[0]);el.style.setProperty('--b',C[1]);el.style.setProperty('--c',C[2]);el.style.setProperty('--d',C[3]);
   el.innerHTML=`<i class="cb"></i><div class="cw" style="height:${B}px"><div class="cc"><canvas></canvas><div class="cg" style="${box};${mask};background:${C[2]}"></div><div class="cg" style="${box};${mask};background:${C[0]}"></div><img alt="" src="${pic}" style="${box}"><i class="cs"></i></div><i class="ce"></i><i class="ce lo"></i><i class="cf" style="left:${cx+(foe?-1:1)*iw*gap/200}px;top:${B*.44}px"></i><p style="font-size:${fs}px"><small>${q.name}</small><b>${name.map(c=>`<span>${c}</span>`).join('')}</b></p></div><i class="cl"></i>`;
@@ -2406,7 +2408,7 @@ async function summon(m,best,hot,stop){const at=V3(0,1.72,0),steps=[['#3f7af0','
   puff({at,n:26,tile:'rock',col:[c,l,'#ffffff'],v:6.5,size:[.24,.08],life:1,g:6,vr:7});puff({at,n:hot?70:40,tile:['star','spark'],col:['#ffffff',l,'#ffe9ad'],v:7.5,size:[.4,.04],life:1.1,vr:5,add:.5,drag:1.2});if(best>=5)puff({at:V3(0,3.6,0),n:40,r:2.4,tile:['petal','star'],col:['#ff9fe0','#8ff4ff','#ffe27a','#ffffff'],v:1,dir:[0,-1,0],spread:.5,size:[.26,.18],life:2.4,vr:3});
   await T1(420,()=>{})}
 function pop(a,txt){const v=arena.localToWorld(mid(a).add(new T.Vector3((Math.random()-.5)*.5,.7,0))).project(cam),d=document.createElement('div');
-  d.className='pop';d.textContent=txt;d.style.left=Math.min(innerWidth-50,Math.max(50,(v.x+1)/2*innerWidth))+'px';d.style.top=Math.max(120,(1-v.y)/2*innerHeight)+'px';document.body.append(d);setTimeout(()=>d.remove(),900)}
+  d.className='pop';d.textContent=txt;d.style.left=Math.min(innerWidth-50,Math.max(50,(v.x+1)/2*innerWidth))+'px';d.style.top=Math.max(120,(1-v.y)/2*fullH())+'px';document.body.append(d);setTimeout(()=>d.remove(),900)}
 const goHome=a=>{const s=a.root.position.clone();return tween(260,k=>a.root.position.lerpVectors(s,a.home,k))};
 async function hurt(b,strong){if(!b.down)nudge(b,strong?-.55:-.34,(Math.random()-.5)*.6,-.05,strong?190:120);await tween(strong?420:280,k=>{const s=(1-k)*Math.sin(k*40)*(strong?.16:.09);b.body.position.x=s;b.body.position.z=-Math.sin(Math.min(1,k*3)*1.571)*(1-k)*(strong?.42:.16);b.body.scale.set(1+(1-k)*.2,1-(1-k)*.25,1+(1-k)*.2)});b.body.position.x=b.body.position.z=0;b.body.scale.set(1,1,1)}
 /* ---------- 音 ---------- */
@@ -2477,9 +2479,16 @@ const setSound=(k,on)=>{if(k==='se'){seOn=on;store.set('t3se',on?'1':'0');if(ac)
 /* ---------- 見る向き ---------- */
 let field='open',mode='home',spin=0,zoom=1,run=0,close=0;
 const rad=T.MathUtils.degToRad;
-function frameArena(){const W=innerWidth,H=innerHeight,top=(mode==='map'?52:$('head').offsetHeight)+14,bot=(mode==='home'?H-$('hp').getBoundingClientRect().top:$('foot').offsetHeight)+14,free=Math.max(H*(mode==='home'?.2:.28),H-top-bot);
+/* 地図のカメラ: 奥のボスの頭が、上の枠より下に、手前の足場が、下の枠より上に入る近さと高さを決める。枠や画面の大きさが変わった時だけ計算しなおす */
+let mapF=null;
+function mapFit(W,H,tan,el){if(mapF)return mapF;const b=mapG.userData.boss;if(!b)return{d:9,y:0};const hi=$('wname').getBoundingClientRect().bottom+8,lo=$('map').getBoundingClientRect().top-8,L=spot(0,-.05,.1),c=Math.cos(el),s=Math.sin(el),
+  /* 世界の点が、画面のまん中から何pxの所に来るか。奥行きと高さだけで決まる */
+  y=(p,d)=>{const q=p.clone().sub(L),f=q.x*Math.sin(VIEW)+q.z*Math.cos(VIEW),up=q.y*c-f*s,z=d-(f*c+q.y*s);return-up/z/tan*H/2};
+  const top=padAt(PADS.length-1).add(V3(0,(b.userData.top||1.8)*b.scale.x*1.04+.02,0)),low=padAt(0).add(V3(Math.sin(VIEW)*.4,-.1,Math.cos(VIEW)*.4));let d=3.5/(2*tan*W/H);for(let i=0;i<80&&y(low,d)-y(top,d)>lo-hi;i++)d*=1.02;
+  const a=y(top,d),z=y(low,d);return mapF={d,y:(a+z)/2+H/2-(hi+lo)/2}}
+function frameArena(){const W=innerWidth,H=fullH(),top=(mode==='map'?52:$('head').offsetHeight)+14,bot=(mode==='home'?H-$('hp').getBoundingClientRect().top:$('foot').offsetHeight)+14,free=Math.max(H*(mode==='home'?.2:.28),H-top-bot);
   const tan=Math.tan(rad(cam.fov/2)),ga=mode==='gacha'||mode==='join',home=!['fight','end','intro'].includes(mode),hh=ga?2.3:foe?Math.max(me.h,foe.h):me?.h||1.8,big=foe?.z===BOSS_SIZE&&!ga;
-  if(mode==='map'||mode==='talk'){const el=mode==='map'?.74:.2,d=mode==='map'?Math.max(4.1/(2*tan*free/H),3.5/(2*tan*cam.aspect)):9,L=mode==='map'?spot(0,-.05,.1):V3(0,1.6,0),a=VIEW+clamp(spin,-.45,.45);cam.position.set(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el)).multiplyScalar(d).add(L);cam.lookAt(L);cam.setViewOffset(W,H,0,mode==='map'?(bot-top)/2:0,W,H);return}
+  if(mode==='map'||mode==='talk'){const el=mode==='map'?.74:.2,mf=mode==='map'?mapFit(W,H,tan,el):null,d=mf?mf.d:9,L=mode==='map'?spot(0,-.05,.1):V3(0,1.6,0),a=VIEW+clamp(spin,-.45,.45);cam.position.set(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el)).multiplyScalar(d).add(L);cam.lookAt(L);cam.setViewOffset(W,H,0,mf?mf.y:0,W,H);return}
   let dist=(1-close*.38)*Math.max((home?hh*1.22+.35:hh*1.05+1.9)/(2*tan*free/H),(home?big?5.1:4.3:big?4.3:3.8)/(2*tan*cam.aspect))/zoom+.8;
   const az=(home?-Math.PI/2+.12+(calm?0:Math.sin(clock*.4)*.12):.62)+spin,el=home?.13:.3-lowV*.2,w=cam2.w,L=new T.Vector3(foe&&close?foe.home.x*close:0,(home?hh*.5:hh*.42)+close*.4,foe?foe.home.z*close:0);
   L.lerp(cam2.p,w*.8);dist*=(1-w*(1-cam2.z))*(1-kickA);if(shakeA>.002){L.x+=rnd(shakeA);L.y+=rnd(shakeA);L.z+=rnd(shakeA)}
@@ -2487,9 +2496,9 @@ function frameArena(){const W=innerWidth,H=innerHeight,top=(mode==='map'?52:$('h
   /* 「なかま」では、左の名札にかくれないように右へずらす */
   cam.setViewOffset(W,H,mode==='home'&&choosing===1?-W*.2:0,(bot-top)/2,W,H)}
 /* 画面の高さから、上の時計と下の線の場所を引いたもの(--vh)。箱の高さはこれで決める。余白12ずつは箱の計算に入っている */
-function realH(){const u=$('ui'),c=getComputedStyle(u);document.documentElement.style.setProperty('--vh',Math.round(u.clientHeight-Math.max(0,parseFloat(c.paddingTop)-12)-Math.max(0,parseFloat(c.paddingBottom)-12))+'px')}
-new ResizeObserver(realH).observe($('ui'));realH();
-function size(){realH();R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+function realH(){const u=$('ui'),c=getComputedStyle(u);document.documentElement.style.setProperty('--vh',Math.round(u.clientHeight-Math.max(0,parseFloat(c.paddingTop)-12)-Math.max(0,parseFloat(c.paddingBottom)-12))+'px');mapF=null}
+new ResizeObserver(realH).observe($('ui'));new ResizeObserver(()=>mapF=null).observe($('map'));realH();
+function size(){mapF=null;realH();R.setSize(innerWidth,fullH(),false);cam.aspect=innerWidth/fullH();cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
 let last=0,clock=0,ratio=MAXR;
 const setRatio=r=>{ratio=r;R.setPixelRatio(r);size()};
@@ -2544,7 +2553,7 @@ function zapHit(a,q){se('plain');const M=mid(a);puff({at:M,n:9,r:a.h*.4,tile:'bo
 let tapAt=null;
 /* 指をほとんど動かさずにはなした時だけ。キャラの体の近くをさわったかは、画面の上での場所でくらべる */
 function tapPose(e){const q=tapAt;tapAt=null;if(!q||mode!=='home'||!me||e.timeStamp-q.t>450||Math.hypot(e.clientX-q.x,e.clientY-q.y)>12)return;
-  const at=y=>{const v=arena.localToWorld(me.root.position.clone().add(V3(0,y,0))).project(cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},[x,y0]=at(me.h*1.1),[,y1]=at(0),w=Math.max(60,(y1-y0)*.55);
+  const at=y=>{const v=arena.localToWorld(me.root.position.clone().add(V3(0,y,0))).project(cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*fullH()]},[x,y0]=at(me.h*1.1),[,y1]=at(0),w=Math.max(60,(y1-y0)*.55);
   if(Math.abs(e.clientX-x)<w&&e.clientY>y0-20&&e.clientY<y1+30)strikePose(me)}
 async function strikePose(a){if(a.posing)return;const c=CHARS[S.sel],th={...THEME[c.type],k:c.type},n=a.poseN=(a.poseN??-1)+1,go=()=>me===a&&mode==='home',F0=foot(a),M=mid(a),y0=a.yaw,home0=a.root.position.clone(),bus=c.gx==='bus',smk=c.gx==='smk';
   if(calm){se('ok');puff({at:M,n:8,r:.4,tile:'spark',col:th.col,v:1.5,size:[.3,0],life:.6,add:.5});return}
@@ -3200,24 +3209,31 @@ function matchNext(){const m=bout;if(m.type==='coop')return startCoop();if(m.rou
 /* ---------- ログインボーナス ----------
    1日1回、地図を開いたときにもらえる。7日で1周。休んだ日があっても、つづきから進む */
 const DAILY=[{c:100},{c:150,g:[3,0]},{ch:1},{c:200},{c:250,g:[0,3]},{c:300},{ch:1,c:500}];
+/* イベントのログインボーナス: ふつうの分とは別に、イベントの間だけもらえる。S.evd={k,last,n} */
+const jst=()=>new Date(Date.now()+324e5).toISOString().slice(0,10);
+function evDay(){const L=EVENT.login;if(!L||!eventOn())return null;const q=S.evd?.k===L.k?S.evd:{last:'',n:0};return{L,n:q.n,got:q.last===jst()||q.n>=L.days.length}}
+const growWord=g=>growChips(...g).map(c=>c[1]).join('、');
+const evFace=g=>`${artOf('coin')}`,evWord=g=>`${g.c}<br>${g.g.map((v,i)=>v?`<span class="dg">${artOf(i?'scroll':'drop')}×${v}</span>`:'').join('')}`;
+const evRow=()=>{const e=evDay();return e?`<h3 class="evh">${EVENT.name} <small>${EVENT.word}</small></h3><div class="days evd">${e.L.days.map((d,k)=>`<div class="day${k<e.n?' fin':k===e.n&&!e.got?' now':''}${k===6?' last':''}"><small>${k+1}日目${k===e.n&&!e.got?'<i>今日</i>':''}</small>${evFace(d)}<b>${evWord(d)}</b></div>`).join('')}</div>`:''};
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
 /* もらえるのは星3だけ。まだ仲間でないキャラ、つぎに凸が残っているキャラを先に選ぶ */
 const dailyChar=()=>{const l=POOLS.char.filter(p=>p.r===3),a=l.filter(p=>!S.chars[p.id]),b=l.filter(p=>S.chars[p.id]&&totsu(S.chars[p.id])<MAX_TOTSU);return any1(a.length?a:b.length?b:l)};
 const dailyFace=g=>g.ch?`<span class="qm">？</span>`:artOf('coin'),dailyWord=g=>g.ch?`★3キャラ${g.c?`<br>+${g.c}`:''}`:g.g?`${g.c}<br><span class="dg">${artOf(g.g[0]?'drop':'scroll')}×${g.g[0]||g.g[1]}</span>`:`${g.c}`;
 /* いま何日目か。done=この周で受けとった日数 got=今日の分を受けとったか */
 const dayNow=()=>{S.daily||={last:'',n:0};const got=S.daily.last===today(),n=S.daily.n;return{got,done:got?(n-1)%7+1:n%7}};
-function dayMark(){const on=!dayNow().got;$('daybtn').innerHTML=DAY_ICON+(on?'<em>!</em>':'');$('daybtn').setAttribute('aria-label',on?'ログインボーナス、今日の分を受けとれます':'ログインボーナス')}
+function dayMark(){const on=!dayNow().got||evDay()?.got===false;$('daybtn').innerHTML=DAY_ICON+(on?'<em>!</em>':'');$('daybtn').setAttribute('aria-label',on?'ログインボーナス、今日の分を受けとれます':'ログインボーナス')}
 const DAY_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.500h16M8.500 3.500v4M15.500 3.500v4"/><path d="M8.500 15l2.500 2.500 4.500-4.500"/></svg>';
 /* 7日分の一覧。「!」がついている間は、ここからも受けとれる */
-function dayBox(){const el=$('daily'),{got,done}=dayNow();el.setAttribute('aria-label','ログインボーナス');
-  el.innerHTML=`<div class="panel"><h2>ログインボーナス</h2><p class="note">${got?`今日の分は受けとりました。${done<7?`次は${done+1}日目です。`:'次は、新しい1日目です。'}`:'1日1回もらえます。7日で1周です。'}</p><div class="days">${DAILY.map((d,k)=>`<div class="day${k<done?' fin':k===done?got?' next':' now':''}${k===6?' last':''}"><small>${k+1}日目${k===done?got?'<i>つぎ</i>':'<i>今日</i>':''}</small>${dailyFace(d)}<b>${dailyWord(d)}</b></div>`).join('')}</div>${got?'<button id="gclose" class="wide">とじる</button>':`<button class="main big stick" id="dget">${done+1}日目を受けとる</button>`}</div>`;el.hidden=false;
-  if(got)$('gclose').onclick=()=>{se('back');el.hidden=true;el.innerHTML=''}}
-$('daybtn').addEventListener('click',()=>{se('tap');dayNow().got?dayBox():dailyBonus()});
-async function dailyBonus(){if(dayNow().got)return;const i=S.daily.n%7,g=DAILY[i],el=$('daily');dayBox();
-  await new Promise(r=>{$('dget').onclick=r});$('dget').disabled=true;S.daily={last:today(),n:S.daily.n+1};let o=null,p=null;if(g.c)S.coins+=g.c;if(g.g)addGrow(...g.g);if(g.ch){p=dailyChar();o=gain(S,p);if(o.full)addGrow(1,0)}save();
-  const now=el.querySelector('.now');now.classList.add('fin');se(o?'join':'coin');if(!calm)now.animate([{transform:'scale(1)'},{transform:'scale(1.16)'},{transform:'none'}],{duration:320});await wait(480);
-  if(p)await showItem({name:nameOf(p.id),art:`<img class="art" alt="" src="${PICS[lookOf(p.id)]}" style="${auraCss(totsu(S.chars[p.id]))}">`},(o.isNew?'新しい仲間になった！':o.totsu?`同じキャラなので、凸が${o.totsu}段階になった！`:'もう最大なので、かわりに成長のしずくを1つもらった！')+(g.c?`<br>コイン +${g.c}`:''),true);
-  else await showItem({name:`${g.c}コイン`,art:artOf('coin')},g.g?chips(growChips(...g.g)):'また明日もあそびに来てね！',true);
+function dayBox(){const el=$('daily'),{got,done}=dayNow(),ev=evDay(),open=got&&ev?.got!==false;el.setAttribute('aria-label','ログインボーナス');
+  el.innerHTML=`<div class="panel dayp"><h2>ログインボーナス</h2>${evRow()}${ev?'<h3 class="evh nm">いつもの分</h3>':''}<p class="note">${got?`今日の分は受けとりました。${done<7?`次は${done+1}日目です。`:'次は、新しい1日目です。'}`:'1日1回もらえます。7日で1周です。'}</p><div class="days">${DAILY.map((d,k)=>`<div class="day${k<done?' fin':k===done?got?' next':' now':''}${k===6?' last':''}"><small>${k+1}日目${k===done?got?'<i>つぎ</i>':'<i>今日</i>':''}</small>${dailyFace(d)}<b>${dailyWord(d)}</b></div>`).join('')}</div>${open?'<button id="gclose" class="wide">とじる</button>':`<button class="main big stick" id="dget">${ev?'今日の分を受けとる':`${done+1}日目を受けとる`}</button>`}</div>`;el.hidden=false;
+  if(open)$('gclose').onclick=()=>{se('back');el.hidden=true;el.innerHTML=''}}
+$('daybtn').addEventListener('click',()=>{se('tap');dayNow().got&&evDay()?.got!==false?dayBox():dailyBonus()});
+async function dailyBonus(){const d0=dayNow().got,e=evDay(),ev=e&&!e.got?e.L.days[e.n]:null;if(d0&&!ev)return;const i=S.daily.n%7,g=d0?{}:DAILY[i],el=$('daily');dayBox();
+  await new Promise(r=>{$('dget').onclick=r});$('dget').disabled=true;if(ev){S.evd={k:e.L.k,last:jst(),n:e.n+1};S.coins+=ev.c;addGrow(...ev.g)}if(!d0)S.daily={last:today(),n:S.daily.n+1};let o=null,p=null;if(g.c)S.coins+=g.c;if(g.g)addGrow(...g.g);if(g.ch){p=dailyChar();o=gain(S,p);if(o.full)addGrow(1,0)}save();
+  const nows=[...el.querySelectorAll('.now')];nows.forEach(x=>x.classList.add('fin'));se(o?'join':'coin');if(!calm)nows.forEach(x=>x.animate([{transform:'scale(1)'},{transform:'scale(1.16)'},{transform:'none'}],{duration:320}));const ex=ev?`<span class="evg">${EVENT.name} ${e.n+1}日目</span>コイン+${ev.c}、${growWord(ev.g)}`:'';await wait(480);
+  if(p)await showItem({name:nameOf(p.id),art:`<img class="art" alt="" src="${PICS[lookOf(p.id)]}" style="${auraCss(totsu(S.chars[p.id]))}">`},(o.isNew?'新しい仲間になった！':o.totsu?`同じキャラなので、凸が${o.totsu}段階になった！`:'もう最大なので、かわりに成長のしずくを1つもらった！')+(g.c?`<br>コイン +${g.c}`:'')+ex,true);
+  else if(d0)await showItem({name:`${ev.c}コイン`,art:artOf('coin')},ex,true);
+  else await showItem({name:`${g.c}コイン`,art:artOf('coin')},(g.g?ev?growWord(g.g):chips(growChips(...g.g)):ev?'':'また明日もあそびに来てね！')+ex,true);
   el.hidden=true;el.innerHTML='';$('coins').textContent=S.coins;dayMark();if(mode==='home')home();if(mode==='gacha')gachaHome()}
 /* ---------- プレゼントボックス ----------
    だれでも1人1回ずつ受けとれる。新しく配るときは、うしろに1行足す(idは変えない) */
@@ -3265,7 +3281,7 @@ function drawMap(){mapG.clear();const Z=PADS.length-1;const W=worldNow(),st0=fir
   const c=new T.CatmullRomCurve3(PADS.map((p,i)=>padAt(i)),false,'catmullrom',.6);for(let i=1;i<11*Z;i++){const k=i/11/Z,p=c.getPoint(k),on=k*Z<=clamp(top-st0,0,Z)+.05;if(PADS.some((q,j)=>padAt(j).distanceTo(p)<(j===Z?.72:.5)))continue;part(mapG,ball,on?'#fffdf4':'#7a7288',[p.x,-.1,p.z],[.085,.04,.085])}
   PADS.forEach((q,i)=>{const p=padAt(i),big=i===Z?1.45:1,col=done(i)?'#ffd02e':st0+i===top?'#e2412c':'#8d879c';part(mapG,DISC,'#fffdf4',[p.x,-.1,p.z],[.42*big,.13,.42*big]);part(mapG,DISC,col,[p.x,-.02,p.z],[.35*big,.06,.35*big],[0,0,0],false);
     if(i===giftAt(Z+1)-1&&!S.bag[W.gift])chest(mapG,V3(p.x+SIDE.x*-.62,-.12,p.z+SIDE.z*-.62),.62);
-    if(i===Z){const b=new T.Group();creature(done(Z)?W.join:W.boss,b);b.position.copy(p).setY(.02);b.rotation.y=VIEW;b.scale.setScalar(done(Z)?.5:.66);b.userData.t=2;mapG.add(b);mapG.userData.boss=b;}})}
+    if(i===Z){const b=new T.Group();creature(done(Z)?W.join:W.boss,b);b.position.copy(p).setY(.02);b.rotation.y=VIEW;b.scale.setScalar(done(Z)?.5:.6);b.userData.t=2;mapG.add(b);mapG.userData.boss=b;}})}
 const DISC=new T.CylinderGeometry(1,1,1,36);
 /* 宝箱 */
 function chest(g,p,z){const b=new T.Group(),lid=new T.Group(),half=new T.CylinderGeometry(.3,.3,.9,20,1,false,0,Math.PI);part(b,new T.BoxGeometry(.9,.42,.6),'#b8642e',[0,.21,0]);part(b,new T.BoxGeometry(.14,.44,.62),'#ffd02e',[-.3,.21,0],[1,1,1],[0,0,0],false);part(b,new T.BoxGeometry(.14,.44,.62),'#ffd02e',[.3,.21,0],[1,1,1],[0,0,0],false);
@@ -3274,15 +3290,15 @@ function chest(g,p,z){const b=new T.Group(),lid=new T.Group(),half=new T.Cylinde
 function mapHome(to){if(evOn&&!eventOn())evOn=false;if(to!==undefined&&to!==EVP)evOn=false;page=to??(evOn?EVP:S.ch&&open2(S)?P2:0);if(to===undefined)page=lastPage();{const f=firstOf();PADS=nodesOf(f)>NODES?PAD7:PAD5;pick=clamp(front(),f,f+PADS.length-1)}const c=page<P2?0:1;if(page!==EVP&&(S.ch||0)!==c){S.ch=c;save()}
   choosing=1;first=null;zoom=1;spin=0;guest.clear();document.body.className='';setField('open');setLand(worldNow().land);show('map');solo(S.sel,padAt(nodeAt(pick)));drawMap();bgm(worldNow().land);mapHud()}
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="11" width="16" height="10" rx="3" fill="currentColor"/></svg>';
-function mapHud(){const W=worldNow(),st0=firstOf(),lap=lapAt(st0),f=foeFor(pick),boss=isBoss(pick),top=front(),old=pick<top,c2=page>=P2;
+function mapHud(){mapF=null;const W=worldNow(),st0=firstOf(),lap=lapAt(st0),f=foeFor(pick),boss=isBoss(pick),top=front(),old=pick<top,c2=page>=P2;
   $('evb').hidden=!eventOn();$('evb').className=page===EVP?'back':S.xm?'':'new';$('evb').innerHTML=page===EVP?'冒険にもどる':`<b>${EVENT.name}</b><small>${EVENT.word}</small>`;$('wname').innerHTML=`<small>${page===EVP?`${EVENT.name}イベント ${EVENT.word}`:c2?`第${chapAt(st0)}章 ワールド${(page-P2)%3+1}`:lap?`夢の中 ${lap+1}周め`:`ワールド${page+1}`}</small><span>${W.name}</span>${MAPI}`;$('wprev').disabled=page===0||page===P2||page===EVP;$('wnext').disabled=page>=lastPage();
   $('nodes').replaceChildren(...PADS.map((q,i)=>{const b=document.createElement('button'),st=st0+i,no=numOf(st),lock=st>top;b.className=(st===pick?'on ':'')+(lock?'lock':st<top?'ok':'now');b.innerHTML=lock?LOCK:`<span>${st<top?'✓':''}${i===PADS.length-1?'ボス':no}</span>`;b.setAttribute('aria-label',lock?`ステージ${no}（まだ行けません）`:`ステージ${no}${st<top?'（クリアずみ）':''}`);b.setAttribute('aria-pressed',st===pick);b.addEventListener('click',()=>walkTo(st));return b}));
-  $('mfoe').innerHTML=`<img alt="" src="${PICS[f.look]||PICS[f.id]}"><div><b>${boss?'ボス':`ステージ${numOf(pick)}`}　${f.name}</b><p>${tag(f.type)} レベル${f.lv}${f.gear?` <span class="wg">${GEARS[f.gear].name}</span>`:''}</p><p>${old&&boss&&page===EVP?totsu(S.chars[W.join])<MAX_TOTSU?`勝つたびに、${nameOf(W.join)}の凸が上がる！`:'もう一度あそぶと、コインは半分です':old?'もう一度あそぶと、コインは半分です':nodeAt(pick)===giftAt(PADS.length)-1&&!S.bag[W.gift]?'勝つと宝箱があく！':boss&&!S.chars[W.join]?'勝つと仲間になる！':`${nameOf(S.sel)}（レベル${S.chars[S.sel].lv}）で戦います`}</p></div>`;$('gomap').textContent=boss?'ボスに挑む':'たたかう';mateBtn(boss);$('mfoe').className=boss?'boss':''}
+  $('mfoe').innerHTML=`<img alt="" src="${PICS[f.look]||PICS[f.id]}"><div><b>${boss?'ボス':`ステージ${numOf(pick)}`}　${f.name}</b><p>${tag(f.type)} レベル${f.lv}${f.gear?` <span class="wg">${GEARS[f.gear].name}</span>`:''}</p><p>${old&&boss&&page===EVP?totsu(S.chars[W.join])<MAX_TOTSU?`勝つたびに、${nameOf(W.join)}の凸が上がる！`:'2回目からは、コインが半分':old?'2回目からは、コインが半分':nodeAt(pick)===giftAt(PADS.length)-1&&!S.bag[W.gift]?'勝つと宝箱があく！':boss&&!S.chars[W.join]?'勝つと仲間になる！':`${nameOf(S.sel)}（レベル${S.chars[S.sel].lv}）で戦います`}</p></div>`;$('gomap').textContent=boss?'ボスに挑む':'たたかう';mateBtn(boss);$('mfoe').className=boss?'boss':''}
 /* 選んだステージまで、道にそって歩く */
 async function walkTo(st){if(st>front()){se('no');return}if(st===pick||walking)return;const a=nodeAt(pick),b=nodeAt(st),d=Math.sign(b-a),id=run,w=me;pick=st;mapHud();walking=1;for(let i=a;i!==b;i+=d){const p=padAt(i),q=padAt(i+d);se('step');me.yaw=Math.atan2(q.x-p.x,q.z-p.z);await tween(260,k=>{w.root.position.lerpVectors(p,q,k);w.root.position.y=Math.sin(k*Math.PI)*.35+.02});if(id!==run||w!==me){walking=0;return}}walking=0;me.yaw=VIEW;}
 $('wprev').addEventListener('click',()=>{se('tap');mapHome(page-1)});$('wnext').addEventListener('click',()=>{se('tap');mapHome(page+1)});
 /* ボタンを足場の上に重ねる */
-function placeNodes(){const l=$('nodes').children;for(let i=0;i<l.length;i++){const v=padAt(i).setY(-.02).project(cam);l[i].style.transform=`translate(${((v.x+1)/2*innerWidth).toFixed(1)}px,${((1-v.y)/2*innerHeight).toFixed(1)}px)`}}
+function placeNodes(){const l=$('nodes').children;for(let i=0;i<l.length;i++){const v=padAt(i).setY(-.02).project(cam);l[i].style.transform=`translate(${((v.x+1)/2*innerWidth).toFixed(1)}px,${((1-v.y)/2*fullH()).toFixed(1)}px)`}}
 
 /* ---------- 会話 ---------- */
 let talkEnd=null;const speaker=id=>CHARS[id]||bossOf(id);
@@ -3330,7 +3346,9 @@ function titleScreen(){show('title');solo(S.sel);setField('open');bgm('home');$(
    表にないデータがあって元どおりにならないときは、makeCarry が前の形(GO1)で作るので、データは欠けない */
 const T_ITEM=['fang','stone','berry','cell','lunch','pot','pearl','acorn','lamp','frostgem','wind','cinder','shroom','geoheart','spring','suzu'],T_SEEN=['lap','joinpopo','open0','gift0','after0','joinpoco','open1','gift1','after1','joinruri','open2','gift2','after2','joinkoda','open3','gift3','after3','joinyoru','open10','gift10','after10','joinyuki','open11','gift11','after11','joinsora','open12','gift12','after12','joinhoku','open13','gift13','after13','jointomo','open14','gift14','after14','joinkirara','open15','gift15','after15','joinneji','open90','gift90','after90','joinnoel'],
  T_GEAR=['sword3','shield3','cloak3','gaunt3','medal3','wand3','ring4','drop4','crown4','mask4','sword4','shield4','bell4','blade5','spear5','bow5','crown5','shield5','boots5','orb6','scale3','scarf3','match3','horn4','lamp4','fan4','fang5','pipe5','shell5','crown6','kote3','jin3','hachi3','waraji3','omamori3','horagai4','menpo4','hata4','yumi4','tachi5','yoroi5','yari5','kasa5','senjin6'],T_GIFT=['start2000','sorry10000'],
- VERS=[{char:18,move:38,gear:20,item:9,seen:18,gift:1},{char:20,move:40,gear:20,item:11,seen:26,gift:1,ch2:2},{char:28,move:48,gear:20,item:11,seen:26,gift:1,ch2:2,kind:4},{char:36,move:69,gear:30,item:11,seen:26,gift:1,ch2:2,kind:7},{char:37,move:70,gear:30,item:12,seen:30,gift:1,ch2:3,kind:7},{char:37,move:70,gear:30,item:12,seen:30,gift:2,ch2:3,kind:7},{char:50,move:97,gear:44,item:12,seen:30,gift:2,ch2:3,kind:10},{char:53,move:100,gear:44,item:15,seen:42,gift:2,ch2:6,kind:10},{char:54,move:101,gear:44,item:16,seen:46,gift:2,ch2:6,kind:10,ev:1,pt:1},{char:54,move:101,gear:44,item:16,seen:46,gift:2,ch2:6,kind:10,ev:1,pt:1,ic:1},{char:54,move:101,gear:44,item:16,seen:46,gift:2,ch2:6,kind:10,ev:1,pt:1,ic:1,wb:1}];
+ VERS=[{char:18,move:38,gear:20,item:9,seen:18,gift:1},{char:20,move:40,gear:20,item:11,seen:26,gift:1,ch2:2},{char:28,move:48,gear:20,item:11,seen:26,gift:1,ch2:2,kind:4},{char:36,move:69,gear:30,item:11,seen:26,gift:1,ch2:2,kind:7},{char:37,move:70,gear:30,item:12,seen:30,gift:1,ch2:3,kind:7},{char:37,move:70,gear:30,item:12,seen:30,gift:2,ch2:3,kind:7},{char:50,move:97,gear:44,item:12,seen:30,gift:2,ch2:3,kind:10},{char:53,move:100,gear:44,item:15,seen:42,gift:2,ch2:6,kind:10},{char:54,move:101,gear:44,item:16,seen:46,gift:2,ch2:6,kind:10,ev:1,pt:1},{char:54,move:101,gear:44,item:16,seen:46,gift:2,ch2:6,kind:10,ev:1,pt:1,ic:1},{char:54,move:101,gear:44,item:16,seen:46,gift:2,ch2:6,kind:10,ev:1,pt:1,ic:1,wb:1},{char:54,move:101,gear:44,item:16,seen:46,gift:2,ch2:6,kind:10,ev:1,pt:1,ic:1,wb:1,ed:1}];
+/* イベントの日づけ ⇔ 2026-12-01からの日数 */
+const edDay=v=>typeof v==='string'?Math.round((Date.parse(v+'T00:00Z')-Date.UTC(2026,11,1))/864e5):v===undefined||Number.isNaN(v)?0:new Date(Date.UTC(2026,11,1)+v*864e5).toISOString().slice(0,10);
 /* アイコンの顔: キャラと、進化した顔かどうか */
 const face=(io,v,pick)=>{const k=pick(v?v.replace('+',''):undefined);return k+(io.r(v?.endsWith('+')?1:0,2)?'+':'')};
 /* 書く時も読む時も、同じ walk を通る。r(値,幅)=0〜幅-1の数 n=大きさの決まっていない数 b=はい/いいえ */
@@ -3343,6 +3361,7 @@ function walk(io,s){const N=VERS[io.r(VERS.length-1,16)];if(!N)throw Error('新�
   const four=l=>Array.from({length:4},(_,i)=>id(CODE_MOVES,l?.[i],N.move));
   o.stage=io.n(s?.stage);if(N.ch2){o.stage2=io.n(s?.stage2);if(io.b(s?.ch))o.ch=1}o.coins=io.n(s?.coins);if(N.ev)o.xm=io.n(s?.xm);if(N.ic&&io.b(s?.icon))o.icon=face(io,s?.icon,k=>id(CODE_CHARS,k,N.char));
   if(N.wb){if(io.b(s?.mate))o.mate=id(CODE_CHARS,s?.mate,N.char);for(const t of['a','b','x'])if(io.b(s?.wb?.[t])){const q=(o.wb||={})[t]={w:wbW(wbFront(o,t))};for(const k of WITEM)q[k]=io.r(s?.wb[t][k]||0,10)}}
+  if(N.ed&&io.b(s?.evd))o.evd={k:EVLOGIN[io.n(EVLOGIN.indexOf(s?.evd.k))],n:io.r(s?.evd.n,8),last:edDay(io.n(edDay(s?.evd.last)))};
   o.moves=io.set(s?.moves,CODE_MOVES,N.move,v=>io.r(v-1,MAX_DUP)+1);
   o.skill=io.set(s?.skill,CODE_MOVES,N.move,v=>io.r(v-1,MAX_SKILL)+1);
   o.gear=io.set(s?.gear,T_GEAR,N.gear,v=>io.r(v-1,MAX_DUP)+1);
@@ -3367,7 +3386,7 @@ function makeShort(s){try{const w=writer();walk(w,s);const t=w.end();return cano
 /* ---------- もっと短い引きつぎコード(漢字の呪文) ----------
    よく出る値ほど少ない場所ですむように1つの大きな数へつめて(ANSという方法)、漢字2900字あまりの「数字」で書く。英数字の約半分の長さになる。
    【大事】表は short.js のものを使う(順番を変えず、うしろに足す)。項目を足したら SPELLS に新しい個数の行を足す。needXp、とくい技、装備の属性を変えると前のコードが読めなくなる */
-const SPELLS=[{char:18,move:38,gear:20,item:9,seen:18,gift:1,world:4},{char:20,move:40,gear:20,item:11,seen:26,gift:1,world:4,ch2:2},{char:20,move:40,gear:20,item:11,seen:26,gift:1,world:4,ch2:2,v:2},{char:28,move:48,gear:20,item:11,seen:26,gift:1,world:4,ch2:2,kind:4,v:2},{char:36,move:69,gear:30,item:11,seen:26,gift:1,world:4,ch2:2,kind:7,v:2},{char:37,move:70,gear:30,item:12,seen:30,gift:1,world:4,ch2:3,kind:7,v:2},{char:37,move:70,gear:30,item:12,seen:30,gift:2,world:4,ch2:3,kind:7,v:2},{char:50,move:97,gear:44,item:12,seen:30,gift:2,world:4,ch2:3,kind:10,v:2},{char:53,move:100,gear:44,item:15,seen:42,gift:2,world:4,ch2:6,kind:10,v:2},{char:54,move:101,gear:44,item:16,seen:46,gift:2,world:4,ch2:6,kind:10,v:2,ev:1,pt:1},{char:54,move:101,gear:44,item:16,seen:46,gift:2,world:4,ch2:6,kind:10,v:2,ev:1,pt:1,ic:1},{char:54,move:101,gear:44,item:16,seen:46,gift:2,world:4,ch2:6,kind:10,v:2,ev:1,pt:1,ic:1,wb:1}];
+const SPELLS=[{char:18,move:38,gear:20,item:9,seen:18,gift:1,world:4},{char:20,move:40,gear:20,item:11,seen:26,gift:1,world:4,ch2:2},{char:20,move:40,gear:20,item:11,seen:26,gift:1,world:4,ch2:2,v:2},{char:28,move:48,gear:20,item:11,seen:26,gift:1,world:4,ch2:2,kind:4,v:2},{char:36,move:69,gear:30,item:11,seen:26,gift:1,world:4,ch2:2,kind:7,v:2},{char:37,move:70,gear:30,item:12,seen:30,gift:1,world:4,ch2:3,kind:7,v:2},{char:37,move:70,gear:30,item:12,seen:30,gift:2,world:4,ch2:3,kind:7,v:2},{char:50,move:97,gear:44,item:12,seen:30,gift:2,world:4,ch2:3,kind:10,v:2},{char:53,move:100,gear:44,item:15,seen:42,gift:2,world:4,ch2:6,kind:10,v:2},{char:54,move:101,gear:44,item:16,seen:46,gift:2,world:4,ch2:6,kind:10,v:2,ev:1,pt:1},{char:54,move:101,gear:44,item:16,seen:46,gift:2,world:4,ch2:6,kind:10,v:2,ev:1,pt:1,ic:1},{char:54,move:101,gear:44,item:16,seen:46,gift:2,world:4,ch2:6,kind:10,v:2,ev:1,pt:1,ic:1,wb:1},{char:54,move:101,gear:44,item:16,seen:46,gift:2,world:4,ch2:6,kind:10,v:2,ev:1,pt:1,ic:1,wb:1,ed:1}];
 /* 行番号。0〜6はそのまま、7からあとは「7」のうしろに、もう1つ数を書く */
 const rowOf=(io,i)=>{const a=io.r(Math.min(i,7),8);return a<7?a:7+io.r(i-7,16)};
 /* 使う漢字: JIS第1水準。どのスマホやアプリでも、ほかの字に変わらない。ふきつな字はぬく */
@@ -3407,6 +3426,7 @@ function chant(io,s,en){const N=SPELLS[rowOf(io,en?SPELLS.length-1:s?1:0)];if(!N
   if(io.p(!s||canon(s.seen)===canon(base),14))o.seen=base;else{o.seen={};for(const k of T_SEEN.slice(0,N.seen))if(io.p(s?.seen?.[k],base[k]?14:2))o.seen[k]=1}
   o.gifts={};for(const k of T_GIFT.slice(0,N.gift))if(io.p(s?.gifts?.[k],13))o.gifts[k]=1;if(io.p(s?.catchup,1))o.catchup=1;
   {let d=null;if(s?.daily?.last){const[a,b,c]=s.daily.last.split('-');d=Math.round((Date.UTC(a,b-1,c)-DAY0)/864e5)}const y=io.p(d!=null,15);if(y){const t=new Date(DAY0+io.n(d,4.6)*864e5);o.daily={last:`${t.getUTCFullYear()}-${t.getUTCMonth()+1}-${t.getUTCDate()}`}}else o.daily={last:''};o.daily.n=io.n(s?.daily?.n,1.5)}
+  if(N.ed&&io.p(s?.evd,8))o.evd={k:EVLOGIN[io.n(Math.max(0,EVLOGIN.indexOf(s?.evd.k)),0)],n:io.r(s?.evd.n,8),last:edDay(io.n(edDay(s?.evd.last),4.6))};
   if(N.wb){if(io.p(s?.mate,2))o.mate=pickOf(own,s?.mate);for(const t of['a','b','x'])if(io.p(s?.wb?.[t],t==='x'?2:6)){const q=(o.wb||={})[t]={w:wbW(wbFront(o,t))};for(const k of WITEM)q[k]=io.s(s?.wb[t][k]||0,[8,5,2,1,1,1,1,1,1,1])}}
   if(N.ic&&io.p(s?.icon,4))o.icon=face(io,s?.icon,k=>pickOf(own,k));
   if(io.p(s?.nick||s?.team||s?.tags?.length||s?.pals?.length,5)){o.nick=io.t(s?.nick);if(io.p(s?.team,12))o.team=Array.from({length:io.r(s?.team.length,4)},(_,i)=>pickOf(cs,s?.team[i]));
@@ -3437,7 +3457,7 @@ const pipe=async(u,s)=>new Uint8Array(await new Response(new Blob([u]).stream().
 /* keep=1(このスマホのデータを開く時): この版が知らないキャラや装備は、消さずに s.kept に預かり、知っている版で開いた時にもどす */
 function tidy(o,keep){if(keep){o=JSON.parse(JSON.stringify(o));const K=o.kept||{},rest={};for(const[t,ok]of[['chars',CHARS],['gear',GEARS],['moves',MOVES]]){for(const k in K[t]||{})if(ok[k]&&o[t]&&!o[t][k])o[t][k]=K[t][k];for(const src of[K[t]||{},o[t]||{}])for(const k in src)if(!ok[k]){(rest[t]||={})[k]=src[k];if(src===o[t])delete o[t][k]}}delete o.kept;if(Object.keys(rest).length)o.kept=rest}
   const s={...newSave(),...o},P0=o.pity,int=(v,a,b)=>clamp(Number.isFinite(+v)?Math.trunc(+v):a,a,b);s.pity={char:0,move:0,gear:0,rep:0,smk:0,mv2:0,gr2:0,bus:0,mv3:0,gr3:0,...(P0&&typeof P0==='object'?P0:{char:P0|0,move:P0|0})};for(const k in s.pity)s.pity[k]=int(s.pity[k],0,PITY);
-  for(const k of['chars','moves','gear','bag','skill','free','seen'])if(!s[k]||typeof s[k]!=='object')s[k]=k==='chars'||k==='moves'?newSave()[k]:{};s.coins=int(s.coins,0,99999999);s.stage=int(s.stage,1,9999);if(s.stage2)s.stage2=open2(s)?int(s.stage2,1,999):0;s.ch=s.ch&&open2(s)?1:0;s.xm=int(s.xm,0,LONG+1);{/* アイコン: 持っているキャラの id。うしろの + は進化した顔 */const k=typeof s.icon==='string'?s.icon.replace('+',''):'';if(!s.chars[k]||!CHARS[k])delete s.icon;else s.icon=k+(s.icon.endsWith('+')&&s.chars[k].evo?'+':'')}wbTidy(s);if(!s.chars[s.mate]||!CHARS[s.mate])delete s.mate;{const p=s.pt&&typeof s.pt==='object'?s.pt:{};s.pt={};for(const k of KINDS)s.pt[k]=int(p[k],0,999999)}
+  for(const k of['chars','moves','gear','bag','skill','free','seen'])if(!s[k]||typeof s[k]!=='object')s[k]=k==='chars'||k==='moves'?newSave()[k]:{};s.coins=int(s.coins,0,99999999);s.stage=int(s.stage,1,9999);if(s.stage2)s.stage2=open2(s)?int(s.stage2,1,999):0;s.ch=s.ch&&open2(s)?1:0;s.xm=int(s.xm,0,LONG+1);{/* アイコン: 持っているキャラの id。うしろの + は進化した顔 */const k=typeof s.icon==='string'?s.icon.replace('+',''):'';if(!s.chars[k]||!CHARS[k])delete s.icon;else s.icon=k+(s.icon.endsWith('+')&&s.chars[k].evo?'+':'')}wbTidy(s);{const e=s.evd;if(!e||!EVLOGIN.includes(e.k)||!/^\d{4}-\d\d-\d\d$/.test(e.last)||!(e.n>0))delete s.evd;else s.evd={k:e.k,last:e.last,n:int(e.n,1,7)}}if(!s.chars[s.mate]||!CHARS[s.mate])delete s.mate;{const p=s.pt&&typeof s.pt==='object'?s.pt:{};s.pt={};for(const k of KINDS)s.pt[k]=int(p[k],0,999999)}
   for(const k in s.gear)if(!GEARS[k])delete s.gear[k];else s.gear[k]=int(s.gear[k],1,MAX_DUP);const used={};
   for(const k in s.chars){const c=s.chars[k];if(!CHARS[k]||!c){delete s.chars[k];continue}c.n=int(c.n,1,MAX_TOTSU+1);c.lv=int(c.lv,1,999);c.xp=int(c.xp,0,1e6);if(!Array.isArray(c.set)||!c.set.every(i=>MOVES[i])||!setOk(c.set))c.set=['tackle',CHARS[k].sig,'guard','rest'];if(c.gear&&(!s.gear[c.gear]||used[c.gear]||!canWear(c.gear,k)))c.gear=null;if(c.gear)used[c.gear]=1}
   if(!Object.keys(s.chars).length)addChar(s,'cat');if(!s.chars[s.sel])s.sel=Object.keys(s.chars)[0];return s}
@@ -3492,10 +3512,11 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS=[
+  {n:7,d:'12/24',t:'クリスマスのログインボーナス',until:EVENT.until,b:['いつものログインボーナスとは別に、もう1つもらえます。全部で7日分です。12/31の23:59まで。','1日1回、カレンダーのボタンか、冒険を開いた時に受けとれます。1日休んでも、全部もらえます。','地図の下の枠を低くして、ボスの顔が見えるようにしました。']},
   {n:6,d:'12/24',t:'素早さと、ボス戦の2体出陣',b:['ステータスに「素早さ」がふえました。高いほうが先に動き、差が大きいと、たまに攻撃をよけます。','ボスとは2体で戦えるようになりました。地図のボスの所で2体目を選べます。戦いの間は「交代」もできます。2体で戦うのに合わせて、ボスを強くしました。','勝った時に選ぶアイテムは、そのワールドの中だけで使えるようになりました。1個の効果は、前の2倍以上です。協力ボス戦のごほうびは、アイテムのかわりに成長のしずくがふえます。','レベル11からは、上がるのに経験値が少し多くいります。今のレベルは下がりません。']},
   {n:5,d:'12/23',t:'ガシャポイントとコインの変更',b:['幻と交換するポイントを、300から500に変えました。極は200のままです。','ふつうの敵に勝った時のコインを、約3割へらしました。ボスは600から700にふやしました。負けた時は40から20です。','今までにたまったポイントと、交換した幻は、そのまま残っています。']},
   {n:4,d:'12/23',t:'名前とアイコン',b:['左上をさわると、名前とアイコンを決められます。友達との対戦で、相手にも見えます。','「なかま」の画面で、大きいキャラをさわるとポーズをとります。','「元気」は「体力」、「ちから」は「エネルギー」に、よび方を変えました。']},
-  {n:3,d:'12/23',t:'クリスマスイベント',until:EVENT.until,big:1,b:['地図の右上の「クリスマス」から、聖夜の雪の村へ行けます。12/31の23:59までです。','ボスに勝つと、限定キャラ「ノエルン」が仲間になります。イベントのあとも使えます。']},
+  {n:3,d:'12/23',t:'クリスマスイベント',until:EVENT.until,b:['地図の右上の「クリスマス」から、聖夜の雪の村へ行けます。12/31の23:59までです。','ボスに勝つと、限定キャラ「ノエルン」が仲間になります。イベントのあとも使えます。']},
   {n:2,d:'12/23',t:'武将ガシャと第3章',b:['武将のキャラ、技、装備のガシャがふえました。','冒険の第3章「地の底の灯り」へ行けます。第2章を最後まで進めると開きます。']},
   {n:1,d:'12/23',t:'データが消えた件のおわび',b:['データが消えてしまった方がいました。ごめんなさい。','おわびに、プレゼントで10000コインを受け取れます。まだの方は、上のプレゼントのボタンからどうぞ。']}];
 const newsRead=()=>+store.get('t3news')||0,BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.6 2H4.4zM10 21.4a2.3 2.3 0 0 0 4 0M12 2.8V5"/></svg>';
@@ -3538,7 +3559,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='3a6a9561';
+const VER='7dda4c21';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
@@ -3566,6 +3587,7 @@ function mergeSave(b,l,c,path=''){
   if(l==null)return c;if(c==null)return l;if(eqv(l,c))return l;
   if(!path){if(b&&(rewound(b,l)||rewound(b,c)))b=null;lead=b===null?ahead(l,c):null}
   if(lead&&(path==='grow'||path==='pity'||path==='pt'))return lead[path]||{};
+  if(path==='evd'){const x=l.last+l.n,y=c.last+c.n;return x>=y?l:c}
   if(path==='daily')return dayNo(c.last)>dayNo(l.last)||dayNo(c.last)===dayNo(l.last)&&(c.n||0)>(l.n||0)?c:l;
   if(/^(kept\.)?chars\.\w+$/.test(path)){const w=further(l,c)>=0?l:c,o=w===l?c:l,r={...w,n:Math.max(l.n||1,c.n||1)};if(l.evo||c.evo)r.evo=w.evo||o.evo;return r}
   if(/^wb\.\w$/.test(path)&&(l.w||0)!==(c.w||0))return(l.w||0)>(c.w||0)?l:c;
@@ -3573,7 +3595,9 @@ function mergeSave(b,l,c,path=''){
   if(path==='tags')return[...new Set([...l,...c])].slice(0,20);
   if(typeof l==='number'&&typeof c==='number'){if(USED.test(path)){if(lead&&!path.startsWith('bag'))return lead[path]||0;return b!=null&&typeof b==='number'?Math.max(0,l+c-b):b===undefined&&path.includes('.')?l+c:Math.max(l,c)}return Math.max(l,c)}
   if(Array.isArray(l)||Array.isArray(c)||typeof l!=='object'||typeof c!=='object')return b!==undefined&&eqv(b,l)?c:l;
-  const r={};for(const k of new Set([...Object.keys(l),...Object.keys(c)]))r[k]=mergeSave(b===null?null:b?.[k],l[k],c[k],path?path+'.'+k:k);if(!path)giftCoins(b,l,c,r);return r}
+  const r={};for(const k of new Set([...Object.keys(l),...Object.keys(c)]))r[k]=mergeSave(b===null?null:b?.[k],l[k],c[k],path?path+'.'+k:k);if(!path){giftCoins(b,l,c,r);evCoins(b,l,c,r)}return r}
+/* イベントのログインボーナス: 2台で同じ日の分を受けとっていたら、1回分にする */
+function evCoins(b,l,c,r){if(!b||typeof EVENT==='undefined'||!l.evd||!c.evd||l.evd.last!==c.evd.last||l.evd.k!==c.evd.k||b.evd?.last===l.evd.last)return;const g=EVENT.login?.k===l.evd.k&&EVENT.login.days[Math.min(l.evd.n,c.evd.n)-1];if(!g)return;/* 2台の数が同じ時は、合わせる時に1回分になっている */if(l.coins!==c.coins)r.coins=Math.max(0,(r.coins||0)-g.c);if(r.grow)for(const[i,k]of[[0,'drop'],[1,'scroll']])if(l.grow?.[k]!==c.grow?.[k])r.grow={...r.grow,[k]:Math.max(0,(r.grow[k]||0)-g.g[i])}}
 /* プレゼントのコイン: 2台で同じものを受けとっていたら1回分にし、片方だけで受けとったものは消さない */
 function giftCoins(b,l,c,r){const G=typeof GIFTS==='undefined'?[]:GIFTS,has=(o,g)=>!!o?.gifts?.[g.id],sum=f=>G.filter(f).reduce((n,g)=>n+g.c,0);
   if(b)r.coins=Math.max(0,r.coins-sum(g=>has(l,g)&&has(c,g)&&!has(b,g)));else{/* 少ないほうだけが受けとっていた分は、残っているコインの数までたす */const w=lead,o=w===l?c:l;r.coins=(w.coins||0)+Math.min(o.coins||0,sum(g=>has(o,g)&&!has(w,g)))}}
