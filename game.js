@@ -81,6 +81,7 @@ const MOVES={
   okibaku:{name:'熾火大爆発',    type:'fire', r:5,gx:'mv2',cost:4,pow:51,burn:3,act:'quake',note:'3ターンやけどさせる'},
   enryu: {name:'煙龍昇天',       type:'plain',r:5,t:5.5,gx:'mv2',cost:5,pow:80,pierce:1,act:'beam',note:'「まもる」をつらぬく'},
   kokuen:{name:'黒焔終幕',       type:'fire', r:6,gx:'mv2',cost:5,pow:100,burn:3,steal:3,act:'rain',note:'3ターンやけどさせ、相手のちからを3うばう'},
+  susu:  {name:'万年の煤けむり', type:'fire', r:5,boss:1,cost:4,pow:47,burn:2,steal:2,act:'quake',note:'2ターンやけどさせ、相手のちからを2うばう'},
   /* ポポロンだけの技 */
   breeze:{name:'わたげの大合唱',type:'leaf', r:5,boss:1,cost:4,pow:13,hits:4,drain:.3,act:'rain',note:'ダメージの30%を回復'},
   /* 幻の技。技ガシャから0.1%で出る */
@@ -130,7 +131,8 @@ const CHARS={
   shien: {name:'シエン',    type:'leaf', r:5,gx:'smk',sig:'shienso', evo:{lv:20,name:'紫煙卿シエン'},st:{hp:1.04,atk:1.24,def:1.12}},
   okibi: {name:'オキビ',    type:'fire', r:5,gx:'smk',sig:'okibuki', evo:{lv:19,name:'熾竜オキビ'},st:{hp:1.14,atk:1.2,def:1.04}},
   kaio:  {name:'カイオウ',  type:'plain',r:5,t:5.5,hk:1,gx:'smk',sig:'kaijin',en:1,evo:{lv:23,name:'灰燼帝カイオウ'},st:{hp:1.38,atk:1.44,def:1.32},duel:{hp:1.02,atk:.96,def:1.04}},
-  koku:  {name:'コクエン',  type:'plain',r:6,hk:2,gx:'smk',sig:'sekirai',en:2,evo:{lv:26,name:'黒煙王コクエン'},st:{hp:1.7,atk:1.78,def:1.46},duel:{hp:1.05,atk:.96,def:1.03}}};
+  koku:  {name:'コクエン',  type:'plain',r:6,hk:2,gx:'smk',sig:'sekirai',en:2,evo:{lv:26,name:'黒煙王コクエン'},st:{hp:1.7,atk:1.78,def:1.46},duel:{hp:1.05,atk:.96,def:1.03}},
+  hoku:  {name:'ホクチ',    type:'fire', r:5,lim:1,sig:'susu',    evo:{lv:25,name:'ホムラオウ'},st:{hp:1.12,atk:1.24,def:1.12}}};
 /* ===== ボス =====  ワールドの最後に出ます */
 const BOSSES=[
   {id:'golem',name:'マグマ大王ボルガン',type:'fire', sig:'erupt',   moves:['tackle','spark','guard','volcano'],st:{hp:1,atk:1,def:1.05}},
@@ -139,7 +141,8 @@ const BOSSES=[
   {id:'dark', name:'くらやみ魔王ノクス',type:'plain',sig:'hole',    moves:['tackle','jab','thief','star'],     st:{hp:.95,atk:.9,def:.95}},
   /* 第2章 */
   {id:'frost',name:'氷河の獣王ヒョウガ',type:'water',sig:'blizzard',moves:['tackle','whirl','mist','bubble'],st:{hp:1,atk:1,def:1}},
-  {id:'griff',name:'天空の番人グリフォス',type:'plain',sig:'skyfall',moves:['jab','breaker','thief','star'],st:{hp:1.05,atk:.95,def:1.05}}];
+  {id:'griff',name:'天空の番人グリフォス',type:'plain',sig:'skyfall',moves:['jab','breaker','thief','star'],st:{hp:1.05,atk:.95,def:1.05}},
+  {id:'iburi',name:'燻る炉の王イブリオス',type:'fire',sig:'susu',moves:['tackle','rinka','spark','volcano'],st:{hp:1,atk:.95,def:1.02}}];
 const BOSS_EVERY=5,MAX_EN=5,GUARD=.25,STRONG=1.35,WEAK=.75;
 /* 対戦のたびにランダムで決まるステージ */
 const FIELDS={
@@ -149,7 +152,8 @@ const FIELDS={
   dark: {name:'くらやみ',    big:1.2,     color:'#8d86b8',note:'ちから3以上の技アップ'},
   open: {name:'ひらけた場所',heal:1.4,    color:'#fffdf4',note:'回復の量アップ'},
   snow: {name:'こおりの山',  type:'water',color:'#cfeaff',note:'水の技アップ'},
-  ruin: {name:'天空の遺跡',  type:'plain',color:'#ffe9b0',note:'無の技アップ'}};
+  ruin: {name:'天空の遺跡',  type:'plain',color:'#ffe9b0',note:'無の技アップ'},
+  ash:  {name:'灰の都',      type:'fire', color:'#ff9a6a',note:'火の技アップ'}};
 /* ごほうび。もっている数だけ、コンピューター戦で効く */
 const ITEMS={
   fang: {name:'するどいキバ',note:'こうげき+3%'},
@@ -163,7 +167,8 @@ const ITEMS={
   acorn:{name:'虹のどんぐり',  note:'こうげき+8%',    gift:1},
   lamp: {name:'星のランタン',  note:'最初のちから+1', gift:1},
   frostgem:{name:'とけない氷の宝石',note:'まもり+8%',gift:1},
-  wind: {name:'空の風切り羽',  note:'こうげき+8%',    gift:1}};
+  wind: {name:'空の風切り羽',  note:'こうげき+8%',    gift:1},
+  cinder:{name:'消えない残り火',note:'元気+8%',    gift:1}};
 /* 育てるアイテム。成長のしずくはキャラ用、技の巻物は技用 */
 const GROW={drop:{name:'成長のしずく',xp:50,note:'キャラの経験値+50'},scroll:{name:'技の巻物',note:'技のレベルを上げる。1レベルで威力や回復+3%'}},MAX_SKILL=10,scrollCost=lv=>Math.ceil(lv/2);
 /* ステージに勝つともらえる数 [しずく,巻物]。初めて勝ったときと、2回目からで変える */
@@ -242,7 +247,7 @@ const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 /* MAX_LV=キャラのレベルの上限。上限ができる前に99をこえた人は、そのまま残す(下げない) */
 const MAX_LV=99,needXp=lv=>30+lv*15;
 function newSide(id,o={}){const c=o.def||CHARS[id],st=o.duel&&c.duel||c.st,lv=o.lv||1,up=1+.06*(lv-1),bag=o.bag||{},n=k=>bag[k]||0,dup=1+TOTSU*((o.n||1)-1),ev=k=>(o.evo&&!o.look?1+EVO[k]/100:1)*(1+gearUp(w?.id,k,w?.lv)/100),w=o.wear,tr=GEARS[w?.id]?.tr,
-  hp=Math.round(100*ev('hp')*st.hp*up*dup*(1+.04*n('berry')+.08*n('pot'))*(o.hp||1));
+  hp=Math.round(100*ev('hp')*st.hp*up*dup*(1+.04*n('berry')+.08*n('pot')+.08*n('cinder'))*(o.hp||1));
   return{id,look:id+(o.evo?'+':''),totsu:o.totsu??(o.n?Math.min(MAX_TOTSU,o.n-1):0),type:c.type,name:o.evo&&c.evo?c.evo.name:c.name,lv,max:hp,hp,atk:ev('atk')*st.atk*up*dup*(1+.03*n('fang')+.08*n('acorn')+.08*n('wind'))*(o.atk||1),def:ev('def')*st.def*(1+.03*(lv-1))*dup*(1+.03*n('stone')+.08*n('pearl')+.08*n('frostgem')),gear:w?.id,tr,saved:0,struck:0,en:Math.min(MAX_EN,1+(tr?.en||0)+Math.min(2,n('cell'))+n('lamp')+(!o.duel&&c.en||0)),
     moves:o.moves,mlv:o.mlv||{},skl:o.skl||{},guard:false,counter:0,burn:0,up:1,upT:0,df:1,dfT:0,stun:false,boss:!!o.boss,duel:!!o.duel,sig:c.sig,angry:false,turn:0}}
 const canUse=(s,m)=>s.en>=m.cost;
@@ -312,7 +317,12 @@ const WORLDS2=[
   foes:[{id:'deer',gear:['crown4',3],moves:['seed','drain','world','thorn']},{id:'rabbit',gear:['ring4',4],moves:['spark','volcano','cheer','breaker']},{id:'mush',gear:['bow5',1],moves:['seed','drain','pollen','thorn']},{id:'dragon',gear:['blade5',1],moves:['spark','magma','volcano','flare']}],
   open:[['popo','わあ……雲の上に、町のあとがある！'],['yuki','くんくん。灰のにおいは、もっと上からだ。'],['koda','石のかべに、なにか書いてある。「空の番人、門を守りて千年」だって。']],
   before:[['griff','シンニュウシャ、カクニン。門ヲ、守ル。'],['yuki','こいつ、よろいの中から、泣いてる声がするぞ！'],['popo','千年も、ひとりで門を守ってたのかな……。もう休んでいいって、つたえよう！']],
-  after:[['sora','……交代の時間、ですか？わたし、ちゃんと守れましたか？'],['popo','うん。千年間、おつかれさま！'],['sora','よかった……。わたしはグリノ。門の向こうから、黒いけむりが来るのを止めていたのです。'],['yuki','灰のにおいは、その門の向こうだ。'],['sora','門を開けるには、まだ準備がいります。それまで、いっしょに力をつけましょう！']]}];
+  after:[['sora','……交代の時間、ですか？わたし、ちゃんと守れましたか？'],['popo','うん。千年間、おつかれさま！'],['sora','よかった……。わたしはグリノ。門の向こうから、黒いけむりが来るのを止めていたのです。'],['yuki','灰のにおいは、その門の向こうだ。'],['sora','門を開けるには、まだ準備がいります。それまで、いっしょに力をつけましょう！']]},
+ {name:'門の向こうの灰の都',land:'ash',join:'hoku',gift:'cinder',boss:'iburi',fields:['ash','ash','ash','ash','ash'],
+  foes:[{id:'haro',gear:['scarf3',4],moves:['jab','star','breaker','focus']},{id:'kasu',gear:['fan4',2],moves:['bubble','whirl','thief','wave']},{id:'kun',gear:['lamp4',3],moves:['spark','rinka','volcano','magma']},{id:'okibi',gear:['pipe5',1],moves:['rinka','magma','kagura','flare']}],
+  open:[['sora','みなさん、おまたせしました。門が、開きます！'],['popo','わっ、灰だらけだ……。でも、大きな町だったみたい。'],['yuki','くんくん。灰のにおいの、もとはここだ。'],['ruri','建物のおくで、赤い火がひとつだけ、くすぶっているわ。']],
+  before:[['iburi','……まだ、消えてはならぬ。わが火が消えれば、この都は、本当に終わる……。'],['poco','こいつ、燃えるものがもうないのに、無理に燃えつづけてる！'],['sora','その煙が、雲の下までとどいて、守り神たちをくるしめていたのですね。'],['popo','ひとりで火を守らなくていいって、つたえよう！']],
+  after:[['hoku','……あれ？ぼく、小さくなってる。火は？都の火は、消えちゃった？'],['poco','消えてないぞ。ほら、おまえの中で、ちゃんと燃えてる！'],['hoku','ほんとだ……あったかい。ぼくはホクチ。みんなの家をあたためる、炉の火だったんだ。'],['yoru','見て。灰の下から、草の芽が出てる。'],['sora','千年ぶりの、春ですね。'],['popo','これで、空も海も、門の向こうも元どおり！ホクチ、いっしょに島へ帰ろう！']]}];
 /* 2周め以降の、はじめのせりふ */
 const LAPTALK=[['yoru','守り神たちが「もう一度、力くらべがしたい」って。夢の中で待ってるよ。'],['popo','夢の中では、みんなもっと強いんだ。勝つたびに、きずなも深まるよ！']];
 /* 前の版から続けて遊ぶ人への、最初のせりふ */
@@ -328,8 +338,8 @@ const PLACES=[...WORLDS.map((W,i)=>({W,k:i,at:i*NODES})),...WORLDS2.map((W,i)=>(
 function award(S){const got=[];PLACES.forEach(({W:w,at})=>{const f=frontOf(S,at+1);if(f>at+GIFT_AT&&!S.bag[w.gift]){S.bag[w.gift]=1;got.push(w.gift)}if(f>at+NODES&&!S.chars[w.join]){addChar(S,w.join);got.push(w.join)}});if(S.stage>NODES*WORLDS.length&&!S.chars.popo){addChar(S,'popo');got.push('popo')}return got}
 /* ===== 友達とのコード =====
    チーム3体と、対戦したときの点数を、短い文字にまとめる。並び順は変えないこと(新しいキャラや技は、うしろに足す) */
-const CODE_CHARS=['cat','bear','turtle','mochi','rabbit','pen','mush','sheep','dragon','whale','deer','moon','poco','ruri','koda','yoru','popo','toki','yuki','sora','hino','aoga','kawa','shino','enja','kuro','garu','yaku','haro','sumi','kasu','kun','shien','okibi','kaio','koku'];
-const CODE_MOVES=['tackle','guard','rest','spark','dash','cheer','bubble','wave','salt','seed','storm','pollen','star','jab','focus','magma','volcano','mist','whirl','drain','thorn','breaker','counter','rage','thief','flare','castle','world','meteor','hero','gamble','erupt','tentacle','judge','hole','breeze','zenith','genesis','blizzard','skyfall','hinoto','doku','taiga','kakure','guren','ikkaku','agito','yakumo','haikiba','kagaribi','oborobi','raika','shienso','okibuki','kaijin','sekirai','shed','sting','rinka','kemuri','dokuga','kokaku','enmaku','kagura','chugun','suiryu','okibaku','enryu','kokuen'];
+const CODE_CHARS=['cat','bear','turtle','mochi','rabbit','pen','mush','sheep','dragon','whale','deer','moon','poco','ruri','koda','yoru','popo','toki','yuki','sora','hino','aoga','kawa','shino','enja','kuro','garu','yaku','haro','sumi','kasu','kun','shien','okibi','kaio','koku','hoku'];
+const CODE_MOVES=['tackle','guard','rest','spark','dash','cheer','bubble','wave','salt','seed','storm','pollen','star','jab','focus','magma','volcano','mist','whirl','drain','thorn','breaker','counter','rage','thief','flare','castle','world','meteor','hero','gamble','erupt','tentacle','judge','hole','breeze','zenith','genesis','blizzard','skyfall','hinoto','doku','taiga','kakure','guren','ikkaku','agito','yakumo','haikiba','kagaribi','oborobi','raika','shienso','okibuki','kaijin','sekirai','shed','sting','rinka','kemuri','dokuga','kokaku','enmaku','kagura','chugun','suiryu','okibaku','enryu','kokuen','susu'];
 const CODE_HEAD='TB1-',ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const hash24=b=>{let h=2166136261;for(const v of b)h=Math.imul(h^v,16777619)>>>0;return(h^h>>>24)&0xffffff};
 const pack=b=>{let s='';for(let i=0;i<b.length;i+=3){const n=b[i]<<16|(b[i+1]||0)<<8|(b[i+2]||0),k=Math.min(3,b.length-i)+1;for(let j=0;j<k;j++)s+=ABC[n>>18-6*j&63]}return s};
@@ -536,7 +546,7 @@ function decal(pos,cv){const n=DN,uv=[],idx=[];for(let j=0;j<=n;j++)for(let i=0;
   const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;return new T.Mesh(g,new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}))}
 /* ---- キャラの形を用意する ----
    bake.js で計算しておいたファイル(mdl/)を読む。読めないときだけ、その場で計算する(1体0.3〜1秒かかる) */
-const made={},MTOP={"cat":1.583,"bear":1.7633,"turtle":1.4591,"mochi":1.2739,"rabbit":2.0274,"pen":1.6586,"mush":1.6814,"sheep":1.2261,"dragon":1.9262,"whale":1.7021,"deer":2.1443,"moon":1.6738,"golem":2.3177,"jelly":2.4776,"tree":2.9465,"dark":2.5407,"poco":1.6263,"ruri":1.6595,"koda":1.7098,"yoru":1.5053,"popo":1.6913,"toki":1.7842,"yuki":1.5153,"sora":1.6643,"frost":2.6751,"griff":2.8169,"hino":1.6139,"aoga":1.3408,"kawa":1.3936,"shino":1.685,"enja":1.7633,"kuro":2.261,"garu":1.9052,"yaku":2.3006,"haro":1.4346,"sumi":1.4541,"kasu":1.8624,"kun":2.1016,"shien":2.7233,"okibi":2.0996,"kaio":2.5035,"koku":2.7191,"toki+":2.3013,"yuki+":2.1536,"sora+":1.9872,"hino+":1.9075,"aoga+":1.7775,"kawa+":1.9716,"shino+":1.9855,"enja+":2.0159,"kuro+":2.4538,"garu+":2.6088,"yaku+":3.0278,"haro+":1.7735,"sumi+":1.8837,"kasu+":2.3796,"kun+":2.7836,"shien+":2.7851,"okibi+":2.3727,"kaio+":2.6133,"koku+":2.8246,"cat+":1.9728,"bear+":2.1241,"turtle+":1.8206,"mochi+":1.7485,"rabbit+":2.3597,"pen+":1.8848,"mush+":2.3386,"sheep+":1.7459,"dragon+":2.376,"whale+":2.268,"deer+":2.8925,"moon+":2.0118,"poco+":1.9939,"ruri+":1.9952,"koda+":2.0676,"yoru+":1.825,"popo+":1.9894},MQ='?v=0b6251e5',wait4={};
+const made={},MTOP={"cat":1.583,"bear":1.7633,"turtle":1.4591,"mochi":1.2739,"rabbit":2.0274,"pen":1.6586,"mush":1.6814,"sheep":1.2261,"dragon":1.9262,"whale":1.7021,"deer":2.1443,"moon":1.6738,"golem":2.3177,"jelly":2.4776,"tree":2.9465,"dark":2.5407,"poco":1.6263,"ruri":1.6595,"koda":1.7098,"yoru":1.5053,"popo":1.6913,"toki":1.7842,"yuki":1.5153,"sora":1.6643,"frost":2.6751,"griff":2.8169,"hino":1.6139,"aoga":1.3408,"kawa":1.3936,"shino":1.685,"enja":1.7633,"kuro":2.261,"garu":1.9052,"yaku":2.3006,"haro":1.4346,"sumi":1.4541,"kasu":1.8624,"kun":2.1016,"shien":2.7233,"okibi":2.0996,"kaio":2.5035,"koku":2.7191,"iburi":2.6076,"hoku":1.8412,"toki+":2.3013,"yuki+":2.1536,"sora+":1.9872,"hino+":1.9075,"aoga+":1.7775,"kawa+":1.9716,"shino+":1.9855,"enja+":2.0159,"kuro+":2.4538,"garu+":2.6088,"yaku+":3.0278,"haro+":1.7735,"sumi+":1.8837,"kasu+":2.3796,"kun+":2.7836,"shien+":2.7851,"okibi+":2.3727,"kaio+":2.6133,"koku+":2.8246,"hoku+":2.0713,"cat+":1.9728,"bear+":2.1241,"turtle+":1.8206,"mochi+":1.7485,"rabbit+":2.3597,"pen+":1.8848,"mush+":2.3386,"sheep+":1.7459,"dragon+":2.376,"whale+":2.268,"deer+":2.8925,"moon+":2.0118,"poco+":1.9939,"ruri+":1.9952,"koda+":2.0676,"yoru+":1.825,"popo+":1.9894},MQ='?v=c410830d',wait4={};
 const modelFile=id=>`mdl/${id.replace('+','_evo')}.json${MQ}`;
 function modelOf(id){if(made[id])return made[id];const K=kit(),f=MODELS[id](K)||{},geo=sculpt(K,(f.cell||.03)*.9),dec=[];if(f.eye){const y=f.eye;for(const s of[-1,1])dec.push(decalGeo(K,s*y.x,y.y,y.w,y.h,s*(y.a||0),s*(y.rot||0),y.z||0))}if(f.mouth)dec.push(decalGeo(K,0,f.mouth.y,f.mouth.w,f.mouth.w*.67));geo.computeBoundingBox();return made[id]={geo,pos:dec,f,top:geo.boundingBox.max.y}}
 /* つめた数字の列を、3Dの形にもどす */
@@ -1067,9 +1077,48 @@ koku:{neck:.8,leg:1.1,head:1,col:{'#6a2a9a':'#8a1a4a'},eye:{iris:'#ffffff'},add(
   /* うしろの、欠けた赤い輪と、とげ */
   path(loop(.86,1.66,-.5).slice(3,23),.045,.012,R,{k:.004,g:1,n:44});for(let i=0;i<9;i++){const a=.6+i*.63;c([Math.sin(a)*.86,1.66+Math.cos(a)*.86,-.5],[Math.sin(a)*(i%2?1.02:1.16),1.66+Math.cos(a)*(i%2?1.02:1.16),-.52],.055,.006,R,{k:.004,g:1})}
   c([0,1.86,.06],[0,2.62,-.14],.085,.01,S,{k:.03});ember(c,[[0,2.0,.12],[0,2.24,.05],[0,2.46,-.02]],R,.024);path([[.13,1.86,.08],[.2,2.16,.12],[.16,2.42,.2]],.06,.01,K,{k:.03},1);for(let i=0;i<6;i++){const a=i*1.05+.3;c([Math.sin(a)*.95,.5+(i%3)*.36,Math.cos(a)*.8],[Math.sin(a)*1.0,.74+(i%3)*.36,Math.cos(a)*.8],.05,.006,i%2?R:D,{k:.002,g:i%2?1:0,s:1})}}}};
+/* ===== 第2章ワールド3「門の向こうの灰の都」 ===== */
+/* 燻る炉の王イブリオス: 胴が炉になった鉄の巨人。煙突の冠と、石炭のかた */
+MODELS.iburi=({e,e2,c,c2,p,p2,path})=>{const I='#4a4452',D='#2a2530',G='#c8862e',E='#ff6a1a',Y='#ffd04a',C='#1c181f',R='#7a2e28',A='#8a828c';
+  /* 胴の炉 */
+  e([0,.98,0],[.62,.62,.52],I,{k:.08});e([0,1.36,-.02],[.56,.3,.46],D,{k:.1});e([0,.62,0],[.54,.24,.46],D,{k:.08});
+  p([0,.94,.46],[.36,.36,.3],G,{w:.02});p([0,.94,.5],[.3,.3,.3],E,{g:1});p([0,.86,.52],[.19,.2,.3],Y,{g:1});for(const x of[-.2,-.07,.07,.2])c([x,.7,.53],[x,1.2,.53],.022,.022,C,{k:.004});c([-.27,.95,.54],[.27,.95,.54],.022,.022,C,{k:.004});
+  for(let i=0;i<9;i++){const a=(i/8-.5)*3.4;e([Math.sin(a)*.6,1.26,Math.cos(a)*.48],[.04,.04,.04],G,{k:.004})}
+  /* 頭: かぶとと、煙突の冠 */
+  e([0,1.72,.12],[.3,.3,.3],D,{k:.06});c([-.17,1.62,.34],[.17,1.62,.34],.08,.08,I,{k:.05});for(let i=-2;i<=2;i++)p([i*.07,1.58,.42],[.016,.07,.1],E,{g:1});e([0,1.86,.1],[.32,.07,.31],G,{k:.01});
+  for(const[x,z,h,r]of[[0,-.02,.62,.1],[.2,-.04,.44,.08],[.33,-.12,.28,.065]])(x?(a,b,...q)=>c2(a,b,...q):c)([x,1.88,z],[x*1.25,1.88+h,z-.04],r,r*1.1,I,{k:.02});
+  e([0,2.5,-.06],[.13,.04,.13],G,{k:.01});e2([.25,2.32,-.08],[.105,.035,.105],G,{k:.01});e2([.41,2.16,-.16],[.085,.03,.085],G,{k:.01});e([0,2.54,-.06],[.075,.03,.075],E,{k:.004,g:1});e2([.25,2.355,-.08],[.06,.025,.06],E,{k:.004,g:1});
+  /* かた: 石炭と火 */
+  e2([.68,1.4,0],[.3,.24,.3],D,{k:.05});for(const[x,y,z,r]of[[.62,1.62,.08,.12],[.8,1.56,-.06,.11],[.72,1.64,-.14,.1],[.86,1.48,.12,.09]])e2([x,y,z],[r,r*.85,r],C,{k:.015});for(const[x,z,X,Y1]of[[.7,.02,.76,1.98],[.84,.02,.98,1.8],[.6,-.1,.58,1.9]])c2([x,1.6,z],[X,Y1,z-.06],.075,.01,E,{k:.03,g:.9,s:[.3,1]});p2([.7,1.3,.24],[.24,.035,.2],G,{r:[0,0,-.3],w:.01});
+  /* うで */
+  c2([.78,1.3,.02],[.98,.92,.12],.13,.12,I,{k:.04});c2([.98,.92,.12],[.94,.56,.34],.17,.2,D,{k:.04});p2([.96,.76,.28],[.24,.05,.26],G,{w:.01});p2([.95,.64,.4],[.12,.12,.16],E,{g:1});for(const d of[-.13,0,.13]){c2([.94+d,.44,.44],[.92+d*1.2,.24,.58],.07,.05,I,{k:.02});c2([.92+d*1.2,.24,.58],[.9+d*1.2,.1,.6],.045,.008,G,{k:.01})}
+  /* 足 */
+  c2([.28,.5,0],[.34,.2,.04],.2,.18,D,{k:.05});e2([.35,.1,.12],[.22,.12,.3],I,{k:.03});p2([.35,.13,.3],[.24,.025,.2],G,{w:.01});for(const d of[-.1,0,.1])c2([.35+d,.06,.36],[.35+d*1.2,.03,.5],.045,.012,G,{k:.01});
+  /* 背中の、煙のマント */
+  for(const[x,X,Y1,Z,r]of[[0,0,.1,-.86,.2],[.24,.42,.14,-.8,.18],[.46,.8,.3,-.66,.15]])(x?(a,b,...q)=>c2(a,b,...q):c)([x,1.44,-.32],[X,Y1,Z],r,r*.45,x===.24?A:'#5a525e',{k:.07,s:[.4,1]});e([0,1.42,-.34],[.6,.14,.16],R,{k:.05});
+  return{cell:.036,eye:{x:.115,y:1.755,w:.13,h:.085,a:.5,st:'boss',iris:'#ffb02e',line:'#120c10'}}};
+/* ホクチ: 灰の衣をまとい、小さな炉をだいた火の子 */
+MODELS.hoku=({e,e2,c,c2,p,p2,path})=>{const F='#ffd9a8',H='#ff8a2e',Y='#ffd04a',E='#ff5a1a',K='#4a424e',A='#b8b0ba',G='#d8983a',D='#2e2832';
+  /* 頭と、炎のかみ */
+  e([0,1.0,.06],[.34,.31,.31],F,{k:.05});for(const[x,y,z,X,Y1,Z,w]of[[0,1.2,0,.02,1.84,-.1,.17],[.13,1.18,0,.3,1.66,-.08,.13],[.24,1.08,-.02,.48,1.4,-.08,.11],[.08,1.24,.16,.16,1.46,.22,.08]])(x?(a,b,...q)=>c2(a,b,...q):c)([x,y,z],[X,Y1,Z],w,.012,x===.13?Y:H,{k:.06,g:.7,s:[.35,1]});e([0,1.1,-.12],[.3,.26,.24],H,{k:.06});c([0,1.3,.06],[0,1.6,.02],.09,.01,Y,{k:.03,g:.9});
+  c2([.28,1.0,-.06],[.44,.94,-.1],.06,.012,H,{k:.04,g:.6});p2([.2,.9,.3],[.06,.035,.2],'#ff9a7a');
+  /* 灰の衣 */
+  c([0,.74,0],[0,.3,0],.19,.31,K,{k:.05});for(let i=0;i<10;i++){const a=i/10*6.283;c([Math.sin(a)*.26,.36,Math.cos(a)*.25],[Math.sin(a)*.36,.13+(i%2)*.05,Math.cos(a)*.34],.075,.025,i%2?A:K,{k:.05})}
+  for(let i=0;i<9;i++){const a=i/9*6.283;e([Math.sin(a)*.21,.75+(i%2)*.02,Math.cos(a)*.19],[.1,.06,.09],A,{k:.05})}p([0,.44,.2],[.4,.026,.4],G,{w:.01});
+  /* だいている小さな炉 */
+  e([0,.52,.35],[.14,.13,.11],D,{k:.01});p([0,.52,.45],[.08,.075,.08],E,{g:1});p([0,.5,.46],[.045,.04,.08],Y,{g:1});e([0,.65,.35],[.1,.025,.08],G,{k:.006});c([0,.66,.35],[0,.76,.34],.03,.04,D,{k:.004});
+  c2([.2,.66,.08],[.26,.52,.24],.075,.07,K,{k:.03});c2([.26,.52,.24],[.13,.48,.38],.062,.055,F,{k:.02});e2([.11,.08,.07],[.1,.075,.14],D,{k:.02});
+  return{eye:{x:.15,y:1.0,w:.15,h:.19,a:.32,iris:'#ff6a1a',lite:'#ffe27a'},mouth:{k:'fang',y:.86,w:.11}}};
+const FORMS8={
+/* ホムラオウ: 炎の翼と、炉の冠をいただく火の王 */
+hoku:{neck:.66,leg:1.5,head:.92,col:{'#4a424e':'#7a2430','#b8b0ba':'#e8c070','#2e2832':'#3a2a34'},eye:{iris:'#ff3a1a'},add({e,e2,c,c2,p,p2,path}){const E='#ff5a1a',Y='#ffd04a',H='#ff8a2e',G='#e0a83a',R='#7a2430';
+  for(const[X,Y1,Z,r,q]of[[1.02,1.74,-.5,.1,H],[1.24,1.42,-.54,.11,E],[1.22,1.08,-.52,.1,H],[1.0,.8,-.48,.09,E],[.74,.6,-.42,.08,H]])c2([.2,.8,-.18],[X,Y1,Z],.11,.012,q,{k:.05,g:.75,s:[.25,1]});path([[.18,.84,-.16],[.56,1.32,-.36],[.8,1.56,-.44]],.06,.02,Y,{k:.03,g:.9},1);
+  p([0,1.2,.2],[.4,.04,.4],G,{w:.02});for(const[x,h]of[[0,.24],[.14,.18],[.25,.12]])(x?(a,b,...q)=>c2(a,b,...q):c)([x,1.22,.24-x*.5],[x*1.15,1.22+h,.26-x*.5],.04,.008,G,{k:.01});e([0,1.27,.3],[.045,.05,.035],E,{k:.004,g:1});
+  e2([.26,.76,.02],[.15,.09,.14],G,{k:.03});c2([.3,.8,.0],[.5,.98,-.06],.06,.01,Y,{k:.03,g:.8});c([0,.56,-.26],[0,.16,-.7],.2,.1,R,{k:.07});c2([.14,.54,-.24],[.36,.14,-.62],.15,.07,R,{k:.07});
+  for(let i=0;i<8;i++){const a=i/8*6.283;e([Math.sin(a)*.72,.62+Math.sin(a*2)*.24,Math.cos(a)*.64],[.05,.08,.05],i%2?Y:E,{k:.002,g:1,s:.6})}}}};
 /* ---- 進化後のすがた ----
    進化前の設計図をもとに、背をのばし(leg)、頭の大きさ(head)を変え、色をかえて(col)、新しい部品(add)を足す。neck=頭と体の境目の高さ */
-const FORMS={...MYTHFORM,...FORMS5,...FORMS6,...FORMS7,
+const FORMS={...MYTHFORM,...FORMS5,...FORMS6,...FORMS7,...FORMS8,
 /* カグラネ: 3本のしっぽと炎のたてがみで舞う */
 cat:{neck:.74,leg:1.3,head:.94,col:{'#fff0d6':'#fff8ea','#e8492f':'#d42c1f'},eye:{st:'cool',iris:'#ff8a1e'},mouth:'fang',add({e,e2,c,c2,p,p2,path}){const R='#ff5a24',Y='#ffc93a',G='#ffe27a';
   for(let i=0;i<11;i++){const a=i/11*6.283,z=Math.cos(a);c([Math.sin(a)*.2,.68,z*.18],[Math.sin(a)*(i%2?.44:.52),.62+(i%2)*.08,z*(i%2?.4:.46)],.11,.015,i%2?Y:R,{k:.04,g:.9,s:[.1,.8]})}
@@ -1416,6 +1465,10 @@ const MOVEFX={
     const m=gem('#b8f2ff','#2f86d8',.86),l=[];for(let n=0;n<5;n++){const t=n*2.5,o=add3(MESH.ice,m,V3(0,-9,0)),to=V3(c.x+Math.cos(t)*.35,c.y+rnd(.3),c.z+Math.sin(t)*.35),s=V3(to.x+Math.cos(t)*1.9,to.y+1.7,to.z+Math.sin(t)*1.9);o.scale.set(.13,.62,.13);o.quaternion.setFromUnitVectors(V3(0,1,0),to.clone().sub(s).normalize());l.push(o);setTimeout(()=>{se('hit');shake(.06)},n*100+150);tween(150+n*100,k=>{const q=clamp((k*(150+n*100)-n*100)/150);o.position.lerpVectors(s,to,q*q)})}
     await tween(780,k=>puff({at:c,n:2,r:.7,tile:['snow','spark'],col:['#ffffff','#c8f4ff'],v:1.5,size:[.3,.05],life:.4,vr:4}));drop(l);flashScreen('#e0faff',.55);pillar(B,'#a8f0ff',.9,3.6,560);puff({at:c,n:40,r:.6,tile:['rock','snow','spark'],col:['#ffffff','#c8f4ff','#8fdcff'],v:6.5,size:[.42,.07],life:.85,g:4,vr:7});shake(.15)},
   /* 天空の裁き: 空に光の門が開き、まっすぐな光の柱が落ちる */
+  /* 炉の王: 煤の煙が地面をはって集まり、赤く燃える炉が、下から口をあける */
+  async susu(a,b,th){const C={...th,col:['#fff0a0','#ff8a1a','#e83a10','#3a2a30'],lite:'#ffb04a',c:'#ff5a1a',dark:'#120a0c'};await gather(a,C,true);const A=foot(a),B=foot(b),M=mid(b),z=Math.max(1,b.h/1.7);aim(M,.95);await tween(620,k=>{for(let i=0;i<2;i++){const p=A.clone().lerp(B,k);veil(V3(p.x+rnd(.7),.15,p.z+rnd(.7)),1,SOOT,1.1,.5)}puff({at:V3(A.x+(B.x-A.x)*k,.1,A.z+(B.z-A.z)*k),n:1,tile:'spark',col:['#ff8a1a','#ffd84a'],v:2,dir:[0,1,0],spread:.4,size:[.2,.02],life:.5,add:.9})});circle(B,'#ff6a1a',1.6,1500);
+    let n=0;await tween(760,k=>{const r=1.45*z*(1-k*.3);for(let i=0;i<3;i++){const t=k*11+i*2.09;puff({at:V3(B.x+Math.cos(t)*r,.1+k*2.2,B.z+Math.sin(t)*r),n:1,tile:'smoke',col:SOOT,size:[.7,1.3],life:.7,a:.85,v:.4,vr:2})}if((k*8|0)>n){n=k*8|0;shake(.05);puff({at:V3(B.x+rnd(.9),.05,B.z+rnd(.8)),n:7,tile:['flame','rock'],col:C.col,v:4,dir:[0,1,0],spread:.3,size:[.4,.05],life:.5,add:.3})}lit(M,'#ff5a1a',k*13)});
+    se('big');flashScreen('#ff8a3a',.75);crack(B,'#ff6a1a',2.1*z);for(let i=0;i<3;i++)blast(M,['#ffd84a','#ff5a1a','#3a1a1c'][i],2.3*z+i*.8,430+i*150);puff({at:M,n:46,tile:['flame','spark','rock'],col:C.col,v:7.5,size:[.6,.06],life:1,g:2,vr:6,add:.3});veil(M,14,SOOT,1.6,4);shake(.22);await pillar(B,'#ff6a1a',1.4*z,4.8,600)},
   async skyfall(a,b,th){await gather(a,{...th,col:['#ffffff','#ffe27a','#8ff4e8'],lite:'#c8fff4'},true);const B=foot(b),R=[1.5,1.05,.6].map((r,i)=>{const o=add3(new T.TorusGeometry(r,.035,8,6+i*24),new T.MeshBasicMaterial({color:['#ffe27a','#8ff4e8','#ffffff'][i],transparent:true}),V3(B.x,3.1-i*.25,B.z));o.rotation.x=Math.PI/2;return o});aim(mid(b),1.02);circle(B,'#ffe9ad',1.35,1900);
     await tween(760,k=>{R.forEach((o,i)=>{o.scale.setScalar(Math.min(1,k*2.2-i*.25>0?k*2.2-i*.25:.001));o.rotation.z+=.05*(i%2?-1:1)});puff({at:V3(B.x+rnd(1.4),3.2,B.z+rnd(1.4)),n:2,tile:['spark','streak'],col:['#ffffff','#ffe27a','#8ff4e8'],size:[.3,.04],life:.5,to:V3(B.x,3,B.z),add:.7});lit(mid(b),'#ffe9ad',k*9)});aim(mid(b),.74);speedLines(700);flashScreen('#fff6dc',.7);se('big');
     const s=add3(tube,glowMat('#ffffff','#ffe27a',{ai:1,ar:.9,flow:6}),V3(B.x,2,B.z)),h=add3(tube,glowMat('#c8fff4','#4fd8d0',{ai:.15,ar:.6,add:.9,flow:4}),V3(B.x,2,B.z));await tween(820,k=>{const f=clamp(k*9)*clamp((1-k)*5);s.scale.set(.42*f+.001,4.6,.42*f+.001);h.scale.set(.86*f+.001,4.6,.86*f+.001);R.forEach((o,i)=>{o.rotation.z+=.12*(i%2?-1:1);o.material.opacity=clamp((1-k)*3)});puff({at:B,n:5,r:.5,tile:['streak','spark','star'],col:['#ffffff','#ffe27a','#8ff4e8'],v:6,dir:[0,.6,0],spread:.8,size:[.34,.05],life:.5,stretch:.2,add:.5});shake(.1)});drop(s,h,...R)},
@@ -1429,7 +1482,7 @@ const MOVEFX={
 /* まもるの盾 */
 const shieldOn=a=>{const m=new T.Mesh(sph,glowMat('#e8fbff','#5ab8ff',{ai:.1,ar:.85,flow:.8,p:1.6}));m.renderOrder=6;m.position.y=a.h*.48/a.root.scale.x;m.scale.setScalar(.01);a.root.add(m);a.sh=m;const s=a.h*.62/a.root.scale.x;tween(260,k=>m.scale.setScalar(s*(k<.7?k/.7*1.1:1.1-(k-.7)/.3*.1)));puff({at:mid(a),n:1,tile:'ring',col:['#d8f6ff'],size:[.3,2.8],life:.35,drag:0,add:.4});puff({at:mid(a),n:9,r:.8,tile:'spark',col:['#ffffff','#bfe8ff'],size:[.35,0],life:.5,add:.5})};
 /* キャラの絵の中の、目の位置[左から%, 上から%, 目の間の%]。faces-make.js で作る */
-const FACE={"cat":[57,39,32],"mochi":[58,48,28],"mush":[54,58,22],"whale":[56,57,36],"golem":[54,46,18],"dark":[54,39,17],"koda":[56,51,26],"toki":[56,46,18],"frost":[57,44,21],"aoga":[54,31,37],"enja":[49,29,21],"yaku":[56,41,16],"kasu":[54,46,20],"okibi":[54,39,14],"toki+":[54,48,14],"hino+":[56,35,19],"shino+":[57,39,21],"garu+":[53,46,16],"sumi+":[54,45,12],"shien+":[54,40,4],"koku+":[52,41,10],"turtle+":[62,49,22],"pen+":[55,36,19],"dragon+":[53,42,16],"moon+":[55,52,17],"koda+":[55,52,21],"bear":[55,45,27],"rabbit":[53,46,19],"sheep":[62,36,22],"deer":[55,47,21],"jelly":[54,56,20],"poco":[57,57,26],"yoru":[55,41,29],"yuki":[58,37,28],"griff":[55,44,14],"kawa":[58,45,32],"kuro":[52,48,19],"haro":[61,33,31],"kun":[47,44,15],"kaio":[54,41,18],"yuki+":[54,43,19],"aoga+":[56,36,26],"enja+":[52,37,16],"yaku+":[53,51,13],"kasu+":[54,48,14],"okibi+":[53,42,12],"cat+":[57,41,24],"mochi+":[56,53,22],"mush+":[53,60,15],"whale+":[54,60,30],"poco+":[55,59,21],"yoru+":[53,39,20],"turtle":[64,49,24],"pen":[54,39,23],"dragon":[56,33,19],"moon":[55,48,21],"tree":[53,57,15],"ruri":[54,54,20],"popo":[56,52,23],"sora":[55,42,20],"hino":[58,34,27],"shino":[57,42,31],"garu":[54,35,20],"sumi":[52,40,14],"shien":[55,41,5],"koku":[53,40,12],"sora+":[54,40,16],"kawa+":[56,49,25],"kuro+":[52,46,17],"haro+":[58,38,22],"kun+":[49,52,12],"kaio+":[48,41,16],"bear+":[56,45,21],"rabbit+":[54,45,15],"sheep+":[58,44,16],"deer+":[54,54,17],"ruri+":[53,51,16],"popo+":[57,45,19]};
+const FACE={"cat":[57,39,32],"mochi":[58,48,28],"mush":[54,58,22],"whale":[56,57,36],"golem":[54,46,18],"dark":[54,39,17],"koda":[56,51,26],"toki":[56,46,18],"frost":[57,44,21],"aoga":[54,31,37],"enja":[49,29,21],"yaku":[56,41,16],"kasu":[54,46,20],"okibi":[54,39,14],"iburi":[55,36,17],"yuki+":[54,43,19],"aoga+":[56,36,26],"enja+":[52,37,16],"yaku+":[53,51,13],"kasu+":[54,48,14],"okibi+":[53,42,12],"hoku+":[54,42,15],"turtle+":[62,49,22],"pen+":[55,36,19],"dragon+":[53,42,16],"moon+":[55,52,17],"koda+":[55,52,21],"bear":[55,45,27],"rabbit":[53,46,19],"sheep":[62,36,22],"deer":[55,47,21],"jelly":[54,56,20],"poco":[57,57,26],"yoru":[55,41,29],"yuki":[58,37,28],"griff":[55,44,14],"kawa":[58,45,32],"kuro":[52,48,19],"haro":[61,33,31],"kun":[47,44,15],"kaio":[54,41,18],"hoku":[53,48,22],"sora+":[54,40,16],"kawa+":[56,49,25],"kuro+":[52,46,17],"haro+":[58,38,22],"kun+":[49,52,12],"kaio+":[48,41,16],"cat+":[57,41,24],"mochi+":[56,53,22],"mush+":[53,60,15],"whale+":[54,60,30],"poco+":[55,59,21],"yoru+":[53,39,20],"turtle":[64,49,24],"pen":[54,39,23],"dragon":[56,33,19],"moon":[55,48,21],"tree":[53,57,15],"ruri":[54,54,20],"popo":[56,52,23],"sora":[55,42,20],"hino":[58,34,27],"shino":[57,42,31],"garu":[54,35,20],"sumi":[52,40,14],"shien":[55,41,5],"koku":[53,40,12],"toki+":[54,48,14],"hino+":[56,35,19],"shino+":[57,39,21],"garu+":[53,46,16],"sumi+":[54,45,12],"shien+":[54,40,4],"koku+":[52,41,10],"bear+":[56,45,21],"rabbit+":[54,45,15],"sheep+":[58,44,16],"deer+":[54,54,17],"ruri+":[53,51,16],"popo+":[57,45,19]};
 /* ---------- 大技のカットイン ----------
    ななめの光が走る → 帯が開いて、目もとのアップが飛びこむ → 目が光る → 技の名前が1文字ずつ打ちつけられる → 光って閉じる
    属性ごとに、帯の中の模様(火、水、草、無、幻)が変わる。絵の目の位置は faces.js */
@@ -1517,8 +1570,9 @@ const LAND={
   dark:{sky:['#0d0a33','#2c1f6b','#7a4fc0','#4a3a94'],k:[.35,1,.991,1],sun:'#fff2c0',ground:['#5a4aa8','#463a90','#7a66cc'],rim:'#3a2c80',amb:['spark',['#ffffff','#ffe27a','#a8ecff']]},
   /* 第2章 */
   snow:{sky:['#1f4fa8','#7ab8ee','#eaf6ff','#ffffff'],k:[.8,.25,.986,.35],sun:'#fff6e0',ground:['#b9cfe8','#9dbbe0','#d0e0f2'],rim:'#7fb4e0',amb:['snow',['#ffffff','#e0f4ff']]},
-  ruin:{sky:['#2450b0','#7fb0f4','#ffe3c0','#fff6ea'],k:[1,0,.982,0],sun:'#fff0b8',ground:['#a8cf7a','#d8ccb0','#c4dc90'],rim:'#d9a94a',amb:['petal',['#ffffff','#ffe9ad','#c8fff4']]}};
-const HILL={open:[6.2,1.6,1,3],grass:[6.2,1.8,2,8],water:[2.75,-7,0,12],hot:[6.2,1.5,4,21],dark:[6.2,1.2,5,30],shrine:[6.2,.5,3,7],snow:[6.2,2.1,1.6,44],ruin:[4.6,-9,0,52]};/* 平らな広さ、起伏、形の種、置く物の種 */
+  ruin:{sky:['#2450b0','#7fb0f4','#ffe3c0','#fff6ea'],k:[1,0,.982,0],sun:'#fff0b8',ground:['#a8cf7a','#d8ccb0','#c4dc90'],rim:'#d9a94a',amb:['petal',['#ffffff','#ffe9ad','#c8fff4']]},
+  ash:{sky:['#1a1222','#5a3038','#e2783e','#4a343c'],k:[1.1,.15,.988,0],sun:'#ffb45a',ground:['#6e6670','#59525e','#837a80'],rim:'#c8702a',amb:['petal',['#d8d4da','#a8a2aa','#ff8a3a']]}};
+const HILL={open:[6.2,1.6,1,3],grass:[6.2,1.8,2,8],water:[2.75,-7,0,12],hot:[6.2,1.5,4,21],dark:[6.2,1.2,5,30],shrine:[6.2,.5,3,7],snow:[6.2,2.1,1.6,44],ruin:[4.6,-9,0,52],ash:[6.2,1.1,2.4,61]};/* 平らな広さ、起伏、形の種、置く物の種 */
 const LAMPX=[-1.6,1,3.6,6.2,8.8],LAMPZ=2.35;
 const lands={};let land=null,spins=[];
 const hAt=(x,z,flat,amp,r)=>{const d=Math.hypot(x,z),k=clamp((d-flat)/7);if(amp<0)return-.17+k*k*amp*(.6+.2*Math.sin(Math.atan2(z,x)*3));return-.17+k*k*amp*(.5+.5*Math.sin(x*.42+r)*Math.cos(z*.37+r*2)+.25*Math.sin(x*.9+z*.7))};
@@ -1575,10 +1629,21 @@ function buildLand(id){const L=LAND[id],b=baker(),[fl,am,ph,sd]=HILL[id],r=seedR
     for(const a of[0,1]){const ry=a?Math.PI/2:VIEW,q=a?V3(0,0,1):SIDE,o=new T.Group(),k=baker(),p=dir(a,14,.3);/* 門 */k.add(G3.cone,'#a89478',[0,-1.6,0],[4.6,3.6,3],[Math.PI,0,0]);k.add(G3.cyl,'#a8cf7a',[0,.15,0],[4.6,.25,3]);for(const s of[-1,1]){for(const[x,h]of[[1.7,3.4],[3.2,2.1]]){k.add(G3.box,md,[s*x,.4,0],[.9,.4,.9]);k.add(G3.cyl,m,[s*x,h/2+.5,0],[.33,h,.33]);k.add(G3.box,au,[s*x,h+.55,0],[.86,.22,.86])}}k.add(arch,m,[0,4.0,0],[1.75,1.6,2]);k.add(G3.gem,'#6ff5e4',[0,5.75,.1],[.3,.5,.3],[0,0,0],{g:1});k.add(ring,'#6ff5e4',[0,3,0],[1.15,1.15,1.6],[0,0,0],{g:1});k.add(ring,au,[0,3,0],[1.42,1.42,2.4]);k.add(new T.CircleGeometry(1.12,40),'#c8fff4',[0,3,0],1,[0,0,0],{g:.8});for(let i=0;i<5;i++)k.add(G3.box,i%2?md:m,[0,.3-i*.13,1.2+i*.5],[2.4+i*.3,.16,.6]);
       o.add(k.mesh());o.position.copy(p).setY(-.4);o.rotation.y=a?-Math.PI/2:VIEW;g.add(o);
       for(const[s,d,h,z]of[[-5,11,3.4,.9],[5.4,12,4.6,1.1],[2.6,19,7.4,1.5],[-3.4,20,6.6,1.2]]){const t=dir(a,d,s),n=new T.Group(),c=baker();c.add(G3.cone,'#a89478',[0,-.75*z,0],[1.05*z,1.9*z,1.05*z],[Math.PI,0,0]);c.add(G3.ball,'#a8cf7a',[0,.12*z,0],[1.1*z,.25*z,1.1*z]);c.add(G3.cyl,m,[-.35*z,.8*z,0],[.14*z,1.2*z,.14*z]);c.add(G3.cyl,m,[.35*z,.6*z,.1],[.14*z,.8*z,.14*z]);PROP.tree(c,0,.2*z,-.4*z,.6*z);n.add(c.mesh());n.position.set(t.x,h,t.z);n.userData.bob=.8;g.add(n)}}}
+  /* 灰の都: 灰にうもれた家と煙突、残り火の道、奥に大きな炉 */
+  if(id==='ash'){const w1='#5a4c58',w2='#463c4a',rf='#7a3a34',au='#b8782e',ash='#8a828a',E='#ff7a1e',Y='#ffc24a',arch=new T.TorusGeometry(1,.16,10,28,Math.PI);
+    const house=(x,y,z,s,ry,lit)=>{b.add(G3.box,w1,[x,y+.55*s,z],[1.2*s,1.3*s,1.05*s],[0,ry,0]);b.add(G3.peak,rf,[x,y+1.18*s,z],[.98*s,.8*s,.98*s],[0,ry+.785,0],{to:'#a0564a'});b.add(G3.box,w2,[x+Math.cos(ry)*.34*s,y+1.75*s,z-Math.sin(ry)*.34*s],[.22*s,.95*s,.22*s],[0,ry,0]);for(const q of[-.28,.28]){const X=x+Math.sin(ry)*.54*s+Math.cos(ry)*q*s,Z=z+Math.cos(ry)*.54*s-Math.sin(ry)*q*s;b.add(G3.box,lit?Y:'#2a222c',[X,y+.62*s,Z],[.24*s,.34*s,.06*s],[0,ry,0],{g:lit?1:0})}b.add(G3.ball,ash,[x,y,z],[1.05*s,.3*s,1*s])};
+    scatter(r,20,7.2,13,(x,z,s)=>house(x,H(x,z),z,s*1.15,Math.atan2(-x,-z)+(r()-.5)*.5,r()<.4),.9);
+    scatter(r,16,4.4,6.4,(x,z,s)=>{const q=r();q<.45?b.add(G3.ball,ash,[x,-.2,z],[.8*s,.34*s,.66*s]):q<.75?(b.add(G3.trunk,'#2a2228',[x,.45*s,z],[.09*s,1.3*s,.09*s],[0,0,.1]),b.add(G3.cone,'#2a2228',[x+.2*s,.95*s,z],[.05*s,.6*s,.05*s],[0,0,-.8]),b.add(G3.cone,'#2a2228',[x-.16*s,1.05*s,z],[.045*s,.5*s,.045*s],[0,0,.7])):PROP.rock(b,x,-.15,z,s,'#5a525c')},.92);
+    scatter(r,34,2.6,5.4,(x,z,s)=>{const q=r();q<.4?b.add(G3.ball,E,[x,-.165,z],[.2*s,.03,.13*s],[0,x*2,0],{g:1}):q<.8?b.add(G3.ball,ash,[x,-.19,z],[.3*s,.1*s,.25*s]):b.add(G3.rock,'#3a323c',[x,-.13,z],[.18*s,.12*s,.16*s],[0,x,0])});
+    /* 石のかがり火 */
+    scatter(r,7,5.6,6.4,(x,z,s)=>{b.add(G3.cyl,w2,[x,.4,z],[.13,1.1,.13]);b.add(G3.cyl,au,[x,.98,z],[.3,.14,.3]);b.add(G3.cone,E,[x,1.3,z],[.2,.6,.2],[0,0,0],{g:1});b.add(G3.cone,Y,[x,1.22,z],[.11,.36,.11],[0,0,0],{g:1})},.9);
+    for(const a of[0,1]){const o=new T.Group(),k=baker(),p=dir(a,14.5,.2);/* 大きな炉 */k.add(G3.box,w2,[0,1.5,0],[6.4,3.6,2.6]);k.add(G3.box,w1,[0,3.5,0],[7,.5,3]);k.add(G3.peak,rf,[0,3.7,0],[3.6,1.8,2.2],[0,.785,0],{to:'#a0564a'});k.add(G3.ball,'#ff5a14',[0,1.1,1.25],[1.5,1.35,.2],[0,0,0],{g:1});k.add(G3.ball,Y,[0,.85,1.36],[.95,.85,.2],[0,0,0],{g:1});k.add(arch,au,[0,1.1,1.36],[1.62,1.5,1.6]);for(let i=-2;i<=2;i++)k.add(G3.box,'#241c24',[i*.52,1.1,1.6],[.09,2.4,.09]);k.add(G3.box,au,[0,-.05,1.5],[3.6,.24,.5]);
+      for(const[x,h,R0]of[[-2.5,6.4,.55],[2.5,7.4,.62],[-4.4,4.4,.45],[4.5,5,.45]]){k.add(G3.cyl,w1,[x,h/2,-.3],[R0,h,R0]);k.add(G3.cyl,au,[x,h,-.3],[R0*1.2,.3,R0*1.2]);k.add(G3.cyl,E,[x,h+.16,-.3],[R0*.8,.06,R0*.8],[0,0,0],{g:1})}
+      for(const s of[-1,1])for(let i=0;i<3;i++)k.add(G3.ball,Y,[s*2.35,1+i*.9,1.32],[.17,.26,.08],[0,0,0],{g:1});o.add(k.mesh());o.position.copy(p).setY(-.2);o.rotation.y=a?-Math.PI/2:VIEW;g.add(o);o.updateMatrixWorld(true);for(const[x,h]of[[-2.5,6.7],[2.5,7.7]])(g.userData.vents??=[]).push(V3(x,h,-.3).applyMatrix4(o.matrixWorld))}}
   g.add(b.mesh());return g}
 /* いまの場所を切りかえる */
 function setLand(id){if(land?.id===id)return;const L=LAND[id];if(land)world3.remove(land.g);const g=lands[id]??=buildLand(id);g.traverse(o=>o.renderOrder=-10);world3.add(g);land={id,L,g};{const S=hex(L.sky[1]).map(lin),G=hex((L.ground||L.sky)[0]).map(lin),m=.35;envU.eS.value.set(...S.map((v,i)=>(v*(1-m)+[.74,.88,1.12][i]*m)*1.15));envU.eG.value.set(...G.map((v,i)=>v*.62+[.10,.09,.12][i]))}spins=g.children.filter(o=>o.userData.spin||o.userData.bob);spins.forEach(o=>o.userData.y??=o.position.y);
-  const u=sky.material.uniforms,q=L.sky.map(hex);u.a.value.set(...q[0]);u.b.value.set(...q[1]);u.c.value.set(...q[2]);u.cl.value.set(...q[3]);u.k.value.set(...L.k);u.sc.value.set(...hex(L.sun));u.sd.value.copy(FAR).multiplyScalar(.8).add(V3(SIDE.x*.32,.5,SIDE.z*.32));ringC.color.set({open:'#f4ffd8',grass:'#d8f59a',water:'#ffffff',hot:'#ffb04a',dark:'#ffe27a',shrine:'#ffe9ad',snow:'#a8ecff',ruin:'#8ff4e8'}[id]);stage.material[1].color.set({open:'#b4ea72',grass:'#8fcf5e',water:'#fff0c4',hot:'#a06a58',dark:'#8f7ce0',shrine:'#a6acdf',snow:'#b8d0ea',ruin:'#cdbf9c'}[id]);stage.material[0].color.set(L.rim);stage.material[2].color.set(L.rim);hemi.groundColor.set({hot:'#c86a4a',dark:'#7a66d8',shrine:'#8a7ee0',snow:'#a8c8f4',ruin:'#ffe0b0'}[id]||'#ffe2b0');hemi.color.set({hot:'#ffe0d0',dark:'#d8d0ff',shrine:'#e2deff'}[id]||'#ffffff')}
+  const u=sky.material.uniforms,q=L.sky.map(hex);u.a.value.set(...q[0]);u.b.value.set(...q[1]);u.c.value.set(...q[2]);u.cl.value.set(...q[3]);u.k.value.set(...L.k);u.sc.value.set(...hex(L.sun));u.sd.value.copy(FAR).multiplyScalar(.8).add(V3(SIDE.x*.32,.5,SIDE.z*.32));ringC.color.set({open:'#f4ffd8',grass:'#d8f59a',water:'#ffffff',hot:'#ffb04a',dark:'#ffe27a',shrine:'#ffe9ad',snow:'#a8ecff',ruin:'#8ff4e8',ash:'#ffa04a'}[id]);stage.material[1].color.set({open:'#b4ea72',grass:'#8fcf5e',water:'#fff0c4',hot:'#a06a58',dark:'#8f7ce0',shrine:'#a6acdf',snow:'#b8d0ea',ruin:'#cdbf9c',ash:'#7a6e74'}[id]);stage.material[0].color.set(L.rim);stage.material[2].color.set(L.rim);hemi.groundColor.set({hot:'#c86a4a',dark:'#7a66d8',shrine:'#8a7ee0',snow:'#a8c8f4',ruin:'#ffe0b0',ash:'#c86a4a'}[id]||'#ffe2b0');hemi.color.set({hot:'#ffe0d0',dark:'#d8d0ff',shrine:'#e2deff',ash:'#ffe4d4'}[id]||'#ffffff')}
 /* 風景の動き: 風車や船、舞う花びら、火の粉、流れ星 */
 let ambT=0,starT=4;function runLand(dt){if(!land)return;const md=sky.material.uniforms.md.value;md.w+=(moodT-md.w)*Math.min(1,dt*3);if(moodT){const c=moodC.clone().convertLinearToSRGB();md.set(c.r,c.g,c.b,md.w)}fogU.fogC.value.set(land.L.sky[2]).lerp(moodC,md.w*.8);for(const o of spins){if(o.userData.spin)o.rotation.z+=dt*o.userData.spin;else{o.position.y=o.userData.y+Math.sin(clock*.9+o.position.x)*.16;if(land.id==='water')o.rotation.z=Math.sin(clock*1.1)*.07}}
   if(calm)return;ambT-=dt;if(ambT<0){ambT=.16;const[t,c]=land.L.amb,up=t==='glow'||t==='bubble'||t==='spark',a=Math.random()*6.283,d=1+Math.random()*4.5;puff({at:V3(Math.cos(a)*d,up?-.1:3.4,Math.sin(a)*d),n:1,tile:t,col:c,v:up?.9:.8,dir:[.35,up?1:-1,.1],spread:.25,size:t==='glow'?[.13,.02]:t==='spark'?[.16,.02]:[.15,.12],life:up?3:4,drag:.05,vr:1.5,add:t==='glow'||t==='spark'?.7:0});
@@ -1669,14 +1734,14 @@ const parsed={},scoreOf=n=>parsed[n]??=(()=>{const s=TUNES[n];return{...s,ch:s.c
 /* BGMを切りかえる */
 /* ---- 曲(MP3) ----  場面の名前 → [ファイル, くり返す長さ(秒)]。前後に少し余分があるので、どのブラウザでも切れ目なくつながる。
    読みこめないときは、上の自動演奏の曲(TUNES)にもどる。曲の出どころは bgm/CREDITS.txt */
-const SONGS={map:['bgm/map.mp3',90.9474],fight:['bgm/fight.mp3',74.6530],boss:['bgm/boss.mp3',71.2223],gacha:['bgm/gacha.mp3',58.0747],home:['bgm/home.mp3',75.4104],snow:['bgm/snow.mp3',58.1637],fight2:['bgm/fight2.mp3',66.4384]},songOf=n=>n==='talk'?'gacha':SONGS[n]?n:'map';
+const SONGS={map:['bgm/map.mp3',90.9474],fight:['bgm/fight.mp3',74.6530],boss:['bgm/boss.mp3',71.2223],gacha:['bgm/gacha.mp3',58.0747],home:['bgm/home.mp3',75.4104],snow:['bgm/snow.mp3',58.1637],fight2:['bgm/fight2.mp3',66.4384]},songOf=n=>n==='talk'?'gacha':n==='ash'?'snow':SONGS[n]?n:'map';
 const songBuf=new Map(),songBad={};let curSong=null,heard=null;/* curSong=鳴らしたい曲 heard=いま聞こえている曲。次の曲の用意ができてから、重ねて入れかえる */
 const loadSong=k=>songBuf.get(k)||(()=>{const p=fetch(SONGS[k][0]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>{const q=ac.decodeAudioData(b,y,n);q?.catch?.(()=>{})}));songBuf.set(k,p);p.catch(()=>{songBad[k]=1;songBuf.delete(k)});/* 大きいので、2曲だけおぼえておく */if(songBuf.size>2)songBuf.delete(songBuf.keys().next().value);return p})();
 const fadeOut=(s,t)=>{if(!s?.src)return;const n=ac.currentTime;s.g.gain.cancelScheduledValues(n);s.g.gain.setValueAtTime(s.g.gain.value,n);s.g.gain.linearRampToValueAtTime(.0001,n+t);s.src.stop(n+t+.05)};
 function stopSong(t=.45){curSong=null;fadeOut(heard,t);heard=null}
 async function playSong(k){if(curSong?.k===k||!bgmOn)return;const me=newSong(k);try{const buf=await loadSong(k);if(curSong!==me||!bgmOn)return;const src=ac.createBufferSource(),g=ac.createGain(),n=ac.currentTime;src.buffer=buf;src.loop=true;src.loopStart=.2;src.loopEnd=.2+SONGS[k][1];g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(1.15,n+1);src.connect(g);g.connect(bgG);src.start(n,.4);me.src=src;me.g=g;fadeOut(heard,1.2);heard=me}catch{if(curSong===me){curSong=null;songBad[k]=1;tune.cur=null;bgm(tune.want)}}}
 const newSong=k=>curSong={k};
-function synth(n){n={gacha:'dark',fight2:'fight',home:'home',snow:'dark',ruin:'open'}[n]||n;if(tune.name===n)return;tune.name=n;tune.i=0;tune.t=ac.currentTime+.08}
+function synth(n){n={gacha:'dark',fight2:'fight',home:'home',snow:'dark',ruin:'open',ash:'dark'}[n]||n;if(tune.name===n)return;tune.name=n;tune.i=0;tune.t=ac.currentTime+.08}
 function bgm(n){tune.want=n;if(!ac||tune.cur===n)return;tune.cur=n;if(!n){stopSong();tune.name=null;return}const k=songOf(n);if(songBad[k]){stopSong();synth(n)}else{tune.name=null;playSong(k)}}
 function startTune(){tune.timer=setInterval(()=>{if(ac.state!=='running')return;if(tune.want&&tune.want!==tune.cur)bgm(tune.want);if(!tune.name||!bgmOn)return;if(tune.t<ac.currentTime-.3)tune.t=ac.currentTime+.05;while(tune.t<ac.currentTime+.22)playStep()},60)}
 function playStep(){const s=scoreOf(tune.name),q=30/s.bpm,i=tune.i%s.mel.length,t=tune.t+(i%2?q*(s.sw||0):0),k=i%8,[r,th]=s.ch[(i>>3)%s.ch.length],n=s.mel[i];
@@ -2138,6 +2203,7 @@ const ART={
   acorn:'<path d="M20 42h56c2 24-14 36-28 44-14-8-30-20-28-44z" fill="#ffd02e"/><path d="M34 42h12l2 44c-10-6-18-18-14-44z" fill="#ff7fb0" stroke="none"/><path d="M46 42h14c2 22-4 36-12 44z" fill="#58c8ff" stroke="none"/><path d="M60 42h16c2 24-14 36-28 44 8-8 14-22 12-44z" fill="#5fcc52" stroke="none"/><path d="M20 42h56c2 24-14 36-28 44-14-8-30-20-28-44z"/><path d="M12 42c0-18 16-26 36-26s36 8 36 26c-18 6-54 6-72 0z" fill="#8a5a35"/><path d="M26 28l10 14M44 20l10 24M62 22l8 18M72 28 56 44M54 20 36 44M36 22 22 42" stroke-width="3"/><path d="M48 16c0-6 2-9 6-11" stroke-width="6"/>',
   lamp:'<path d="M34 22a14 12 0 0 1 28 0" stroke-width="5"/><path d="M28 22h40l6 12H22z" fill="#3a3178"/><path d="M26 34h44v38H26z" fill="#fff6c0"/><path d="m48 38 4.5 9.5 10.5 1.2-7.8 7 2.2 10.3L48 61l-9.400 5 2.200-10.300-7.800-7 10.500-1.200z" fill="#ffc21f" stroke-width="3"/><path d="M26 34v38M70 34v38" stroke-width="5"/><path d="M20 72h56l-4 12H24z" fill="#3a3178"/><path d="M12 44 6 41M12 60l-7 2M84 44l6-3M84 60l7 2" stroke="#ffb02e"/>',
   frostgem:'<path d="M48 8 76 30 68 72 48 88 28 72 20 30z" fill="#8fdcff"/><path d="M48 8 20 30l28 10z" fill="#e6fbff" stroke="none"/><path d="M48 40 76 30 68 72 48 88z" fill="#3f9be8" stroke="none"/><path d="M20 30l28 10 28-10M48 40v48M48 8 76 30 68 72 48 88 28 72 20 30z"/><path d="M36 50l-6 8M12 14l6 6M84 12l-7 7M10 62h8M80 60h8" stroke="#dff6ff"/>',
+  cinder:'<path d="M14 62c0-16 14-24 34-24s34 8 34 24c0 14-14 24-34 24S14 76 14 62z" fill="#3a3440"/><path d="M22 60c4-10 14-14 26-14s22 4 26 14c-6 8-14 10-26 10s-20-2-26-10z" fill="#ff6a1e"/><path d="M48 6c4 16 20 22 20 40a20 20 0 0 1-40 0c0-10 8-14 10-24 6 4 8 8 8 12 4-8 6-18 2-28z" fill="#ff8a2a"/><path d="M50 30c2 8 9 11 9 19a11 11 0 0 1-22 0c0-7 9-9 13-19z" fill="#ffe9a0" stroke="none"/><path d="M20 74l12 6M64 82l12-8M34 66l6 6M58 72l6-6" stroke="#ffb84a" stroke-width="4"/>',
   wind:'<path d="M20 84C18 48 38 16 78 10c4 34-16 62-46 66z" fill="#4a63c8"/><path d="M78 10C46 26 32 50 28 78c30-6 52-32 50-68z" fill="#8fa6ff" stroke="none"/><path d="M12 92C22 62 42 34 72 18" stroke="#ffcf4a" stroke-width="5"/><path d="M60 42 48 44M52 56l-14 2M34 34l2 14M48 24l2 12" stroke="#20243a" stroke-width="3.5"/><path d="M70 60c10 0 14 6 10 12M62 74c12-2 20 6 14 14" stroke="#7ff0e4" stroke-width="4.5"/>',
   drop:'<path d="M48 8C62 30 76 42 76 60a28 28 0 0 1-56 0C20 42 34 30 48 8z" fill="#2fc7a0"/><path d="M48 8c6 26-14 34-14 52 0 12 6 22 14 28a28 28 0 0 1-28-28C20 42 34 30 48 8z" fill="#7ff0c8" stroke="none"/><path d="M48 40v30M36 54l12-14 12 14" stroke="#fffdf4" stroke-width="7"/><path d="M48 8C62 30 76 42 76 60a28 28 0 0 1-56 0C20 42 34 30 48 8z"/>',
   scroll:'<path d="M24 20h48v56H24z" fill="#f7e2ac"/><path d="M34 34h28M34 45h28M34 56h18" stroke="#a8743a" stroke-width="4"/><rect x="14" y="10" width="68" height="15" rx="7" fill="#9a4ae0"/><rect x="14" y="71" width="68" height="15" rx="7" fill="#9a4ae0"/><path d="M14 17h68M14 78h68" stroke="#d8a8ff" stroke-width="3"/><path d="m64 48 4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z" fill="#ffc21f" stroke-width="3"/>',
@@ -2405,10 +2471,10 @@ let fresh=0;
 
 /* ---------- 島の地図 ----------  ワールドと周回を大まかに選ぶ。WORLDS に足すと、島も自動でふえる */
 const MAPI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>';
-function atlas(c2=page>=P2,lap=c2?0:lapAt(firstOf())){const el=$('daily'),WS=c2?WORLDS2:WORLDS,N=WS.length,base=c2?P2:lap*N,top=c2?front2():S.stage,cur=pageOf(top),laps=lapAt(S.stage)+1,X=[26,74],H=138,at=i=>[X[(i%4===1||i%4===2)|0],(i/2|0)*H+62+(i%2)*14],all=N+(c2?1:0),tall=Math.ceil(all/2)*H+14;el.setAttribute('aria-label','島の地図');
+function atlas(c2=page>=P2,lap=c2?0:lapAt(firstOf())){const el=$('daily'),WS=c2?WORLDS2:WORLDS,N=WS.length,base=c2?P2:lap*N,top=c2?front2():S.stage,cur=pageOf(top),laps=lapAt(S.stage)+1,X=[26,74],H=138,at=i=>[X[(i%4===1||i%4===2)|0],(i/2|0)*H+62+(i%2)*14],all=N,tall=Math.ceil(all/2)*H+14;el.setAttribute('aria-label','島の地図');
   const path=Array.from({length:all-1},(_,j)=>{const i=j+1,[a,b]=at(j),[c,d]=at(i);return`<path class="${base+i<=cur?'on':''}" d="M${a} ${b}Q${(a+c)/2+(a===c?(a>50?12:-12):0)} ${(b+d)/2-(a===c?0:16)} ${c} ${d}"/>`}).join('');
   const isle=(w,i)=>{const g=base+i,[x,y]=at(i),done=g<cur,open=g<=cur,met=c2?open:S.stage>i*NODES,beat=c2?done:S.stage>(i+1)*NODES;return`<button class="isle${done?' done':open?' now':' lock'}${g===page?' here':''}" data-g="${g}" style="left:${x}%;top:${y}px" ${open?'':'disabled'}><i class="im" style="background-image:url(${PICS['land-'+w.land]})">${open?`<img alt="" src="${PICS[w.boss]}" class="${beat?'':'shade'}">`:LOCK}</i><b>${met?w.name:'？？？'}</b><small>${done?'✓ クリア':open?`ステージ ${top-cur*NODES}/${NODES}`:'まだ行けない'}</small></button>`};
-  const[sx,sy]=at(N),soon=c2?`<button class="isle lock" style="left:${sx}%;top:${sy}px" disabled><i class="im">${LOCK}</i><b>門の向こう</b><small>準備中</small></button>`:'';
+  const[sx,sy]=at(N),soon=0?`<button class="isle lock" style="left:${sx}%;top:${sy}px" disabled><i class="im">${LOCK}</i><b>門の向こう</b><small>準備中</small></button>`:'';
   el.innerHTML=`<div class="panel atlas"><h2>島の地図</h2>${open2(S)?`<div class="laps chs"><button data-c="" aria-pressed="${!c2}">第1章</button><button data-c="1" aria-pressed="${!!c2}">第2章</button></div>`:''}${laps>1&&!c2?`<div class="laps">${Array.from({length:laps},(_,i)=>`<button data-lap="${i}" aria-pressed="${i===lap}">${i+1}周め</button>`).join('')}</div>`:''}<div class="sea${c2?' sky':''}" style="height:${tall}px"><svg viewBox="0 0 100 ${tall}" preserveAspectRatio="none" aria-hidden="true">${path}</svg>${WS.map(isle).join('')}${soon}</div><button class="wide" id="gclose">とじる</button></div>`;el.hidden=false;
   const shut=()=>{el.hidden=true;el.innerHTML=''};$('gclose').onclick=()=>{se('back');shut()};el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{se('tap');b.dataset.c?atlas(true):atlas(false,page<P2?undefined:lapAt(S.stage))});el.querySelectorAll('[data-lap]').forEach(b=>b.onclick=()=>{se('tap');atlas(false,+b.dataset.lap)});el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{se('ok');shut();mapHome(+b.dataset.g)});el.querySelector('[data-lap][aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'})}
 const front2=()=>frontOf(S,CH2+1);
@@ -2421,9 +2487,9 @@ function titleScreen(){show('title');solo(S.sel);setField('open');bgm('home');$(
    データを「0からいくつまで」の数の列にして、1つの大きな数につめ、文字にする。
    【大事】下の表は順番を変えない。キャラ、技、装備、アイテムを足すときは、うしろに足して VERS に新しい個数の行を1つ足す(前のコードも読める)。
    表にないデータがあって元どおりにならないときは、makeCarry が前の形(GO1)で作るので、データは欠けない */
-const T_ITEM=['fang','stone','berry','cell','lunch','pot','pearl','acorn','lamp','frostgem','wind'],T_SEEN=['lap','joinpopo','open0','gift0','after0','joinpoco','open1','gift1','after1','joinruri','open2','gift2','after2','joinkoda','open3','gift3','after3','joinyoru','open10','gift10','after10','joinyuki','open11','gift11','after11','joinsora'],
+const T_ITEM=['fang','stone','berry','cell','lunch','pot','pearl','acorn','lamp','frostgem','wind','cinder'],T_SEEN=['lap','joinpopo','open0','gift0','after0','joinpoco','open1','gift1','after1','joinruri','open2','gift2','after2','joinkoda','open3','gift3','after3','joinyoru','open10','gift10','after10','joinyuki','open11','gift11','after11','joinsora','open12','gift12','after12','joinhoku'],
  T_GEAR=['sword3','shield3','cloak3','gaunt3','medal3','wand3','ring4','drop4','crown4','mask4','sword4','shield4','bell4','blade5','spear5','bow5','crown5','shield5','boots5','orb6','scale3','scarf3','match3','horn4','lamp4','fan4','fang5','pipe5','shell5','crown6'],T_GIFT=['start2000'],
- VERS=[{char:18,move:38,gear:20,item:9,seen:18,gift:1},{char:20,move:40,gear:20,item:11,seen:26,gift:1,ch2:2},{char:28,move:48,gear:20,item:11,seen:26,gift:1,ch2:2,kind:4},{char:36,move:69,gear:30,item:11,seen:26,gift:1,ch2:2,kind:7}];
+ VERS=[{char:18,move:38,gear:20,item:9,seen:18,gift:1},{char:20,move:40,gear:20,item:11,seen:26,gift:1,ch2:2},{char:28,move:48,gear:20,item:11,seen:26,gift:1,ch2:2,kind:4},{char:36,move:69,gear:30,item:11,seen:26,gift:1,ch2:2,kind:7},{char:37,move:70,gear:30,item:12,seen:30,gift:1,ch2:3,kind:7}];
 /* 書く時も読む時も、同じ walk を通る。r(値,幅)=0〜幅-1の数 n=大きさの決まっていない数 b=はい/いいえ */
 function writer(){const l=[],io={r(v,w){v=Number(v)||0;if(!Number.isInteger(v)||v<0||v>=w)throw Error('はみ出し');l.push([v,w]);return v},end(){let n=0n;for(let i=l.length-1;i>=0;i--)n=n*BigInt(l[i][1])+BigInt(l[i][0]);let s='';for(;n;n>>=6n)s+=ABC[Number(n&63n)];return s}};return extend(io)}
 function reader(s){let n=0n;for(let i=s.length-1;i>=0;i--)n=n<<6n|BigInt(ABC.indexOf(s[i]));return extend({r(_,w){const W=BigInt(w),v=Number(n%W);n/=W;return v},rest:()=>n})}
@@ -2457,7 +2523,7 @@ function makeShort(s){try{const w=writer();walk(w,s);const t=w.end();return cano
 /* ---------- もっと短い引きつぎコード(漢字の呪文) ----------
    よく出る値ほど少ない場所ですむように1つの大きな数へつめて(ANSという方法)、漢字2900字あまりの「数字」で書く。英数字の約半分の長さになる。
    【大事】表は short.js のものを使う(順番を変えず、うしろに足す)。項目を足したら SPELLS に新しい個数の行を足す。needXp、とくい技、装備の属性を変えると前のコードが読めなくなる */
-const SPELLS=[{char:18,move:38,gear:20,item:9,seen:18,gift:1,world:4},{char:20,move:40,gear:20,item:11,seen:26,gift:1,world:4,ch2:2},{char:20,move:40,gear:20,item:11,seen:26,gift:1,world:4,ch2:2,v:2},{char:28,move:48,gear:20,item:11,seen:26,gift:1,world:4,ch2:2,kind:4,v:2},{char:36,move:69,gear:30,item:11,seen:26,gift:1,world:4,ch2:2,kind:7,v:2}];
+const SPELLS=[{char:18,move:38,gear:20,item:9,seen:18,gift:1,world:4},{char:20,move:40,gear:20,item:11,seen:26,gift:1,world:4,ch2:2},{char:20,move:40,gear:20,item:11,seen:26,gift:1,world:4,ch2:2,v:2},{char:28,move:48,gear:20,item:11,seen:26,gift:1,world:4,ch2:2,kind:4,v:2},{char:36,move:69,gear:30,item:11,seen:26,gift:1,world:4,ch2:2,kind:7,v:2},{char:37,move:70,gear:30,item:12,seen:30,gift:1,world:4,ch2:3,kind:7,v:2}];
 /* 使う漢字: JIS第1水準。どのスマホやアプリでも、ほかの字に変わらない。ふきつな字はぬく */
 const KANJI=(()=>{try{const d=new TextDecoder('shift_jis',{fatal:true}),b=[];for(let h=0x88;h<=0x98;h++)for(let l=0x40;l<=0xfc;l++){if(l===0x7f||h===0x88&&l<0x9f||h===0x98&&l>0x72)continue;b.push(h,l)}
   const t=d.decode(new Uint8Array(b)).replace(/[死殺屍犯姦淫尿糞痔癌呪怨毒墓葬喪棺刑獄奴隷虐辱妾娼膿腐骸拷敵滅亡血]/g,'');return t.length===2932&&t.normalize('NFKC')===t?t:''}catch{return''}})(),KN=BigInt(KANJI.length||1);
@@ -2580,7 +2646,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='f10627b4';
+const VER='bfa358d0';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
