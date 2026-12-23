@@ -2656,6 +2656,113 @@ async function start(d){
     if(!o.seen){S.seen={};award(S);WORLDS.forEach((w,i)=>{if(S.stage>i*NODES+1)S.seen['open'+i]=1;if(S.stage>i*NODES+GIFT_AT)S.seen['gift'+i]=1;if(S.stage>(i+1)*NODES){S.seen['after'+i]=1;S.catchup=1}});save()}}}catch{}
   if(d?.P?.hp>0&&d.F?.hp>0&&FIELDS[d.field]&&S.chars[d.P.id]&&MODELS[d.F.id]){S.sel=d.P.id;P=d.P;F=d.F;vs=false;stNow=d.st||S.stage;cast(P,F);setField(d.field);battle()}else titleScreen();
   warmUp();requestAnimationFrame(tick);Promise.race([preload([lookOf(S.sel)]),wait(6000)]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>window.LOADED?.())))}
+/* ---------- 2つのデータを、なくさずに合わせる ----------
+   b=前に合わせた時のデータ(ないときは null)  l=このスマホ  c=アカウント
+   集めたものは消さない。レベルや段階は高いほう。使うと減るもの(コインなど)は、前の時から増えた分と減った分を両方たす。
+   前の時がわからないなら多いほう。 */
+const mergeAll=(()=>{const eqv=(a,b)=>{if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;const x=Object.keys(a),y=Object.keys(b);return x.length===y.length&&x.every(k=>eqv(a[k],b[k]))};
+const USED=/^(coins|sc|bag\.\w+|grow\.\w+)$/,dayNo=t=>{const m=String(t||'').match(/\d+/g);return m?m[0]*400+m[1]*32+ +m[2]:0};
+const further=(a,b)=>(a.lv||1)-(b.lv||1)||(a.xp||0)-(b.xp||0);
+function mergeSave(b,l,c,path=''){
+  if(l==null)return c;if(c==null)return l;if(eqv(l,c))return l;
+  if(path==='daily')return dayNo(c.last)>dayNo(l.last)||dayNo(c.last)===dayNo(l.last)&&(c.n||0)>(l.n||0)?c:l;
+  if(/^(kept\.)?chars\.\w+$/.test(path)){const w=further(l,c)>=0?l:c,o=w===l?c:l,r={...w,n:Math.max(l.n||1,c.n||1)};if(l.evo||c.evo)r.evo=w.evo||o.evo;return r}
+  if(path==='pals'){const m=new Map();for(const p of[...(Array.isArray(l)?l:[]),...(Array.isArray(c)?c:[])])if(p){const o=m.get(p.tag);m.set(p.tag,o?{...o,mine:o.mine??p.mine,theirs:o.theirs??p.theirs}:p)}return[...m.values()].slice(0,12)}
+  if(path==='tags')return[...new Set([...l,...c])].slice(0,20);
+  if(typeof l==='number'&&typeof c==='number'){if(USED.test(path))return b!=null&&typeof b==='number'?Math.max(0,l+c-b):b===undefined&&path.includes('.')?l+c:Math.max(l,c);return Math.max(l,c)}
+  if(Array.isArray(l)||Array.isArray(c)||typeof l!=='object'||typeof c!=='object')return b!==undefined&&eqv(b,l)?c:l;
+  const r={};for(const k of new Set([...Object.keys(l),...Object.keys(c)]))r[k]=mergeSave(b===null?null:b?.[k],l[k],c[k],path?path+'.'+k:k);return r}
+/* 進み具合のめやす。アカウントのデータが前より減る時に、前の分を控えておくのに使う */
+const richness=o=>{let n=(o.stage||0)*20+(o.stage2||0)*20;for(const c of Object.values(o.chars||{}))n+=50+(c.lv||1)*3+(c.n||1)*5;return n+Object.keys(o.gear||{}).length*20+Object.keys(o.moves||{}).length*10};
+return{eqv,mergeSave,richness}})();
+/* ===== Googleログイン(GitHub版だけ) =====
+   したい人だけ。ログインしていなければ、外へは何も送らない。スマホの中のデータ(tenohira3)がいつも本物で、アカウントには写しを置く。
+   通信に失敗しても、無料枠をこえても、ゲームは今までどおり動く。
+   使う名前: tenohira3_auth=ログインの印  tenohira3_cl=前に合わせた時の記録  tenohira3_alt=入れかえる前のデータの控え  tenohira3_lg/lr=ログインのとちゅう */
+const clStart=(()=>{const{eqv,mergeSave,richness}=mergeAll,CL={"apiKey": "AIzaSyDTQyi8jBqsgMX86amuPsmNDXJScEJwMd0", "projectId": "guardians-orb", "clientId": "345770304128-9dcscovhi75q7e1penguv3m4fvfb5sbf.apps.googleusercontent.com"},HOME_URL=location.origin+location.pathname.replace(/[^/]*$/,''),SCOPE='openid';
+const jget=k=>{try{return JSON.parse(store.get(k)||'null')}catch{return null}},jset=(k,v)=>store.set(k,JSON.stringify(v)),jdel=k=>{try{localStorage.removeItem(k)}catch{}};
+let auth=jget('tenohira3_auth'),tok=null,clState='',clBusy=null,clRest=0,clLast=0,clAsk=false,clWait=false;
+const inApp=()=>/Line\/|FBAN|FBAV|Instagram|MicroMessenger|; wv\)/i.test(navigator.userAgent);
+const rand=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('');
+const sha=async t=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t))),x=>x.toString(16).padStart(2,'0')).join('');
+class ClErr extends Error{constructor(code,st){super(code);this.code=code;this.st=st}}
+async function call(url,o={}){const ab=new AbortController(),t=setTimeout(()=>ab.abort(),15000);try{const r=await fetch(url,{...o,signal:ab.signal,credentials:'omit',referrerPolicy:'strict-origin-when-cross-origin'});let j=null;try{j=await r.json()}catch{}if(!r.ok)throw new ClErr(String(j?.error?.status&&j.error.status!=='INVALID_ARGUMENT'?j.error.status:j?.error?.message||r.status),r.status);return j||{}}catch(e){throw e instanceof ClErr?e:new ClErr('NET',0)}finally{clearTimeout(t)}}
+const post=(u,b)=>call(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+/* ログイン: Googleのページへ移り、login.html を通ってもどる */
+async function goLogin(){const state=rand(),nonce=rand();if(LAST!==null&&!save()||!jset('tenohira3_lg',{state,nonce,t:Date.now()}))return clSay('このブラウザはデータを保存できない設定なので、ログインできません。プライベートブラウズをやめてください。');
+  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:CL.clientId,redirect_uri:HOME_URL+'login.html',response_type:'id_token',scope:SCOPE,state,nonce:await sha(nonce),prompt:'select_account'})}
+async function backFromLogin(){const r=jget('tenohira3_lr'),g=jget('tenohira3_lg');if(!r)return;jdel('tenohira3_lr');jdel('tenohira3_lg');const q=new URLSearchParams(String(r.h||'').replace(/^#/,''));
+  if(Date.now()-r.t>6e5)return;clBox();if(q.get('error'))return clSay(q.get('error')==='access_denied'?'ログインをやめました。今までどおり遊べます。':'ログインできませんでした。もう一度ためしてください。');
+  if(!g||q.get('state')!==g.state||!q.get('id_token'))return clSay('ログインを確認できませんでした。もう一度ためしてください。');clSay('ログインしています…');
+  try{const j=await post('https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key='+CL.apiKey,{requestUri:HOME_URL+'login.html',postBody:new URLSearchParams({id_token:q.get('id_token'),providerId:'google.com',nonce:g.nonce})+'',returnSecureToken:true,returnIdpCredential:false});
+    if(!j.localId||!j.refreshToken)throw new ClErr('EMPTY');auth={uid:j.localId,rt:j.refreshToken};tok={id:j.idToken,exp:Date.now()+(+j.expiresIn-120)*1000};jset('tenohira3_auth',auth);clBox();await clSync(true)}
+  catch(e){clBox();clSay(e.code==='NET'?'電波がとどきませんでした。もう一度ためしてください。':'ログインできませんでした。もう一度ためしてください。（'+e.code.slice(0,40)+'）')}}
+async function idTok(){if(tok&&tok.exp>Date.now())return tok.id;const me=auth;try{const j=await call('https://securetoken.googleapis.com/v1/token?key='+CL.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:me.rt})+''});if(auth!==me)throw new ClErr('GONE');tok={id:j.id_token,exp:Date.now()+(+j.expires_in-120)*1000};if(j.refresh_token&&j.refresh_token!==me.rt){auth.rt=j.refresh_token;jset('tenohira3_auth',auth)}return tok.id}
+  catch(e){if(/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN/.test(e.code)){auth=null;tok=null;jdel('tenohira3_auth');throw new ClErr('RELOGIN')}throw e}}
+/* アカウントの置き場所。1人に1つ */
+const docUrl=()=>`https://firestore.googleapis.com/v1/projects/${CL.projectId}/databases/(default)/documents/saves/${auth.uid}`;
+const head=async()=>({Authorization:'Bearer '+await idTok(),'Content-Type':'application/json'});
+async function pull(){try{const j=await call(docUrl(),{headers:await head(),cache:'no-store'});return{up:j.updateTime,raw:j.fields?.s?.stringValue??''}}catch(e){if(e.st===404)return null;throw e}}
+async function push(raw,up,old){const base=`projects/${CL.projectId}/databases/(default)/documents`,f={s:{stringValue:raw}};if(old)f.b={stringValue:old};
+  const body=JSON.stringify({writes:[{update:{name:`${base}/saves/${auth.uid}`,fields:f},updateMask:{fieldPaths:Object.keys(f)},currentDocument:up?{updateTime:up}:{exists:false}}]});
+  const j=await call(`https://firestore.googleapis.com/v1/${base}:commit`,{method:'POST',headers:await head(),body,keepalive:body.length<60000}),t=j.writeResults?.[0]?.updateTime||j.commitTime;if(!t)throw new ClErr('EMPTY');return t}
+const okSave=raw=>{try{const o=JSON.parse(raw);return o?.chars&&o.moves&&Object.keys(o.chars).length?o:null}catch{return null}};
+/* 画面の動きのじゃまをしない時だけ、データを入れかえる */
+const calm=()=>['title','map','home','gacha','friend'].includes(mode)&&$('deal').hidden&&$('scenebtn').hidden&&$('get').hidden&&$('lvup').hidden&&(!!$('clbox')||$('daily').hidden&&!document.querySelector('dialog[open]'));
+function take(o){const cur=store.get('tenohira3');if(cur&&!store.set('tenohira3_alt',cur))return false;const was=S;S=tidy(o,1);if(!save()){S=was;return false}$('coins').textContent=S.coins;first=null;if(mode!=='title')team();else $('tcarry').hidden=true;return true}
+/* 選んでもらう時。閉じても、データはどちらも変わらない */
+const pick=(c,other)=>new Promise(done=>{clAsk=true;const el=$('daily');el.hidden=false;el.setAttribute('aria-label','データを選ぶ');
+  el.innerHTML=`<div class="panel grow carry" id="clbox"><h2>どのデータで遊びますか？</h2><p>${other?'このスマホには、別のアカウントで遊んだデータがあります。':'アカウントにも、このスマホにも、データがあります。'}</p>${c?`<section><h3>アカウントのデータ</h3>${sumUp(c)}</section>`:''}<section><h3>このスマホのデータ</h3>${sumUp(S)}</section>
+  ${other?`<button class="main wide" id="cl1">${c?'アカウントのデータで遊ぶ':'新しく始める'}</button><button class="wide" id="cl2">${c?'両方を合わせる':'このスマホのデータを使う'}</button>`:'<button class="main wide" id="cl2">両方を合わせる（おすすめ）</button><button class="wide" id="cl1">アカウントのデータだけ使う</button>'}
+  <p>${c?'合わせると、キャラや装備は全部のこり、レベルやステージは進んでいるほうになります。':''}選ばなかったほうも、このスマホの中に1つ分だけ控えます。</p><button class="wide" id="cl0">ログインをやめる</button></div>`;
+  const end=v=>{clAsk=false;done(v)};$('cl1').onclick=()=>{se('ok');end('cloud')};$('cl2').onclick=()=>{se('ok');end('merge')};$('cl0').onclick=()=>{se('back');end('stop')}});
+async function clSync(show){if(!auth||clBusy)return clBusy;return clBusy=(async()=>{const me=auth;clState='run';clDraw();try{
+   for(let n=0;n<4;n++){let m=jget('tenohira3_cl');const c=await pull();if(auth!==me)return;clRest=0;
+    let co=null;if(c&&!(co=okSave(c.raw)))throw new ClErr('UNREADABLE');
+    /* 前に送った分が届いていたのに、返事だけもらえなかった時 */
+    if(m&&m.uid===me.uid&&c&&m.up!==c.up&&m.sent&&m.sent===c.raw){m={uid:me.uid,up:c.up,raw:m.sent};jset('tenohira3_cl',m)}
+    /* ほかの機械で「削除」した時は、かってに作り直さない */
+    if(!c&&m&&m.uid===me.uid&&m.up){jset('tenohira3_cl',{...m,up:''});logout();throw new ClErr('GONE')}
+    if(!m||m.uid!==me.uid){const other=!!m&&m.uid!==me.uid,has=!!store.get('tenohira3')&&(LAST!==null);
+      if(c&&!has){if(!calm()){clWait=true;return}if(!take(co))throw new ClErr('STORE');jset('tenohira3_cl',{uid:me.uid,up:c.up,raw:JSON.stringify(S)});break}
+      if(c&&!other&&eqv(co,JSON.parse(JSON.stringify(S)))){jset('tenohira3_cl',{uid:me.uid,up:c.up,raw:JSON.stringify(S)});break}
+      if(c||other){if(!$('clbox')){clWait=true;clState='ask';return}const v=await pick(co,other);if(v==='stop'){logout();clBox();clSay('ログインをやめました。このスマホのデータはそのままです。');return}
+        clBox();const o=v==='merge'?(co?mergeSave(null,JSON.parse(JSON.stringify(S)),co):null):co||newSave();if(o&&!take(o))throw new ClErr('STORE')}
+      m={uid:me.uid,up:c?c.up:'',raw:c?c.raw:''};jset('tenohira3_cl',m)}
+    else if(c&&c.up!==m.up){/* ほかの機械で進んでいた */if(!calm()){clWait=true;return}const l=JSON.parse(JSON.stringify(S)),mine=JSON.stringify(S)===m.raw,o=mine?co:mergeSave(okSave(m.raw),l,co);if(!take(o))throw new ClErr('STORE');m={uid:me.uid,up:c.up,raw:mine?JSON.stringify(S):c.raw};jset('tenohira3_cl',m)}
+    clWait=false;const raw=JSON.stringify(S);if(c&&raw===m.raw&&c.up===m.up)break;
+    if(!jset('tenohira3_cl',{...m,sent:raw}))throw new ClErr('STORE');
+    try{const up=await push(raw,c?.up,c&&richness(co)>richness(S)+40?c.raw:null);if(auth!==me)return;jset('tenohira3_cl',{uid:me.uid,up,raw});break}
+    catch(e){if(/FAILED_PRECONDITION|ALREADY_EXISTS|ABORTED/.test(e.code)&&n<3)continue;throw e}}
+   clState='ok';clLast=Date.now()}
+  catch(e){clState=e.code||'ERR';if(e.code===undefined)console.warn(e);if(e.st===429||e.code==='RESOURCE_EXHAUSTED')clRest=Date.now()+18e5;else clRest=Date.now()+6e4}
+  finally{clBusy=null;clDraw()}})()}
+/* 進んだ分を送る: 2分に1回まで。画面を閉じる時と、もどった時も */
+const changed=()=>auth&&!clAsk&&JSON.stringify(S)!==jget('tenohira3_cl')?.raw;
+setInterval(()=>{if(auth&&!clBusy&&!document.hidden&&Date.now()>clRest&&(clWait?calm()&&clState!=='ask':Date.now()-clLast>12e4&&mode!=='fight'&&changed()))clSync()},4000);
+document.addEventListener('visibilitychange',()=>{if(!auth||clBusy||Date.now()<clRest)return;if(!document.hidden){if(Date.now()-clLast>6e4)clSync();return}if(changed())quick()});
+/* 画面を閉じる時: 読みに行く時間がないので、前に合わせた形のままの時だけ書く(ちがっていたらサーバーがことわる) */
+function quick(){const m=jget('tenohira3_cl'),me=auth;if(!m||m.uid!==me.uid||!m.up||!tok||tok.exp<Date.now())return;const raw=JSON.stringify(S),o=okSave(m.raw);if(!jset('tenohira3_cl',{...m,sent:raw}))return;clBusy=push(raw,m.up,o&&richness(o)>richness(S)+40?m.raw:null).then(up=>{if(auth===me){jset('tenohira3_cl',{uid:me.uid,up,raw});clState='ok';clLast=Date.now()}},()=>{}).finally(()=>{clBusy=null})}
+function logout(){auth=null;tok=null;clState='';clWait=false;jdel('tenohira3_auth')}
+async function wipe(){const me=auth,m=jget('tenohira3_cl');clSay('削除しています…');try{await clBusy;await call(docUrl(),{method:'DELETE',headers:await head()}).catch(e=>{if(e.st!==404)throw e});const id=await idTok();let left=false;try{await post('https://identitytoolkit.googleapis.com/v1/accounts:delete?key='+CL.apiKey,{idToken:id})}catch(e){if(!/USER_NOT_FOUND/.test(e.code))left=true}
+    if(left){if(m)jset('tenohira3_cl',{...m,up:''});logout();clBox();clSay('アカウントのゲームデータは削除しました。ログインの記録も消すには、もう一度ログインして、すぐに「削除」を押してください。');return}
+    logout();jdel('tenohira3_cl');clBox();clSay('アカウントのデータを削除しました。このスマホのデータは残っているので、続きを遊べます。')}catch(e){if(auth!==me&&auth)return;clBox();clSay('削除できませんでした。電波を確認して、もう一度ためしてください。')}}
+/* ---------- 画面 ---------- */
+const GLOGO='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+const clSay=t=>{const e=$('clmsg');if(e)e.textContent=t};
+const clWords=()=>({run:'アカウントと合わせています…',ok:'保存できています（'+new Date(clLast).toLocaleTimeString('ja-JP',{hour:'numeric',minute:'2-digit'})+'）',ask:'データを選んでください。',GONE:'アカウントのデータは削除されています。このスマホのデータは残っています。',RELOGIN:'ログインの期限が切れました。もう一度ログインしてください。',RESOURCE_EXHAUSTED:'今日はアカウントに保存できる量をこえました。このスマホの中には保存できています。',NET:'電波がとどいていません。このスマホの中には保存できています。',STORE:'このブラウザはデータを保存できない設定です。',UNREADABLE:'アカウントのデータを読めませんでした。上書きはしていません。このスマホの中には保存できています。'})[clState]||(clState?'アカウントに保存できませんでした。このスマホの中には保存できています。（'+String(clState).slice(0,30)+'）':'');
+const clDraw=()=>{const e=$('clst');if(e)e.textContent=clWords()||(clWait?'区切りのいいところで合わせます。':'')};
+function clBox(){const el=$('daily');el.setAttribute('aria-label','Googleログイン');el.hidden=false;const out=!auth,app=out&&inApp();
+  el.innerHTML=`<div class="panel grow carry" id="clbox"><h2>Googleログイン</h2>${out?`<section><p>ログインすると、機種を変えても、アプリを閉じても、続きから遊べます。しなくても、今までどおり遊べます。</p>${app?`<p><b>この画面の中では、Googleのログインが使えません。Safariで開いてください。</b>今のデータは、先に引きつぎコードをコピーしておくと移せます。</p><button class="wide" id="clcarry">引きつぎコードをコピーする</button><a class="gbtn" href="${HOME_URL}?openExternalBrowser=1">Safariで開く</a>`:`<button class="gbtn" id="clgo">${GLOGO}Google でログイン</button>`}</section>`
+   :`<section><p id="clst" role="status"></p><button class="main wide" id="clnow">今すぐ保存する</button></section><section><p>2台で遊ぶときは、同じアカウントでログインすると、データが合わさります。</p><button class="wide" id="clout">ログアウト</button><button class="wide" id="cldel">アカウントのデータを削除</button></section>`}
+   <p class="fmsg" role="status" id="clmsg"></p><p><a href="privacy.html" target="_blank" rel="noopener">集める情報と、消し方</a></p><button class="wide" id="clx">とじる</button></div>`;
+  const on=(i,f)=>{if($(i))$(i).onclick=f};if(out)clSay(clWords());on('clx',()=>{se('back');el.hidden=true;el.innerHTML=''});on('clgo',()=>{se('ok');clSay('Googleのページへ移ります…');goLogin()});on('clcarry',()=>{se('tap');carryBox()});on('clnow',()=>{se('tap');clRest=0;clSync(true)});on('clout',()=>{se('back');logout();clBox();clSay('ログアウトしました。このスマホのデータは残っています。')});
+  on('cldel',()=>{const b=$('cldel');if(b.dataset.sure){b.disabled=true;wipe()}else{b.dataset.sure=1;b.textContent='本当に削除する';clSay('アカウントに置いたデータと、ログインの記録を消します。元にもどせません。このスマホのデータは残ります。')}});clDraw()}
+{const b=document.createElement('button');b.className='big wide';b.id='ogoogle';b.textContent='Googleログイン';$('ocarry').before(b);b.onclick=()=>{se('tap');$('opt').close();clBox();if(auth&&Date.now()-clLast>3e4)clSync(true)};new MutationObserver(()=>b.hidden=$('ocarry').hidden).observe($('ocarry'),{attributes:true,attributeFilter:['hidden']});
+ $('tcarry').textContent='データを引きついで続きから';$('tcarry').addEventListener('click',()=>{const g=document.createElement('button');g.className='gbtn';g.innerHTML=GLOGO+'Google でログイン';g.onclick=()=>{se('tap');clBox()};setTimeout(()=>{const p=$('daily').querySelector('.carry h2');if(p&&!auth)p.after(g)},120)});
+ const st=document.createElement('style');st.textContent='.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin:8px 0;padding:0 12px;box-sizing:border-box;border:1px solid #747775!important;border-radius:4px!important;background:#fff!important;color:#1f1f1f!important;font:500 16px/1.2 Roboto,Arial,sans-serif!important;text-decoration:none;text-shadow:none!important;box-shadow:none!important;filter:none!important}#clbox a:not(.gbtn){color:#9fd0ff}';document.head.append(st)}
+/* start() がデータを開いたあとで動かす */
+/*cl-test*/return()=>setTimeout(()=>{if(store.get('tenohira3_lr'))backFromLogin();else if(auth)clSync()},600);})();
 const hot=window.claude?.hot;hot?.snapshot?.(()=>mode==='fight'&&!busy&&!vs&&!bout?{P,F,field,st:stNow}:{});
-hot?.ready?hot.ready(start):start(hot?.data);
+hot?.ready?hot.ready(start):start(hot?.data);clStart();
 }}
