@@ -433,6 +433,19 @@ body:has(#daily:not([hidden])) #tcarry{display:none}
 #gbox .kv.smk .hero.shade{filter:drop-shadow(0 0 5px #ff1e3a) brightness(0) drop-shadow(0 0 2px #ff1e3a) drop-shadow(0 0 9px #ff1e3ab3)}
 #gbox .kv.mv2>.sky{background:radial-gradient(circle at 50% 42%,#efe0ffd9,#9a5af080 22%,#0000 60%),linear-gradient(#0a1020,#1a3a34 40%,#4a2a7a 80%,#140a24)}
 #gbox .kv.gr2>.sky{background:radial-gradient(circle at 50% 42%,#ffe0b0d9,#e0702a80 22%,#0000 60%),linear-gradient(#0c1210,#2a3a24 42%,#7a3a18 80%,#180c08)}
+/* 装備をえらぶ画面 */
+#daily .panel.gears{display:flex;flex-direction:column;gap:8px;height:min(100%,680px);max-height:none;overflow:hidden}#daily:has(.gears){padding:12px}.gears>*{flex:none}.gears h2{padding:4px 44px 0!important;min-height:44px;line-height:36px!important}.gears .x{position:absolute!important;top:8px;right:10px;margin:0!important}.gears small{display:block;font-size:12.5px;font-weight:500;color:#d9d2bf}
+.gnow{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;padding:6px 10px 6px 6px;border:1px solid #c9a55a80;background:#c9a55a1f}.gnow img,.gnow i{width:54px;height:54px}.gnow i{border:1.5px dashed #c9a55a80;border-radius:6px}.gnow p,.gd p{margin:0;line-height:1.35}.gnow b{font:800 16px/1.3 var(--head)}.gnow button{width:auto;min-height:44px;padding:4px 12px;font-size:14px}
+.gfil{display:grid;gap:5px}.gfil>div{display:flex;gap:5px}.gfil button{flex:1;min-height:36px;padding:0 3px;font-size:13.5px;white-space:nowrap;border:1.5px solid #c9a55a70;border-radius:4px;background:#0a1028;color:#cfc8b6;box-shadow:none}.gfil button[aria-pressed=true]{background:var(--c,#e8c46a);color:#fff;border-color:#ffe9ad}.gfil button[aria-pressed=true]:not([style]){color:#1a1430}#gsort{flex:1.9;color:#ffe9ad;background:#1c2a5c}
+.gears>.gg{flex:1;min-height:96px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));grid-auto-rows:max-content;gap:7px;padding:3px 3px 8px;border-top:1px solid #c9a55a40;border-bottom:1px solid #c9a55a40}.gg>.note{grid-column:1/-1}
+.gg button{position:relative;aspect-ratio:1;min-height:0;padding:5px;border:1.5px solid #6f9ae0;border-radius:6px;background:radial-gradient(circle at 50% 34%,#9fd0ff50,#0000 62%),linear-gradient(#2c4f96,#152450);box-shadow:none}.gg button>img{display:block;width:100%;height:100%}.gg .r4{border-color:#e6eeff;background:radial-gradient(circle at 50% 34%,#ffffff80,#0000 62%),linear-gradient(#76849f,#2a3348)}.gg .r5{border-color:#ffe08a;background:radial-gradient(circle at 50% 34%,#fff3b0a6,#0000 62%),linear-gradient(#b87a1c,#4a2a08)}.gg .r6{border-color:#fff;background:radial-gradient(circle at 50% 34%,#ffffff80,#0000 60%),linear-gradient(135deg,#2a1a6a,#5a3ae0 45%,#1f9a9a 75%,#d06ab0)}
+.gg .ng{filter:grayscale(.75) brightness(.55)}.gg .sel{outline:3px solid #fff;outline-offset:0;filter:none}.gg button>i{position:absolute;left:-2px;top:-2px;min-width:20px;padding:1px 3px;border-radius:4px;background:var(--c);color:#fff;font:800 12px/1.4 var(--head);font-style:normal;text-shadow:0 1px 2px #000a}.gg button>b{position:absolute;right:3px;top:1px;font:800 13px/1.3 var(--head);color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000}.gg em{position:absolute;right:-2px;bottom:-2px;font:700 11px/1.5 var(--head);font-style:normal;padding:0 4px;border-radius:4px;background:#c8283a;color:#fff}.gg em:has(img){padding:0;border-radius:50%;background:#0c1230;border:1px solid var(--gold)}.gg em img{display:block;width:24px;height:24px;object-fit:contain}
+.gd{display:grid;gap:7px}.gd b{font:800 17px/1.3 var(--head)}.gd .only{font-size:13px}.gd .fmsg{text-align:center;font-weight:700;color:#ffe9ad}.gd .wide{margin:0;min-height:48px}.gd .why{color:#ffb0a0}
+/* 武将の3つのガシャ */
+#gbox .kv.bus>.sky{background:radial-gradient(circle at 50% 44%,#fff0b8 0 9%,#ff8a3ab3 22%,#0000 56%),repeating-conic-gradient(from 0deg at 50% 44%,#ffd87a26 0 7deg,#0000 7deg 15deg),linear-gradient(#1a0610,#7a1420 46%,#c8421e 74%,#1c080c)}
+#gbox .kv.bus .hero.shade{filter:drop-shadow(0 0 5px #b48cff) brightness(0) drop-shadow(0 0 2px #d8c8ff) drop-shadow(0 0 10px #8a5af0)}
+#gbox .kv.mv3>.sky{background:radial-gradient(circle at 50% 42%,#e8f4ffd9,#4a7af080 22%,#0000 60%),linear-gradient(115deg,#0000 46%,#ffffff40 50%,#0000 54%),linear-gradient(#070a1c,#1c2450 42%,#5a1c34 82%,#12060e)}
+#gbox .kv.gr3>.sky{background:radial-gradient(circle at 50% 42%,#fff0c0d9,#c8283a80 24%,#0000 60%),repeating-conic-gradient(from 0deg at 50% 42%,#ffd87a1f 0 6deg,#0000 6deg 14deg),linear-gradient(#100810,#3a1420 44%,#8a5a1c 84%,#180c08)}
 /* 最大レベルのゲージ */
 .xpg.max{position:relative}.xpg.max s{background:linear-gradient(90deg,#e0a030,#fff0b0,#e0a030)}.xpg.max:after{content:'MAX';position:absolute;inset:0;display:grid;place-items:center;font:900 11px/1 sans-serif;letter-spacing:.2em;color:#3a2000}
 /* まだ持っていない幻のキャラは、中の見えないオーブ */
@@ -454,7 +467,7 @@ body:has(#daily:not([hidden])) #tcarry{display:none}
    先にこの画面だけを出して、絵(pics.json, orbs.json)、3Dの部品、ゲーム本体(game.js)を読む。
    20秒進まないか失敗したら「もう一度」を出す。読めたものは残して、残りだけ読み直す */
 window.PACK={};
-{const $=i=>document.getElementById(i),SIZE={"pics": 2981648, "orbs": 247757, "game": 565164, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
+{const $=i=>document.getElementById(i),SIZE={"pics": 2982307, "orbs": 247757, "game": 652265, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
  const total=Object.values(SIZE).reduce((a,b)=>a+b),mark=()=>{last=Date.now();goal=Object.keys(SIZE).reduce((a,k)=>a+(done[k]?SIZE[k]:Math.min(got[k]||0,SIZE[k]*.98)),0)/total*96};
  const draw=()=>{if(fin&&shown>=100||!$('ld'))return;shown+=Math.max(0,(goal-shown)*.12);if(goal-shown<.3)shown=Math.max(shown,goal);$('ldo').style.setProperty('--p',shown/100);$('ldb').firstElementChild.style.transform=`scaleX(${shown/100})`;$('ldn').textContent=Math.floor(shown)+'%';$('ldb').setAttribute('aria-valuenow',Math.floor(shown));requestAnimationFrame(draw)};
  const read=async(k,url,json)=>{if(done[k])return;const me=round,r=await fetch(url,{cache:'no-cache',signal:quiet.signal});if(!r.ok)throw Error(k);let t;
@@ -465,8 +478,8 @@ window.PACK={};
  const fail=()=>{if(fin||dead)return;dead=true;round++;quiet.abort();$('ld').classList.add('bad');$('ldt').textContent='読みこめませんでした。電波のよい所で、もう一度ためしてください。';$('ldr').hidden=false};
  window.LOADED=()=>{if(fin)return;fin=true;goal=100;const e=$('ld');setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),650)},260)};
  async function go(){dead=false;quiet=new AbortController();last=Date.now();$('ld').classList.remove('bad');$('ldr').hidden=true;$('ldt').innerHTML='読みこみ中<span>・・・</span>';const me=round;
-   try{await Promise.all([read('pics','pics.json?v=76d63f9a',1),read('orbs','orbs.json?v=76d63f9a',1),read('game','game.js?v=76d63f9a'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
-     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=76d63f9a');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
+   try{await Promise.all([read('pics','pics.json?v=8d2a880c',1),read('orbs','orbs.json?v=8d2a880c',1),read('game','game.js?v=8d2a880c'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
+     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=8d2a880c');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
  $('ldr').onclick=()=>{if(window.GAME_ON)location.reload();else go()};setInterval(()=>{if(!fin&&!dead&&Date.now()-last>20000)fail()},1000);
  requestAnimationFrame(draw);go()}
 </script>
