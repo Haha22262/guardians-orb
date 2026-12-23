@@ -1730,8 +1730,7 @@ async function turn(m,fm){busy=true;turns++;const id=run,live=()=>id===run;const
   for(const [a,b,A,B,mv,man] of[[me,foe,P,F,pm,true],[foe,me,F,P,em,vs]]){if(!A.hp||!B.hp)continue;
     if(!mv){A.stun=false;hud();await line2(`${A.name}は動けない！`,900);if(!live())return;continue}if(mv.guard)continue;
     if(mv.charge){se('charge');$('msg').textContent=`${A.name}が力をためている…！`;dim(.85,'#4a0f1c');{const th={...THEME.fire,k:'fire'};pillar(foot(a),'#ff5a24',1.1,3.4,1000);shake(.05);await gather(a,th,true);await gather(a,th,true)}dim(0);aim();if(!live())return;continue}
-    let mul=1;if(mv.pow&&man){if(vs){await line2(`${A.name}の攻撃。${A.name.slice(0,3)}がタップしてください。`,1100);if(!live())return}
-      mul=await timing(a);if(!live())return}else await wait(250);if(!live())return;
+    let mul=1;/* 1台を交代で使う対戦では、タップなしで進む */if(mv.pow&&man&&!vs){mul=await timing(a);if(!live())return}else await wait(250);if(!live())return;
     if(mv.mega){await line2(`${A.name}の必殺技！`,700);if(!live())return}
     await perform(a,b,A,B,mv,mul,id);if(!live())return;
     if(!await rage(live))return}
@@ -1843,7 +1842,6 @@ async function evolve(cid){const id=++run,c=CHARS[cid],d=S.chars[cid];if(!canEvo
 /* ---------- 友達と遊ぶ(コードのやりとり) ----------
    通信は使わない。コードをLINEなどで送り合い、相手のチームとはコンピューターが動かす形で戦う */
 let bout=null,ally=null,bond=0,turns=0,view='hub',draft=[];
-const GAME_URL='https://claude.ai/artifact/U19jp5UNiBaeigSHV9k1zD';
 const memberOf=id=>({id,evo:S.chars[id].evo?1:0,totsu:totsu(S.chars[id]),set:[...S.chars[id].set]});
 const teamIds=()=>{const l=(S.team||[]).filter(k=>S.chars[k]);for(const k of Object.keys(S.chars).sort((a,b)=>CHARS[b].r-CHARS[a].r))if(l.length<3&&!l.includes(k))l.push(k);return l.slice(0,3)};
 const myTeam=()=>teamIds().map(memberOf),myNick=()=>(S.nick||'').trim()||'旅人';
@@ -1859,7 +1857,7 @@ function friendHub(msg){run++;bout=null;ally=null;choosing=1;first=null;view='hu
 function drawFriend(msg){const el=$('fbody');$('friend').scrollTop=0;
   const btn=(id,t,c='')=>`<button id="${id}" class="${c}">${t}</button>`,on=(id,f)=>$(id)?.addEventListener('click',()=>{se('tap');f()});
   if(view==='hub'){el.innerHTML=`<p class="fmsg" id="fmsg" role="status">${msg||''}</p><h3>自分のチーム</h3><div class="mine">${facesOf(myTeam())}${btn('fteam','チームを<br>変える')}</div>${btn('fsend','自分のコードを送る','main')}
-    <h3>友達のコードを入れる</h3><textarea id="fcode" rows="2" aria-label="友達のコード" placeholder="友達から届いた文章を、ここにはりつける" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>${btn('fread','読みこむ')}
+    <h3>友達のコードを入れる</h3><textarea id="fcode" rows="2" aria-label="友達のコード" placeholder="友達から届いたコードを、ここにはりつける" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>${btn('fread','読みこむ')}
     ${pals().length?`<h3>友達</h3>${pals().map((p,i)=>`<button class="pal" data-i="${i}">${facesOf(p.team)}<span><b>${esc(p.nick)}</b><small>${p.mine==null?'まだ戦っていません':verdict(p)?VWORD[verdict(p)]:'相手の結果を待っています'}</small></span></button>`).join('')}`:''}
     <h3>ほかの遊び方</h3><div class="two">${btn('fcoop','協力ボス戦<small>助っ人と2体で</small>')}${btn('fduo','1台で対戦<small>スマホを交代で</small>')}</div>`;
     on('fteam',()=>{view='team';draft=teamIds();drawFriend()});on('fsend',()=>shareView(myCode(),'自分のチーム','このコードを友達に送ると、友達がきみのチームと戦えます。'));on('fread',()=>readPaste($('fcode').value));on('fduo',duo);on('fcoop',()=>{view='coop';coopPick={pal:-1,boss:0,k:0};drawFriend()});
@@ -1869,10 +1867,10 @@ function drawFriend(msg){const el=$('fbody');$('friend').scrollTop=0;
     const keep=()=>{S.nick=$('fnick').value.trim().slice(0,8);save()};on('fback',()=>{keep();view='hub';drawFriend()});on('fok',()=>{keep();S.team=[...draft];save();view='hub';drawFriend('チームを決めました。')})}
   if(view==='coop')coopView(el,btn,on)}
 /* コードを送る画面。コピーできないときは、文字を長押しで選べる */
-function shareView(code,title,note,back){view='share';const text=`ガーディアンズ・オーブで勝負！\n下のコードをコピーして「友達と遊ぶ」に入れてね。\n${code}\n${GAME_URL}`,el=$('fbody');el.innerHTML=`<h3>${title}</h3><p class="note">${note}</p><textarea id="fout" rows="6" readonly aria-label="送る文章"></textarea><button class="main big" id="fcopy">コピーする</button><p class="fmsg" id="fmsg" role="status"></p><button class="wide" id="fback">もどる</button>`;const o=$('fout');o.value=text;
-  $('fcopy').addEventListener('click',async()=>{let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{o.focus();o.select();o.setSelectionRange(0,text.length);try{ok=document.execCommand('copy')}catch{}}se(ok?'coin':'no');$('fmsg').textContent=ok?'コピーしました。LINEなどにはりつけて送ってください。':'コピーできませんでした。上の文字を長押しして、コピーしてください。'});$('fback').addEventListener('click',()=>{se('back');back?back():(view='hub',drawFriend())})}
+function shareView(code,title,note,back){view='share';/* 送るのは対戦コードの1行だけ。文章やURLはつけない */const text=code,el=$('fbody');el.innerHTML=`<h3>${title}</h3><p class="note">${note}</p><textarea id="fout" rows="3" readonly aria-label="送るコード"></textarea><button class="main big" id="fcopy">コピーする</button><p class="fmsg" id="fmsg" role="status"></p><button class="wide" id="fback">もどる</button>`;const o=$('fout');o.value=text;
+  $('fcopy').addEventListener('click',async()=>{let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{o.focus();o.select();o.setSelectionRange(0,text.length);try{ok=document.execCommand('copy')}catch{}}se(ok?'coin':'no');$('fmsg').textContent=ok?'コピーしました。LINEなどにはりつけて送ってください。':'コピーできませんでした。上のコードを長押しして、全部選んでコピーしてください。'});$('fback').addEventListener('click',()=>{se('back');back?back():(view='hub',drawFriend())})}
 /* はりつけた文章を読む */
-function readPaste(t){const c=readCode(t);if(!c){se('no');$('fmsg').textContent=t.trim()?'コードを読めませんでした。文章をぜんぶコピーして、はりつけてください。':'友達のコードを、はりつけてください。';$('friend').scrollTop=0;return}
+function readPaste(t){const c=readCode(t);if(!c){se('no');$('fmsg').textContent=t.trim()?'コードを読めませんでした。コードをぜんぶコピーして、はりつけてください。':'友達のコードを、はりつけてください。';$('friend').scrollTop=0;return}
   if((S.tags||[]).includes(c.tag)){se('no');$('fmsg').textContent='これは自分のコードです。友達のコードを入れてください。';$('friend').scrollTop=0;return}
   let i=pals().findIndex(p=>p.tag===c.tag);if(i<0){pals().unshift({tag:c.tag,nick:c.nick,team:c.team,mine:null,theirs:null});S.pals=pals().slice(0,12);i=0}const p=pals()[i];let msg='友達のチームを読みこみました！';
   if(c.res){if((S.tags||[]).includes(c.res.vs)){p.theirs??=c.res.score;msg=p.mine==null?`${p.nick}の点数が届きました！次はきみの番です。`:''}else msg='この点数は、ほかのチームと戦ったときのものです。チームだけ読みこみました。'}save();se('chest');palView(i,msg)}
@@ -2193,7 +2191,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='4956f892';
+const VER='eb7758a2';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
