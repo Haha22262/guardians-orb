@@ -1445,14 +1445,14 @@ const parsed={},scoreOf=n=>parsed[n]??=(()=>{const s=TUNES[n];return{...s,ch:s.c
 /* BGMを切りかえる */
 /* ---- 曲(MP3) ----  場面の名前 → [ファイル, くり返す長さ(秒)]。前後に少し余分があるので、どのブラウザでも切れ目なくつながる。
    読みこめないときは、上の自動演奏の曲(TUNES)にもどる。曲の出どころは bgm/CREDITS.txt */
-const SONGS={map:['bgm/map.mp3',90.9474],fight:['bgm/fight.mp3',74.6530],boss:['bgm/boss.mp3',71.2223],gacha:['bgm/gacha.mp3',58.0747]},songOf=n=>n==='talk'?'gacha':SONGS[n]?n:'map';
+const SONGS={map:['bgm/map.mp3',90.9474],fight:['bgm/fight.mp3',74.6530],boss:['bgm/boss.mp3',71.2223],gacha:['bgm/gacha.mp3',58.0747],home:['bgm/home.mp3',75.4104],snow:['bgm/snow.mp3',58.1637],fight2:['bgm/fight2.mp3',66.4384]},songOf=n=>n==='talk'?'gacha':SONGS[n]?n:'map';
 const songBuf=new Map(),songBad={};let curSong=null,heard=null;/* curSong=鳴らしたい曲 heard=いま聞こえている曲。次の曲の用意ができてから、重ねて入れかえる */
 const loadSong=k=>songBuf.get(k)||(()=>{const p=fetch(SONGS[k][0]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>{const q=ac.decodeAudioData(b,y,n);q?.catch?.(()=>{})}));songBuf.set(k,p);p.catch(()=>{songBad[k]=1;songBuf.delete(k)});/* 大きいので、2曲だけおぼえておく */if(songBuf.size>2)songBuf.delete(songBuf.keys().next().value);return p})();
 const fadeOut=(s,t)=>{if(!s?.src)return;const n=ac.currentTime;s.g.gain.cancelScheduledValues(n);s.g.gain.setValueAtTime(s.g.gain.value,n);s.g.gain.linearRampToValueAtTime(.0001,n+t);s.src.stop(n+t+.05)};
 function stopSong(t=.45){curSong=null;fadeOut(heard,t);heard=null}
 async function playSong(k){if(curSong?.k===k||!bgmOn)return;const me=newSong(k);try{const buf=await loadSong(k);if(curSong!==me||!bgmOn)return;const src=ac.createBufferSource(),g=ac.createGain(),n=ac.currentTime;src.buffer=buf;src.loop=true;src.loopStart=.2;src.loopEnd=.2+SONGS[k][1];g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(1.15,n+1);src.connect(g);g.connect(bgG);src.start(n,.4);me.src=src;me.g=g;fadeOut(heard,1.2);heard=me}catch{if(curSong===me){curSong=null;songBad[k]=1;tune.cur=null;bgm(tune.want)}}}
 const newSong=k=>curSong={k};
-function synth(n){n={gacha:'dark',snow:'dark',ruin:'open'}[n]||n;if(tune.name===n)return;tune.name=n;tune.i=0;tune.t=ac.currentTime+.08}
+function synth(n){n={gacha:'dark',fight2:'fight',home:'home',snow:'dark',ruin:'open'}[n]||n;if(tune.name===n)return;tune.name=n;tune.i=0;tune.t=ac.currentTime+.08}
 function bgm(n){tune.want=n;if(!ac||tune.cur===n)return;tune.cur=n;if(!n){stopSong();tune.name=null;return}const k=songOf(n);if(songBad[k]){stopSong();synth(n)}else{tune.name=null;playSong(k)}}
 function startTune(){tune.timer=setInterval(()=>{if(ac.state!=='running')return;if(tune.want&&tune.want!==tune.cur)bgm(tune.want);if(!tune.name||!bgmOn)return;if(tune.t<ac.currentTime-.3)tune.t=ac.currentTime+.05;while(tune.t<ac.currentTime+.22)playStep()},60)}
 function playStep(){const s=scoreOf(tune.name),q=30/s.bpm,i=tune.i%s.mel.length,t=tune.t+(i%2?q*(s.sw||0):0),k=i%8,[r,th]=s.ch[(i>>3)%s.ch.length],n=s.mel[i];
@@ -1814,7 +1814,7 @@ function ask(q,t){$('moves').replaceChildren(...q.moves.map(id=>{const m=MOVES[i
   if(ally&&bond>=BOND){const b=document.createElement('button');b.className='main big';b.id='combo';b.textContent=COMBO.name;b.addEventListener('click',()=>{bond=0;choose(COMBO)});$('moves').prepend(b)}hud();$('msg').textContent=t||`${q.name}の技を選んでください。`}
 /* 友達対戦では2人が順番に選んでから、いっしょに動く */
 function choose(m){if(busy)return;se('ok');if(!vs)return turn(m,foeThink(F,P));if(!chosen){chosen=m;ask(F,`スマホを渡して、${F.name}の技を選んでください。`)}else{const a=chosen;chosen=null;turn(a,m)}}
-function battle(){run++;turns=0;busy=false;chosen=null;show('fight');bgm(F.boss?'boss':'fight');ask(P,F.boss?`${F.name}があらわれた！`:'')}
+function battle(){run++;turns=0;busy=false;chosen=null;show('fight');bgm(F.boss?'boss':!vs&&!bout&&chOf(stNow)?'fight2':'fight');ask(P,F.boss?`${F.name}があらわれた！`:'')}
 /* ---------- 輪が重なる瞬間をねらう ----------
    結果は4つ。PERFECT=虹色 NICE=金 CLOSE=青 BAD=灰色。どれも、輪を止めて、文字と威力を短く見せる */
 const JUDGE=[{d:.055,mul:1.3,k:'just',t:'PERFECT!',ms:760},{d:.14,mul:1.1,k:'good',t:'NICE!',ms:460},{d:.28,mul:.8,k:'near',t:'CLOSE',ms:460},{d:9,mul:.8,k:'off',t:'BAD',ms:460}];
@@ -2321,7 +2321,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='d4c463b3';
+const VER='a0170820';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}

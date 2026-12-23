@@ -2,8 +2,11 @@
 作者: Kevin MacLeod (incompetech.com)  ライセンス: Creative Commons 表示 3.0 (CC BY 3.0) https://creativecommons.org/licenses/by/3.0/
 商用利用、ゲームでの利用、編集ができる。条件は、作者とライセンスを見える所に書くこと(歯車の設定の「音楽について」に書いてある)。
 受けとり元: Wikimedia Commons の各曲のページ (2026-12-23)
-map.mp3   = Ascending the Vale  なかま、地図、冒険の画面   1分35秒目あたりから91秒
+map.mp3   = Ascending the Vale  地図、冒険の画面       1分35秒目あたりから91秒
 fight.mp3 = Crusade             ふつうの対戦               59秒目あたりから75秒
 boss.mp3  = Five Armies         ボス戦                     54秒目あたりから71秒
 gacha.mp3 = Magic Forest        ガシャの召喚、物語の会話   2分13秒目あたりから58秒
+home.mp3  = Enchanted Valley   なかま、友達の画面         75秒
+snow.mp3  = Frost Waltz        こおりの霊峰の冒険の画面   58秒
+fight2.mp3 = Heroic Age        第2章のふつうの対戦        14秒目あたりから66秒
 編集: 上の部分を切り出し、最初と最後をつなげて、音の大きさをそろえた。
