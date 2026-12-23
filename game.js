@@ -1984,7 +1984,7 @@ function gearBox(msg=''){const el=$('daily'),c=S.sel,cur=S.chars[c].gear,mineT=C
   const shut=()=>{el.hidden=true;el.innerHTML=''};if($('gogs'))$('gogs').onclick=()=>{se('ok');shut();kind='gear';openGacha()};$('gclose').onclick=()=>{se('back');shut();home()}}
 /* ---------- 閉じるボタン ----------
    どの画面でも右上の×で、スクロールしなくても閉じられる。もとの「とじる」「もどる」と同じ動きをする */
-const CLOSES=['gclose','cclose','cno','fback','dclose','oclose','lclose'];
+const CLOSES=['gclose','cclose','clx','cno','fback','dclose','oclose','lclose'];
 function addX(box){const b=CLOSES.map(i=>box.querySelector('#'+i)).find(Boolean),host=box.id==='daily'?box.firstElementChild:box;if(!b||!host||host.querySelector(':scope>.x'))return;const x=document.createElement('button');x.className='x';x.setAttribute('aria-label',b.textContent);x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';x.onclick=()=>b.click();host.prepend(x);if(b.className==='wide')b.hidden=true}
 for(const i of['daily','fbody'])new MutationObserver(()=>addX($(i))).observe($(i),{childList:true});for(const i of['det','opt','lup'])addX($(i));
 $('daily').addEventListener('click',e=>{if(e.target===$('daily'))$('daily').querySelector('.x')?.click()});
@@ -2388,7 +2388,8 @@ async function dailyBonus(){if(dayNow().got)return;const i=S.daily.n%7,g=DAILY[i
   el.hidden=true;el.innerHTML='';$('coins').textContent=S.coins;dayMark();if(mode==='home')home();if(mode==='gacha')gachaHome()}
 /* ---------- プレゼントボックス ----------
    だれでも1人1回ずつ受けとれる。新しく配るときは、うしろに1行足す(idは変えない) */
-const GIFTS=[{id:'start2000',c:2000,name:'はじめての贈り物'}];
+const GIFTS=[{id:'start2000',c:2000,name:'はじめての贈り物'},
+ {id:'sorry10000',c:10000,name:'お詫びのプレゼント',note:'データが消えてしまった<br>方へのお詫びです。<br>申し訳ありませんでした。'}];
 const giftLeft=()=>GIFTS.filter(g=>!S.gifts?.[g.id]);
 function giftMark(){const n=giftLeft().length;$('giftbtn').innerHTML=GIFT_ICON+(n?`<em>${n}</em>`:'');$('giftbtn').setAttribute('aria-label',n?`プレゼントボックス、${n}件とどいています`:'プレゼントボックス')}
 const GIFT_ICON='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v4H3zM5 12h14v9H5zM12 8v13M12 8C8 8 6 6.500 7 4.500S11 4 12 8c1-4 4-5.500 5-3.500S16 8 12 8z"/></svg>';
@@ -2491,8 +2492,8 @@ function titleScreen(){show('title');solo(S.sel);setField('open');bgm('home');$(
    【大事】下の表は順番を変えない。キャラ、技、装備、アイテムを足すときは、うしろに足して VERS に新しい個数の行を1つ足す(前のコードも読める)。
    表にないデータがあって元どおりにならないときは、makeCarry が前の形(GO1)で作るので、データは欠けない */
 const T_ITEM=['fang','stone','berry','cell','lunch','pot','pearl','acorn','lamp','frostgem','wind','cinder'],T_SEEN=['lap','joinpopo','open0','gift0','after0','joinpoco','open1','gift1','after1','joinruri','open2','gift2','after2','joinkoda','open3','gift3','after3','joinyoru','open10','gift10','after10','joinyuki','open11','gift11','after11','joinsora','open12','gift12','after12','joinhoku'],
- T_GEAR=['sword3','shield3','cloak3','gaunt3','medal3','wand3','ring4','drop4','crown4','mask4','sword4','shield4','bell4','blade5','spear5','bow5','crown5','shield5','boots5','orb6','scale3','scarf3','match3','horn4','lamp4','fan4','fang5','pipe5','shell5','crown6'],T_GIFT=['start2000'],
- VERS=[{char:18,move:38,gear:20,item:9,seen:18,gift:1},{char:20,move:40,gear:20,item:11,seen:26,gift:1,ch2:2},{char:28,move:48,gear:20,item:11,seen:26,gift:1,ch2:2,kind:4},{char:36,move:69,gear:30,item:11,seen:26,gift:1,ch2:2,kind:7},{char:37,move:70,gear:30,item:12,seen:30,gift:1,ch2:3,kind:7}];
+ T_GEAR=['sword3','shield3','cloak3','gaunt3','medal3','wand3','ring4','drop4','crown4','mask4','sword4','shield4','bell4','blade5','spear5','bow5','crown5','shield5','boots5','orb6','scale3','scarf3','match3','horn4','lamp4','fan4','fang5','pipe5','shell5','crown6'],T_GIFT=['start2000','sorry10000'],
+ VERS=[{char:18,move:38,gear:20,item:9,seen:18,gift:1},{char:20,move:40,gear:20,item:11,seen:26,gift:1,ch2:2},{char:28,move:48,gear:20,item:11,seen:26,gift:1,ch2:2,kind:4},{char:36,move:69,gear:30,item:11,seen:26,gift:1,ch2:2,kind:7},{char:37,move:70,gear:30,item:12,seen:30,gift:1,ch2:3,kind:7},{char:37,move:70,gear:30,item:12,seen:30,gift:2,ch2:3,kind:7}];
 /* 書く時も読む時も、同じ walk を通る。r(値,幅)=0〜幅-1の数 n=大きさの決まっていない数 b=はい/いいえ */
 function writer(){const l=[],io={r(v,w){v=Number(v)||0;if(!Number.isInteger(v)||v<0||v>=w)throw Error('はみ出し');l.push([v,w]);return v},end(){let n=0n;for(let i=l.length-1;i>=0;i--)n=n*BigInt(l[i][1])+BigInt(l[i][0]);let s='';for(;n;n>>=6n)s+=ABC[Number(n&63n)];return s}};return extend(io)}
 function reader(s){let n=0n;for(let i=s.length-1;i>=0;i--)n=n<<6n|BigInt(ABC.indexOf(s[i]));return extend({r(_,w){const W=BigInt(w),v=Number(n%W);n/=W;return v},rest:()=>n})}
@@ -2526,7 +2527,7 @@ function makeShort(s){try{const w=writer();walk(w,s);const t=w.end();return cano
 /* ---------- もっと短い引きつぎコード(漢字の呪文) ----------
    よく出る値ほど少ない場所ですむように1つの大きな数へつめて(ANSという方法)、漢字2900字あまりの「数字」で書く。英数字の約半分の長さになる。
    【大事】表は short.js のものを使う(順番を変えず、うしろに足す)。項目を足したら SPELLS に新しい個数の行を足す。needXp、とくい技、装備の属性を変えると前のコードが読めなくなる */
-const SPELLS=[{char:18,move:38,gear:20,item:9,seen:18,gift:1,world:4},{char:20,move:40,gear:20,item:11,seen:26,gift:1,world:4,ch2:2},{char:20,move:40,gear:20,item:11,seen:26,gift:1,world:4,ch2:2,v:2},{char:28,move:48,gear:20,item:11,seen:26,gift:1,world:4,ch2:2,kind:4,v:2},{char:36,move:69,gear:30,item:11,seen:26,gift:1,world:4,ch2:2,kind:7,v:2},{char:37,move:70,gear:30,item:12,seen:30,gift:1,world:4,ch2:3,kind:7,v:2}];
+const SPELLS=[{char:18,move:38,gear:20,item:9,seen:18,gift:1,world:4},{char:20,move:40,gear:20,item:11,seen:26,gift:1,world:4,ch2:2},{char:20,move:40,gear:20,item:11,seen:26,gift:1,world:4,ch2:2,v:2},{char:28,move:48,gear:20,item:11,seen:26,gift:1,world:4,ch2:2,kind:4,v:2},{char:36,move:69,gear:30,item:11,seen:26,gift:1,world:4,ch2:2,kind:7,v:2},{char:37,move:70,gear:30,item:12,seen:30,gift:1,world:4,ch2:3,kind:7,v:2},{char:37,move:70,gear:30,item:12,seen:30,gift:2,world:4,ch2:3,kind:7,v:2}];
 /* 使う漢字: JIS第1水準。どのスマホやアプリでも、ほかの字に変わらない。ふきつな字はぬく */
 const KANJI=(()=>{try{const d=new TextDecoder('shift_jis',{fatal:true}),b=[];for(let h=0x88;h<=0x98;h++)for(let l=0x40;l<=0xfc;l++){if(l===0x7f||h===0x88&&l<0x9f||h===0x98&&l>0x72)continue;b.push(h,l)}
   const t=d.decode(new Uint8Array(b)).replace(/[死殺屍犯姦淫尿糞痔癌呪怨毒墓葬喪棺刑獄奴隷虐辱妾娼膿腐骸拷敵滅亡血]/g,'');return t.length===2932&&t.normalize('NFKC')===t?t:''}catch{return''}})(),KN=BigInt(KANJI.length||1);
@@ -2649,7 +2650,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='cf1ff81f';
+const VER='a3b820d2';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
@@ -2674,7 +2675,10 @@ function mergeSave(b,l,c,path=''){
   if(path==='tags')return[...new Set([...l,...c])].slice(0,20);
   if(typeof l==='number'&&typeof c==='number'){if(USED.test(path))return b!=null&&typeof b==='number'?Math.max(0,l+c-b):b===undefined&&path.includes('.')?l+c:Math.max(l,c);return Math.max(l,c)}
   if(Array.isArray(l)||Array.isArray(c)||typeof l!=='object'||typeof c!=='object')return b!==undefined&&eqv(b,l)?c:l;
-  const r={};for(const k of new Set([...Object.keys(l),...Object.keys(c)]))r[k]=mergeSave(b===null?null:b?.[k],l[k],c[k],path?path+'.'+k:k);return r}
+  const r={};for(const k of new Set([...Object.keys(l),...Object.keys(c)]))r[k]=mergeSave(b===null?null:b?.[k],l[k],c[k],path?path+'.'+k:k);if(!path)giftCoins(b,l,c,r);return r}
+/* プレゼントのコイン: 2台で同じものを受けとっていたら1回分にし、片方だけで受けとったものは消さない */
+function giftCoins(b,l,c,r){const G=typeof GIFTS==='undefined'?[]:GIFTS,has=(o,g)=>!!o?.gifts?.[g.id],sum=f=>G.filter(f).reduce((n,g)=>n+g.c,0);
+  if(b)r.coins=Math.max(0,r.coins-sum(g=>has(l,g)&&has(c,g)&&!has(b,g)));else{const x=sum(g=>has(l,g)&&!has(c,g)),y=sum(g=>has(c,g)&&!has(l,g));r.coins=Math.max((l.coins||0)-x,(c.coins||0)-y,0)+x+y}}
 /* 進み具合のめやす。アカウントのデータが前より減る時に、前の分を控えておくのに使う */
 const richness=o=>{let n=(o.stage||0)*20+(o.stage2||0)*20;for(const c of Object.values(o.chars||{}))n+=50+(c.lv||1)*3+(c.n||1)*5;return n+Object.keys(o.gear||{}).length*20+Object.keys(o.moves||{}).length*10};
 return{eqv,mergeSave,richness}})();
@@ -2757,7 +2761,7 @@ const clWords=()=>({run:'アカウントと合わせています…',ok:'保存�
 const clDraw=()=>{const e=$('clst');if(e)e.textContent=clWords()||(clWait?'区切りのいいところで合わせます。':'')};
 function clBox(){const el=$('daily');el.setAttribute('aria-label','Googleログイン');el.hidden=false;const out=!auth,app=out&&inApp();
   el.innerHTML=`<div class="panel grow carry" id="clbox"><h2>Googleログイン</h2>${out?`<section><p>ログインすると、機種を変えても、アプリを閉じても、続きから遊べます。しなくても、今までどおり遊べます。</p>${app?`<p><b>この画面の中では、Googleのログインが使えません。Safariで開いてください。</b>今のデータは、先に引きつぎコードをコピーしておくと移せます。</p><button class="wide" id="clcarry">引きつぎコードをコピーする</button><a class="gbtn" href="${HOME_URL}?openExternalBrowser=1">Safariで開く</a>`:`<button class="gbtn" id="clgo">${GLOGO}Google でログイン</button>`}</section>`
-   :`<section><p id="clst" role="status"></p><button class="main wide" id="clnow">今すぐ保存する</button></section><section><p>2台で遊ぶときは、同じアカウントでログインすると、データが合わさります。</p><button class="wide" id="clout">ログアウト</button><button class="wide" id="cldel">アカウントのデータを削除</button></section>`}
+   :`<section><p id="clst" role="status"></p><p>ふだんは、遊んでいる間に自動で保存されます。機種を変える前など、すぐに保存したいときだけ押してください。</p><button class="wide" id="clnow">今すぐ保存する</button></section><section><p>2台で遊ぶときは、同じアカウントでログインすると、データが合わさります。</p><button class="wide" id="clout">ログアウト</button><button class="wide" id="cldel">アカウントのデータを削除</button></section>`}
    <p class="fmsg" role="status" id="clmsg"></p><p><a href="privacy.html" target="_blank" rel="noopener">集める情報と、消し方</a></p><button class="wide" id="clx">とじる</button></div>`;
   const on=(i,f)=>{if($(i))$(i).onclick=f};if(out)clSay(clWords());on('clx',()=>{se('back');el.hidden=true;el.innerHTML=''});on('clgo',()=>{se('ok');clSay('Googleのページへ移ります…');goLogin()});on('clcarry',()=>{se('tap');carryBox()});on('clnow',()=>{se('tap');clRest=0;clSync(true)});on('clout',()=>{se('back');logout();clBox();clSay('ログアウトしました。このスマホのデータは残っています。')});
   on('cldel',()=>{const b=$('cldel');if(b.dataset.sure){b.disabled=true;wipe()}else{b.dataset.sure=1;b.textContent='本当に削除する';clSay('アカウントに置いたデータと、ログインの記録を消します。元にもどせません。このスマホのデータは残ります。')}});clDraw()}
