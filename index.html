@@ -582,6 +582,8 @@ a.mvl{display:grid;place-items:center;min-height:48px;box-sizing:border-box;bord
 /* クリスマスの追加ステージ */
 #mfoe .need{font-size:13px;font-weight:700}#mfoe .need.ok{color:#8ff0b8}#mfoe .need.ng{color:#ff9aa4}.mtg s{position:absolute;right:-2px;top:-3px;z-index:2;width:18px;height:18px;border-radius:50%;background:#e23a4a;color:#fff;font:800 11px/18px var(--body);text-decoration:none;text-align:center}.pbox .pneed,.pbox .nlead{margin:0 0 8px;font-size:13.5px;line-height:1.55;text-align:left}.nlist{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px;text-align:left;font-size:13.5px;line-height:1.45}.nlist li{display:grid;grid-template-columns:3.2em 1fr;gap:8px;padding:8px 10px;border-radius:8px;background:#ffffff10}.nlist b{color:#ffe27a}
 .pbox.np .icg{max-height:clamp(74px,calc(var(--vh,100dvh) - 536px),300px)}
+
+#ask{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-height:48px;border:1.5px solid var(--gold);border-radius:5px;background:linear-gradient(#34416f,#1b2447 55%,#141b38);color:var(--ink);font-weight:700;text-decoration:none;box-shadow:inset 0 0 0 2px #0a1026,inset 0 0 0 3px #d8b46a4d}
 /* ---------- 横画面(iPhoneを横にした時) ----------  見た目は縦と同じで、並べ方だけを変える。html に ls がついた時だけ効く */
 html.ls{--L:max(10px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset-right));--N:calc(var(--L) + 74px);--T:max(8px,env(safe-area-inset-top));--B:max(10px,env(safe-area-inset-bottom))}
 .ls #ui{padding:0}.ls #ui>*{max-width:none;margin:0}.ls #footline{display:none!important}
@@ -606,7 +608,7 @@ html.ls{--L:max(10px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset
    先にこの画面だけを出して、絵(pics.json, orbs.json)、3Dの部品、ゲーム本体(game.js)を読む。
    20秒進まないか失敗したら「もう一度」を出す。読めたものは残して、残りだけ読み直す */
 window.PACK={};
-{const $=i=>document.getElementById(i),SIZE={"pics": 3003458, "orbs": 247757, "game": 921697, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
+{const $=i=>document.getElementById(i),SIZE={"pics": 3003458, "orbs": 247757, "game": 927475, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
  const total=Object.values(SIZE).reduce((a,b)=>a+b),mark=()=>{last=Date.now();goal=Object.keys(SIZE).reduce((a,k)=>a+(done[k]?SIZE[k]:Math.min(got[k]||0,SIZE[k]*.98)),0)/total*96};
  const draw=()=>{if(fin&&shown>=100||!$('ld'))return;shown+=Math.max(0,(goal-shown)*.12);if(goal-shown<.3)shown=Math.max(shown,goal);$('ldo').style.setProperty('--p',shown/100);$('ldb').firstElementChild.style.transform=`scaleX(${shown/100})`;$('ldn').textContent=Math.floor(shown)+'%';$('ldb').setAttribute('aria-valuenow',Math.floor(shown));requestAnimationFrame(draw)};
  const read=async(k,url,json)=>{if(done[k])return;const me=round,r=await fetch(url,{cache:'no-cache',signal:quiet.signal});if(!r.ok)throw Error(k);let t;
@@ -617,8 +619,8 @@ window.PACK={};
  const fail=()=>{if(fin||dead)return;dead=true;round++;quiet.abort();$('ld').classList.add('bad');$('ldt').textContent='読みこめませんでした。電波のよい所で、もう一度ためしてください。';$('ldr').hidden=false};
  window.LOADED=()=>{if(fin)return;fin=true;goal=100;const e=$('ld');setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),650)},260)};
  async function go(){dead=false;quiet=new AbortController();last=Date.now();$('ld').classList.remove('bad');$('ldr').hidden=true;$('ldt').innerHTML='読みこみ中<span>・・・</span>';const me=round;
-   try{await Promise.all([read('pics','pics.json?v=077511a0',1),read('orbs','orbs.json?v=077511a0',1),read('game','game.js?v=077511a0'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
-     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=077511a0');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
+   try{await Promise.all([read('pics','pics.json?v=a7675b97',1),read('orbs','orbs.json?v=a7675b97',1),read('game','game.js?v=a7675b97'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
+     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=a7675b97');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
  $('ldr').onclick=()=>{if(window.GAME_ON)location.reload();else go()};setInterval(()=>{if(!fin&&!dead&&Date.now()-last>20000)fail()},1000);
  requestAnimationFrame(draw);go()}
 </script>
@@ -657,7 +659,7 @@ window.PACK={};
 </div>
 <button id="title" aria-label="ガーディアンズ・オーブ タップしてはじめる"><span id="tart" aria-hidden="true"></span><span id="logo"><b>ガーディアンズ</b><b>オーブ</b></span><span id="tapstart">タップしてはじめる</span></button><button id="tcarry" hidden>引きつぎコードで続きから</button>
 <div id="talk" hidden><button id="tskip">スキップ</button><img id="tface" alt=""><div id="tbox"><b id="tname"></b><p id="ttext" aria-live="polite"></p><i id="tmore" hidden></i></div></div>
-<dialog id="opt"><div id="omain"><h2>設定</h2><button class="sw" id="sw-bgm" role="switch">音楽<i></i></button><button class="sw" id="sw-se" role="switch">効果音<i></i></button><p class="note">音が出ないときは、iPhoneの消音モードと音量も確認してください。</p><details id="cred"><summary>音楽について</summary><p>"Ascending the Vale", "Crusade", "Enchanted Valley", "Five Armies", "Frost Waltz", "Heroic Age", "Magic Forest"<br>Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>)<br>Licensed under Creative Commons: By Attribution 3.0<br><a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">creativecommons.org/licenses/by/3.0</a><br>一部を切り出し、くり返して流れるように編集しています。</p></details><button class="big wide" id="ocarry">引きつぎコード</button><button class="big wide" id="ogive">あきらめる</button><button class="big" id="oclose">とじる</button></div><div id="oask" hidden><h2>バトルをあきらめますか？</h2><p id="owhy"></p><button class="main big" id="ogo">バトルにもどる</button><button class="big wide" id="oquit">あきらめて出る</button></div></dialog>
+<dialog id="opt"><div id="omain"><h2>設定</h2><button class="sw" id="sw-bgm" role="switch">音楽<i></i></button><button class="sw" id="sw-se" role="switch">効果音<i></i></button><p class="note">音が出ないときは、iPhoneの消音モードと音量も確認してください。</p><a class="wide" id="ask" href="https://forms.gle/sHBNqGXqxMYLJSix8" target="_blank" rel="noopener">お問い合わせ</a><details id="cred"><summary>音楽について</summary><p>"Ascending the Vale", "Crusade", "Enchanted Valley", "Five Armies", "Frost Waltz", "Heroic Age", "Magic Forest"<br>Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>)<br>Licensed under Creative Commons: By Attribution 3.0<br><a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">creativecommons.org/licenses/by/3.0</a><br>一部を切り出し、くり返して流れるように編集しています。</p></details><button class="big wide" id="ocarry">引きつぎコード</button><button class="big wide" id="ogive">あきらめる</button><button class="big" id="oclose">とじる</button></div><div id="oask" hidden><h2>バトルをあきらめますか？</h2><p id="owhy"></p><button class="main big" id="ogo">バトルにもどる</button><button class="big wide" id="oquit">あきらめて出る</button></div></dialog>
 <p id="gname" hidden></p>
 <div id="daily" role="dialog" aria-label="ログインボーナス" hidden></div>
 <div id="lvup" role="dialog" aria-label="レベルアップ" hidden></div>
