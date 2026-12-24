@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='c858c842'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='c858c842'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'c858c842',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=c858c842');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='2e2f0c98'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='2e2f0c98'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'2e2f0c98',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=2e2f0c98');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -3445,9 +3445,9 @@ function filters(el,redraw){const chip=(v,t,on,c)=>`<button data-v="${v}" aria-p
 /* 「なかま」は2つの画面: list=一覧(さがす、しぼりこむ) one=キャラの画面(nakama.js)。友達との対戦で選ぶ時(two)は、上に3D、下に一覧の前からの形 */
 let hv='list',listY=0,dxFav=false,dxWord='',dxSort=0;
 /* 1つの札。two=友達との対戦で選ぶ時 */
-function pickCard(k,two,on,tap){const q=CHARS[k],o=S.chars[k],l=document.createElement(o?'label':'button');l.className=`pick lc r${q.r}${o?'':' no'}`;
+function pickCard(k,two,on,tap){const q=CHARS[k],o=S.chars[k],l=document.createElement(o?'label':'button');l.className=`pick lc r${q.r}${o?q.t?' kw':'':' no'}`;
   if(!o){l.innerHTML=`<img class="shade" alt="" src="${PICS[k]}"><b>？？？</b><small>${noOf(k)}</small>`;l.setAttribute('aria-label',`${noOf(k)} まだ仲間になっていません`);l.onclick=()=>{se('tap');shadow(k)};return l}
-  l.innerHTML=`<input type="radio" name="who" value="${k}"><img alt="" src="${PICS[lookOf(k)]}" style="${auraCss(auraN(o))}"><i class="ty" style="--c:${TYPES[q.type].color}">${TYPES[q.type].name}</i>${(canEvo(k)||canAlt(k))&&!two?'<i class="ev">進化</i>':evOnly(q)?'<i class="lim">限定</i>':''}${o.fv&&!two?`<i class="fv" aria-label="お気に入り">${STAR}</i>`:''}<b>${nameOf(k)}</b><small>レベル${o.lv|0}</small>${totsu(o)?pips(totsu(o)):''}`;
+  l.innerHTML=`<input type="radio" name="who" value="${k}"><img alt="" src="${PICS[lookOf(k)]}" style="${auraCss(auraN(o))}"><i class="ty" style="--c:${TYPES[q.type].color}">${TYPES[q.type].name}</i>${rTag(k)}${(canEvo(k)||canAlt(k))&&!two?'<i class="ev">進化</i>':evOnly(q)?'<i class="lim">限定</i>':''}${o.fv&&!two?`<i class="fv" aria-label="お気に入り">${STAR}</i>`:''}<b>${nameOf(k)}</b><small>レベル${o.lv|0}</small>${totsu(o)?pips(totsu(o)):''}`;
   const i=l.querySelector('input');i.checked=on;/* もう選んでいるキャラを押した時も開くように、change ではなく click で受ける */i.addEventListener('click',()=>{se('tap');tap(k)});return l}
 function home(fromTop){const two=choosing===2;if(!two&&hv==='one')return oneHome();const was=$('home').className,enter=mode!=='home'||fromTop===true;$('home').className=two?'two':'list';show('home');bgm('home');const id=S.sel,box=$('picks'),dex=$('dex'),y=was==='one'?listY:dex.scrollTop;if(two)$('wname').textContent='友達と対戦';
   if(enter)dxType='',dxRare=0,dxFav=false,dxWord=$('dq').value='';
@@ -3743,7 +3743,7 @@ const RARES=(k=kind)=>Object.keys(RATE[k]).map(Number).filter(r=>RATE[k][r]).sor
 const openLineup=k=>{kind=k;se('tap');lineup();$('lup').querySelector('h2').textContent=TITLE(kind)+'のラインナップ';$('lup').showModal();$('lup').scrollTop=0};$('lclose').addEventListener('click',()=>{se('back');$('lup').close()});$('lup').addEventListener('click',e=>{if(e.target===$('lup'))$('lup').close()});
 function lineup(){const l=POOLS[kind],own=ownOf;
   $('line').replaceChildren(...RARES().map(r=>{const w=document.createElement('section'),t=l.filter(p=>tierOf(p)===r);w.innerHTML=`<h3><span class="stars">${r===6?'幻の'+GNAME[t[0].k]:r===5.5?'★★★★★ 極':stars(r)}</span><span>${RATE[kind][r]}%</span></h3><div class="lu${t[0].k==="char"?"":" w3"}${r===6?' my':''}"></div>`;
-    w.lastChild.append(...t.map(p=>{const b=document.createElement('button'),c=defOf(p),n=own(p),hid=hidden6(p);b.className='lc r'+p.r+(p.t?' kiwa':'')+(n?' own':'');b.id='lu-'+p.id;b.style.setProperty('--c',TYPES[c.type].color);b.innerHTML=`<img alt="" src="${hid?shadeOf(p):p.k==='char'?PICS[p.id]:picOf(p)}" ${hid?`class="${shadeCls(p)}"`:p.k==='char'?`style="${auraCss(auraN(S.chars[p.id]))}"`:''}><b>${hid?'？？？':c.name}</b><small>${r===6?hid?'出会うまで正体はひみつ。':'とてつもなく強い。':''}${c.el?`<i class="el">${TYPES[c.el].name}だけ</i>`:''}${pct(oddsOf(kind,r))}</small>${n?`<em>${n>1?(p.k==='char'?'凸':'+')+(n-1):'もってる'}</em>`:''}`;b.addEventListener('click',()=>detail(p));return b}));return w}))}
+    w.lastChild.append(...t.map(p=>{const b=document.createElement('button'),c=defOf(p),n=own(p),hid=hidden6(p);b.className='lc r'+p.r+(p.t?' kiwa':'')+(n?' own':'');b.id='lu-'+p.id;b.style.setProperty('--c',TYPES[c.type].color);b.innerHTML=`<img alt="" src="${hid?shadeOf(p):p.k==='char'?PICS[p.id]:picOf(p)}" ${hid?`class="${shadeCls(p)}"`:p.k==='char'?`style="${auraCss(auraN(S.chars[p.id]))}"`:''}><b>${hid?'？？？':c.name}</b><small>${r===6?hid?'出会うまで正体はひみつ。':'とてつもなく強い。':''}${c.el?`<i class="el">${TYPES[c.el].name}だけ</i>`:''}${pct(oddsOf(kind,r))}</small>${n?`<em>${n>1?(p.k==='char'?'凸':'+')+(n-1):'入手済み'}</em>`:''}`;b.addEventListener('click',()=>detail(p));return b}));return w}))}
 /* 強さを数で見せる。持っていないキャラは、レベル1の強さ */
 const STATS=[['体力','hp'],['こうげき','atk'],['まもり','def'],['素早さ','spd']],statBars=id=>{const v=S.chars[id]?statsAt(id):statNum(newSide(id,{})),o=S.chars[id]?ownStats(id):v;return STATS.map(([t,k],i)=>bar(t,CHARS[id].st[k],v[i],v[i]-o[i])).join('')};
 /* くわしい説明 */
@@ -4687,6 +4687,7 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:35,d:'12/24',t:'なかまの一覧で、レア度がわかるようになりました',b:['「なかま」と「育成」のキャラをえらぶ画面に、★3、★4、★5、極、幻のしるしがつきました。極と幻は、枠と背景の色も変わります。','ガシャのラインナップの「もってる」を「入手済み」に変えました。']},
   {n:34,d:'12/24',t:'「育成」のキャラをえらぶ画面を直しました',b:['「育てるキャラをえらぶ」の画面で、下に動かせず、左右に動いてしまう不具合を直しました。']},
   {n:33,d:'12/24',t:'絵やキャラが出ないことがある不具合を直しました',b:['電波がとぎれた時に、絵や敵の姿が出ないままになることがありました。読めなかった時は、自動で読み直すようにしました。','一度読んだ絵は、スマホの中に残しておくようにしました。次からは早く出て、通信もへります（はじめの1回だけ、絵を全部読むので約5MB使います）。']},
   {n:32,d:'12/24',t:'「育成」ができて、装備も育てられるようになりました',b:['下のメニューに「育成」がつきました。キャラのレベル、技、装備を、ここでまとめて育てられます。技と装備をかえるのも、ここからです。','装備にもレベルがつきました（最大10）。新しいアイテム「鍛錬石」で上げます。1レベルごとに、上がる強さが5%ずつふえます。鍛錬石は、ステージやボスに勝つと手に入ります。今持っている装備は、レベル1から始まり、弱くなることはありません。','「なかま」は、一覧とキャラの画面に分かれて見やすくなりました。名前でさがす、お気に入り、属性やレア度でのしぼりこみができます。キャラを押すと、大きく見られます。横にはらうと、次のキャラに変わります。']},
@@ -4780,7 +4781,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='22199d92';
+const VER='7c2a6241';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
