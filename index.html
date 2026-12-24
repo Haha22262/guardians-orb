@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><script>window.GV='4bc65fc6'</script><meta charset="utf-8">
+<html lang="ja"><head><script>window.GV='09bc0f56'</script><meta charset="utf-8">
 <title>ガーディアンズ・オーブ</title>
 <link rel="manifest" href="app.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><script>if(Date.now()<Date.UTC(2026,11,31,15))document.querySelector("link[rel=icon]").href="icon-xmas.png"</script><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ガーディアンズ"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0a1026">
@@ -582,7 +582,7 @@ a.mvl{display:grid;place-items:center;min-height:48px;box-sizing:border-box;bord
 
 /* クリスマスの追加ステージ */
 #mfoe .need{font-size:13px;font-weight:700}#mfoe .need.ok{color:#8ff0b8}#mfoe .need.ng{color:#ff9aa4}.mtg s{position:absolute;right:-2px;top:-3px;z-index:2;width:18px;height:18px;border-radius:50%;background:#e23a4a;color:#fff;font:800 11px/18px var(--body);text-decoration:none;text-align:center}.pbox .pneed,.pbox .nlead{margin:0 0 8px;font-size:13.5px;line-height:1.55;text-align:left}.nlist{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px;text-align:left;font-size:13.5px;line-height:1.45}.nlist li{display:grid;grid-template-columns:3.2em 1fr;gap:8px;padding:8px 10px;border-radius:8px;background:#ffffff10}.nlist b{color:#ffe27a}
-.pbox.np .icg{max-height:clamp(74px,calc(var(--vh,100dvh) - 536px),300px)}
+.pbox.xnd .icg{max-height:clamp(74px,calc(var(--vh,100dvh) - 536px),300px)}
 
 #ask{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-height:48px;border:1.5px solid var(--gold);border-radius:5px;background:linear-gradient(#34416f,#1b2447 55%,#141b38);color:var(--ink);font-weight:700;text-decoration:none;box-shadow:inset 0 0 0 2px #0a1026,inset 0 0 0 3px #d8b46a4d}
 
@@ -664,7 +664,26 @@ a.mvl{display:grid;place-items:center;min-height:48px;box-sizing:border-box;bord
 #daily .panel.evq{gap:clamp(4px,1.1vh,10px);padding-block:clamp(8px,1.6vh,16px)}#daily .panel.evq>h2{padding:0;font-size:clamp(18px,3vh,24px);line-height:1.3}.evf img{height:clamp(56px,calc(50vh - 236px),150px);width:auto;display:block;margin:0 auto}.evf figcaption{font-size:clamp(12.5px,1.9vh,14px)}.evq h3{margin:0;padding-bottom:2px}.evn li{padding:clamp(3px,.7vh,6px) 10px}.evn li>.av,.evn li>.art{width:clamp(30px,5vh,40px)!important;height:clamp(30px,5vh,40px)!important}.evq .evb2{display:grid;grid-template-columns:1fr 1.7fr;gap:8px}.evq .evb2 button{white-space:nowrap;margin:0;min-height:48px;width:auto;padding:6px 4px}
 @media(max-height:500px) and (orientation:portrait){#daily .panel.evq{gap:3px;padding-block:8px}.evf img{height:48px}.evq .evn small{line-height:1.3;font-size:11.5px}.evn li{padding-block:2px}.evq .evb2 button{min-height:44px}}
 @media(max-height:500px) and (orientation:landscape){#daily .panel.evq{width:min(100%,720px);max-width:720px;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);column-gap:22px;grid-auto-rows:min-content}.evq>h2,.evq>.evb2{grid-column:1/-1}.evq>.evf{grid-column:1;grid-row:2/6;align-self:center}.evq>h3,.evq>ul{grid-column:2}.evf img{height:clamp(80px,34vh,150px)}}
-#mfoe .need:has(#mchg){display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}#mchg{min-height:36px;margin:0;padding:3px 10px;font:700 13px/1.3 var(--text);color:#ffe9ad;background:linear-gradient(#1c2a5c,#0e1738);border:1px solid #c9a55a;border-radius:4px;white-space:nowrap}/* ===== 戦いの、体力とエネルギー(hud.js) ===== 自分=青、相手=赤 */
+#mfoe .need:has(#mchg){display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}#mchg{min-height:36px;margin:0;padding:3px 10px;font:700 13px/1.3 var(--text);color:#ffe9ad;background:linear-gradient(#1c2a5c,#0e1738);border:1px solid #c9a55a;border-radius:4px;white-space:nowrap}
+
+/* 期間限定(クリスマス)のガシャの絵のふち */
+.xtr{position:absolute;left:0;right:0;bottom:-1px;height:75px;background:repeat-x 50% 0/390px 75px;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 5px #0009)}.xtr b{position:absolute;top:34px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(#fff,#ffd978 32%,#ffb03a00 70%);animation:xtw 2.4s ease-in-out infinite}.xtr b:nth-child(even){top:16px}@keyframes xtw{50%{opacity:.15}}@media(prefers-reduced-motion:reduce){.xtr b{animation:none}}
+
+/* 出すキャラを選ぶマス: 枠の色でレア度、下の帯で相性 */
+.r3{--rc:#6fa4e8}.r4{--rc:#cfd8ea}.r5{--rc:#f0b83a}.r55{--rc:#ff7a3a}.r6{--rc:#b48cff}
+.pbox q,.pkg q{quotes:none;font:800 11px/1.45 var(--head);color:#10142c;background:var(--rc);border-radius:3px;padding:0 4px;margin-right:4px;font-style:normal;white-space:nowrap}.pbox q::before,.pbox q::after{content:none}.pbox q.r55{background:linear-gradient(100deg,#ffe27a,#ff8a3a 60%,#ff4a2a)}.pbox q.r6{background:linear-gradient(100deg,#8ff4ff,#c8a0ff 50%,#ff9fe0)}
+.pbox .icg.pkg{grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:7px 5px;justify-items:stretch;padding:4px}.pbox .pkg button{width:auto;height:92px;min-height:92px;border-radius:7px;border:1.5px solid var(--rc);background:linear-gradient(color-mix(in srgb,var(--rc) 24%,#0d1430),#0d1430 70%);padding:12px 1px 0;align-content:start;gap:1px;overflow:visible}.pkg button.r55,.pkg button.r6{box-shadow:0 0 8px color-mix(in srgb,var(--rc) 70%,#0000)}
+.pkg q{position:absolute;left:-1px;top:-1px;margin:0;border-radius:6px 0 5px 0}.pbox .pkg small{display:flex;gap:3px;align-items:center;font-size:11px;white-space:nowrap}.pkg small i{font:700 10.5px/1.45 var(--text);background:var(--c);color:#fff;border-radius:3px;padding:0 3px}
+.pbox .pkg em{position:static;justify-self:stretch;margin:1px 0 0;height:15px;font:800 11px/15px var(--text);padding:0;text-align:center;border-radius:0 0 5px 5px;background:#c8372f;color:#fff}.pbox .pkg em.ng{background:#2f5fc0}.pbox .pkg em.no{background:none}
+.pbox .pkg [aria-pressed=true]{outline:3px solid #fff3cf;outline-offset:1px;box-shadow:0 0 14px #ffe27a}.pkg s{top:-2px;right:-2px}.pkg u{left:auto;right:-3px;top:20px}
+.pvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:6px}.pbox .pvs .pfoe{position:relative;margin:0;gap:6px;padding:6px;border-radius:8px;background:#ffffff10;font-size:13px;line-height:1.4}.pbox .pvs .pfoe img{width:46px;height:46px;flex:none}.pbox .pvs b{display:block;margin:0;font-size:14px}.pbox .pvs small{display:block;font-size:11px;color:#ffe9ad}.pvs .pfoe span{min-width:0}.pvs em{position:absolute;right:-3px;top:-5px;font:800 11px/1 var(--text);background:#c8372f;color:#fff;border-radius:3px;padding:4px 6px}.pvs em.ng{background:#2f5fc0}
+
+.pbox .pfoe .tag,.pslot .tag{font-size:11.5px;line-height:1.5;padding:0 6px;margin:0 4px 0 0;min-width:0}.pslot i{white-space:nowrap}.pbox .pfoe.one{padding:4px 8px;border-radius:8px;background:#ffffff10}.pbox .pfoe.one small{color:#ffe9ad;font-size:11px;margin-right:6px}.pbox .pfoe.one b{margin:0 6px 0 0}
+.pbox .icg.pkg{max-height:clamp(106px,calc(var(--vh,100dvh) - 440px),300px)}.pbox.xnd .icg.pkg{max-height:clamp(106px,calc(var(--vh,100dvh) - 500px),300px)}
+@media(max-height:620px){.pbox h2{margin-bottom:6px!important;font-size:18px;padding:3px}.pbox .phint{margin:4px 0 2px}.pbox .pneed{margin:0 0 4px;font-size:12.5px}.pbox .pfoe.one{margin-bottom:5px}.pbox .pfoe img{width:36px!important;height:36px!important}.pslot{grid-template-columns:34px 1fr;justify-items:start;text-align:left}.pslot img{width:34px;height:40px}.pslot span{justify-items:start}.pslot small{font-size:10px}.pbox .prow{margin-top:6px}.pbox .prow button{min-height:42px}}
+.pslot .tag{display:inline-block}.pslot q{display:inline-block}.pbox .pkg u{line-height:18px;top:19px}.pbox.xnd .icg.pkg{max-height:clamp(106px,calc(var(--vh,100dvh) - 512px),300px)}
+
+.rktb{margin:4px 0 6px}.rkw.qk{display:grid;justify-items:end;font-size:11.5px;line-height:1.4;color:#cdd6f2}.rkw.qk b{font-size:14px;line-height:1.35;margin:0}.rks .qk b{font-size:16px}/* ===== 戦いの、体力とエネルギー(hud.js) ===== 自分=青、相手=赤 */
 .hc{--e:#5fd0ff;--e2:#1560d8;--e3:#071a4e;--h1:#d6fff4;--h2:#2fe3c0;--h3:#0a8f8a;position:relative;display:grid;grid-template:"f n" auto "f v" auto "h h" auto "p p" auto/46px minmax(0,1fr);column-gap:8px;align-items:center;padding:9px 11px 9px;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 3px 7px #020618a0) drop-shadow(0 0 7px color-mix(in srgb,var(--e2) 55%,#0000));isolation:isolate;color:#fff}
 .hc.foe{--e:#ff9d7a;--e2:#d8281c;--e3:#4e0810;--h1:#ffe6cf;--h2:#ff4d38;--h3:#a30d22;grid-template:"n f" auto "v f" auto "h h" auto "p p" auto/minmax(0,1fr) 46px}
 /* 板: 角を切った金のふちと、色つきの中 */
@@ -735,7 +754,7 @@ html.ls{--L:max(10px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset
    先にこの画面だけを出して、絵(pics.json, orbs.json)、3Dの部品、ゲーム本体(game.js)を読む。
    20秒進まないか失敗したら「もう一度」を出す。読めたものは残して、残りだけ読み直す */
 window.PACK={};
-{const $=i=>document.getElementById(i),SIZE={"pics": 3003484, "orbs": 247757, "game": 957660, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
+{const $=i=>document.getElementById(i),SIZE={"pics": 3003484, "orbs": 247757, "game": 970259, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
  const total=Object.values(SIZE).reduce((a,b)=>a+b),mark=()=>{last=Date.now();goal=Object.keys(SIZE).reduce((a,k)=>a+(done[k]?SIZE[k]:Math.min(got[k]||0,SIZE[k]*.98)),0)/total*96};
  const draw=()=>{if(fin&&shown>=100||!$('ld'))return;shown+=Math.max(0,(goal-shown)*.12);if(goal-shown<.3)shown=Math.max(shown,goal);$('ldo').style.setProperty('--p',shown/100);$('ldb').firstElementChild.style.transform=`scaleX(${shown/100})`;$('ldn').textContent=Math.floor(shown)+'%';$('ldb').setAttribute('aria-valuenow',Math.floor(shown));requestAnimationFrame(draw)};
  const read=async(k,url,json)=>{if(done[k])return;const me=round,r=await fetch(url,{cache:'no-cache',signal:quiet.signal});if(!r.ok)throw Error(k);let t;
@@ -746,8 +765,8 @@ window.PACK={};
  const fail=()=>{if(fin||dead)return;dead=true;round++;quiet.abort();$('ld').classList.add('bad');$('ldt').textContent='読みこめませんでした。電波のよい所で、もう一度ためしてください。';$('ldr').hidden=false};
  window.LOADED=()=>{if(fin)return;fin=true;goal=100;const e=$('ld');setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),650)},260)};
  async function go(){dead=false;quiet=new AbortController();last=Date.now();$('ld').classList.remove('bad');$('ldr').hidden=true;$('ldt').innerHTML='読みこみ中<span>・・・</span>';const me=round;
-   try{await Promise.all([read('pics','pics.json?v=4bc65fc6',1),read('orbs','orbs.json?v=4bc65fc6',1),read('game','game.js?v=4bc65fc6'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
-     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=4bc65fc6');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
+   try{await Promise.all([read('pics','pics.json?v=09bc0f56',1),read('orbs','orbs.json?v=09bc0f56',1),read('game','game.js?v=09bc0f56'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
+     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=09bc0f56');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
  $('ldr').onclick=()=>{if(window.GAME_ON)location.reload();else go()};setInterval(()=>{if(!fin&&!dead&&Date.now()-last>20000)fail()},1000);
  requestAnimationFrame(draw);go()}
 </script>
