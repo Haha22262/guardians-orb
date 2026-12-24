@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='351f5145'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='351f5145'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'351f5145',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=351f5145');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='053a6e67'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='053a6e67'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'053a6e67',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=053a6e67');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -5207,6 +5207,7 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:50,d:'12/24',t:'ランキングができました',b:['冒険がどこまで進んでいるかの順位と、クリスマスのラスボスに今日勝った回数の順位が見られます。クリスマスの順位は、毎日0時に新しくなります。','Googleでログインして、「参加する」を押した人だけがのります。Googleの名前やメールアドレスは出ません。','はじめの説明の文章に、ランキングのことを足しました。もう一度出るので、読んでから進んでください。']},
   {n:49,d:'12/24',t:'技レベルMAXの演出と、クリティカルの虹色',b:['レベルMAXの技を使うと、金の光と「MAX」の文字が出て、技の名前とダメージの数字も金色になります。強さは変わりません。','クリティカルの時は、ダメージの数字が虹色になります。']},
   {n:48,d:'12/24',t:'7体の必殺技に、映画のような演出',b:['シグレ、ガルゾード、カイオウと、幻のキャラ4体の必殺技にも、専用の演出をつけました。強さは変わりません。','「なかま」に「持ち物」ボタンができました。アイテムを種類ごとに見られて、押すと手に入れ方がわかります。']},
   {n:47,d:'12/24',t:'聖夜の必殺技に、映画のような演出',b:['レグナス、オルフェ、セラフィと、聖夜の幻のキャラの必殺技に、新しい専用の演出をつけました。強さは変わりません。','演出の途中で画面をタップすると、早送りになります。']},
@@ -5270,7 +5271,7 @@ async function newsAuto(){if(mode!=='map'||!$('daily').hidden||S.stage<2||!NEWS.
    文章は、はるさんが決めたもの(12/24 9:35)。変える時は先に聞く。SITE は pages.py がGitHub版だけ1にする */
 const SITE=1;
 /* ランキングを出すか。はるさんがFirebaseにルールを貼ったら true にする。AGV=同意の文章の版。上げると、全員にもう一度だけ出る */
-const RKLIVE=false,AGV=SITE&&RKLIVE?2:1;
+const RKLIVE=true,AGV=SITE&&RKLIVE?2:1;
 {const d=document.createElement('dialog');d.id='agree';d.setAttribute('aria-labelledby','agh');document.body.append(d);let must=false;
 const main=()=>{d.innerHTML=`<h2 id="agh" tabindex="-1" autofocus>はじめる前に</h2>${must&&store.get('t3ok')?'<p><b>内容が変わりました。</b>もう一度お読みください。</p>':''}<p>このゲームは、個人が作っている<b>正式リリース前のテスト版</b>です。</p><ul>${['予告なく内容を変えたり、公開を終えたりすることがあります。',`不具合で、遊んだデータが消えることがあります。大事なデータは、${SITE?'Googleログインか':''}引きつぎコードで残してください。`,'このゲームを使って起きた損害について、法律で認められる範囲で、制作者は責任を負いません。','ゲーム内のコインやガシャは、すべて無料です。本物のお金は使いません。',SITE?'よくするために、遊ばれた回数などを、名前がわからない形で数えています。':'',SITE&&RKLIVE?'ランキングに参加すると、ユーザーネーム、アイコン、よく使うキャラ、図鑑の数、勝った回数、冒険の進みが、ほかの人にも見えます。参加は自由です。':''].filter(Boolean).map(t=>`<li>${t}</li>`).join('')}</ul><button class="wide" id="agpv">データの扱いについて</button><button class="main big wide" id="agok">${must?'同意してはじめる':'とじる'}</button>`;d.scrollTop=0;
   $('agpv').onclick=()=>{se('tap');priv()};$('agok').onclick=()=>{wake();se(must?'ok':'back');if(must){store.set('t3ok',String(AGV));/* いつ、どの版の文章に同意したか。ログインしている人は、アカウントのデータにも入る(cloud.js) */store.set('t3ag',JSON.stringify({v:AGV,t:Date.now()}));must=false;dispatchEvent(new Event('t3ok'))}d.close()}};
@@ -5315,7 +5316,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='46fadaaf';
+const VER='36e43bfe';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
