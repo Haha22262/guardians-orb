@@ -595,7 +595,28 @@ a.mvl{display:grid;place-items:center;min-height:48px;box-sizing:border-box;bord
 
 #agree{border:16px solid #0000;border-image:var(--frame) 32 fill/16px;background:none;color:var(--ink,#f4efe0);padding:4px 6px;width:min(420px,94vw);max-width:none;max-height:calc(var(--vh,100dvh) - 24px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}#agree::backdrop{background:#060a1ccc}
 #agree h2{margin:0 0 10px;text-align:center;font:800 23px/1.3 var(--head);color:#ffe9ad}#agree p,#agree li{font-size:15px;line-height:1.65;text-wrap:pretty}#agree p{margin:0 0 8px}#agree b{color:#ffe08a}#agree ul{margin:0 0 14px;padding-left:1.25em}#agree li{margin-bottom:5px}#agree li::marker{color:#d9a94a}#agree button{width:100%}#agree button+button{margin-top:10px}#agree .agp h2:not(#agh){font-size:17px;text-align:left;margin:20px 0 4px}#agree .agp a{color:#9fd0ff}
-#agh{outline:0}/* ===== 戦いの、体力とエネルギー(hud.js) ===== 自分=青、相手=赤 */
+#agh{outline:0}
+
+/* 戦いの結果の窓 */
+#end.rz{position:fixed;inset:0;margin:auto;z-index:6;width:min(430px,95vw);max-width:none;height:fit-content;max-height:calc(var(--vh,100dvh) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));box-sizing:border-box;padding:0 4px 2px;box-shadow:0 0 0 200vmax #060a1cb0;overscroll-behavior:contain}
+#end.rz #emsg{margin:0 -4px 8px;padding:7px 0 8px;font-size:30px;letter-spacing:.12em;text-indent:.12em;border-bottom:1.5px solid var(--gold);background-color:#0000}#end.rz.lose #emsg{filter:grayscale(.8);font-size:25px}
+#end.rz #exp{text-align:left;margin:0 0 8px;font-size:14px}#end.rz h3{margin:10px 0 6px;font:700 15px/1.3 var(--head);color:#ffe9ad;display:flex;align-items:center;gap:8px}#end.rz h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#d9a94a,#d9a94a00)}
+.rzc{display:grid;gap:6px}.rzc>div{display:flex;align-items:center;gap:10px}.rzc .av{width:46px;height:46px;flex:none}.rzc p{flex:1;min-width:0;margin:0;display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:baseline}.rzc p>b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rzc p>small{font-size:14px;font-weight:700;color:#9ff0b0;white-space:nowrap}.rzc .xpl{grid-column:1/-1;margin:0;width:100%}
+.rzg,.rzn{list-style:none;margin:0;padding:0}.rzg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;padding-top:4px}.rzg li:has(em){padding-top:13px}.rzg li{position:relative;display:grid;justify-items:center;align-content:start;gap:1px;padding:7px 2px 5px;border:1.5px solid #6c7cc0;border-radius:4px;background:radial-gradient(circle at 50% 32%,#33458f,#121a40 78%);text-align:center}
+.rzg .ra{display:grid;place-items:center;width:44px;height:44px}.rzg .art{width:44px;height:44px;filter:drop-shadow(0 0 5px #ffe9ad80)}.rzg .av{width:44px;height:44px}.rzg b{font:700 16px/1.15 var(--text);font-variant-numeric:tabular-nums;color:#fff}.rzg small{font-size:12px;line-height:1.25;color:#e9e2cf;text-wrap:balance}.rzg em{position:absolute;top:-10px;left:50%;translate:-50%;padding:1px 7px;border-radius:9px;background:#c22a34;color:#fff;font:700 11px/1.4 var(--text);white-space:nowrap}
+.rzg .r1{border-color:#ffe08a;background:radial-gradient(circle at 50% 32%,#a87420,#3a2408 80%);box-shadow:0 0 12px #ffc84a99}.rzg .r2{border-color:#fff;background:conic-gradient(from 20deg at 50% 36%,#c03a6a,#b87a20,#3f9a50,#2f7ab8,#7a48b8,#c03a6a);box-shadow:0 0 16px #ffffffb0}.rzg .r2 small,.rzg .r1 small{color:#fff;text-shadow:0 1px 2px #000}
+.rzn{margin-top:8px;display:grid;gap:3px}.rzn li{padding:4px 9px;border-left:3px solid var(--gold);background:#ffffff12;font-size:14px;line-height:1.45}
+#end.rz .rzp{margin:10px 0 6px;text-align:center;font-size:14px;font-weight:700;color:#ffe9ad;text-wrap:balance}#end.rz #loot button{font-size:14px;line-height:1.25}#end.rz .loot .art{width:46px;height:46px}#end.rz .loot small{font-size:12px;line-height:1.3}#end.rz #next{position:sticky;bottom:0}
+@media(max-height:640px){#end.rz #emsg{font-size:25px;padding:3px 0 5px;margin-bottom:6px}.rzc .av{width:38px;height:38px}#end.rz .two button{min-height:50px}.rzg li{padding:5px 2px 4px}.rzg .ra,.rzg .art,.rzg .av{width:38px;height:38px}}
+@media(prefers-reduced-motion:no-preference){#end.rz{animation:rzin .34s cubic-bezier(.2,1.3,.4,1) .55s backwards}@keyframes rzin{from{opacity:0;transform:scale(.86)}}.rzg li{animation:rzt .3s ease-out calc(.85s + var(--i)*.11s) backwards}@keyframes rzt{from{opacity:0;transform:translateY(10px) scale(.7);filter:brightness(2.4)}}}
+.ls #end.rz{right:0;bottom:0;width:min(660px,92vw);max-height:calc(var(--uh,100dvh) - 14px)}.ls #end.rz #emsg{font-size:22px;padding:0 0 3px;margin-bottom:6px}.ls #end.rz .rzc{grid-template-columns:1fr 1fr;gap:12px}.ls #end.rz .rzg{grid-template-columns:repeat(6,minmax(0,1fr))}.ls #end.rz h3{margin:6px 0}
+
+/* 技レベルが最大(10): 金のMAXの印と、光る枠。レア度は ★ の文字で見せているので、枠の色とは重ならない */
+.mx{position:relative;border-color:#ffe27a!important;box-shadow:0 0 0 1px #fff3c0,0 0 13px #ffc83aa6,inset 0 0 12px #ffd45a40!important}.mxi{position:relative;display:block;flex:none}
+.mxb{position:absolute;left:4px;bottom:3px;z-index:1;padding:1px 5px 0;border-radius:3px;background:linear-gradient(100deg,#fff8d8,#ffd24a 45%,#e08a1a);color:#3a1c00;font:800 11px/1.35 var(--text);letter-spacing:.04em;font-style:normal;text-shadow:none;box-shadow:0 0 6px #ffcf4a}
+.gs.mx{border:1.5px solid;border-radius:4px;padding:6px 8px;margin:7px 0;background:linear-gradient(100deg,#6a481066,#ffd45a22)}.gs .mxl{color:#ffe08a;font-weight:800}
+@media(prefers-reduced-motion:no-preference){.mx::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(105deg,#0000 42%,#fff6cf66 50%,#0000 58%) 0 0/260% 100% no-repeat;animation:mxs 4.5s ease-in-out infinite}@keyframes mxs{0%,55%{background-position:130% 0}85%,100%{background-position:-60% 0}}}
+#slots .mx[aria-pressed=true],#own .mx.sel{outline:3px solid #fff;outline-offset:1px}/* ===== 戦いの、体力とエネルギー(hud.js) ===== 自分=青、相手=赤 */
 .hc{--e:#5fd0ff;--e2:#1560d8;--e3:#071a4e;--h1:#d6fff4;--h2:#2fe3c0;--h3:#0a8f8a;position:relative;display:grid;grid-template:"f n" auto "f v" auto "h h" auto "p p" auto/46px minmax(0,1fr);column-gap:8px;align-items:center;padding:9px 11px 9px;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 3px 7px #020618a0) drop-shadow(0 0 7px color-mix(in srgb,var(--e2) 55%,#0000));isolation:isolate;color:#fff}
 .hc.foe{--e:#ff9d7a;--e2:#d8281c;--e3:#4e0810;--h1:#ffe6cf;--h2:#ff4d38;--h3:#a30d22;grid-template:"n f" auto "v f" auto "h h" auto "p p" auto/minmax(0,1fr) 46px}
 /* 板: 角を切った金のふちと、色つきの中 */
@@ -662,7 +683,7 @@ html.ls{--L:max(10px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset
    先にこの画面だけを出して、絵(pics.json, orbs.json)、3Dの部品、ゲーム本体(game.js)を読む。
    20秒進まないか失敗したら「もう一度」を出す。読めたものは残して、残りだけ読み直す */
 window.PACK={};
-{const $=i=>document.getElementById(i),SIZE={"pics": 3003458, "orbs": 247757, "game": 942016, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
+{const $=i=>document.getElementById(i),SIZE={"pics": 3003458, "orbs": 247757, "game": 944532, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
  const total=Object.values(SIZE).reduce((a,b)=>a+b),mark=()=>{last=Date.now();goal=Object.keys(SIZE).reduce((a,k)=>a+(done[k]?SIZE[k]:Math.min(got[k]||0,SIZE[k]*.98)),0)/total*96};
  const draw=()=>{if(fin&&shown>=100||!$('ld'))return;shown+=Math.max(0,(goal-shown)*.12);if(goal-shown<.3)shown=Math.max(shown,goal);$('ldo').style.setProperty('--p',shown/100);$('ldb').firstElementChild.style.transform=`scaleX(${shown/100})`;$('ldn').textContent=Math.floor(shown)+'%';$('ldb').setAttribute('aria-valuenow',Math.floor(shown));requestAnimationFrame(draw)};
  const read=async(k,url,json)=>{if(done[k])return;const me=round,r=await fetch(url,{cache:'no-cache',signal:quiet.signal});if(!r.ok)throw Error(k);let t;
@@ -673,8 +694,8 @@ window.PACK={};
  const fail=()=>{if(fin||dead)return;dead=true;round++;quiet.abort();$('ld').classList.add('bad');$('ldt').textContent='読みこめませんでした。電波のよい所で、もう一度ためしてください。';$('ldr').hidden=false};
  window.LOADED=()=>{if(fin)return;fin=true;goal=100;const e=$('ld');setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),650)},260)};
  async function go(){dead=false;quiet=new AbortController();last=Date.now();$('ld').classList.remove('bad');$('ldr').hidden=true;$('ldt').innerHTML='読みこみ中<span>・・・</span>';const me=round;
-   try{await Promise.all([read('pics','pics.json?v=a04128d0',1),read('orbs','orbs.json?v=a04128d0',1),read('game','game.js?v=a04128d0'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
-     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=a04128d0');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
+   try{await Promise.all([read('pics','pics.json?v=1c4aaa58',1),read('orbs','orbs.json?v=1c4aaa58',1),read('game','game.js?v=1c4aaa58'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
+     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=1c4aaa58');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
  $('ldr').onclick=()=>{if(window.GAME_ON)location.reload();else go()};setInterval(()=>{if(!fin&&!dead&&Date.now()-last>20000)fail()},1000);
  requestAnimationFrame(draw);go()}
 </script>
