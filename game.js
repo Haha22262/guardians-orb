@@ -3166,6 +3166,25 @@ function pairBox(st){const own=Object.keys(S.chars),need=needX(st);if(own.length
       el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{se('tap');at=+b.dataset.s;draw();el.querySelector(`[data-s="${at}"]`).focus({preventScroll:true})});
       el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,o=two.indexOf(k);se('ok');if(o===1-at)two[o]=two[at];two[at]=k;draw();el.querySelector(`[data-k="${k}"]`).focus({preventScroll:true})});
       $('pback').onclick=()=>{se('back');shut(false)};$('pstart').onclick=()=>{se('ok');S.sel=two[0];if(two[1])S.mate=two[1];save();shut(true)}};draw()})}
+/* 戦いの画面の、体力とエネルギーの札。自分は青(左)、相手は赤(右)。同じ札を使い回して、減り方をなめらかに見せる */
+const hudCards=[];
+const HUD_TAG=i=>vs?['1人目','2人目'][i]:i?(F.who?'相手':F.boss?'ボス':'敵'):'自分';
+/* 顔を大きく切り取る(名前の横のアイコンより寄る) */
+const hudFace=k=>{const n=PICS[k]?k:k.replace('+',''),[x,y,g]=FACE[k]||FACE[n]||[50,42,20],z=clamp(46/g,1.3,3.6);return`<span class="av"><img alt="" src="${PICS[n]||''}" style="width:${z*100}%;left:${clamp(50-x*z,100-100*z,0)}%;top:${clamp(52-y*z,100-100*z,0)}%"></span>`};
+function hudCard(q,i){
+  const key=[run,i,q.id,q.look,q.name,q.boss?1:0,vs?1:0,q.who?q.who.n:''].join('|');let c=hudCards[i];
+  if(!c||c.key!==key){const d=document.createElement('div');d.className='stat hc '+(i?'foe':'own');
+    d.innerHTML=`<div class="hf">${hudFace(q.look||q.id)}<em></em></div><div class="hn"><u></u><span></span></div><div class="hv"><b></b><small></small></div><div class="hp"><i class="lag"></i><i class="now"></i></div><div class="pips"><span class="pl">エネルギー</span>${'<i></i>'.repeat(MAX_EN)}<span class="st"></span></div>`;
+    d.querySelector('.hn u').textContent=HUD_TAG(i);d.querySelector('.hn span').textContent=vs&&q.short||q.name;if([...d.querySelector('.hn span').textContent].length>(vs?3:innerWidth<361?3:5))d.querySelector('.hn').classList.add('lng');
+    const em=d.querySelector('.hf em');em.textContent=TYPES[q.type].name;em.style.setProperty('--c',TYPES[q.type].color);
+    if(q.who){const w=document.createElement('div');w.className='who';w.innerHTML=avatar(q.who.i)+'<span></span>';w.lastChild.textContent=q.who.n;d.prepend(w);d.classList.add('hw')}
+    c=hudCards[i]={key,d,en:q.en}}
+  const d=c.d,$1=s=>d.querySelector(s),r=q.hp/q.max;
+  $1('.hv b').textContent=q.hp;$1('.hv small').textContent='/'+q.max;d.querySelectorAll('.hp i').forEach(e=>e.style.width=r*100+'%');
+  d.classList.toggle('low',r<=.25&&q.hp>0);
+  const p=$1('.pips');p.classList.toggle('max',q.en>=MAX_EN);p.setAttribute('aria-label',`エネルギー ${q.en}/${MAX_EN}`);p.querySelectorAll('i').forEach((e,n)=>{const on=n<q.en;e.className=on?'on':'';if(on&&n>=c.en&&!calm)e.animate([{transform:'scale(.2)',filter:'brightness(3)'},{transform:'scale(1.45)',filter:'brightness(2)',offset:.55},{transform:'scale(1)',filter:'none'}],{duration:420,delay:(n-c.en)*90,fill:'backwards'})});c.en=q.en;
+  $1('.st').innerHTML=(goesFirst(P,F)===!i?'<s class="fst">先</s>':'')+[q.angry&&'怒り',q.burn&&'やけど',q.stun&&'休み',q.evade&&'かわす',q.seal&&'大技×',q.wound&&'回復×',q.upT&&'攻撃↑',q.dfT&&'守り↑'].filter(Boolean).map(t=>`<s>${t}</s>`).join('');
+  return d}
 /* タイトルの間は、うしろの3Dは見えないので、はじめの40回だけ描いて(準備のため)、あとは休む */
 let tiN=0;const rest3D=()=>irisStop||mode==='title'&&++tiN>40;
 function tick(now){if(rest3D()){last=now;requestAnimationFrame(tick);return}ease(now-last);wantRatio();let dt=clamp((now-last)/1000,0,.05);last=now;clock+=dt;beat.value=clock;runLight(dt);const real=dt;runInk(real);if(slowT>0){slowT-=dt;dt*=.06}
@@ -3633,9 +3652,7 @@ let P,F,busy=false,vs=false,chosen=null;
 function prep(){pair=null;vs=choosing===2;if(vs){P=mine(first,true);F=mine(S.sel,true);P.short=P.name;F.short=F.name;P.who={n:'1人目 '+(S.nick||''),i:myFace()};F.who={n:'2人目',i:F.look};P.name='1人目 '+P.name;F.name='2人目 '+F.name}else{P=mine(S.sel,0,stNow);F=foeFor(stNow);mateId=F.boss?mateOf():'';if(mateId)pair=mine(mateId,0,stNow)}}
 /* 形を読み終わるまで待つ(長くても4秒)。ボスに勝つと仲間になるキャラも、先に読んでおく */
 const ready=async(...q)=>{if(!vs&&!bout&&q[1]?.boss)preload([worldOf(stNow).join]);await Promise.race([preload(q.map(o=>o.look||o.id)),wait(4000)])};
-function hud(){$('top').className=F.boss?'b':'';if(F.boss)mood(F.angry?'angry':'boss');$('top').replaceChildren(...[P,F].map((q,i)=>{const d=document.createElement('div');d.className='stat'+(i?' foe':'');d.style.setProperty('--c',TYPES[q.type].color);
-  const st=[q.angry&&'怒り',q.burn&&'やけど',q.stun&&'休み',q.evade&&'かわす',q.seal&&'大技×',q.wound&&'回復×',q.upT&&'攻撃↑',q.dfT&&'守り↑'].filter(Boolean).join(' ');
-  d.innerHTML=`${q.who?`<div class="who">${avatar(q.who.i)}<span>${esc(q.who.n)}</span></div>`:''}<b><span></span><span>${goesFirst(P,F)===!i?'<i class="fst">先</i>':''}${q.hp}</span></b><div class="hp"><i style="width:${q.hp/q.max*100}%"></i></div><div class="pips${q.en>=MAX_EN?' max':''}">エネルギー ${Array.from({length:MAX_EN},(_,n)=>`<i class="${n<q.en?'on':''}"></i>`).join('')}<span class="st">${st}</span></div>`;d.querySelector('b>span').textContent=q.who&&q.short||q.name;return d}));if(ally)$('top').insertAdjacentHTML('beforeend',bondBar());if(pair){$('top').insertAdjacentHTML('beforeend',pairBar());$('swap').onclick=()=>choose(SWAP)}
+function hud(){$('top').className=F.boss?'b':'';if(F.boss)mood(F.angry?'angry':'boss');const hc=[P,F].map(hudCard),T0=$('top');T0.querySelectorAll('.ally').forEach(e=>e.remove());if(hc.some((d,i)=>T0.children[i]!==d))T0.replaceChildren(...hc);if(ally)$('top').insertAdjacentHTML('beforeend',bondBar());if(pair){$('top').insertAdjacentHTML('beforeend',pairBar());$('swap').onclick=()=>choose(SWAP)}
   const w=chosen?F:P;$('moves').querySelectorAll('.move').forEach((b,i)=>b.disabled=busy||!canUse(w,MOVES[w.moves[i]]));if($('combo'))$('combo').disabled=busy}
 const hint=(m,t)=>{const k=m.pow?match(m.type,t.type):1;return k>1?'<em>有利</em>':k<1?'<em class="bad">不利</em>':''};
 function ask(q,t){$('moves').replaceChildren(...q.moves.map(id=>{const m=MOVES[id],b=document.createElement('button');b.className='move';b.id='mv-'+id;b.style.setProperty('--c',TYPES[m.type].color);b.innerHTML=`<i style="background-image:url(${iconOf(id)})"></i><span>${m.name}<small>${q.rest&&holds(m)?'あと1回休み':brief(m)}</small></span>${hint(m,q===P?F:P)}`;b.addEventListener('click',()=>choose(m));return b}));
@@ -4277,6 +4294,7 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:18,d:'12/24',t:'体力とエネルギーの見た目が新しくなりました',b:['自分は左の青、相手は右の赤で、どちらのメーターかすぐわかります。','エネルギーは、光るオーブになりました。5つたまると、金色に変わります。','体力がのこり少なくなると、自分のメーターがオレンジに変わります。']},
   {n:17,d:'12/24',t:'バトルの舞台が広くなりました',b:['戦う時の丸い舞台を広げ、カメラを少し引きました。技を出す時は、キャラに近づきます。','期間限定のガシャに、残りの日数が大きく出るようになりました。最後の1日は、残り時間が出ます。']},
   {n:16,d:'12/24',t:'聖夜のキャラガシャと、追加ステージ',until:EVENT.until,big:1,b:['クリスマスだけのキャラガシャが始まりました。14体のキャラが出ます。初めての10連は無料です。12/31の23:59まで。手に入れたキャラは、そのあとも使えます。','極（1%）は「レグナス」と「オルフェ」の2体、0.1%の幻もいます。','雪の村の先に、追加ステージ「暗夜の大聖堂」が開きました。聖夜のガシャのキャラ、技、装備のどれか1つを持って挑む、とてもむずかしいステージです。クリアすると、最後のボスが仲間になります。','設定（歯車）に「お問い合わせ」のボタンができました。']},
   {n:15,d:'12/24',t:'ガシャの演出がパワーアップ',b:['オーブの色が上がるたびに、音が高く厚くなり、光とゆれも強くなります。','極と幻が出る時は、一瞬すべてが静かになります。いそぐ時は「スキップ」でとばせます。']},
@@ -4336,7 +4354,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='2508c7f1';
+const VER='0a21af08';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}

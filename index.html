@@ -591,7 +591,49 @@ a.mvl{display:grid;place-items:center;min-height:48px;box-sizing:border-box;bord
 .lmb strong{font:800 26px/1 var(--head);letter-spacing:.08em;color:#ffefb8;text-shadow:0 1px 0 #4a0810,0 0 10px #ffcf5a99;white-space:nowrap}
 .lmb span{display:grid;justify-items:end;gap:1px;white-space:nowrap}.lmb i{font:700 14px/1 var(--text);font-style:normal}.lmb i b{font:800 27px/.9 var(--head);margin:0 3px;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 9px #ffe27a}.lmb small{font-size:12px;line-height:1.2;font-weight:700;color:#ffe9ad}
 .lmb.last{background:linear-gradient(90deg,#a81020,#ff3a2e 50%,#a81020)}.lmb.last i b{font-size:23px}
-#gbox .lm .kv{height:clamp(150px,calc(var(--vh,100dvh) - 532px),310px)}@media(max-height:640px){.lmb{height:44px}.lmb strong{font-size:22px}.lmb i b{font-size:22px}}@media(prefers-reduced-motion:reduce){.lmb::before{animation:none}}
+#gbox .lm .kv{height:clamp(150px,calc(var(--vh,100dvh) - 532px),310px)}@media(max-height:640px){.lmb{height:44px}.lmb strong{font-size:22px}.lmb i b{font-size:22px}}@media(prefers-reduced-motion:reduce){.lmb::before{animation:none}}/* ===== 戦いの、体力とエネルギー(hud.js) ===== 自分=青、相手=赤 */
+.hc{--e:#5fd0ff;--e2:#1560d8;--e3:#071a4e;--h1:#d6fff4;--h2:#2fe3c0;--h3:#0a8f8a;position:relative;display:grid;grid-template:"f n" auto "f v" auto "h h" auto "p p" auto/46px minmax(0,1fr);column-gap:8px;align-items:center;padding:9px 11px 9px;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 3px 7px #020618a0) drop-shadow(0 0 7px color-mix(in srgb,var(--e2) 55%,#0000));isolation:isolate;color:#fff}
+.hc.foe{--e:#ff9d7a;--e2:#d8281c;--e3:#4e0810;--h1:#ffe6cf;--h2:#ff4d38;--h3:#a30d22;grid-template:"n f" auto "v f" auto "h h" auto "p p" auto/minmax(0,1fr) 46px}
+/* 板: 角を切った金のふちと、色つきの中 */
+.hc::before,.hc::after{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(100deg,#fff3c4,#d9a441 22%,#8a5a1c 48%,#e8bd62 74%,#fff3c4);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.hc::after{inset:2px;z-index:-1;background:radial-gradient(120% 90% at 0 0,color-mix(in srgb,var(--e2) 62%,#0000),#0000 62%),linear-gradient(#18244af7,#070c20f7)}
+.hc.foe::before,.hc.foe::after{transform:scaleX(-1)}.hc.foe::after{background:radial-gradient(120% 90% at 0 0,color-mix(in srgb,var(--e2) 58%,#0000),#0000 62%),linear-gradient(#36101af7,#12050cf7)}
+.hf{grid-area:f;position:relative;width:46px;height:46px}.hf .av{display:block;width:46px;height:46px;border:2px solid var(--e);border-radius:50%;box-shadow:0 0 0 1.5px #1a1204,0 0 0 3px #d9a441,0 0 10px 2px var(--e2);background:radial-gradient(#33406e,#0b1129);box-sizing:border-box}
+.hf em{position:absolute;right:-5px;bottom:-4px;width:19px;height:19px;border-radius:50%;font:800 11px/18px var(--head);text-align:center;color:#fff;background:radial-gradient(circle at 35% 28%,color-mix(in srgb,var(--c) 40%,#fff),var(--c) 62%);border:1px solid #ffe9ad;box-sizing:border-box;text-shadow:0 1px 1px #000a}.foe .hf em{right:auto;left:-5px}
+.hn{grid-area:n;display:flex;align-items:center;gap:5px;min-width:0;font:700 14px/1.25 var(--text)}.hn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.hn u{flex:none;text-decoration:none;font:800 11px/1 var(--text);padding:3px 7px 3px 6px;color:#041026;background:linear-gradient(#e6faff,var(--e));clip-path:polygon(0 0,100% 0,calc(100% - 4px) 100%,0 100%)}
+.foe .hn{flex-direction:row-reverse}.foe .hn u{color:#fff;background:linear-gradient(#ff7a5c,#b8141c);padding:3px 6px 3px 7px;clip-path:polygon(0 0,100% 0,100% 100%,4px 100%)}
+.hv{grid-area:v;display:flex;align-items:baseline;gap:2px;line-height:1.05;font-family:var(--head);font-variant-numeric:tabular-nums;text-shadow:0 1px 0 #000,0 0 8px var(--e2)}.hv b{display:inline!important;font-size:21px!important;font-weight:800!important;letter-spacing:.01em}.hv small{font:700 11px/1 var(--text);color:#cfd8f4}.foe .hv{justify-content:flex-end}.foe .hv small{color:#f6cfc6}
+/* 体力 */
+#top .hc .hp,#top.b .hc.foe .hp{grid-area:h;position:relative;height:15px;margin-top:7px;border:0;outline:0;border-radius:0;overflow:hidden;background:linear-gradient(#02040c,#1b2444);clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%);box-shadow:inset 0 0 0 1px #ffe9ad66}
+#top .hc.foe .hp,#top.b .hc.foe .hp{clip-path:polygon(0 0,100% 0,100% 100%,7px 100%);background:linear-gradient(#0a0204,#401420)}
+.hc .hp i{position:absolute;top:1.5px;bottom:1.5px;left:0;height:auto}.hc.foe .hp i{left:auto;right:0}
+.hc .hp .now{background:linear-gradient(#fff0 0 48%,#0000 48%),linear-gradient(var(--h1),var(--h2) 38%,var(--h3) 92%);transition:width .28s cubic-bezier(.2,.8,.3,1)}
+.hc .hp .now::after{content:"";position:absolute;inset:0;background:linear-gradient(#fff9,#fff1 42%,#0000 46%),linear-gradient(90deg,#0000 70%,#fffc)}.hc.foe .hp .now::after{background:linear-gradient(#fff8,#fff1 42%,#0000 46%),linear-gradient(-90deg,#0000 70%,#fffc)}
+.hc .hp .lag{background:linear-gradient(#fff6d8,#ffc04a);transition:width .55s .42s ease-in}
+#top .hc .hp::after,#top.b .hc.foe .hp::after{content:"";position:absolute;inset:0;left:0;border:0;background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 1.5px),#02040cb0 calc(10% - 1.5px) 10%)}
+#top.b .hc.foe .hp{height:20px}#top.b .hc.foe .hp::before{content:"";position:absolute;z-index:1;left:calc(50% - 1.5px);top:0;bottom:0;width:3px;background:#ffe9ad;box-shadow:0 0 6px #ffd86a}
+.hc.own.low{--h1:#fff6c8;--h2:#ffb52e;--h3:#c45a08}.hc.low .hv b{color:#ffd86a;animation:lowhp .8s ease-in-out infinite alternate}@keyframes lowhp{to{color:#fff;text-shadow:0 0 12px #ff7a2e}}
+/* エネルギーのオーブ */
+#top .hc .pips{grid-area:p;margin-top:8px;gap:4px;min-height:19px;flex-wrap:nowrap}.hc .pips .pl{font:700 11px/1 var(--text);letter-spacing:-.07em;color:#dfe6ff;margin-right:1px}.foe .pips .pl{color:#ffe0d8}
+#top .hc .pips>i,#top.b .hc.foe .pips>i{flex:none;position:relative;width:16px;height:16px;border:0;border-radius:50%;transform:none;background:radial-gradient(circle at 34% 28%,#8f9cc8 0 6%,#2a355f 20%,#0a1028 66%,#1c2750);box-shadow:0 0 0 1.5px #7d6330,inset 0 0 4px #000}
+#top .hc .pips>i::before{content:none;animation:none}
+#top .hc .pips>i.on,#top.b .hc.foe .pips>i.on{background:radial-gradient(circle at 34% 26%,#fff 0 9%,#dff6ff 17%,#0000 34%),radial-gradient(circle at 62% 78%,#c8f6ff 0,#0000 38%),radial-gradient(circle at 50% 50%,#58c8ff 0,#1a62e8 52%,#0a1f78 88%);box-shadow:0 0 0 1.5px #ffe19a,0 0 9px 1px #3aa8ff}
+#top .hc .pips>i.on::after{content:"";position:absolute;inset:2px;left:2px;bottom:2px;width:auto;height:auto;margin:0;border-radius:50%;-webkit-mask:none;mask:none;background:conic-gradient(from 0deg,#0000 0 20%,#bff2ffcc 34%,#0000 48% 68%,#8fd8ff99 82%,#0000);transform-origin:50% 50%;opacity:.8;animation:orbspin 3.6s linear infinite}@keyframes orbspin{to{transform:rotate(1turn)}}
+#top .hc.foe .pips>i.on,#top.b .hc.foe .pips>i.on{background:radial-gradient(circle at 34% 26%,#fff 0 9%,#ffe9ff 17%,#0000 34%),radial-gradient(circle at 62% 78%,#ffc8e0 0,#0000 38%),radial-gradient(circle at 50% 50%,#ff7ab0 0,#c41c6a 52%,#4e0838 88%);box-shadow:0 0 0 1.5px #ffd0a0,0 0 9px 1px #ff3a8a}
+#top .hc.foe .pips>i.on::after{background:conic-gradient(from 0deg,#0000 0 20%,#ffd0e8cc 34%,#0000 48% 68%,#ff9fc899 82%,#0000)}
+#top .hc .pips.max>i.on,#top.b .hc.foe .pips.max>i.on{background:radial-gradient(circle at 34% 26%,#fff 0 11%,#fffbe0 19%,#0000 36%),radial-gradient(circle at 50% 50%,#ffe88a 0,#f0a01e 54%,#8a3c04 90%);box-shadow:0 0 0 1.5px #fff3c4,0 0 12px 2px #ffb52e}
+#top .hc .pips.max>i.on::after{background:conic-gradient(from 0deg,#0000 0 20%,#fffc 34%,#0000 48% 68%,#ffe9ad 82%,#0000);animation-duration:1.6s}
+.hc .st{position:absolute;left:10px;bottom:-9px;margin:0;display:flex;gap:3px;z-index:2;font-size:11px;line-height:1}.hc.foe .st{left:auto;right:10px}.hc .st s,.hc .st .fst{text-decoration:none;font:800 11px/1 var(--text);margin:0;padding:3px 5px;border-radius:2px;color:#fff;background:#26346a;box-shadow:0 0 0 1px #ffe19a99}.hc .st .fst{color:#1a1408;background:linear-gradient(#ffe9ad,#d9a441)}
+.hc .who{position:absolute;left:8px;top:-15px;margin:0;z-index:2;font-size:12px;text-shadow:0 1px 3px #000,0 0 3px #000;max-width:92%}.hc.foe .who{left:auto;right:8px;flex-direction:row-reverse}.hc .who .av{width:21px;height:21px}#top:has(.hw){margin-top:13px}
+/* ボス戦も、自分が左、ボスが右。ボスは、ふちが赤く光る */
+#top.b,.ls #top.b{grid-template-columns:repeat(2,minmax(0,1fr))}#top.b .hc.own{order:-2}#top.b .hc.foe{order:-1;background:none;border:0;box-shadow:none;filter:drop-shadow(0 3px 7px #020618a0) drop-shadow(0 0 9px #ff4a2ecc)}
+#top.b .hc.foe::before{background:linear-gradient(100deg,#ffe0b8,#ff7a3a 22%,#8a1a14 48%,#ff9a4a 74%,#ffe0b8)}#top.b .hc.foe .hn,#top.b .hc.foe b{font-family:var(--text)}#top.b .hc.foe .hv b{font-family:var(--head)}
+/* 長い名前は、小さくして2行まで */
+.foe .hn span{text-align:right}.hn.lng span{font-size:11.5px;line-height:1.12;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow-wrap:anywhere}
+#top{row-gap:13px}
+@media(max-width:360px){#top .hc .pips{gap:3px}#top .hc .pips>i,#top.b .hc.foe .pips>i{width:13px;height:13px}.hc .pips .pl{font-size:10px;letter-spacing:-.1em}.hc{padding-left:9px;padding-right:9px;column-gap:6px}}
+@media(prefers-reduced-motion:reduce){#top .hc .pips>i.on::after,.hc.low .hv b{animation:none}}
 /* ---------- 横画面(iPhoneを横にした時) ----------  見た目は縦と同じで、並べ方だけを変える。html に ls がついた時だけ効く */
 html.ls{--L:max(10px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset-right));--N:calc(var(--L) + 74px);--T:max(8px,env(safe-area-inset-top));--B:max(10px,env(safe-area-inset-bottom))}
 .ls #ui{padding:0}.ls #ui>*{max-width:none;margin:0}.ls #footline{display:none!important}
@@ -616,7 +658,7 @@ html.ls{--L:max(10px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset
    先にこの画面だけを出して、絵(pics.json, orbs.json)、3Dの部品、ゲーム本体(game.js)を読む。
    20秒進まないか失敗したら「もう一度」を出す。読めたものは残して、残りだけ読み直す */
 window.PACK={};
-{const $=i=>document.getElementById(i),SIZE={"pics": 3003458, "orbs": 247757, "game": 930015, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
+{const $=i=>document.getElementById(i),SIZE={"pics": 3003458, "orbs": 247757, "game": 932442, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
  const total=Object.values(SIZE).reduce((a,b)=>a+b),mark=()=>{last=Date.now();goal=Object.keys(SIZE).reduce((a,k)=>a+(done[k]?SIZE[k]:Math.min(got[k]||0,SIZE[k]*.98)),0)/total*96};
  const draw=()=>{if(fin&&shown>=100||!$('ld'))return;shown+=Math.max(0,(goal-shown)*.12);if(goal-shown<.3)shown=Math.max(shown,goal);$('ldo').style.setProperty('--p',shown/100);$('ldb').firstElementChild.style.transform=`scaleX(${shown/100})`;$('ldn').textContent=Math.floor(shown)+'%';$('ldb').setAttribute('aria-valuenow',Math.floor(shown));requestAnimationFrame(draw)};
  const read=async(k,url,json)=>{if(done[k])return;const me=round,r=await fetch(url,{cache:'no-cache',signal:quiet.signal});if(!r.ok)throw Error(k);let t;
@@ -627,8 +669,8 @@ window.PACK={};
  const fail=()=>{if(fin||dead)return;dead=true;round++;quiet.abort();$('ld').classList.add('bad');$('ldt').textContent='読みこめませんでした。電波のよい所で、もう一度ためしてください。';$('ldr').hidden=false};
  window.LOADED=()=>{if(fin)return;fin=true;goal=100;const e=$('ld');setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),650)},260)};
  async function go(){dead=false;quiet=new AbortController();last=Date.now();$('ld').classList.remove('bad');$('ldr').hidden=true;$('ldt').innerHTML='読みこみ中<span>・・・</span>';const me=round;
-   try{await Promise.all([read('pics','pics.json?v=e021939e',1),read('orbs','orbs.json?v=e021939e',1),read('game','game.js?v=e021939e'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
-     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=e021939e');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
+   try{await Promise.all([read('pics','pics.json?v=8685a441',1),read('orbs','orbs.json?v=8685a441',1),read('game','game.js?v=8685a441'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
+     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=8685a441');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
  $('ldr').onclick=()=>{if(window.GAME_ON)location.reload();else go()};setInterval(()=>{if(!fin&&!dead&&Date.now()-last>20000)fail()},1000);
  requestAnimationFrame(draw);go()}
 </script>
