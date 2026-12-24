@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><script>window.GV='2e2f0c98'</script><meta charset="utf-8">
+<html lang="ja"><head><script>window.GV='a8eb16b0'</script><meta charset="utf-8">
 <title>ガーディアンズ・オーブ</title>
 <link rel="manifest" href="app.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><script>if(Date.now()<Date.UTC(2026,11,31,15))document.querySelector("link[rel=icon]").href="icon-xmas.png"</script><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ガーディアンズ"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0a1026">
@@ -748,7 +748,7 @@ a.mvl{display:grid;place-items:center;min-height:48px;box-sizing:border-box;bord
 .whob{overflow-x:hidden}.whob .picks{margin:0;padding:0;overflow:visible}.whob .picks,.whob .picks *{touch-action:pan-y}
 
 /* なかまの一覧: レア度のしるし。極は赤と金の枠、幻は虹の枠 */
-.pick q{position:absolute;left:-1px;top:20px;quotes:none;font:800 12px/1.5 var(--head);color:#10142c;background:var(--rc);border-radius:3px;padding:0 5px;box-shadow:0 1px 3px #000a;z-index:1}.pick q::before,.pick q::after{content:none}.pick q.r55{background:linear-gradient(100deg,#ffe27a,#ff8a3a 60%,#ff4a2a)}.pick q.r6{background:linear-gradient(100deg,#8ff4ff,#c8a0ff 50%,#ff9fe0)}.pick q.r55,.pick q.r6{font-size:15px;padding:0 7px}
+.pick q{position:absolute;left:-1px;top:20px;quotes:none;font:800 10.5px/1.5 var(--head);color:#10142c;background:var(--rc);border-radius:3px;padding:0 4px;box-shadow:0 1px 3px #000a;z-index:1}.pick q::before,.pick q::after{content:none}.pick q.r55{background:linear-gradient(100deg,#ffe27a,#ff8a3a 60%,#ff4a2a)}.pick q.r6{background:linear-gradient(100deg,#8ff4ff,#c8a0ff 50%,#ff9fe0)}.pick q.r55,.pick q.r6{font-size:12px;padding:0 5px}
 #home .pick.kw,.whob .pick.kw{border-color:#ff8a3a!important;background:radial-gradient(circle at 50% 34%,#ffd98a99,#0000 58%),linear-gradient(#a8401a,#5a1410 60%,#2a0a10)!important;box-shadow:0 0 10px #ff7a3a99,inset 0 0 0 1px #ffe27a88}
 #home .pick.r6:not(.no),.whob .pick.r6{border-color:#d8c0ff!important;box-shadow:0 0 12px #b48cffb0,inset 0 0 0 1px #8ff4ff88}/* ===== 戦いの、体力とエネルギー(hud.js) ===== 自分=青、相手=赤 */
 .hc{--e:#5fd0ff;--e2:#1560d8;--e3:#071a4e;--h1:#d6fff4;--h2:#2fe3c0;--h3:#0a8f8a;position:relative;display:grid;grid-template:"f n" auto "f v" auto "h h" auto "p p" auto/46px minmax(0,1fr);column-gap:8px;align-items:center;padding:9px 11px 9px;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 3px 7px #020618a0) drop-shadow(0 0 7px color-mix(in srgb,var(--e2) 55%,#0000));isolation:isolate;color:#fff}
@@ -821,7 +821,7 @@ html.ls{--L:max(10px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset
    先にこの画面だけを出して、絵(pics.json, orbs.json)、3Dの部品、ゲーム本体(game.js)を読む。
    20秒進まないか失敗したら「もう一度」を出す。読めたものは残して、残りだけ読み直す */
 window.PACK={};
-{const $=i=>document.getElementById(i),SIZE={"pics": 3003508, "orbs": 247757, "game": 1039523, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
+{const $=i=>document.getElementById(i),SIZE={"pics": 3003508, "orbs": 247757, "game": 1039586, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
  const total=Object.values(SIZE).reduce((a,b)=>a+b),mark=()=>{last=Date.now();goal=Object.keys(SIZE).reduce((a,k)=>a+(done[k]?SIZE[k]:Math.min(got[k]||0,SIZE[k]*.98)),0)/total*96};
  const draw=()=>{if(fin&&shown>=100||!$('ld'))return;shown+=Math.max(0,(goal-shown)*.12);if(goal-shown<.3)shown=Math.max(shown,goal);$('ldo').style.setProperty('--p',shown/100);$('ldb').firstElementChild.style.transform=`scaleX(${shown/100})`;$('ldn').textContent=Math.floor(shown)+'%';$('ldb').setAttribute('aria-valuenow',Math.floor(shown));requestAnimationFrame(draw)};
  const read=async(k,url,json)=>{if(done[k])return;const me=round,r=await fetch(url,{cache:'no-cache',signal:quiet.signal});if(!r.ok)throw Error(k);let t;
@@ -832,8 +832,8 @@ window.PACK={};
  const fail=()=>{if(fin||dead)return;dead=true;round++;quiet.abort();$('ld').classList.add('bad');$('ldt').textContent='読みこめませんでした。電波のよい所で、もう一度ためしてください。';$('ldr').hidden=false};
  window.LOADED=()=>{if(fin)return;fin=true;goal=100;const e=$('ld');setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),650)},260)};
  async function go(){dead=false;quiet=new AbortController();last=Date.now();$('ld').classList.remove('bad');$('ldr').hidden=true;$('ldt').innerHTML='読みこみ中<span>・・・</span>';const me=round;
-   try{await Promise.all([read('pics','pics.json?v=2e2f0c98',1),read('orbs','orbs.json?v=2e2f0c98',1),read('game','game.js?v=2e2f0c98'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
-     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=2e2f0c98');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
+   try{await Promise.all([read('pics','pics.json?v=a8eb16b0',1),read('orbs','orbs.json?v=a8eb16b0',1),read('game','game.js?v=a8eb16b0'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
+     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=a8eb16b0');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
  $('ldr').onclick=()=>{if(window.GAME_ON)location.reload();else go()};setInterval(()=>{if(!fin&&!dead&&Date.now()-last>20000)fail()},1000);
  requestAnimationFrame(draw);go()}
 </script>
