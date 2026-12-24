@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='c4cf00fe'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='c4cf00fe'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'c4cf00fe',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=c4cf00fe');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='37d0fb40'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='37d0fb40'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'37d0fb40',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=37d0fb40');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -264,7 +264,7 @@ const FIELDS={
   mech: {name:'眠れる機械の都',type:'plain',color:'#ffd89a',note:'無の技アップ'},
   xmas: {name:'聖夜の雪の村',type:'water',color:'#cfe4ff',note:'水の技アップ'},
   holy: {name:'暗夜の大聖堂',type:'leaf', color:'#ff9aa8',note:'自然の技アップ'}};
-/* ごほうび。もっている数だけ、コンピューター戦で効く */
+/* 上の5つは、前にあった「勝つたびに1つ選ぶごほうび」(12/24 廃止)。前のデータとコードを読むために残す。持っている分は swapItems で成長のしずくに変わる */
 const ITEMS={
   fang: {name:'するどいキバ',note:'こうげき+8%'},
   stone:{name:'かたい石',    note:'まもり+8%'},
@@ -599,8 +599,8 @@ for(const[k,c]of[...Object.entries(CHARS),...[...BOSSES,...EVBOSS].map(b=>[b.id,
 const SLIP=.08,slipOf=(a,b,m)=>m.free||m.mega?0:clamp((b.spd/a.spd-1.1)*.25,0,a.duel?SLIP/2:SLIP);
 /* 同じ素早さなら、左(自分、1人目)が先 */
 const goesFirst=(p,f)=>p.spd>=f.spd;
-/* ===== ワールドのアイテム =====
-   ステージに勝って選ぶアイテムは、そのワールドの中だけで使える。次のワールドへ進むと0から。
+/* ===== ワールドのアイテム(12/24 廃止) =====
+   前は、ステージに勝つたびに、そのワールドの中だけで効くアイテムを1つ選べた。今は新しく手に入らない。前のデータとコードを読むために残す。
    S.wb = {a:第1章, b:第2章から, x:イベント}。w=何番目のワールドの分か */
 const WITEM=['fang','stone','berry','cell'],wbT=st=>st>EV?'x':chOf(st)?'b':'a',wbW=st=>st>EV?evW(st):chOf(st)?w2(st):(st-1)/NODES|0,
   wbFront=(S,t)=>t==='a'?S.stage||1:t==='b'?CH2+(S.stage2||1):EV+(S.xm||1),
@@ -608,6 +608,12 @@ const WITEM=['fang','stone','berry','cell'],wbT=st=>st>EV?'x':chOf(st)?'b':'a',w
 function wbAdd(S,st,k){const t=wbT(st),w=wbW(st);let q=(S.wb||={})[t];if(!q||(q.w||0)!==w)q=S.wb[t]={w};return q[k]=Math.min(9,(q[k]||0)+1)}
 /* 進んだワールドの分だけを残す */
 function wbTidy(S){const o=S.wb&&typeof S.wb==='object'?S.wb:{},r={};for(const t of['a','b','x']){const q=o[t],w=wbW(wbFront(S,t));if(q&&typeof q==='object'&&(q.w||0)===w){const n={w};for(const k of WITEM)if(q[k]>0)n[k]=Math.min(9,Math.trunc(q[k])||0);if(Object.keys(n).length>1)r[t]=n}}if(Object.keys(r).length)S.wb=r;else delete S.wb}
+
+/* なくしたアイテムを、成長のしずくに変える(1個につき SWAP 個)。変えたあとは残らないので、何度よんでも1回だけ。
+   データを開く時(tidy)と、2台のデータを合わせる時(cloud-merge.js)に使う。冒険の宝箱の宝物は変えない */
+const OLDITEM=[...WITEM,'lunch'],SWAP=5;
+function swapItems(s){wbTidy(s);const n=v=>Math.max(0,Math.min(999,Math.trunc(+v)||0));let c=0;for(const k of OLDITEM)if(s.bag&&s.bag[k]!=null){c+=n(s.bag[k]);delete s.bag[k]}for(const t in s.wb||{})for(const k of WITEM)c+=n(s.wb[t][k]);delete s.wb;if(c){if(!s.grow||typeof s.grow!=='object')s.grow={drop:0,scroll:0};s.grow.drop=n0(s.grow.drop)+c*SWAP}return s}
+const n0=v=>Math.max(0,Math.trunc(+v)||0);
 /* ===== 友達とのコード =====
    チーム3体と、対戦したときの点数を、短い文字にまとめる。並び順は変えないこと(新しいキャラや技は、うしろに足す) */
 const CODE_CHARS=['cat','bear','turtle','mochi','rabbit','pen','mush','sheep','dragon','whale','deer','moon','poco','ruri','koda','yoru','popo','toki','yuki','sora','hino','aoga','kawa','shino','enja','kuro','garu','yaku','haro','sumi','kasu','kun','shien','okibi','kaio','koku','hoku','take','nagi','don','haya','gan','gouz','tsuba','tate','gin','akat','ryuz','sigu','mugen','tomo','kirara','neji','noel','yumo','kurum','hiira','roso','tont','fuku','cari','kram','momi','hiro','homu','rein','orfe','auro','sera'];
@@ -651,7 +657,11 @@ function foeEv2(st){const n=nodeAt(st),L=Math.max(20,evLv(st)),W=EVENT.W2,g=1+Ma
   const q=W.foes[n],c=CHARS[q.id];return newSide(q.id,{lv:L+1+n,evo:1,look:1,hp:(EV2.hp+EV2.hp1*n)*g,atk:(c.r===3?1.12:c.r===4?1.05:1)*(EV2.atk+EV2.atk1*n)*g*(noFree(q.moves)?n?.74:.58:1),moves:q.moves,wear:{id:q.gear[0],lv:q.gear[1]}})}
 function foeEv(st){if(needX(st))return foeEv2(st);const n=nodeAt(st),L=evLv(st),W=EVENT.W,g=1+Math.min(L,60)*.007;if(isBoss(st)){const d=bossOf(W.boss);return newSide(d.id,{def:d,lv:L+2,hp:2.35*g,atk:.76*g,boss:1,moves:d.moves})}
   const q=W.foes[n],c=CHARS[q.id];return newSide(q.id,{lv:Math.max(1,L-2+n),evo:L>=c.evo.lv,look:1,hp:(.92+.06*n)*g,atk:(c.r===3?1:.9)*[.78,.76,.74,.72,.64,.56][n]*g,moves:q.moves,wear:{id:q.gear[0],lv:q.gear[1]}})}
-function foeFor(st){if(st>EV)return foeEv(st);if(chOf(st))return foeFor2(st);const lv0=Math.round(st*1.02+st*st*.017),lv=lv0>MAX_LV?Math.round(MAX_LV+(lv0-MAX_LV)*.3):lv0,W=WORLDS[worldAt(st)],n=Math.min(6,(st-1)/NODES|0);if(isBoss(st)){const d=bossOf(W.boss);return newSide(d.id,{def:d,lv:Math.max(1,lv-1),hp:1.85+.2*n,atk:.85+.09*n,boss:1,moves:d.moves})}
+/* 前は、勝つたびに戦いで効くアイテムを1つ選べた(12/24 廃止)。その分だけ、相手の体力とこうげきを下げて、勝ちやすさを同じにする。
+   n=そのステージに着いた時に持っていたはずのアイテムの数。ワールドの最初は1個、章の最初のワールドだけ0個から。クリスマスのラスボスは、強さを決めた時の勝ちやすさに合うように3.5個分 */
+const oldItems=st=>worldOf(st)===EVENT.W2&&isBoss(st)?EASE.last:nodeAt(st)+(st>EV?evW(st)>0:chOf(st)?w2(st)>0:st>NODES?1:0),EASE={hp:.02,atk:.045,last:3.5};
+function foeFor(st){const f=foeBase(st),n=+oldItems(st);if(n){f.max=f.hp=Math.max(1,Math.round(f.max/(1+EASE.hp*n)));f.atk/=1+EASE.atk*n}return f}
+function foeBase(st){if(st>EV)return foeEv(st);if(chOf(st))return foeFor2(st);const lv0=Math.round(st*1.02+st*st*.017),lv=lv0>MAX_LV?Math.round(MAX_LV+(lv0-MAX_LV)*.3):lv0,W=WORLDS[worldAt(st)],n=Math.min(6,(st-1)/NODES|0);if(isBoss(st)){const d=bossOf(W.boss);return newSide(d.id,{def:d,lv:Math.max(1,lv-1),hp:1.85+.2*n,atk:.85+.09*n,boss:1,moves:d.moves})}
   const id=W.foes[nodeAt(st)],c=CHARS[id];
   return newSide(id,{lv,evo:lv>=c.evo.lv,look:1,hp:.88+.05*n,atk:(c.r===3?1:c.r===4?.95:.86)*(1+.03*n),moves:['tackle',c.sig,'guard',st>5?{fire:'spark',water:'bubble',leaf:'seed',plain:'jab'}[c.type]:'rest']})}
 
@@ -3475,7 +3485,7 @@ const tag=t=>`<span class="tag" style="--c:${TYPES[t].color}">${TYPES[t].name}</
 const say=m=>[m.pow?`威力${Math.round(m.pow)}${m.hits?`×${m.hits}`:''}`:'',m.cost?`エネルギー${m.cost}`:'',m.note].filter(Boolean).join('、');
 /* 対戦のボタンに出す短い説明 */
 const brief=m=>[m.pow&&`威力${Math.round(m.pow)}${m.hits?`×${m.hits}`:''}`,m.guard&&'ダメージ減',m.counter&&'はね返す',m.heal&&`体力+${Math.round(m.heal*100)}%`,m.up&&`攻撃${m.up}倍`,m.df&&`守り${m.df}倍`,m.pierce&&'守りをつらぬく',m.burn&&'やけど',m.halt&&'必ず止める',m.evade&&'次をかわす',m.seal&&'大技を封じる',m.wound&&'回復させない',m.wipe&&'強化を消す',m.stun&&'相手が休むかも',m.drain&&'体力をすう',m.steal&&'エネルギーをうばう',m.low&&'ピンチで強い',m.miss&&'外れるかも'].filter(Boolean).slice(0,2).join(' ')+`<br>${m.cost?`エネルギー -${m.cost}`:`エネルギー +${m.gain||0}`}`;
-const mine=(id,duel,st)=>{const c=S.chars[id];return newSide(id,duel?{moves:c.set,evo:c.evo,dk:c.dk,look:1,duel:1,au:auraN(c),totsu:totsu(c)}:{...c,au:auraN(c),bag:S.bag,wb:st&&wbAt(S,st),moves:c.set,mlv:S.moves,skl:S.skill,wear:c.gear&&S.gear[c.gear]?{id:c.gear,lv:S.gear[c.gear],gl:S.gl?.[c.gear]}:null})};
+const mine=(id,duel,st)=>{const c=S.chars[id];return newSide(id,duel?{moves:c.set,evo:c.evo,dk:c.dk,look:1,duel:1,au:auraN(c),totsu:totsu(c)}:{...c,au:auraN(c),bag:S.bag,moves:c.set,mlv:S.moves,skl:S.skill,wear:c.gear&&S.gear[c.gear]?{id:c.gear,lv:S.gear[c.gear],gl:S.gl?.[c.gear]}:null})};
 /* x=合計 d=そのうち、装備と、ワールドのアイテムや宝物で増えた分。増えた分は緑で「+」、へった分は赤で「-」 */
 const bar=(n,v,x,d=0)=>{const w=clamp((v-.75)/.6),t=d?clamp(w*x/(x-d)):w,g=d>0?t*d/x:0,c=d>0?' up':d<0?' dn':'';return`<div><span class="sn${c}">${n}${x===undefined?'':`<b>${x}${d?`<small>${d>0?'+':'-'}${Math.abs(d)}</small>`:''}</b>`}</span><div class="bar"><i style="width:${Math.round((t-g)*100)}%"></i>${g?`<i class="pl" style="width:${Math.max(4,Math.round(g*100))}%"></i>`:''}</div></div>`};
 const team=()=>{hv='list';viewId='';choosing=1;first=null;spin=0;zoom=1;home()},duo=()=>{choosing=2;first=null;spin=0;zoom=1;home()};
@@ -3580,8 +3590,6 @@ function bagList(){
     return[['',[...mk(T_MAT),...al]]]}
   const from=k=>{const p=PLACES.find(p=>p.W.gift===k);return p?`「${p.W.name}」の宝箱`:''},has=Object.entries(S.bag||{}).filter(([k,n])=>ITEMS[k]&&n>0&&k!=='lunch'),r=[];
   const g=has.filter(q=>ITEMS[q[0]].gift).map(([k])=>[k,0,ITEMS[k].name,`${ITEMS[k].note}。持っているだけで、いつもきく`,from(k)]);if(g.length)r.push(['宝物',g]);
-  const o=has.filter(q=>!ITEMS[q[0]].gift).map(([k,n])=>[k,n|0,ITEMS[k].name,`1個につき${ITEMS[k].note}。いつもきく`,'前の版で手に入れたもの']);if(o.length)r.push(['いつもきくアイテム',o]);
-  for(const[t,n]of[['a','第1章'],['b','第2章から'],['x',EVENT.name]]){const q=wbAt(S,wbFront(S,t)),l=WITEM.filter(k=>q[k]).map(k=>[k+'@'+t,q[k],ITEMS[k].name,`1個につき${ITEMS[k].note}。今のワールドの中だけできく`,'ステージに勝って、ごほうびで選ぶ']);if(l.length)r.push([`${n}のアイテム`,l])}
   return r}
 function bagHome(){const enter=mode!=='home'||$('home').className!=='bag';$('home').className='bag';if(enter){show('home');bgm('home')}hideMe();$('wname').textContent='持ち物';
   const L=bagList(),all=L.flatMap(q=>q[1]),box=$('bagv'),y=enter?0:box.querySelector('.bgs')?.scrollTop||0;if(!all.some(q=>q[0]===bagSee))bagSee=(bagTab!=='etc'&&all.find(q=>q[1])||all[0]||[''])[0];const s=all.find(q=>q[0]===bagSee),art=k=>artOf(k.split('@')[0]);
@@ -4065,11 +4073,7 @@ async function finish(id){const live=()=>id===run,win=!F.hp,lose=win?foe:me,w=wi
   se(win||vs?'win':'lose');burst(mid(w),'#ffd02e',26);if(win||vs)puff({at:mid(w).add(V3(0,2.1,0)),n:46,r:1.3,tile:['petal','spark','star'],col:['#ff7fb0','#ffe27a','#7fe0ff','#8fe04a','#ffffff'],v:.9,dir:[0,-1,0],spread:.5,size:[.2,.14],life:2.4,drag:.4,vr:5,delay:.7});
   if(bout)return matchEnd(win);
   $('emsg').textContent=vs?`${win?P.name:F.name}の勝利！`:win?boss?'ボス撃破！':'勝利！':'敗北';if(!win&&!vs)bgm('lose');$('exp').innerHTML=xp0?rzHtml({who:[{id:S.sel,x0:xp0,n:wn},...(xq?[{id:mateId,x0:xq,n:wn}]:[])],got,notes:ex,rank:rankRow(rx0,S.rx)}):'';$('end').classList.toggle('rz',!!xp0);$('end').classList.toggle('lose',!win);$('end').scrollTop=0;$('loot').replaceChildren();$('next').hidden=false;goAgain=!win||!isNew;$('again').textContent=vs?'もう一度':goAgain?'もう一度いどむ':'冒険をつづける';$('back').textContent=vs?'もどる':'地図へ';$('back').hidden=!vs&&!goAgain;$('next').className=$('back').hidden?'':'two';$('again').className=$('back').hidden?'main big':'main';
-  /* 次に進むワールドのアイテムになる。ボスのあとは、次のワールドの1個目 */
-  const nst=frontOf(S,st),bag=wbAt(S,nst);if(isNew&&worldOf(nst)){$('exp').insertAdjacentHTML('beforeend',`<p class="rzp">ごほうびを1つ選んでください。<br>${boss?'次のワールド':'このワールド'}で使えます。</p>`);$('next').hidden=true;
-    const can=Object.keys(ITEMS).filter(k=>!ITEMS[k].gift&&(!ITEMS[k].max||(S.bag[k]||0)+(bag[k]||0)<ITEMS[k].max)&&(k!=='lunch'||S.chars[S.sel].lv<MAX_LV)).sort(()=>Math.random()-.5).slice(0,3);
-    $('loot').replaceChildren(...can.map(k=>{const b=document.createElement('button');b.innerHTML=`${artOf(k)}${ITEMS[k].name}<small>${ITEMS[k].note}</small>`;b.addEventListener('click',async()=>{const c=S.chars[S.sel];let t=`${ITEMS[k].name}を手に入れた！`;let x0=null;if(k==='lunch'){x0={lv:c.lv,xp:c.xp};if(!gainXp(c,40))x0=null}else wbAdd(S,nst,k);save();se('chest');$('loot').replaceChildren();$('exp').querySelector('.rzp')?.remove();rzAdd({...rzItem(k),sub:'ごほうび'});$('next').hidden=false;await showItem(k,ITEMS[k].note+(k!=='lunch'&&wbAt(S,nst)[k]>1?`（${wbAt(S,nst)[k]}個目）`:''),true);if(x0)await charLevel(S.sel,x0,{lv:c.lv,xp:c.xp})});return b}))}
-  show('end');if(xp0){const l=$('loot').querySelectorAll('button');l.forEach(b=>b.disabled=true);const ru=rankUpSe(rx0,S.rx);wait((calm?100:1100)+ru).then(()=>battleXp(xp0,xq&&{id:mateId,x0:xq})).then(()=>l.forEach(b=>b.disabled=false))}}
+  show('end');if(xp0){const ru=rankUpSe(rx0,S.rx);wait((calm?100:1100)+ru).then(()=>battleXp(xp0,xq&&{id:mateId,x0:xq}))}}
 
 /* ---------- アイテムの絵 ---------- */
 const ART={
@@ -4157,7 +4161,7 @@ async function levelScene({pic,name,run:go,rows,word='レベルアップ！',mor
   if(!calm){w.animate([{transform:'scale(2.4)',opacity:0},{transform:'scale(.94)',opacity:1,offset:.6},{transform:'none'}],{duration:380,easing:'ease-out'});t.querySelectorAll('tr').forEach((r,i)=>r.animate([{transform:'translateX(-24px)',opacity:0},{transform:'none',opacity:1}],{duration:240,delay:160+i*90,fill:'backwards'}))}
   await wait(320);done=true;await shut;removeEventListener('keydown',key);el.hidden=true;el.innerHTML='';el.classList.remove('on')}
 /* キャラの経験値が入ったとき。a,b={lv,xp}(前と後) */
-const statNum=q=>[q.max,Math.round(q.atk*100),Math.round(q.def*100),Math.round(q.spd*100)],statsAt=(id,lv=S.chars[id].lv,gear=S.chars[id].gear)=>{const c=S.chars[id];return statNum(newSide(id,{...c,lv,bag:S.bag,wb:wbAt(S,firstOf()),wear:gear?{id:gear,lv:S.gear[gear],gl:S.gl?.[gear]}:null}))},
+const statNum=q=>[q.max,Math.round(q.atk*100),Math.round(q.def*100),Math.round(q.spd*100)],statsAt=(id,lv=S.chars[id].lv,gear=S.chars[id].gear)=>{const c=S.chars[id];return statNum(newSide(id,{...c,lv,bag:S.bag,wear:gear?{id:gear,lv:S.gear[gear],gl:S.gl?.[gear]}:null}))},
   /* そのキャラだけの強さ(レベル、凸、進化)。装備とアイテムは入れない */
   ownStats=id=>statNum(newSide(id,{...S.chars[id],bag:{},wb:null,wear:null}));
 function charLevel(id,a,b){const x=statsAt(id,a.lv),y=statsAt(id,b.lv);return levelScene({pic:PICS[lookOf(id)],name:nameOf(id),run:{html:xpBar(a),play:(el,stop,hop)=>runGauge(el,xpSpan(a,b),stop,hop)},rows:STATS.map(([n],i)=>[n,x[i],y[i]]),more:isMax(b.lv)&&!isMax(a.lv)?'最大レベルになった！':canEvo(id)?`${CHARS[id].name}が進化できるようになった！`:''})}
@@ -5174,7 +5178,7 @@ const pipe=async(u,s)=>new Uint8Array(await new Response(new Blob([u]).stream().
 const int0=v=>Number.isFinite(+v)?Math.max(0,Math.min(1e6,Math.trunc(+v))):0;
 function tidy(o,keep){if(keep){o=JSON.parse(JSON.stringify(o));const K=o.kept||{},rest={};for(const[t,ok]of[['chars',CHARS],['gear',GEARS],['moves',MOVES]]){for(const k in K[t]||{})if(ok[k]&&o[t]&&!o[t][k])o[t][k]=K[t][k];for(const src of[K[t]||{},o[t]||{}])for(const k in src)if(!ok[k]){(rest[t]||={})[k]=src[k];if(src===o[t])delete o[t][k]}}delete o.kept;if(Object.keys(rest).length)o.kept=rest}
   const s={...newSave(),...o};if(!o.mat)delete s.mat;seedMat(s);if(o.rx==null)delete s.rx;else s.rx=Math.max(0,Math.trunc(+o.rx)||0);seedRank(s);s.rx=Math.min(RXCAP,s.rx);for(const k in s.mat)if(!(s.mat[k]=int0(s.mat[k])))delete s.mat[k];const P0=o.pity,int=(v,a,b)=>clamp(Number.isFinite(+v)?Math.trunc(+v):a,a,b);s.pity={char:0,move:0,gear:0,rep:0,smk:0,mv2:0,gr2:0,bus:0,mv3:0,gr3:0,xmc:0,xmm:0,xmg:0,...(P0&&typeof P0==='object'?P0:{char:P0|0,move:P0|0})};for(const k in s.pity)s.pity[k]=int(s.pity[k],0,PITY);
-  for(const k of['chars','moves','gear','bag','skill','free','seen'])if(!s[k]||typeof s[k]!=='object')s[k]=k==='chars'||k==='moves'?newSave()[k]:{};s.coins=int(s.coins,0,99999999);s.stage=int(s.stage,1,9999);if(s.stage2)s.stage2=open2(s)?int(s.stage2,1,999):0;s.ch=s.ch&&open2(s)?1:0;s.xm=int(s.xm,0,LONG*2+1);s.sw=int(s.sw,0,SERA.n);if(!s.sw)delete s.sw;s.kw=int(s.kw,0,SERA.n);if(!s.kw)delete s.kw;if(s.kuro)s.kuro=1;else delete s.kuro;{/* アイコン: 持っているキャラの id。うしろの + は進化した顔 */const k=typeof s.icon==='string'?s.icon.replace('+',''):'';if(!s.chars[k]||!CHARS[k])delete s.icon;else s.icon=k+(s.icon.endsWith('+')&&s.chars[k].evo?'+':'')}wbTidy(s);{const e=s.evd;if(!e||!EVLOGIN.includes(e.k)||!/^\d{4}-\d\d-\d\d$/.test(e.last)||!(e.n>0))delete s.evd;else s.evd={k:e.k,last:e.last,n:int(e.n,1,7)}}if(!s.chars[s.mate]||!CHARS[s.mate])delete s.mate;{const p=s.pt&&typeof s.pt==='object'?s.pt:{};s.pt={};for(const k of KINDS)s.pt[k]=int(p[k],0,999999)}
+  for(const k of['chars','moves','gear','bag','skill','free','seen'])if(!s[k]||typeof s[k]!=='object')s[k]=k==='chars'||k==='moves'?newSave()[k]:{};s.coins=int(s.coins,0,99999999);s.stage=int(s.stage,1,9999);if(s.stage2)s.stage2=open2(s)?int(s.stage2,1,999):0;s.ch=s.ch&&open2(s)?1:0;s.xm=int(s.xm,0,LONG*2+1);s.sw=int(s.sw,0,SERA.n);if(!s.sw)delete s.sw;s.kw=int(s.kw,0,SERA.n);if(!s.kw)delete s.kw;if(s.kuro)s.kuro=1;else delete s.kuro;{/* アイコン: 持っているキャラの id。うしろの + は進化した顔 */const k=typeof s.icon==='string'?s.icon.replace('+',''):'';if(!s.chars[k]||!CHARS[k])delete s.icon;else s.icon=k+(s.icon.endsWith('+')&&s.chars[k].evo?'+':'')}swapItems(s);{const e=s.evd;if(!e||!EVLOGIN.includes(e.k)||!/^\d{4}-\d\d-\d\d$/.test(e.last)||!(e.n>0))delete s.evd;else s.evd={k:e.k,last:e.last,n:int(e.n,1,7)}}if(!s.chars[s.mate]||!CHARS[s.mate])delete s.mate;{const p=s.pt&&typeof s.pt==='object'?s.pt:{};s.pt={};for(const k of KINDS)s.pt[k]=int(p[k],0,999999)}
   /* 装備のレベル。知らない装備の分も、消さずに残す */if(s.gl&&typeof s.gl==='object'&&!Array.isArray(s.gl)){for(const k in s.gl)if((s.gl[k]=int(s.gl[k],1,MAX_GEAR))<2)delete s.gl[k];if(!Object.keys(s.gl).length)delete s.gl}else delete s.gl;for(const k in s.gear)if(!GEARS[k])delete s.gear[k];else s.gear[k]=int(s.gear[k],1,MAX_DUP);const used={};
   for(const k in s.chars){const c=s.chars[k];if(!CHARS[k]||!c){delete s.chars[k];continue}c.n=int(c.n,1,MAX_TOTSU+1);if(!(Number.isInteger(c.au)&&c.au>=0&&c.au<MAX_TOTSU))delete c.au;if(!CHARS[k].alt||!c.evo||c.dk!==0&&c.dk!==1)delete c.dk;if(c.fv)c.fv=1;else delete c.fv;if(c.ef&&!c.evo)c.ef=1;else delete c.ef;c.lv=int(c.lv,1,999);c.xp=int(c.xp,0,1e6);if(!Array.isArray(c.set)||!c.set.every(i=>MOVES[i])||!setOk(c.set))c.set=['tackle',CHARS[k].sig,'guard','rest'];if(c.gear&&(!s.gear[c.gear]||used[c.gear]||!canWear(c.gear,k)))c.gear=null;if(c.gear)used[c.gear]=1}
   if(!Object.keys(s.chars).length)addChar(s,'cat');if(!s.chars[s.sel])s.sel=Object.keys(s.chars)[0];return s}
@@ -5229,6 +5233,7 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:52,d:'12/24',t:'勝った後に選ぶアイテムがなくなりました',b:['ステージに勝った後に、戦いで効くアイテムを1つ選ぶ機能をなくしました。その分、敵とボスを弱くして、勝ちやすさは前とほぼ同じにしてあります。','持っていたアイテムは、1個につき「成長のしずく」5個に変わりました。冒険の宝箱から出る宝物は、そのまま使えます。']},
   {n:51,d:'12/24',t:'必殺技がひと目でわかるように',b:['専用の映像がある技に、赤い「必殺技」のしるしをつけました。','必殺技の映像の間、右上の「SKIP」を押すと、映像を飛ばせます。ダメージなどは変わりません。','「聖夜の奇跡」のガシャの映像を、きれいでなめらかに作り直しました。']},
   {n:50,d:'12/24',t:'ランキングができました',b:['冒険がどこまで進んでいるかの順位と、クリスマスのラスボスに今日勝った回数の順位が見られます。クリスマスの順位は、毎日0時に新しくなります。','Googleでログインして、「参加する」を押した人だけがのります。Googleの名前やメールアドレスは出ません。','はじめの説明の文章に、ランキングのことを足しました。もう一度出るので、読んでから進んでください。']},
   {n:49,d:'12/24',t:'技レベルMAXの演出と、クリティカルの虹色',b:['レベルMAXの技を使うと、金の光と「MAX」の文字が出て、技の名前とダメージの数字も金色になります。強さは変わりません。','クリティカルの時は、ダメージの数字が虹色になります。']},
@@ -5339,7 +5344,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='0545d780';
+const VER='3499a540';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
@@ -5365,6 +5370,7 @@ let lead=null;
 const further=(a,b)=>(a.lv||1)-(b.lv||1)||(a.xp||0)-(b.xp||0);
 function mergeSave(b,l,c,path=''){
   if(!path&&typeof seedMat!=='undefined'){const f=o=>o&&!o.mat?seedMat(JSON.parse(JSON.stringify(o))):o;b=f(b);l=f(l);c=f(c)}
+  /* なくしたアイテムは、合わせる前にどれも成長のしずくに変える。2台で同じ分を変えても、2倍にならない */if(!path&&typeof swapItems!=='undefined'){const f=o=>o&&(o.wb||OLDITEM.some(k=>o.bag?.[k]))?swapItems(JSON.parse(JSON.stringify(o))):o;b=f(b);l=f(l);c=f(c)}
   if(!path&&typeof seedRank!=='undefined'){const f=o=>o&&o.rx==null?seedRank({...o}):o;b=f(b);l=f(l);c=f(c)}
   /* ランクの経験値は、へらない。前の時がわかれば、2台でふえた分を足す */if(path==='rx'&&l!=null&&c!=null)return Math.max(l,c,typeof b==='number'?l+c-b:0);
   if(path==='mat'&&l&&c){/* 使い切った素材は、ない=0として合わせる */const z=o=>{const r={};for(const k of new Set([...Object.keys(l),...Object.keys(c)]))r[k]=o[k]||0;return r};b=b&&z(b);l=z(l);c=z(c)}
