@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='6725843d'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='6725843d'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'6725843d',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=6725843d');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='e9fa9f4a'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='e9fa9f4a'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'e9fa9f4a',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=e9fa9f4a');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -3232,8 +3232,8 @@ const parsed={},scoreOf=n=>parsed[n]??=(()=>{const s=TUNES[n];return{...s,ch:s.c
 /* BGMを切りかえる */
 /* ---- 曲(MP3) ----  場面の名前 → [ファイル, くり返す長さ(秒)]。前後に少し余分があるので、どのブラウザでも切れ目なくつながる。
    読みこめないときは、上の自動演奏の曲(TUNES)にもどる。曲の出どころは bgm/CREDITS.txt */
-const LANDSONG={holy:'gacha',ash:'snow',glow:'gacha',geode:'snow',mech:'map',xmas:'snow',lose:'gacha'/*+*/};
-const SONGS={map:['bgm/map.mp3',90.9474],fight:['bgm/fight.mp3',74.6530],boss:['bgm/boss.mp3',71.2223],gacha:['bgm/gacha.mp3',58.0747],home:['bgm/home.mp3',75.4104],snow:['bgm/snow.mp3',58.1637],fight2:['bgm/fight2.mp3',66.4384]},songOf=n=>n==='talk'?'gacha':n in LANDSONG?LANDSONG[n]:SONGS[n]?n:'map';
+const LANDSONG={holy:'gacha',ash:'snow',glow:'gacha',geode:'snow',mech:'map',xmas:'snow'/*+*/};
+const SONGS={map:['bgm/map.mp3',90.9474],fight:['bgm/fight.mp3',74.6530],boss:['bgm/boss.mp3',71.2223],gacha:['bgm/gacha.mp3',58.0747],home:['bgm/home.mp3',75.4104],snow:['bgm/snow.mp3',58.1637],fight2:['bgm/fight2.mp3',66.4384],lose:['bgm/lose.mp3',34.2857]},songOf=n=>n==='talk'?'gacha':n in LANDSONG?LANDSONG[n]:SONGS[n]?n:'map';
 const songBuf=new Map(),songBad={};let curSong=null,heard=null;/* curSong=鳴らしたい曲 heard=いま聞こえている曲。次の曲の用意ができてから、重ねて入れかえる */
 const loadSong=k=>songBuf.get(k)||(()=>{const p=fetch(SONGS[k][0]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>{const q=ac.decodeAudioData(b,y,n);q?.catch?.(()=>{})}));songBuf.set(k,p);p.catch(()=>{songBad[k]=1;songBuf.delete(k)});/* 大きいので、2曲だけおぼえておく */if(songBuf.size>2)songBuf.delete(songBuf.keys().next().value);return p})();
 const fadeOut=(s,t)=>{if(!s?.src)return;const n=ac.currentTime;s.g.gain.cancelScheduledValues(n);s.g.gain.setValueAtTime(s.g.gain.value,n);s.g.gain.linearRampToValueAtTime(.0001,n+t);s.src.stop(n+t+.05)};
@@ -4722,6 +4722,7 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:42,d:'12/24',t:'負けた時の音楽をつけました',b:['バトルに負けた時に、静かな専用の曲が流れるようになりました。']},
   {n:41,d:'12/24',t:'横画面でも遊べるようになりました',b:['スマホを横にすると、横の画面に合わせた並べ方に切り替わります。縦のままでも、今までどおり遊べます。']},
   {n:40,d:'12/24',t:'ランクのごほうびができました',b:['ランクが50上がるごとに、コインがもらえます。ランク50、150、250などは2000コイン、100、200、300などは5000コインです。','届いたら、プレゼントボックスで受けとれます。']},
   {n:39,d:'12/24',t:'「ランク」ができました',b:['戦うとランクの経験値がたまり、ランクが上がります。いちばん上は1000です。今のランクは、左上の名前の下と、戦いが終わった時の画面で見られます。','今までに勝ったステージの分は、はじめから入っています。ランクが上がっても、キャラの強さは変わりません。']},
@@ -4822,7 +4823,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='5305928e';
+const VER='8b87ff97';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
