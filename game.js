@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='e9fa9f4a'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='e9fa9f4a'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'e9fa9f4a',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=e9fa9f4a');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='36fb6e0d'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='36fb6e0d'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'36fb6e0d',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=36fb6e0d');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -3958,7 +3958,7 @@ function judge(q,early,a){const el=$('ring'),j=$('judge'),just=q.k==='just',add=
 const line2=async(t,ms=750)=>{$('msg').textContent=t;await wait(ms)};
 async function perform(a,b,A,B,m,mul,id){const live=()=>id===run,th={...THEME[m.type],k:m.type},big=m.cost>=3||m.r>=5||m.mega,melee=m.act==='lunge';$('msg').textContent=`${A.name}の「${m.name}」！`;
   if(big)dim(m.r>=5||m.mega?.95:.82,th.dark);if(m.r>=5||m.mega){aim(mid(a),.62);await cutin(A,m);if(!live())return}
-  se(m.pow?melee&&!big?'step':m.type:m.heal?'heal':'up');
+  se(m.pow?melee&&!big?'rush':m.type:m.heal?'heal':'up');
   await(MOVEFX[m.id]||FX[m.act])(a,b,th,big);if(!live())return;
   const h0=B.hp,r=useMove(A,B,m,mul,field),end=B.hp;
   if(r.miss){puff({at:mid(b),n:6,tile:'smoke',col:['#fffdf4'],v:1.5,size:[.4,.8],life:.5});if(r.dodged||r.slip)ghost(b,'#ffffff');pop(b,r.dodged?'かわした':r.slip?'よけた':'はずれ');if(melee)await goHome(a);dim(0);aim();hud();await line2(r.dodged?`${B.name}は攻撃をかわした！`:r.slip?`${B.name}は素早くよけた！`:'技は外れてしまった。');return}
@@ -4289,11 +4289,11 @@ const VICM={
   async roar(e){const{w,O,h,T1,ok,col,th,F0,M,f}=e;se('step');nudge(w,.34,0,-.20,460);limbTo(w,-.25,-.25,300);puff({at:F0,n:8,r:.4,tile:'smoke',col:['#fffdf4'],v:1.6,dir:[0,.3,0],size:[.2,.6],life:.5,a:.5});await T1(470);if(!ok())return;se('vroar');nudge(w,-.30,0,.15,700);limbTo(w,.5,.5,140);const m=M().add(V3(0,h*.22,0)).addScaledVector(f,.2);for(let i=0;i<3;i++){wave3(m,1.1+i*.55,col,520,f);shake(.09-i*.015);puff({at:m,n:9,r:.2,tile:['streak','spark'],col:[col,'#ffffff'],v:6,dir:[f.x,.2,f.z],spread:.7,size:[.3,.04],life:.5,stretch:.3,add:.7});await T1(170);if(!ok())return}crack(F0,col,1.4);await T1(160)}};
 /* ---------- 録音の効果音 ----------
    sfx/ のファイル(素材: SFX Kit by Wyzowl, CC0。/home/user/snd/make.py で重ねて作った)。名前:[大きさ, 種類の数]。
-   読めていない時は、下の計算の音が鳴る。決めポーズが初めて出る時に読む */
-const CUE={vswing:[.7,2],vroar:[.95],vslam:[1],vwing:[.75],vgather:[.65],vfire:[.8],vset:[.85],vsetk:[1]},cueB={};let cueOn=0;
-Object.assign(SE,{vswing:t=>SE.hit(t),vroar:t=>SE.roar(t),vslam:t=>SE.big(t),vwing:t=>SE.step(t),vgather:t=>SE.charge(t),vfire:t=>SE.heal(t),vset:t=>SE.chest(t),vsetk:t=>SE.big(t)});
-for(const k in CUE){const f=SE[k];let n=0;const[v,m=1]=CUE[k];SE[k]=t=>{const b=cueB[k+(m>1?n++%m:'')];if(!b)return f(t);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(seG);s.start(t)}}
-function loadCues(){if(cueOn||!ac)return;cueOn=1;for(const k in CUE){const m=CUE[k][1]||1;for(let i=0;i<m;i++){const n=k+(m>1?i:'');fetch(`sfx/${n}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((o,x)=>ac.decodeAudioData(b,o,x)?.catch?.(()=>{}))).then(b=>cueB[n]=b).catch(()=>{})}}}
+   読めていない時は、下の計算の音が鳴る。戦いが始まる時に読む。戦いの音は make4.py */
+const CUE={hit:[.95,3],big:[1.05,2],dash:[.42,2],rush:[.38,2],guard:[.72],fire:[.42],water:[.44],leaf:[.42],plain:[.44],charge:[.3],heal:[.4],up:[.5],just:[.7],hush:[.5],gate:[.85],gateb:[.85],roar:[.4,1,'vroar'],vswing:[.7,2],vroar:[.95],vslam:[1],vwing:[.75],vgather:[.65],vfire:[.8],vset:[.85],vsetk:[1]},cueB={};let cueOn=0;
+Object.assign(SE,{rush:t=>SE.step(t),vswing:t=>SE.hit(t),vroar:t=>SE.roar(t),vslam:t=>SE.big(t),vwing:t=>SE.step(t),vgather:t=>SE.charge(t),vfire:t=>SE.heal(t),vset:t=>SE.chest(t),vsetk:t=>SE.big(t)});
+for(const k in CUE){const f=SE[k];let n=0;const[v,m=1,o=k]=CUE[k];SE[k]=t=>{const b=cueB[o+(m>1?n++%m:'')];if(!b)return f(t);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(seG);s.start(t)}}
+function loadCues(){if(cueOn||!ac)return;cueOn=1;for(const k in CUE){if(CUE[k][2])continue;const m=CUE[k][1]||1;for(let i=0;i<m;i++){const n=k+(m>1?i:'');fetch(`sfx/${n}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((o,x)=>ac.decodeAudioData(b,o,x)?.catch?.(()=>{}))).then(b=>cueB[n]=b).catch(()=>{})}}}
 /* ---------- 友達と遊ぶ(コードのやりとり) ----------
    通信は使わない。コードをLINEなどで送り合い、相手のチームとはコンピューターが動かす形で戦う */
 let bout=null,ally=null,bond=0,turns=0,view='hub',draft=[];
@@ -4446,7 +4446,7 @@ const DISC=new T.CylinderGeometry(1,1,1,36);
 function chest(g,p,z){const b=new T.Group(),lid=new T.Group(),half=new T.CylinderGeometry(.3,.3,.9,20,1,false,0,Math.PI);part(b,new T.BoxGeometry(.9,.42,.6),'#b8642e',[0,.21,0]);part(b,new T.BoxGeometry(.14,.44,.62),'#ffd02e',[-.3,.21,0],[1,1,1],[0,0,0],false);part(b,new T.BoxGeometry(.14,.44,.62),'#ffd02e',[.3,.21,0],[1,1,1],[0,0,0],false);
   part(lid,half,'#cf7a3a',[0,0,.3],[1,1,1],[0,0,Math.PI/2]);part(lid,new T.BoxGeometry(.2,.2,.08),'#ffd02e',[0,-.02,.62],[1,1,1],[0,0,0]);lid.position.set(0,.42,-.3);b.add(lid);b.position.copy(p);b.scale.setScalar(z);b.rotation.y=VIEW;g.add(b);b.userData.lid=lid;return b}
 /* 地図の画面。page=見ているワールド pick=選んでいるステージ */
-function mapHome(to){if(evOn&&!eventOn())evOn=false;if(to!==undefined&&to<EVP)evOn=false;page=to??(evOn?EVP:S.ch&&open2(S)?P2:0);if(to===undefined)page=lastPage();{const f=firstOf();PADS=nodesOf(f)>NODES?PAD7:PAD5;pick=clamp(front(),f,f+PADS.length-1)}const c=page<P2?0:1;if(page<EVP&&(S.ch||0)!==c){S.ch=c;save()}
+function mapHome(to){loadCues();if(evOn&&!eventOn())evOn=false;if(to!==undefined&&to<EVP)evOn=false;page=to??(evOn?EVP:S.ch&&open2(S)?P2:0);if(to===undefined)page=lastPage();{const f=firstOf();PADS=nodesOf(f)>NODES?PAD7:PAD5;pick=clamp(front(),f,f+PADS.length-1)}const c=page<P2?0:1;if(page<EVP&&(S.ch||0)!==c){S.ch=c;save()}
   choosing=1;first=null;zoom=1;spin=0;guest.clear();document.body.className='';setField('open');setLand(worldNow().land);show('map');solo(S.sel,standAt(nodeAt(pick)));drawMap();bgm(worldNow().land);mapHud()}
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="11" width="16" height="10" rx="3" fill="currentColor"/></svg>';
 function mapHud(){mapF=null;const W=worldNow(),st0=firstOf(),lap=lapAt(st0),f=foeFor(pick),boss=isBoss(pick),top=front(),old=pick<top,c2=page>=P2,ev=page>=EVP;
@@ -4722,6 +4722,7 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:43,d:'12/24',t:'戦いの効果音を新しくしました',b:['攻撃、防御、回復、クリティカルなど、戦いの音がリアルで迫力のある音になりました。']},
   {n:42,d:'12/24',t:'負けた時の音楽をつけました',b:['バトルに負けた時に、静かな専用の曲が流れるようになりました。']},
   {n:41,d:'12/24',t:'横画面でも遊べるようになりました',b:['スマホを横にすると、横の画面に合わせた並べ方に切り替わります。縦のままでも、今までどおり遊べます。']},
   {n:40,d:'12/24',t:'ランクのごほうびができました',b:['ランクが50上がるごとに、コインがもらえます。ランク50、150、250などは2000コイン、100、200、300などは5000コインです。','届いたら、プレゼントボックスで受けとれます。']},
@@ -4823,7 +4824,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='8b87ff97';
+const VER='46b7c8c9';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
