@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='0593487b'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='0593487b'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'0593487b',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=0593487b');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='4e36dda8'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='4e36dda8'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'4e36dda8',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=4e36dda8');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -653,13 +653,13 @@ const COMBO={id:'combo',name:'きずなの合体技',type:'plain',r:5,cost:0,gai
    2台のスマホが、同じ種(seed)と同じ技から、同じ結果を出す。乱数は onRnd だけを使う。
    R={a,b:{s:[1体目,2体目],at:出ている番号},rnd,field}。a=申しこんだ人 b=受けた人(どちらのスマホでも同じ)。画面のほうは on-fight.js */
 const onRnd=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-/* 送る形。レベルをそろえる対戦で使うのは、キャラ、進化、技の組、装備の種類だけ。ON_LV=そろえる時のレベル */
+/* 送る形。レベルをそろえる対戦で使うのは、キャラ、進化、技の組だけ(装備はなし)。ON_LV=そろえる時のレベル */
 const ON_LV=50,onPack=(S,ids,au=()=>0)=>ids.map(id=>{const c=S.chars[id],w=c.gear&&S.gear[c.gear]?c.gear:'';return[id,c.evo?c.dk===1?2:1:0,Math.min(MAX_LV,c.lv||1),Math.min(MAX_TOTSU,(c.n||1)-1),[...c.set],c.set.map(m=>Math.min(99,S.moves[m]||1)),c.set.map(m=>Math.min(MAX_SKILL,S.skill?.[m]||1)),w,w?Math.min(99,S.gear[w]||1):0,w?S.gl?.[w]||1:0,au(c)]});
 /* 届いたものを確かめて、戦う形にする。おかしい時は null */
 function onSides(raw,eq){let l;try{l=typeof raw==='string'?JSON.parse(raw):raw}catch{return null}if(!Array.isArray(l)||l.length!==2)return null;const int=(v,a,b)=>Number.isInteger(v)?clamp(v,a,b):a,out=[];
   for(const q of l){if(!Array.isArray(q)||!CHARS[q[0]]||!Array.isArray(q[4])||q[4].length!==4||new Set(q[4]).size!==4||q[4].some(m=>!Object.hasOwn(MOVES,m)))return null;const[id,ev,lv,n,set,ml,sk,w,wl,gl,au]=q;if(w&&!GEARS[w])return null;
     const up=k=>Object.fromEntries(set.map((m,i)=>[m,eq?k:0]));out.push(newSide(id,{moves:[...set],evo:ev&&CHARS[id].evo?1:0,dk:ev===2?1:0,lv:eq?ON_LV:int(lv,1,MAX_LV),n:eq?1:int(n,0,MAX_TOTSU)+1,totsu:int(n,0,MAX_TOTSU),au:int(au,0,MAX_TOTSU),duel:1,
-      mlv:eq?up(1):Object.fromEntries(set.map((m,i)=>[m,int(ml?.[i],1,99)])),skl:eq?up(5):Object.fromEntries(set.map((m,i)=>[m,int(sk?.[i],1,MAX_SKILL)])),wear:w?{id:w,lv:eq?1:int(wl,1,99),gl:eq?5:int(gl,1,MAX_GEAR)}:null}))}
+      mlv:eq?up(1):Object.fromEntries(set.map((m,i)=>[m,int(ml?.[i],1,99)])),skl:eq?up(5):Object.fromEntries(set.map((m,i)=>[m,int(sk?.[i],1,MAX_SKILL)])),wear:w&&!eq?{id:w,lv:int(wl,1,99),gl:int(gl,1,MAX_GEAR)}:null}))}
   return l[0][0]===l[1][0]?null:out}
 const onNow=x=>x.s[x.at],onBench=x=>x.s[1-x.at],onNew=(pa,pb,seed,field,eq)=>{const a=onSides(pa,eq),b=onSides(pb,eq);return a&&b?{a:{s:a,at:0},b:{s:b,at:0},rnd:onRnd(seed),field,n:0}:null};
 /* 攻撃の強さ。長くなりすぎないように、はじめから少し強く、9ターン目からは毎ターン上がる */
@@ -3550,7 +3550,7 @@ const quitWhy=()=>onb?'この対戦は負けになります。':bout?.type==='sc
 const askQuit=on=>{$('omain').hidden=on;$('oask').hidden=!on;if(on){$('owhy').textContent=quitWhy();/* 続けて押したときに、うっかり出ないようにする */$('oquit').disabled=true;setTimeout(()=>$('oquit').disabled=false,700)}};
 $('ogive').addEventListener('click',()=>{se('tap');askQuit(true)});$('ogo').addEventListener('click',()=>{se('ok');$('opt').close()});
 $('oquit').addEventListener('click',()=>{$('opt').close();if(mode!=='fight')return;se('back');if(bout?.type==='score'&&bout.pal.mine==null){bout.pal.mine=bout.sum;save()}leave()});
-for(const i of['gear','gear2']){$(i).innerHTML=GEAR;;$(i).addEventListener('click',()=>{se('tap');sws();askQuit(false);$('ogive').hidden=mode!=='fight';$('ocarry').hidden=mode==='fight';$('oclose').hidden=mode!=='fight';$('oclose').textContent=mode==='fight'?'バトルにもどる':'とじる';$('opt').showModal()})}
+for(const i of['gear','gear2']){$(i).innerHTML=GEAR;;$(i).addEventListener('click',()=>{se('tap');sws();askQuit(false);$('ogive').hidden=mode!=='fight';$('ocarry').hidden=mode==='fight';for(const k of['ask','oagree'])if($(k))$(k).hidden=mode==='fight';$('oclose').hidden=mode!=='fight';$('oclose').textContent=mode==='fight'?'バトルにもどる':'とじる';$('opt').showModal()})}
 const sws=()=>{$('sw-bgm').setAttribute('aria-checked',bgmOn);$('sw-se').setAttribute('aria-checked',seOn)};for(const k of['bgm','se'])$('sw-'+k).addEventListener('click',()=>{setSound(k,k==='se'?!seOn:!bgmOn);sws();se('ok')});$('oclose').addEventListener('click',()=>{se('back');$('opt').close()});$('opt').addEventListener('click',e=>{if(e.target===$('opt'))$('opt').close()});
 /* ---------- 育てたデータ（このスマホのブラウザに保存） ---------- */
 let S=newSave(),choosing=1,first=null;
@@ -4323,50 +4323,109 @@ async function evoScene(cid,ka,kb,{from,to,th,lead,up,small}){const id=++run,c=C
   $('gname').innerHTML=`<small>${small}</small>${plate(to,npTone(kb,c.type))}`;$('gname').style.setProperty('--c',TYPES[c.type].color);$('gname').hidden=false;dim(0);await tween(900,k=>{b.userData.flash.value=1-k;b.position.y=.25*(1-k);b.scale.setScalar(1+Math.sin(k*3.14)*.14)});if(id!==run)return;landed(b);hakiBurst(V3(),b.userData.haki);aim();
   $('jmsg').innerHTML=`<b>${from}は、${to}に進化した！</b><span>体力+${up.hp}%、こうげき+${up.atk}%、まもり+${up.def}%${small==='進化'?'':'<br>「姿をかえる」で、いつでも元の姿にもどせます。'}</span>`;$('jok').hidden=false;await new Promise(r=>$('jok').onclick=()=>{se('ok');r()});$('gname').hidden=true;guest.clear();if(id===run)oneView()}
 
-/* ---------- 覇気 ----------
-   1=金と灰の火柱 2=黒い煙と赤い雷 3=黒い気と金の稲妻 4=藍の気と青白い稲妻 5=黒い気と赤い稲妻(取り憑かれた天使) 6=黒い炎と、赤と金の稲妻(覇王進化)。凸のオーラとは別に、いつも体から立ちのぼる。
-   A=気の色 B=すじの色 d=1で黒い気 c=はじける時の色 bolt=体を走る稲妻の数。新しい極と幻は、かならず hk をつけて bolt を入れる */
-const HK=[,{A:'#ff7a1e',B:'#ffe08a',d:0,c:'#ffc84a'},{A:'#0c0310',B:'#ff1430',d:1,c:'#ff1e3a',s:['#0a060e','#2a1230','#1a0a12'],p:['#ff1e3a','#ff8a5a']},
- {A:'#08080f',B:'#ffc02e',d:1,c:'#ffc83a',s:['#0a0a10','#22222e','#14120c'],p:['#ffe27a','#ffb02e'],bolt:6},{A:'#0a0628',B:'#7a6aff',d:1,c:'#8fd8ff',s:['#0a0620','#2a1c60','#141040'],p:['#8ff0ff','#c8a0ff'],bolt:8},
- {A:'#16020a',B:'#ff1c34',d:1,c:'#ff3448',s:['#0a0206','#2c0812','#16040c'],p:['#ff3448','#ff9a7a'],bolt:9},
- {A:'#0e0304',B:'#ff4a1c',d:1,c:'#ff5a2a',s:['#0a0304','#34100a','#160806'],p:['#ff5a2a','#ffc04a'],bolt:9}];
-const hakiOf=look=>(CHARS[look.replace('+','')]||Object.values(CHARS).find(c=>c.alt?.look===look)?.alt||bossOf(look))?.hk||0;
-const hakiMat=(k,pose=new T.Vector4())=>new T.ShaderMaterial({uniforms:{beat,t:beat,pose:{value:pose},limb:{value:limbOf(pose)},A:{value:new T.Vector3(...hex(HK[k].A))},B:{value:new T.Vector3(...hex(HK[k].B))},d:{value:HK[k].d}},side:T.BackSide,transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,
-  vertexShader:'uniform float t,beat,d;varying vec3 n,v,P;'+poseCode+'void main(){vec3 p=position;P=position;float k=sin(p.x*6.+t*4.)*sin(p.z*7.-t*3.4)*sin(p.y*5.-t*8.),up=max(0.,normal.y+.5);p+=normal*(.1+k*.06);p.y+=up*(.13+.13*sin(t*6.+p.x*8.+p.z*6.));poseIt(p);vec4 m=modelViewMatrix*vec4(p,1.);n=normalize(normalMatrix*normal);v=normalize(-m.xyz);gl_Position=projectionMatrix*m;vec4 q=projectionMatrix*(m-vec4(0.,0.,.8,0.));gl_Position.z=q.z/q.w*gl_Position.w;}',
-  fragmentShader:'uniform float t,d;uniform vec3 A,B;varying vec3 n,v,P;void main(){float e=smoothstep(.02,.55,abs(dot(normalize(n),normalize(v)))),w=sin(P.y*7.-t*9.+sin(P.x*9.+t*3.)*1.7+sin(P.z*8.-t*2.)*1.3),r=pow(1.-abs(w),mix(3.,16.,d))*step(.0,sin(t*13.+P.y*2.)+mix(1.,.45,d));vec3 c=mix(A,B,clamp(r+(1.-e)*mix(.5,.35,d),0.,1.));float a=e*mix(.8,.92,d);gl_FragColor=vec4(c*a+B*r*.35*d,a*mix(.45,.95,d));}'});
-/* 体を走る稲妻。折れ線を何本か作り、1秒に十数回ずつ、ちがう所に作りなおす。全部で1つのメッシュなので軽い */
-const boltMat=c=>new T.ShaderMaterial({uniforms:{c:{value:new T.Vector3(...hex(c))}},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,
-  vertexShader:'attribute vec3 tg;attribute vec2 sd;varying vec2 u;void main(){vec4 m=modelViewMatrix*vec4(position,1.);vec2 t=(modelViewMatrix*vec4(tg,0.)).xy;t=normalize(t+vec2(1e-5));m.xy+=vec2(-t.y,t.x)*sd.x*.085;m.z+=.05;u=vec2(sd.x,sd.y);gl_Position=projectionMatrix*m;}',
-  fragmentShader:'uniform vec3 c;varying vec2 u;void main(){float d=abs(u.x),k=smoothstep(.34,.12,d),h=pow(1.-min(d,1.),2.)*.75;float a=max(k,h)*u.y;gl_FragColor=vec4((c*h+vec3(1.,1.,1.)*k)*u.y,a*.85);}'});
-function boltsOn(M,H){const n=H.bolt,sg=9,g=new T.BufferGeometry(),V=n*sg*4,P=new Float32Array(V*3),D=new Float32Array(V*3),U=new Float32Array(V*2),I=[];for(let i=0;i<V;i+=4)I.push(i,i+1,i+2,i+1,i+3,i+2);const at=(k,a,s)=>{const b=new T.BufferAttribute(a,s);b.setUsage(T.DynamicDrawUsage);g.setAttribute(k,b);return b},A=[at('position',P,3),at("tg",D,3),at('sd',U,2)];g.setIndex(I);
-  const m=new T.Mesh(g,boltMat(H.c)),top=Math.min(M.top||1.7,2.1),next=Array.from({length:n},()=>0),life=next.map(()=>0),rd=(a,b)=>a+Math.random()*(b-a);m.frustumCulled=false;m.renderOrder=5;
-  m.onBeforeRender=()=>{const now=performance.now()/1e3;let ch=0;for(let b=0;b<n;b++){const o=b*sg*4;if(now<next[b]){if(life[b]&&now>life[b]){life[b]=0;ch=1;for(let i=0;i<sg*4;i++)U[(o+i)*2+1]=0}continue}ch=1;
-      /* 新しい折れ線: 体のまわりを、ななめに回りながらのぼる */
-      life[b]=now+rd(.07,.2);next[b]=life[b]+rd(.02,.16);let a=rd(0,6.283),y=rd(.05,top*.7);const da=rd(-1,1)*.22,dy=rd(.06,.17)*(Math.random()<.25?-1:1),R=rd(.6,1.02),w=rd(.8,1.5);let q=[Math.sin(a)*R,y,Math.cos(a)*R];
-      for(let s=0;s<sg;s++){a+=da+rd(-.16,.16);y=Math.max(.03,y+dy+rd(-.07,.07));const r=R+rd(-.09,.09),p=[Math.sin(a)*r,y,Math.cos(a)*r];for(let v=0;v<4;v++){const i=o+s*4+v,e=v>1?p:q,f=(s+(v>1))/sg;for(let k=0;k<3;k++){P[i*3+k]=e[k];D[i*3+k]=p[k]-q[k]}U[i*2]=(v%2?1:-1)*(.35+.65*Math.sin(Math.min(1,f*1.15)*3.14))*w;U[i*2+1]=1}q=p}}
-    if(ch)for(const k of A)k.needsUpdate=true};return m}
-/* 極と幻の「気」: 体をつつむ炎の形。中は暗く、ふちが光り、上で炎の舌に分かれる(武将から) */
-const kiGeo=(()=>{const l=[[.3,-.02],[.62,.0],[.74,.12],[.76,.3],[.72,.5],[.66,.68],[.56,.84],[.42,1],[.24,1.14],[.04,1.26]];return new T.LatheGeometry(new T.SplineCurve(l.map(p=>new T.Vector2(...p))).getPoints(26),44)})();
-const kiMat=H=>new T.ShaderMaterial({uniforms:{t:beat,A:{value:new T.Vector3(...hex(H.A))},B:{value:new T.Vector3(...hex(H.B))},C:{value:new T.Vector3(...hex(H.c))}},side:T.BackSide,transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,
-  vertexShader:'uniform float t;varying vec3 n,v;varying vec2 u;void main(){u=uv;vec3 p=position;float a=uv.x*6.2832,h=uv.y,w=sin(a*4.+t*3.-h*9.)*.5+sin(a*7.-t*4.3-h*14.)*.3+sin(a*11.+t*6.-h*20.)*.2;p.xz*=1.+w*.13*(.35+h);p.y+=w*.1*h+h*h*.08*sin(t*9.);vec4 m=modelViewMatrix*vec4(p,1.);n=normalize(normalMatrix*normal);v=normalize(-m.xyz);gl_Position=projectionMatrix*m;vec4 q=projectionMatrix*(m-vec4(0.,0.,.5,0.));gl_Position.z=q.z/q.w*gl_Position.w;}',
-  fragmentShader:'uniform float t;uniform vec3 A,B,C;varying vec3 n,v;varying vec2 u;void main(){float a=u.x*6.2832,h=u.y,f=abs(dot(normalize(n),normalize(v))),w=sin(a*5.+sin(h*7.-t*6.)*1.3)*.5+sin(a*9.-t*2.+h*8.-t*7.)*.3+sin(a*14.+h*16.-t*13.)*.2,e=smoothstep(.0,.2,f),top=1.-smoothstep(.62+w*.24,.9+w*.22,h),s=pow(max(0.,1.-abs(w)*1.7),5.)*(.35+h),r=smoothstep(.75,.18,f);vec3 c=mix(A,B,clamp(r*.9+s*.8+smoothstep(.35,.0,top-.25)*.6,0.,1.));float o=e*top*mix(.72,1.,max(r,s));gl_FragColor=vec4(c*o+C*(r*.35+s*.45)*e*top,o*.92);}'});
-function addHaki(body,look){const k=hakiOf(look);if(!k)return;const put=M=>{const ki=HK[k].bolt,m=ki?new T.Mesh(kiGeo,kiMat(HK[k])):new T.Mesh(M.geo,hakiMat(k,body.userData.pose));if(ki){const h=Math.min(M.top||1.7,2.4);m.scale.set(1.5,h*1.02,1.5);m.frustumCulled=false}m.renderOrder=2;m.userData.ki=1;body.add(m);if(HK[k].bolt&&!calm)body.add(boltsOn(M,HK[k]))};made[look]?put(made[look]):loadModel(look).then(put);body.userData.haki=k}
-/* 折れ曲がった赤い雷。from から to へ、短い光の線をつなぐ */
-function zap(from,to,c='#ff1e3a',n=6){if(calm)return;let a=from.clone();for(let i=1;i<=n;i++){const b=from.clone().lerp(to,i/n);if(i<n)b.add(V3(rnd(.22),rnd(.1),rnd(.22)));const d=b.clone().sub(a),l=d.length(),m=a.clone().add(b).multiplyScalar(.5);for(const[w,k,A]of[[.42,c,1],[.17,'#ffffff',1]])bits.push({x:m.x,y:m.y,z:m.z,vx:d.x/l,vy:d.y/l,vz:d.z/l,t:0,L:.2,s0:w,s1:w*.6,ti:TILE.glow,c0:toRGB(k),c1:toRGB(c),g:0,drag:0,add:w>.2?.15:.6,ro:0,vr:0,st:l*1.35/w,a:A});a=b}}
-/* 立ちのぼる粒。時間で数を決めるので、コマ数が変わっても量は同じ */
-function runHaki(o,k,z,dt){if(!k||calm||FILM.on)return;const p=V3();o.getWorldPosition(p);const at=(r,h=0)=>{const a=Math.random()*6.283;return V3(p.x+Math.cos(a)*r*z,p.y+h*z,p.z+Math.sin(a)*r*z)},R=n=>Math.random()<n*dt;
-  if(k===1){if(R(9))puff({at:at(.55+Math.random()*.35,.05),n:1,tile:'flame',col:['#ffe08a','#ff8a1e','#ff5a1a'],v:1.7*z,dir:[0,1,0],spread:.06,size:[.34*z,.04],life:.95,drag:.2,add:.6,vr:2});if(R(6))puff({at:at(.9,Math.random()*1.4),n:1,tile:'petal',col:['#d8d4d8','#8a8690'],v:.7*z,dir:[.2,1,0],spread:.3,size:[.09*z,.05],life:1.6,drag:.2,vr:5});return}
-  if(R(8))puff({at:at(.5+Math.random()*.5,.05),n:1,tile:'smoke',col:HK[k].s,v:1.1*z,dir:[0,1,0],spread:.12,size:[.6*z,1.15*z],life:1.4,drag:.3,a:.62,vr:1});if(R(7))puff({at:at(.8,Math.random()*.6),n:1,tile:['spark','flame'],col:HK[k].p,v:1.5*z,dir:[0,1,0],spread:.1,size:[.17*z,.02],life:1,drag:.2,add:.8});
-  if(R(2.2)){const a=at(.75,.1),b=at(.85,1.2+Math.random()*1.1);zap(a,b,HK[k].c,5);lit(a.lerp(b,.5),HK[k].c,5)}}
-/* 覇気がはじける瞬間: 地面が割れ、輪が広がり、空気がふるえる */
-function hakiBurst(at,k){if(!k)return;const c=HK[k].c,big=k===2||k>3,m=V3(at.x,1,at.z);se('roar');shake(big?.2:.13);speedLines(420);crack(at,c,big?2:1.65);for(let i=0;i<(big?3:2);i++)puff({at:V3(at.x,.25+i*.35,at.z),n:1,tile:'ring',col:[c,'#ffffff'],size:[.4,4.6+i],life:.55+i*.12,drag:0,add:.4});blast(m,c,big?3.8:3.2,520);kickA=calm?0:.12;
-  if(k>1){flashScreen(HK[k].A,.8);puff({at:V3(at.x,.2,at.z),n:16,r:.4,tile:'smoke',col:HK[k].s,v:4.2,dir:[0,.3,0],size:[.7,1.8],life:1.2,a:.75,vr:2});for(let i=0;i<7;i++){const a=i*.9;zap(V3(at.x+Math.cos(a)*.3,2.6,at.z+Math.sin(a)*.3),V3(at.x+Math.cos(a)*1.5,.05,at.z+Math.sin(a)*1.5),c,7)}}
-  else puff({at:V3(at.x,.15,at.z),n:24,r:.5,tile:['flame','petal'],col:['#ffe08a','#ff8a1e','#d8d4d8'],v:4,dir:[0,1,0],spread:.4,size:[.42,.05],life:1,add:.4,vr:5})}
-
 /* オーラを選ぶ画面 */
 function auraBox(id){const el=$('daily'),d=S.chars[id],n=totsu(d);if(!n)return;el.setAttribute('aria-label','オーラを選ぶ');
   const draw=()=>{const a=auraN(d);el.innerHTML=`<div class="panel grow aur"><h2>オーラを選ぶ</h2><p class="aup"><img alt="" src="${PICS[lookOf(id)]}" style="${auraCss(a)}"></p><p class="aun"><b>${nameOf(id)}</b>${a?auraName[a]:'オーラなし'}</p><div class="aul">${[0,1,2,3,4,5].map(i=>`<button data-a="${i}" aria-pressed="${i===a}" ${i>n?'disabled':''}><i class="${i?'':'no'}" style="--a:${i===5?'conic-gradient(#ff62c0,#ffd02e,#58e07a,#58c8ff,#ff62c0)':AURA[i]||'#0000'}"></i><span>${i?auraName[i]:'なし'}</span>${i>n?`<small>凸${i}段階で</small>`:''}</button>`).join('')}</div><p class="note">見た目だけが変わります。強さは変わりません。${hakiOf(id)?'もとからまとっている覇気は、そのまま残ります。':''}</p><button class="wide" id="gclose">とじる</button></div>`;el.hidden=false;
     $('gclose').onclick=()=>{se('back');el.hidden=true;el.innerHTML=''};el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const i=+b.dataset.a;se('tap');if(i===n)delete d.au;else d.au=i;save();home();draw();el.querySelector(`[data-a="${i}"]`)?.focus({preventScroll:true})})};draw()}
+/* ---------- 覇気 ----------
+   極と幻が、いつも体から立ちのぼらせている気。キャラごとに、形、色、稲妻の走り方がちがう。凸のオーラとは別のもの。
+   sh=形の一覧 A=気の色 B=すじの色 C=光の色 c=はじける時の色 s=煙の色 p=粒の色
+   bolt={n:本数, w:走り方, c:色}  wrap=体を回る sky=空から落ちる ground=地面をはう rise=地面から上へ orbit=輪になって回る
+   big=はじける時に大きくゆれる。新しい極と幻は、ここに1行足し、ほかのキャラとちがう形と色にする */
+const HK={
+  /* 色の決まり: 覇気(A B C)と稲妻(bolt.c)は、同じキャラの中でも色を変える。ほかのキャラと同じ組み合わせにしない。黄色の稲妻はシグレだけ */
+  kaio:{sh:['whirl'],A:'#e2430e',B:'#ffd86a',C:'#ff8a2a',c:'#ffa04a',s:['#3a3034','#5a4a48','#2a2022'],p:['#ffe08a','#ff8a1e','#ff5a1a'],tile:['flame','petal']},
+  koku:{sh:['flame'],A:'#0a040c',B:'#5a0a1c',C:'#ff1e3a',c:'#ff1e3a',s:['#0a060e','#2a1230','#1a0a12'],p:['#ff1e3a','#ff8a5a'],tile:['spark'],smoke:14,bolt:{n:6,w:'wrap',c:'#a04aff'},big:1},
+  sigu:{sh:['slash'],A:'#0c1420',B:'#8fb8e0',C:'#e8f4ff',c:'#ffc83a',s:['#0a0a10','#22222e','#121820'],p:['#c8e0ff','#8ab8e8'],tile:['streak'],bolt:{n:5,w:'ground',c:'#ffb82e'}},
+  sigud:{sh:['slash','flame'],A:'#0e0304',B:'#ff4a1c',C:'#ff9a4a',c:'#ff5a2a',s:['#0a0304','#34100a','#160806'],p:['#ff5a2a','#ffc04a'],tile:['streak','spark'],bolt:{n:6,w:'ground',c:'#ff2a5a'},big:1},
+  mugen:{sh:['wisp'],A:'#3a1ab0',B:'#b07aff',C:'#efe0ff',c:'#a070ff',s:['#0a0620','#2a1c60','#141040'],p:['#b48cff','#6a5aff'],tile:['glow'],bolt:{n:6,w:'orbit',c:'#4af0ff'},big:1},
+  rein:{sh:['tornado'],A:'#1a5ad8',B:'#a8ecff',C:'#5ac8ff',c:'#6ad0ff',s:['#12305a','#2a5a8a','#0c2244'],p:['#ffffff','#8fdcff'],tile:['drop','snow'],bolt:{n:4,w:'rise',c:'#7a8aff'}},
+  orfe:{sh:['ray'],A:'#ffb52e',B:'#fff6d0',C:'#ffe08a',c:'#ffe27a',s:['#4a3a18','#6a5628','#2e2410'],p:['#ffffff','#ffe9a0'],tile:['star','petal'],bolt:{n:4,w:'sky',c:'#ff7ab8'}},
+  auro:{sh:['curtain'],A:'#1affa0',B:'#5a8aff',C:'#d06aff',c:'#5affc0',s:['#06281e','#0c2a44','#1c1444'],p:['#ffffff','#8affd8','#c8a0ff'],tile:['star'],big:1},
+  sera:{sh:['ring'],A:'#1ed88a',B:'#eafff2',C:'#ffd8f0',c:'#7dffc0',s:['#0e3a2a','#1c5a44','#0a2a20'],p:['#ffffff','#a8ffd8','#ffd0ec'],tile:['petal','star'],bolt:{n:3,w:'wrap',c:'#e8f4ff'}},
+  serad:{sh:['thorn','flame'],A:'#12020a',B:'#5a0a5e',C:'#c81e8a',c:'#ff3448',s:['#0a0206','#2c0812','#16040c'],p:['#ff3448','#7a0a18'],tile:['leaf','spark'],bolt:{n:5,w:'rise',c:'#ff1c34'},big:1},
+  /* だれのものでもない覇気(技のガシャの技、幻の演出) */
+  1:{A:'#ff7a1e',c:'#ffc84a'},2:{A:'#0c0310',c:'#ff1e3a',s:['#0a060e','#2a1230','#1a0a12'],p:['#ff1e3a','#ff8a5a'],big:1},3:{A:'#08080f',c:'#ffc83a',s:['#0a0a10','#22222e','#14120c'],p:['#ffe27a','#ffb02e']},
+  4:{A:'#0a0628',c:'#8fd8ff',s:['#0a0620','#2a1c60','#141040'],p:['#8ff0ff','#c8a0ff'],big:1},5:{A:'#16020a',c:'#ff3448',s:['#0a0206','#2c0812','#16040c'],p:['#ff3448','#ff9a7a'],big:1}};
+/* 0=覇気なし、名前=そのキャラの覇気 */
+const hakiOf=look=>{const id=look.replace('+',''),h=CHARS[id]?.hk||Object.values(CHARS).find(c=>c.alt?.look===look)?.alt?.hk||bossOf(look)?.hk;return h?HK[id]?id:h:0};
+
+/* 形の材料。w=まわりの数 h=高さの数 */
+const hkGrid=(n,sg)=>{const g=new T.BufferGeometry(),P=[],Q=[],I=[];for(let b=0;b<n;b++)for(let i=0;i<=sg;i++)for(const s of[-1,1]){P.push(i/sg,s,b);Q.push(0,0,0);if(i<sg&&s<0){const o=(b*(sg+1)+i)*2;I.push(o,o+1,o+2,o+1,o+3,o+2)}}g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);return g};
+const hkShell=(()=>{const g=new T.PlaneGeometry(1,1,56,22);g.deleteAttribute('normal');return g})(),hkArc=hkGrid(10,20),hkRing=hkGrid(5,72),hkRay=hkGrid(20,1),hkWisp=hkGrid(9,8);
+const hkThorn=(()=>{const P=[],I=[];for(let b=0;b<18;b++){const o=b*5;for(let k=0;k<4;k++)P.push(k/4,0,b);P.push(0,1,b);for(let k=0;k<4;k++)I.push(o+k,o+(k+1)%4,o+4)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);return g})();
+const HKNS='float hs(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*45758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}';
+/* 形ごとの [材料, 頂点の計算(pを決める), 色の計算(cと濃さoを決める), 光を足す強さ, 前側の濃さ] */
+const HS={
+  /* 水の竜巻: 下が細く上が広い。帯がねじれながらのぼる */
+  tornado:[hkShell,'float a=uv.x*6.28318,h=uv.y,r=mix(.5,1.36,pow(h,1.1))*(1.+.06*sin(a*3.+t*9.-h*8.));p=vec3(cos(a)*r+sin(h*4.-t*3.)*.1*h,h*H*1.12,sin(a)*r+cos(h*3.6-t*2.6)*.1*h);',
+    'float a=u.x*6.28318,h=u.y,w=sin(a*2.+h*15.-t*11.),k=sin(a*3.+h*24.-t*17.+1.),q=ns(vec2(u.x*14.+h*6.-t*3.4,h*9.-t*2.));float b=smoothstep(.15,.95,w*.6+q*.75),l=pow(max(0.,k),9.)*step(.35,q);c=mix(A,B,clamp(b*b*.7+l,0.,1.));o=(b*.8+l+.06)*smoothstep(0.,.1,h)*(1.-smoothstep(.5+q*.3,.68+q*.32,h));',0.35,.4],
+  /* 炎の渦: 速く回る炎。上へ行くほどちぎれる */
+  whirl:[hkShell,'float a=uv.x*6.28318,h=uv.y,r=mix(1.12,.62,h)*(1.+.12*sin(a*4.-t*7.+h*9.));p=vec3(cos(a)*r,h*H*1.2+.12*h*sin(a*5.-t*8.),sin(a)*r);',
+    'float h=u.y,X=u.x*14.+h*5.+t*2.2,q=ns(vec2(X,h*3.4-t*3.4)),z=ns(vec2(X*2.3+q*2.,h*8.-t*6.)),f=q*.62+z*.48-h*.5,e=smoothstep(.12,.3,f);c=mix(A*.55,A,smoothstep(.12,.34,f));c=mix(c,C,smoothstep(.3,.5,f));c=mix(c,B*1.25,smoothstep(.46,.72,f+(.12-h*.2)));o=e*(1.-smoothstep(.8,1.,h))*smoothstep(0.,.05,h);',0.45,.22],
+  /* 黒い煙の柱: ゆっくり重くのぼる。すき間が光る */
+  flame:[hkShell,'float a=uv.x*6.28318,h=uv.y,w=sin(a*4.+t*3.-h*9.)*.5+sin(a*7.-t*4.3-h*14.)*.3,r=mix(1.02,.34,h*h)*(1.+w*.16*(.35+h));p=vec3(cos(a)*r,h*H*1.22+w*.12*h,sin(a)*r);',
+    'float h=u.y,q=ns(vec2(u.x*8.,h*4.-t*1.7)),z=ns(vec2(u.x*17.+3.,h*9.-t*3.1)),f=q*.6+z*.4,e=smoothstep(h*.8-.1,h*.8+.18,f+.12),g=smoothstep(.09,.0,abs(f-.5))*(1.-h);c=mix(A,B,smoothstep(.45,.85,z)*.8);c+=C*g*.9;o=e*smoothstep(0.,.08,h)*(1.-smoothstep(.86,1.,h))*.92;',.0,.0],
+  /* 斬撃: 三日月の刃が、ちがう高さと傾きで走る */
+  slash:[hkArc,'float i=position.z,s=position.x,sp=.62+.25*fract(i*.618),ph=t*sp+i*.37,k=fract(ph),e=floor(ph),g=fract(sin(e*12.9+i*78.2)*43758.5),dr=g>.5?1.:-1.,a=g*6.28318+dr*(k*3.4+s*1.9),r=.92+.32*fract(g*7.3),w=pow(sin(s*3.1416),.7)*.2*(.5+s*.7);float y=(.12+.86*fract(g*13.7))*H,tl=(fract(g*29.1)-.5)*1.5;p=vec3(cos(a)*r,y+sin(a+g*9.)*tl*.55+position.y*w,sin(a)*r);u=vec2(s,position.y);al=sin(k*3.1416);',
+    'float y=abs(u.y),s=u.x;float e=smoothstep(.34,.0,abs(u.y+.62));c=mix(A,B,smoothstep(.2,-.6,u.y));c=c+C*e*1.1;o=al*smoothstep(1.,.86,y)*(e*1.4+1.3*smoothstep(.9,-.3,u.y))*smoothstep(0.,.3,s);',.15,1],
+  /* 鬼火: 体のまわりをめぐる、尾をひく火の玉 */
+  wisp:[hkWisp,'float i=position.z,s=position.x,a=i*.698*2.+t*(.9+.25*mod(i,3.))+sin(t*1.3+i)*.2,b=a-s*.55,r=1.02+.2*sin(t*1.1+i*2.),y=(.16+.8*fract(i*.381))*H+sin(t*2.+i*1.7)*.14+s*s*.34;p=vec3(cos(b)*r,y,sin(b)*r);u=vec2(s,position.y);al=.75+.25*sin(t*9.+i*3.);bw=(.05+.36*pow(1.-s,1.2))*smoothstep(-.02,.1,s);',
+    'float y=abs(u.y),s=u.x,q=ns(vec2(s*5.-t*5.,u.y*2.+s)),e=smoothstep(1.,.3,y+(q-.5)*s*1.4),k=smoothstep(.62,.1,y+s*1.2);c=mix(A,B,smoothstep(.9,.2,y+s*.5));c=mix(c,C,k);o=al*e*(1.-s*s);',0.3,.22],
+  /* 光の柱: 足元から天へのびる光のすじ */
+  ray:[hkRay,'float i=position.z,s=position.x,g=fract(sin(i*51.7)*437.5),a=i*.314+t*.16+g*.3,ph=fract(t*(.35+.3*g)+g*5.),r=.86+.42*g;p=vec3(cos(a)*r,s*H*(1.1+.5*g),sin(a)*r);u=vec2(s,position.y);al=.35+.65*sin(ph*3.1416);bw=.05+.09*fract(g*9.);',
+    'float y=abs(u.y),s=u.x;c=mix(A,B,smoothstep(.7,.05,y)*(1.-s*.5));o=al*(smoothstep(1.,.1,y)*.75+smoothstep(.22,.05,y)*.5)*pow(1.-s,1.2)*smoothstep(0.,.03,s);',0.5,.6],
+  /* オーロラ: ゆらめく光のカーテン。下が緑、上がむらさき */
+  curtain:[hkShell,'float a=uv.x*6.28318*1.35+t*.18,h=uv.y,r=1.16+.2*sin(a*3.+t*.9)+.1*sin(a*7.-t*1.4)+(uv.x-.5)*.5;p=vec3(cos(a)*r,.1+(h*(.95+.16*sin(a*2.3+t)))*H*1.2+.1*sin(a*4.-t*1.2),sin(a)*r);',
+    'float h=u.y,v=ns(vec2(u.x*46.+sin(t*.6+h)*1.2,t*.8)),w=ns(vec2(u.x*12.-t*.5,h*.8)),k=.3+.9*v*w*1.5;c=h<.45?mix(A,B,h/.45):mix(B,C,(h-.45)/.55);c+=vec3(.5,1.,.8)*smoothstep(.16,.03,h)*.5;o=k*smoothstep(0.,.05,h)*pow(1.-h,.8)*smoothstep(0.,.08,u.x)*smoothstep(1.,.92,u.x);',0.35,.45],
+  /* 光の輪: 模様のある輪が、次々に足元から頭上へのぼる */
+  ring:[hkRing,'float i=position.z,s=position.x,k=fract(t*.22+i*.2),a=s*6.28318+t*(mod(i,2.)>.5?.7:-.7),r=mix(1.22,.8,k)*(1.+.02*sin(a*12.)),tl=.16*sin(i*2.+t*.6);r+=position.y*.15;p=vec3(cos(a)*r,.04+k*H*1.05+sin(a+i)*tl+position.y*.12,sin(a)*r);u=vec2(s,position.y);al=sin(k*3.1416);al=pow(al,.7);',
+    'float y=abs(u.y),d=abs(fract(u.x*24.)-.5)*2.,l=smoothstep(.16,.03,abs(y-.82)),m=smoothstep(.12,.0,abs(y-.5*d))*.9;float hue=fract(u.x*2.+t*.1);c=mix(A,B,l*.7+m*.5);c=mix(c,C,smoothstep(.5,1.,sin(hue*6.28318)*.5+.5)*.55);o=al*(l*1.2+m*1.1+.34);',0.2,.7],
+  /* いばら: 地面からつき出しては引っこむ、黒いとげ。ふちが赤い */
+  thorn:[hkThorn,'float i=position.z,g=fract(sin(i*37.7)*917.3),ph=t*(.5+.35*g)+g*9.,k=fract(ph),e=floor(ph),q=fract(sin(e*7.1+i*3.3)*517.7),a=i*.349+q*.5,gr=smoothstep(0.,.1,k)*(1.-smoothstep(.62,1.,k)),L=(.55+.75*q)*gr*H*.62,z=position.x*6.28318,w=.085*(1.-position.y);vec3 d=normalize(vec3(cos(a+.5)*.5,1.,sin(a+.5)*.5));p=vec3(cos(a),0.,sin(a))*(.86+.3*g)+d*position.y*L+vec3(cos(z)*w,0.,sin(z)*w);u=vec2(position.y,position.x);al=gr;',
+    'float s=u.x;c=mix(A,B,.15+.55*s)+C*pow(1.-f1,2.)*.9+C*(smoothstep(.72,1.,s)*.8+smoothstep(.16,.0,s)*.5);o=min(1.,al*4.);',.0,1]};
+const hkMat=(k,H,top)=>{const[,vs,fs,ad,fr]=HS[k];return new T.ShaderMaterial({uniforms:{t:beat,H:{value:top},A:{value:new T.Vector3(...hex(H.A))},B:{value:new T.Vector3(...hex(H.B))},C:{value:new T.Vector3(...hex(H.C))}},side:T.DoubleSide,transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,
+  /* bw=0でない時は、いつもカメラを向く帯にする。zf は体の中心より前か後ろか */
+  vertexShader:'uniform float t,H;varying vec2 u;varying float al,zf;varying vec3 vp;void main(){vec3 p;float bw=0.;al=1.;u=uv;'+vs+'vec4 m=modelViewMatrix*vec4(p,1.),o=modelViewMatrix*vec4(0.,p.y,0.,1.);if(bw>0.){m.xy+=vec2('+(k==='wisp'?'0.,1.':'1.,0.')+')*position.y*bw;}zf=m.z-o.z;vp=m.xyz;gl_Position=projectionMatrix*m;}',
+  fragmentShader:'precision highp float;uniform float t;uniform vec3 A,B,C;varying vec2 u;varying float al,zf;varying vec3 vp;'+HKNS+'void main(){vec3 c;float o,f1=abs(dot(normalize(cross(dFdx(vp),dFdy(vp))),normalize(vp)));'+fs+(HS[k][0]===hkShell?'o*=smoothstep(.0,.42,f1);':'')+`o=clamp(o,0.,1.)*mix(1.,${fr.toFixed(2)},smoothstep(-.1,.35,zf));if(o<.004)discard;gl_FragColor=vec4(c*o,o*${(1-ad*.8).toFixed(2)});}`})};
+
+/* 稲妻。折れ線を何本か作り、1秒に十数回ずつ、ちがう所に作りなおす。全部で1つのメッシュなので軽い */
+const boltMat=c=>new T.ShaderMaterial({uniforms:{c:{value:new T.Vector3(...hex(c))}},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,
+  vertexShader:'attribute vec3 tg;attribute vec2 sd;varying vec2 u;void main(){vec4 m=modelViewMatrix*vec4(position,1.);vec2 t=(modelViewMatrix*vec4(tg,0.)).xy;t=normalize(t+vec2(1e-5));m.xy+=vec2(-t.y,t.x)*sd.x*.062;m.z+=.05;u=vec2(sd.x,sd.y);gl_Position=projectionMatrix*m;}',
+  fragmentShader:'uniform vec3 c;varying vec2 u;void main(){float d=abs(u.x),k=smoothstep(.46,.2,d),h=pow(1.-min(d,1.),2.);float a=max(k,h)*u.y;gl_FragColor=vec4((c*h*1.1+mix(c*1.1,vec3(1.),smoothstep(.17,.02,d)*.8)*k)*u.y,a*.8);}'});
+const boltPath={/* 1つずれて、次は逆へずれる(z)ので、ぎざぎざに見える */
+  wrap:(rd,H,n)=>{let a=rd(0,6.283),y=rd(.05,H*.7);const da=rd(-1,1)*.13,dy=rd(.03,.1)*(Math.random()<.25?-1:1),R=rd(.6,1.02);return(s,z)=>{if(s){a+=da+z*rd(.02,.13);y=Math.max(.03,y+dy-z*rd(0,.06))}const r=R+rd(-.07,.07);return[Math.sin(a)*r,y,Math.cos(a)*r]}},
+  sky:(rd,H,n)=>{const a=rd(0,6.283),r=rd(.8,1.3),x=Math.sin(a)*r,q=Math.cos(a)*r,lean=rd(-.4,.4);let w=0;return(s,z)=>{const k=s/n;w+=rd(-.06,.06);return[x+lean*(1-k)+(s&&s<n?w+z*rd(-.05,.14):0),(1-k)*H*1.75+.02,q+(s&&s<n?rd(-.1,.1):0)]}},
+  ground:(rd,H,n)=>{let a=rd(0,6.283);const b=rd(-.08,.08);return(s,z)=>{a+=b+(s?z*rd(-.05,.16):0);const r=.3+s/n*1.35;return[Math.sin(a)*r,.04+(z>0?rd(0,.13):0),Math.cos(a)*r]}},
+  rise:(rd,H,n)=>{let a=rd(0,6.283);const b=rd(.1,.2),r0=rd(.7,.9);return(s,z)=>{a+=s?b+z*rd(.03,.16):0;const k=s/n,r=r0+k*.4+rd(-.05,.05);return[Math.sin(a)*r,k*H*rd(.97,1.05),Math.cos(a)*r]}},
+  orbit:(rd,H,n)=>{let a=rd(0,6.283);const y=rd(.12,.95)*H,b=rd(.1,.17)*(Math.random()<.5?-1:1),R=rd(1,1.25),tl=rd(-.35,.35);return(s,z)=>{a+=s?b:0;const r=R+rd(-.06,.06);return[Math.sin(a)*r,y+Math.sin(a)*tl+z*rd(-.04,.1),Math.cos(a)*r]}}};
+function boltsOn(top,{n,w,c}){const sg=16,g=new T.BufferGeometry(),V=n*sg*4,P=new Float32Array(V*3),D=new Float32Array(V*3),U=new Float32Array(V*2),I=[];for(let i=0;i<V;i+=4)I.push(i,i+1,i+2,i+1,i+3,i+2);const at=(k,a,s)=>{const b=new T.BufferAttribute(a,s);b.setUsage(T.DynamicDrawUsage);g.setAttribute(k,b);return b},A=[at('position',P,3),at('tg',D,3),at('sd',U,2)];g.setIndex(I);
+  const m=new T.Mesh(g,boltMat(c)),next=Array.from({length:n},()=>0),life=next.map(()=>0),rd=(a,b)=>a+Math.random()*(b-a),gap=w==='sky'?.55:.16;m.frustumCulled=false;m.renderOrder=5;
+  m.onBeforeRender=()=>{const now=performance.now()/1e3;let ch=0;for(let b=0;b<n;b++){const o=b*sg*4;if(now<next[b]){if(life[b]&&now>life[b]){life[b]=0;ch=1;for(let i=0;i<sg*4;i++)U[(o+i)*2+1]=0}continue}ch=1;
+      life[b]=now+rd(.07,.2);next[b]=life[b]+rd(.02,gap);const at=boltPath[w](rd,top,sg),W=rd(.8,1.5)*(w==='sky'?1.35:1);let q=at(0,0);
+      for(let s=0;s<sg;s++){const p=at(s+1,s%2?1:-1);for(let v=0;v<4;v++){const i=o+s*4+v,e=v>1?p:q,f=(s+(v>1))/sg;for(let k=0;k<3;k++){P[i*3+k]=e[k];D[i*3+k]=p[k]-q[k]}U[i*2]=(v%2?1:-1)*(.35+.65*Math.sin(Math.min(1,f*1.15)*3.14))*W;U[i*2+1]=1}q=p}}
+    if(ch)for(const k of A)k.needsUpdate=true};return m}
+
+function addHaki(body,look){const k=hakiOf(look),H=HK[k];if(!k)return;const put=M=>{const top=Math.min(M.top||1.7,2.4);for(const s of H.sh||[]){const m=new T.Mesh(HS[s][0],hkMat(s,H,top));m.userData.ki=1;m.frustumCulled=false;m.renderOrder=2;body.add(m)}if(H.bolt&&!calm)body.add(boltsOn(Math.min(top,2.1),H.bolt))};made[look]?put(made[look]):loadModel(look).then(put);body.userData.haki=k}
+/* 折れ曲がった雷。from から to へ、短い光の線をつなぐ */
+function zap(from,to,c='#ff1e3a',n=6){if(calm)return;let a=from.clone();for(let i=1;i<=n;i++){const b=from.clone().lerp(to,i/n);if(i<n)b.add(V3(rnd(.22),rnd(.1),rnd(.22)));const d=b.clone().sub(a),l=d.length(),m=a.clone().add(b).multiplyScalar(.5);for(const[w,k,A]of[[.42,c,1],[.17,'#ffffff',1]])bits.push({x:m.x,y:m.y,z:m.z,vx:d.x/l,vy:d.y/l,vz:d.z/l,t:0,L:.2,s0:w,s1:w*.6,ti:TILE.glow,c0:toRGB(k),c1:toRGB(c),g:0,drag:0,add:w>.2?.15:.6,ro:0,vr:0,st:l*1.35/w,a:A});a=b}}
+/* 立ちのぼる粒。時間で数を決めるので、コマ数が変わっても量は同じ */
+function runHaki(o,k,z,dt){const H=HK[k];if(!k||!H.sh||calm||FILM.on)return;const p=V3();o.getWorldPosition(p);const at=(r,h=0)=>{const a=Math.random()*6.283;return V3(p.x+Math.cos(a)*r*z,p.y+h*z,p.z+Math.sin(a)*r*z)},R=n=>Math.random()<n*dt;
+  const fall=k==='auro'||k==='orfe'||k==='sera';
+  if(!fall&&R(H.smoke||5))puff({at:at(.5+Math.random()*.5,.05),n:1,tile:'smoke',col:H.s,v:1.1*z,dir:[0,1,0],spread:.12,size:[.6*z,1.15*z],life:1.4,drag:.3,a:.5,vr:1});
+  if(R(9))puff(fall?{at:at(.4+Math.random()*.8,1.3+Math.random()*1.2),n:1,tile:H.tile,col:H.p,v:.45*z,dir:[.2,-1,0],spread:.4,size:[.15*z,.03],life:1.7,drag:.2,add:.8,vr:2}:{at:at(.85,Math.random()*.6),n:1,tile:H.tile,col:H.p,v:1.6*z,dir:[0,1,0],spread:.12,size:[.2*z,.02],life:1,drag:.2,add:.8,vr:2});
+  if(H.bolt&&R(1.6)){const a=at(.8,.1+Math.random()*1.4);lit(a,H.c,5)}}
+/* 覇気がはじける瞬間: 地面が割れ、輪が広がり、空気がふるえる。飛び散り方は、キャラの形に合わせる */
+function hakiBurst(at,k){if(!k)return;const H=HK[k],c=H.c,big=H.big,m=V3(at.x,1,at.z),f=H.sh?.[0],P=(a,r,y)=>V3(at.x+Math.cos(a)*r,y,at.z+Math.sin(a)*r);se('roar');shake(big?.2:.13);speedLines(420);crack(at,c,big?2:1.65);for(let i=0;i<(big?3:2);i++)puff({at:V3(at.x,.25+i*.35,at.z),n:1,tile:'ring',col:[c,'#ffffff'],size:[.4,4.6+i],life:.55+i*.12,drag:0,add:.4});blast(m,c,big?3.8:3.2,520);kickA=calm?0:.12;
+  if(!H.s||f==='whirl')return void puff({at:V3(at.x,.15,at.z),n:24,r:.5,tile:['flame','petal'],col:['#ffe08a','#ff8a1e','#d8d4d8'],v:4,dir:[0,1,0],spread:.4,size:[.42,.05],life:1,add:.4,vr:5});
+  flashScreen(H.A,.8);puff({at:V3(at.x,.2,at.z),n:16,r:.4,tile:'smoke',col:H.s,v:4.2,dir:[0,.3,0],size:[.7,1.8],life:1.2,a:.75,vr:2});if(H.tile)puff({at:m,n:20,r:.4,tile:H.tile,col:H.p,v:5,dir:[0,.6,0],spread:.8,size:[.34,.04],life:1.1,add:.7,vr:4});
+  const N=7;for(let i=0;i<N;i++){const a=i*6.283/N;
+    if(f==='tornado'||f==='ring')zap(P(a,.7,.1+i*.28),P(a+1.3,1.25,.45+i*.3),c,5);
+    else if(f==='slash')zap(P(a,.2,.06),P(a+.3,2.2,.08),c,7);
+    else if(f==='ray')zap(P(a,1.1,4.2),P(a,1.1,.03),c,9);
+    else if(f==='thorn')zap(P(a,.5,.03),P(a,1.6,2.4),c,7);
+    else if(f==='curtain')puff({at:P(a,1.1,.3),n:3,tile:'streak',col:[H.A,H.B,H.C],v:4,dir:[0,1,0],spread:.05,size:[.5,.1],life:.9,add:.8});
+    else zap(P(a,.3,2.6),P(a,1.5,.05),c,7)}}
 /* ---------- 腕と首の動き ----------
    骨のあるキャラ(engine.js の rigCode)の姿勢を決める。姿勢は、腕の向きで書く:
    {L:{u:上腕の向き,f:前腕の向き,h:[回すじく,角度]}, R:…, sp:[前かがみ,ひねり,横], hd:[うつむき,横,かしげ]}。書かない所は、もとの形
@@ -4574,17 +4633,6 @@ Object.assign(MOVEFX,{
     await shot(1350,{p:G.b(-3.5,-1.9,.7),l:G.b(0,0,1.6),f:62,r:.07},{p:G.b(-5.8,-2.9,1.7),l:G.b(0,0,2.3),f:62,r:0},k=>{sh.step(k*1.35);if(k>.98)sh.end();const q=k<.12?k/.12:1-clamp((k-.45)/.55)**1.5;bu.w.value=(.80*z*q+Math.sin(clock*50)*.03)*(q>0?1:0);bu.o.value=Math.min(1,q*1.3);FILM.rad=.22*(1-clamp(k*3));FILM.rays=.6*(1-k*.8);FILM.bloom=.9-.25*k;FILM.shk=Math.max(FILM.shk,.05*(1-k));R.forEach((o,i)=>{o.scale.setScalar([3.6,2.5,1.45][i]*z*(1+k*.5));o.material.uniforms.o.value=1.05*(1-k)});fl2.material.uniforms.o.value=1-k*.8;rise(G.B,2.6,4);lit(M,Y,18*(1-k))},eout)
   },[1,.80,.42])}finally{drop(X.filter(o=>temps.has(o)));a.root.position.y=0;back()}flashScreen('#fffbe0',.5);aim(mid(b),.95);await wait(120)}
 });
-/* オーロラの幕(haki.js から、この技で使う分だけ) */
-const hkShell=(()=>{const g=new T.PlaneGeometry(1,1,56,22);g.deleteAttribute('normal');return g})();
-const HKNS='float hs(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*45758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}';
-const HS={
-  curtain:[hkShell,'float a=uv.x*6.28318*1.35+t*.18,h=uv.y,r=1.16+.2*sin(a*3.+t*.9)+.1*sin(a*7.-t*1.4)+(uv.x-.5)*.5;p=vec3(cos(a)*r,.1+(h*(.95+.16*sin(a*2.3+t)))*H*1.2+.1*sin(a*4.-t*1.2),sin(a)*r);',
-    'float h=u.y,v=ns(vec2(u.x*46.+sin(t*.6+h)*1.2,t*.8)),w=ns(vec2(u.x*12.-t*.5,h*.8)),k=.3+.9*v*w*1.5;c=h<.45?mix(A,B,h/.45):mix(B,C,(h-.45)/.55);c+=vec3(.5,1.,.8)*smoothstep(.16,.03,h)*.5;o=k*smoothstep(0.,.05,h)*pow(1.-h,.8)*smoothstep(0.,.08,u.x)*smoothstep(1.,.92,u.x);',0.35,.45]};
-const hkMat=(k,H,top)=>{const[,vs,fs,ad,fr]=HS[k];return new T.ShaderMaterial({uniforms:{t:beat,H:{value:top},A:{value:new T.Vector3(...hex(H.A))},B:{value:new T.Vector3(...hex(H.B))},C:{value:new T.Vector3(...hex(H.C))}},side:T.DoubleSide,transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,
-  /* bw=0でない時は、いつもカメラを向く帯にする。zf は体の中心より前か後ろか */
-  vertexShader:'uniform float t,H;varying vec2 u;varying float al,zf;varying vec3 vp;void main(){vec3 p;float bw=0.;al=1.;u=uv;'+vs+'vec4 m=modelViewMatrix*vec4(p,1.),o=modelViewMatrix*vec4(0.,p.y,0.,1.);if(bw>0.){m.xy+=vec2('+(k==='wisp'?'0.,1.':'1.,0.')+')*position.y*bw;}zf=m.z-o.z;vp=m.xyz;gl_Position=projectionMatrix*m;}',
-  fragmentShader:'precision highp float;uniform float t;uniform vec3 A,B,C;varying vec2 u;varying float al,zf;varying vec3 vp;'+HKNS+'void main(){vec3 c;float o,f1=abs(dot(normalize(cross(dFdx(vp),dFdy(vp))),normalize(vp)));'+fs+(HS[k][0]===hkShell?'o*=smoothstep(.0,.42,f1);':'')+`o=clamp(o,0.,1.)*mix(1.,${fr.toFixed(2)},smoothstep(-.1,.35,zf));if(o<.004)discard;gl_FragColor=vec4(c*o,o*${(1-ad*.8).toFixed(2)});}`})};
-
 /* ---------- 映画の大技(つづき): 聖夜のセラフィ、堕天使セラフィ、アウロラ ---------- */
 EYE.serad=EYE.sera;EYE.auro=[-.20,2.08,.34,-1.0,1.6];
 /* 三日月の斬撃。q=進み(0→1)。先が走って、あとから消える。c=ふちの色 */
@@ -5476,8 +5524,10 @@ async function moveBox(){const el=$('daily');el.setAttribute('aria-label','Googl
 setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');b.className='big wide';b.id='omove';b.textContent='Googleログイン';$('ocarry').before(b);b.hidden=$('ocarry').hidden;b.onclick=()=>{se('tap');$('opt').close();moveBox()};new MutationObserver(()=>b.hidden=$('ocarry').hidden).observe($('ocarry'),{attributes:true,attributeFilter:['hidden']})},0);
 /* ---------- お知らせ ----------
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
-   どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
+   im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:66,d:'12/24',t:'覇気と稲妻が、キャラごとに変わりました',im:'news65b',b:['極と幻のキャラがまとう覇気の形と色、稲妻の色と走り方を、1体ずつ変えました。見た目だけの変更で、強さは同じです。','戦っている間の設定から、「お問い合わせ」と「はじめる前に」をなくしました。どちらも、地図の画面の設定から開けます。']},
+  {n:65,d:'12/24',t:'「そろえる」の対戦は、装備なしになりました',im:'news65',b:['オンライン対戦でレベルを「そろえる」を選ぶと、おたがいに装備をつけていない状態で戦います。装備の強さと特性は入りません。','「そろえない」の対戦では、今までどおり装備も使えます。']},
   {n:64,d:'12/24',t:'ほかの人のプロフィールの「？」をなくしました',b:['ランキングやフレンドのプロフィールで、まだ持っていない幻のキャラが「？」になっていました。ガシャと同じ黒い影の姿で出るようにしました。']},
   {n:63,d:'12/24',t:'シグレに「覇王進化」を追加しました',b:['シグレが、宙に浮く6本の刀をあやつる新しい姿に進化できます。攻撃では刀が敵に飛び、必殺技の演出も変わります。','必要なのは、レベル50と、新しい素材「極みの宝珠」1個です。','極みの宝珠は、完凸した極のキャラがガシャでもう一度出た時に手に入ります。ガシャのポイント200と交換もできます(極のキャラを完凸したあと)。最難関のステージのボスも、低い確率で落とします。','進化したあとも「姿をかえる」で、前の姿にもどせます。']},
   {n:62,d:'12/24',t:'仲間になったボスが、もとの大きな姿に進化できるようになりました',b:['冒険とイベントで仲間になったボス11体に、3段階めの「守護進化」を足しました。進化すると、戦った時のボスの姿になって、強くなります。','必要なのは、レベル(32〜54。キャラごとにちがいます)と、同じ属性の結晶6個です。今の進化をすませてから使えます。','進化したあとも「姿をかえる」で、前の姿にもどせます。']},
@@ -5546,7 +5596,7 @@ const NEWS_ALL=[
 const NEWS=NEWS_ALL.filter((q,i)=>i<20||q.until&&Date.now()<q.until);
 const newsRead=()=>+store.get('t3news')||0,BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.6 2H4.4zM10 21.4a2.3 2.3 0 0 0 4 0M12 2.8V5"/></svg>';
 function newsMark(){const k=NEWS.filter(q=>q.n>newsRead()).length;$('newsbtn').innerHTML=BELL+(k?`<em>${k}</em>`:'');$('newsbtn').setAttribute('aria-label',k?`お知らせ 新しいもの${k}件`:'お知らせ')}
-function newsBox(done){const el=$('daily'),r=newsRead();el.setAttribute('aria-label','お知らせ');el.innerHTML=`<div class="panel news"><h2>お知らせ</h2>${NEWS.map(q=>{const end=q.until&&Date.now()>=q.until;return`<section class="${end?'end':''}"><p class="nd">${q.d}${end?'<i>終了</i>':q.n>r?'<em>New</em>':''}</p><h3>${q.t}</h3>${q.b.map(x=>`<p>${x}</p>`).join('')}</section>`}).join('')}<button class="wide" id="gclose">とじる</button></div>`;el.hidden=false;store.set('t3news',String(NEWS[0].n));newsMark();$('gclose').onclick=()=>{se('back');el.hidden=true;el.innerHTML='';done?.()}}
+function newsBox(done){const el=$('daily'),r=newsRead();el.setAttribute('aria-label','お知らせ');el.innerHTML=`<div class="panel news"><h2>お知らせ</h2>${NEWS.map(q=>{const end=q.until&&Date.now()>=q.until;return`<section class="${end?'end':''}"><p class="nd">${q.d}${end?'<i>終了</i>':q.n>r?'<em>New</em>':''}</p><h3>${q.t}</h3>${q.im?`<img class="ni" loading="lazy" alt="" src="pic/${q.im}.webp" onerror="this.remove()">`:''}${q.b.map(x=>`<p>${x}</p>`).join('')}</section>`}).join('')}<button class="wide" id="gclose">とじる</button></div>`;el.hidden=false;store.set('t3news',String(NEWS[0].n));newsMark();$('gclose').onclick=()=>{se('back');el.hidden=true;el.innerHTML='';done?.()}}
 $('newsbtn').addEventListener('click',()=>{if(!$('daily').hidden)return;se('tap');newsBox()});
 /* 大きなお知らせがある時は、地図を開いた時に1回だけ自動で出す。始めたばかりの人には出さない */
 async function newsAuto(){if(mode!=='map'||!$('daily').hidden||S.stage<2||!NEWS.some(q=>q.big&&q.n>newsRead()&&!(q.until&&Date.now()>=q.until)))return;await new Promise(r=>newsBox(r))}
@@ -5602,7 +5652,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='8d173867';
+const VER='0c918670';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
@@ -5905,7 +5955,7 @@ const twoHtml=()=>{const t=onTwo();return`<div class="two2b">${t.map((k,i)=>`<bu
 function twoBind(el,back){el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{se('tap');onPick(+b.dataset.m,back)})}
 function onPick(at,back){const el=$('daily'),f={type:'plain'},two=onTwo(),list=Object.keys(S.chars).sort((a,b)=>S.chars[b].lv-S.chars[a].lv||CHARS[b].r-CHARS[a].r);let top=0;
   const slot=i=>`<button class="pslot" data-s="${i}" aria-pressed="${i===at}"><img alt="" src="${PICS[lookOf(two[i])]}"><span><small>${i?'2体目・交代で出る':'1体目・先に出る'}</small><b>${nameOf(two[i])}</b><i>${rTag(two[i])}${tag(CHARS[two[i]].type)} Lv.${S.chars[two[i]].lv}</i></span></button>`;
-  const draw=()=>{el.setAttribute('aria-label','対戦に出す2体を選ぶ');el.innerHTML=`<div class="panel grow carry prof pbox"><h2>対戦に出す2体</h2><p class="note" style="margin:0 0 6px">技と装備は、「なかま」で選んだものを使います。</p><div class="pslots">${two.map((_,i)=>slot(i)).join('')}</div><p class="phint">${at?'2体目':'1体目'}を選んでください</p><div class="icg mtg pkg">${list.map(k=>{const n=two.indexOf(k);return pickCell(k,f,n>=0,n<0?'':`<u>${n+1}</u>`,n<0?'':` ${n+1}体目`)}).join('')}</div><button class="main wide" id="pstart">決定</button></div>`;el.hidden=false;const g=el.querySelector('.icg');g.scrollTop=top;g.onscroll=()=>top=g.scrollTop;
+  const draw=()=>{el.setAttribute('aria-label','対戦に出す2体を選ぶ');el.innerHTML=`<div class="panel grow carry prof pbox"><h2>対戦に出す2体</h2><p class="note" style="margin:0 0 6px">技と装備は、「なかま」で選んだものを使います。レベルをそろえる対戦では、装備は使いません。</p><div class="pslots">${two.map((_,i)=>slot(i)).join('')}</div><p class="phint">${at?'2体目':'1体目'}を選んでください</p><div class="icg mtg pkg">${list.map(k=>{const n=two.indexOf(k);return pickCell(k,f,n>=0,n<0?'':`<u>${n+1}</u>`,n<0?'':` ${n+1}体目`)}).join('')}</div><button class="main wide" id="pstart">決定</button></div>`;el.hidden=false;const g=el.querySelector('.icg');g.scrollTop=top;g.onscroll=()=>top=g.scrollTop;
     el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{se('tap');at=+b.dataset.s;draw()});el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,o=two.indexOf(k);se('ok');if(o===1-at)two[o]=two[at];two[at]=k;draw()});$('pstart').onclick=()=>{se('ok');S.ol=[...two];save();el.hidden=true;el.innerHTML='';back()}};draw()}
 async function hubVs(v){const me=ntMe,k=me&&kaiOf(me.p);hubPut(hubTabs()+(me?`<div class="kc">${kaiPic(me.p)}<div><small>いまの階級</small><h3>${kaiName(me.p)}</h3>${k.w?`<div class="kb"><i style="width:${k.at/k.w*100}%"></i></div><small>あと${Math.ceil(k.w-k.at)}ポイントで${kaiName(me.p+Math.ceil(k.w-k.at))}</small>`:`<small>${me.p}ポイント</small>`}<p>対戦で勝った回数 <b>${me.w}</b></p></div></div>`:'<div class="kc ld"><p>読みこんでいます…</p></div>')+`<div class="two" style="margin-top:8px"><button id="nrk">階級ランキング</button><button id="nkl">階級の一覧</button></div><p class="nh">対戦に出す2体<small>押すとかえられます</small></p>${twoHtml()}<p class="nh">対戦できるフレンド<small id="ncn"></small></p><div id="nfl"><p class="note">読みこんでいます…</p></div><p class="fmsg" id="ntmsg" role="status"></p>`);twoBind($('fbody'),()=>onHub());$('nrk').onclick=()=>{se('tap');rankBox('v')};$('nkl').onclick=()=>{se('tap');kaiBox()};
   try{if(!ntMe){const o=await ladOf(auth.uid);ntMe={p:o.p,w:o.w};if(hubOn(v))return hubVs(v)}const l=(await frLoad()).l;if(!hubOn(v))return;const on=l.filter(f=>ntOnline(f.t)&&!f.b);$('ncn').textContent=`オンライン ${on.length}人`;$('nfl').innerHTML=on.length?on.map(f=>frRow(f,`<button class="main" data-v="${f.u}">挑む</button>`,0)).join(''):`<p class="note">${l.length?'今、対戦できるフレンドはいません。相手がゲームを開いている時に挑めます。':'まだフレンドがいません。「フレンド」で、友達のコードを入れて申請してください。'}</p>`;$('nfl').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{se('ok');vsBox(l.find(f=>f.u===b.dataset.v))})}catch(e){if(hubOn(v)){$('nfl').innerHTML='';clSayNt(ntErr(e))}}}
@@ -5940,7 +5990,7 @@ function frBox(f){const all=Object.keys(CHARS).length,on=ntOnline(f.t)&&!f.b,k=k
   $('fbx').onclick=async()=>{const b=$('fbx');if(!b.dataset.s){b.dataset.s=1;b.textContent='本当にフレンドをやめる';se('tap');return}b.disabled=true;try{await nt('PATCH','',{[`fr/${auth.uid}/${f.u}`]:null,[`fr/${f.u}/${auth.uid}`]:null});frAt=0;shut();onHub(1)}catch(e){b.disabled=false;clSayNt(ntErr(e))}}}
 function kaiBox(){const note=['負けても、へりません','負けても、へりません','ここから、負けるとへります','','','','段はありません','守護神の中の、上位10人'],my=ntMe?kaiOf(ntMe.p).t:-1,shut=ntPop('階級の一覧',`<div class="panel rkb" id="rkbox"><div class="rkh"><h2>階級の一覧</h2><p>金剛までは、Ⅳ→Ⅲ→Ⅱ→Ⅰと上がります。</p></div><div class="rkl ktl">${KAI.map((k,t)=>`<div class="${t===my?'now':''}">${kaiSvg(t,t<6?3:-1)}<span><b>${k[0]}</b><small>${t===my?`いま、ここ（${kaiName(ntMe.p)}）`:note[t]}</small></span><i>${t<7?KAI_AT[t]+'〜':''}</i></div>`).reverse().join('')}</div><button class="wide" id="rkx">とじる</button></div>`);$('rkx').onclick=()=>{se('back');shut()}}
 /* ---- 対戦の申しこみ ---- */
-let ntWait=null,vsEq=true;const LVN=eq=>eq?'レベルをそろえる':'育てた強さのまま',lvNote=eq=>eq?`全員Lv.${ON_LV}で戦います。階級のポイントが動きます。`:'育てたレベルで戦います。階級のポイントは動きません。';
+let ntWait=null,vsEq=true;const LVN=eq=>eq?'レベルをそろえる':'育てた強さのまま',lvNote=eq=>eq?`全員Lv.${ON_LV}、技はLv.5、装備なしで戦います。階級のポイントが動きます。`:'育てたレベルと、つけている装備で戦います。階級のポイントは動きません。';
 function vsBox(f){const draw=()=>{const shut=ntPop('対戦を申しこむ',`<div class="panel rkb rkf vsb" id="rkbox"><div class="rkt">${ntFace(f.i)}<h2>${esc(f.n)}に挑む</h2><p>${kaiName(f.p)}</p><p id="pti"></p></div><p class="nh">レベル</p><div class="two2b" role="radiogroup">${[true,false].map(q=>`<button role="radio" aria-checked="${q===vsEq}" data-q="${+q}">${q?'そろえる':'そろえない'}</button>`).join('')}</div><p class="note">${lvNote(vsEq)}${vsEq&&ntCnt(f.u)>=NTDAY?'<br>ただし、今日はこの人とのポイントは、もう動きません。':''}</p><p class="nh">対戦に出す2体<small>押すとかえられます</small></p>${twoHtml()}<p class="fmsg" id="ntmsg" role="status"></p><button class="main big wide" id="vgo">挑む</button><button class="wide" id="rkx">もどる</button></div>`);$('rkx').onclick=()=>{se('back');shut()};twoBind($('daily'),draw);$('daily').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{se('tap');vsEq=!!+b.dataset.q;draw()});tiInto('pti',f.u);
     $('vgo').onclick=async()=>{if(onTwo().length<2){clSayNt('対戦には、キャラが2体いります。');return}$('vgo').disabled=true;se('ok');try{await vsAskOut(f,vsEq)}catch(e){if($('vgo')){$('vgo').disabled=false;clSayNt(ntErr(e))}}}};draw()}
 const vsPack=()=>JSON.stringify(onPack(S,onTwo(),auraN));
