@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='494c63ba'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='494c63ba'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'494c63ba',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=494c63ba');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='95f42823'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='95f42823'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'95f42823',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=95f42823');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -5397,6 +5397,7 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:60,d:'12/24',t:'グループの説明をわかりやすくしました',b:['7日たつと消えるのは、チャットのメッセージだけです。グループとメンバーは、そのまま残ります。']},
   {n:59,d:'12/24',t:'グループのチャットで、文字を打てるようになりました',b:['50文字まで、自由に打って送れます。スタンプも今までどおり使えます。前からあった「決まった言葉」は、なくなりました。','送った文とスタンプは、7日たつと消えます。','いやな文を見たら、「通報」を押してください。電話番号やリンク、よくない言葉は送れません。']},
   {n:58,d:'12/24',t:'対戦の始まりの演出と、フレンドの検索をつけました',b:['オンライン対戦が始まる時に、おたがいの1体目が向かい合う演出が入ります。','フレンドを、コードだけでなく名前でもさがせます。申請の前に、相手のプロフィールを確かめられます。ランキングにのせていない人は、名前では出ません。','フレンド申請が届くと、「友達」のボタンに数が出ます。','「友達」の画面の高さをそろえ、ランキングのタブは、左が冒険、右が対戦になりました。']},
   {n:57,d:'12/24',t:'友達とオンラインで対戦できます',b:['「友達」の画面で、フレンドコードを送り合ってフレンドになると、離れていても2体ずつの対戦ができます。Googleでのログインが必要です。','挑む時に、レベルを「そろえる」か「そろえない」か選べます。そろえる対戦で勝つと階級が上がり、対戦のランキングにのります。','フレンドとグループを作って、スタンプや決まった言葉で話せます。','称号ができました。左上の名前を押すと、つける称号を選べます。','必殺技の演出の「SKIP」ボタンを、右下に動かしました。','かわりに、スコア勝負、1台での対戦、協力ボス戦、クリスマスのランキングは終わりました。']},
@@ -5516,7 +5517,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='82c3332f';
+const VER='9f03d360';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
@@ -5908,7 +5909,7 @@ const WORDS=['だれか対戦しよう！','いいよ！','ちょっと待って
 const GMAX=20,GMY=5;let grAt='',grSeg=0,grIv=null,grSig='';
 const grCard=k=>({...ntCard(),k}),grSay=clSayNt,seenOf=()=>jget('t3gr')||{};
 async function grAll(){const ids=Object.keys(await nt('GET','my/'+auth.uid)||{}),l=await Promise.all(ids.map(async g=>{let o;try{o=await nt('GET','grp/'+g)}catch(e){if(e.st===401||e.st===403)o=null;else throw e}if(!o||!o.m?.[auth.uid]){nt('DELETE',`my/${auth.uid}/${g}`).catch(()=>{});return null}const c=await nt('GET','gch/'+g,undefined,'&orderBy="$key"&limitToLast=1');return{g,n:o.n,o:o.o,m:o.m,last:Object.keys(c||{})[0]||''}}));return l.filter(Boolean)}
-function hubGroups(v){clearInterval(grIv);grAt='';hubPut(hubTabs()+`<div id="gin"></div><p class="nh">入っているグループ</p><div id="gls"><p class="note">読みこんでいます…</p></div><p class="nh">グループを作る</p><div class="add"><input id="gnm" placeholder="グループの名前（12文字まで）" aria-label="グループの名前" maxlength="12" autocomplete="off"><button class="main" id="gmk">作る</button></div><p class="fmsg" id="ntmsg" role="status"></p><p class="note">フレンドを招待して、20人まで入れます。${CHAT?'チャットは、グループの人だけに見えます。7日たつと消えます。':'チャットで送れるのは、スタンプと決まった言葉だけです。'}</p>`);
+function hubGroups(v){clearInterval(grIv);grAt='';hubPut(hubTabs()+`<div id="gin"></div><p class="nh">入っているグループ</p><div id="gls"><p class="note">読みこんでいます…</p></div><p class="nh">グループを作る</p><div class="add"><input id="gnm" placeholder="グループの名前（12文字まで）" aria-label="グループの名前" maxlength="12" autocomplete="off"><button class="main" id="gmk">作る</button></div><p class="fmsg" id="ntmsg" role="status"></p><p class="note">フレンドを招待して、20人まで入れます。${CHAT?'チャットは、グループの人だけに見えます。メッセージは7日たつと消えますが、グループは残ります。':'チャットで送れるのは、スタンプと決まった言葉だけです。'}</p>`);
   let mine=null;$('gmk').onclick=async()=>{const n=$('gnm').value.trim().slice(0,12),b=$('gmk');if(!n){se('no');grSay('グループの名前を入れてください。');return}if(mine&&mine.length>=GMY){se('no');grSay('入れるグループは5つまでです。');return}b.disabled=true;se('ok');const g=rand().slice(0,16);try{await nt('PATCH','',{['grp/'+g]:{n,o:auth.uid,m:{[auth.uid]:grCard(1)}},[`gseat/${g}/1`]:auth.uid,[`my/${auth.uid}/${g}`]:true});if(hubOn(v))grOpen(g)}catch(e){b.disabled=false;grSay(ntErr(e))}};
   (async()=>{try{const[l,iv]=await Promise.all([grAll(),nt('GET','ginv/'+auth.uid)]);if(!hubOn(v))return;mine=l;const s=seenOf(),q=Object.entries(iv||{});$('gls').innerHTML=l.length?l.map(o=>`<button class="gr" data-g="${o.g}"><span><b>${esc(o.n)}</b><small>メンバー ${Object.keys(o.m).length} / ${GMAX}</small></span>${o.last>(s[o.g]||'')?'<em>New</em>':''}</button>`).join(''):'<p class="note">まだありません。</p>';
     $('gin').innerHTML=q.length?`<p class="nh">届いた招待<small>${q.length}件</small></p>`+q.slice(0,10).map(([g,o])=>`<div class="fr gi"><span><b>${esc(o.n)}</b><small>${esc(rkName(o.f))}さんから</small></span><span class="bb"><button class="main" data-ok="${g}">入る</button><button data-no="${g}">ことわる</button></span></div>`).join(''):'';
