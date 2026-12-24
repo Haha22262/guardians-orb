@@ -591,7 +591,11 @@ a.mvl{display:grid;place-items:center;min-height:48px;box-sizing:border-box;bord
 .lmb strong{font:800 26px/1 var(--head);letter-spacing:.08em;color:#ffefb8;text-shadow:0 1px 0 #4a0810,0 0 10px #ffcf5a99;white-space:nowrap}
 .lmb span{display:grid;justify-items:end;gap:1px;white-space:nowrap}.lmb i{font:700 14px/1 var(--text);font-style:normal}.lmb i b{font:800 27px/.9 var(--head);margin:0 3px;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 9px #ffe27a}.lmb small{font-size:12px;line-height:1.2;font-weight:700;color:#ffe9ad}
 .lmb.last{background:linear-gradient(90deg,#a81020,#ff3a2e 50%,#a81020)}.lmb.last i b{font-size:23px}
-#gbox .lm .kv{height:clamp(150px,calc(var(--vh,100dvh) - 532px),310px)}@media(max-height:640px){.lmb{height:44px}.lmb strong{font-size:22px}.lmb i b{font-size:22px}}@media(prefers-reduced-motion:reduce){.lmb::before{animation:none}}/* ===== 戦いの、体力とエネルギー(hud.js) ===== 自分=青、相手=赤 */
+#gbox .lm .kv{height:clamp(150px,calc(var(--vh,100dvh) - 532px),310px)}@media(max-height:640px){.lmb{height:44px}.lmb strong{font-size:22px}.lmb i b{font-size:22px}}@media(prefers-reduced-motion:reduce){.lmb::before{animation:none}}
+
+#agree{border:16px solid #0000;border-image:var(--frame) 32 fill/16px;background:none;color:var(--ink,#f4efe0);padding:4px 6px;width:min(420px,94vw);max-width:none;max-height:calc(var(--vh,100dvh) - 24px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}#agree::backdrop{background:#060a1ccc}
+#agree h2{margin:0 0 10px;text-align:center;font:800 23px/1.3 var(--head);color:#ffe9ad}#agree p,#agree li{font-size:15px;line-height:1.65;text-wrap:pretty}#agree p{margin:0 0 8px}#agree b{color:#ffe08a}#agree ul{margin:0 0 14px;padding-left:1.25em}#agree li{margin-bottom:5px}#agree li::marker{color:#d9a94a}#agree button{width:100%}#agree button+button{margin-top:10px}#agree .agp h2:not(#agh){font-size:17px;text-align:left;margin:20px 0 4px}#agree .agp a{color:#9fd0ff}
+#agh{outline:0}/* ===== 戦いの、体力とエネルギー(hud.js) ===== 自分=青、相手=赤 */
 .hc{--e:#5fd0ff;--e2:#1560d8;--e3:#071a4e;--h1:#d6fff4;--h2:#2fe3c0;--h3:#0a8f8a;position:relative;display:grid;grid-template:"f n" auto "f v" auto "h h" auto "p p" auto/46px minmax(0,1fr);column-gap:8px;align-items:center;padding:9px 11px 9px;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 3px 7px #020618a0) drop-shadow(0 0 7px color-mix(in srgb,var(--e2) 55%,#0000));isolation:isolate;color:#fff}
 .hc.foe{--e:#ff9d7a;--e2:#d8281c;--e3:#4e0810;--h1:#ffe6cf;--h2:#ff4d38;--h3:#a30d22;grid-template:"n f" auto "v f" auto "h h" auto "p p" auto/minmax(0,1fr) 46px}
 /* 板: 角を切った金のふちと、色つきの中 */
@@ -658,7 +662,7 @@ html.ls{--L:max(10px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset
    先にこの画面だけを出して、絵(pics.json, orbs.json)、3Dの部品、ゲーム本体(game.js)を読む。
    20秒進まないか失敗したら「もう一度」を出す。読めたものは残して、残りだけ読み直す */
 window.PACK={};
-{const $=i=>document.getElementById(i),SIZE={"pics": 3003458, "orbs": 247757, "game": 933976, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
+{const $=i=>document.getElementById(i),SIZE={"pics": 3003458, "orbs": 247757, "game": 942016, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
  const total=Object.values(SIZE).reduce((a,b)=>a+b),mark=()=>{last=Date.now();goal=Object.keys(SIZE).reduce((a,k)=>a+(done[k]?SIZE[k]:Math.min(got[k]||0,SIZE[k]*.98)),0)/total*96};
  const draw=()=>{if(fin&&shown>=100||!$('ld'))return;shown+=Math.max(0,(goal-shown)*.12);if(goal-shown<.3)shown=Math.max(shown,goal);$('ldo').style.setProperty('--p',shown/100);$('ldb').firstElementChild.style.transform=`scaleX(${shown/100})`;$('ldn').textContent=Math.floor(shown)+'%';$('ldb').setAttribute('aria-valuenow',Math.floor(shown));requestAnimationFrame(draw)};
  const read=async(k,url,json)=>{if(done[k])return;const me=round,r=await fetch(url,{cache:'no-cache',signal:quiet.signal});if(!r.ok)throw Error(k);let t;
@@ -669,8 +673,8 @@ window.PACK={};
  const fail=()=>{if(fin||dead)return;dead=true;round++;quiet.abort();$('ld').classList.add('bad');$('ldt').textContent='読みこめませんでした。電波のよい所で、もう一度ためしてください。';$('ldr').hidden=false};
  window.LOADED=()=>{if(fin)return;fin=true;goal=100;const e=$('ld');setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),650)},260)};
  async function go(){dead=false;quiet=new AbortController();last=Date.now();$('ld').classList.remove('bad');$('ldr').hidden=true;$('ldt').innerHTML='読みこみ中<span>・・・</span>';const me=round;
-   try{await Promise.all([read('pics','pics.json?v=afdfb58e',1),read('orbs','orbs.json?v=afdfb58e',1),read('game','game.js?v=afdfb58e'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
-     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=afdfb58e');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
+   try{await Promise.all([read('pics','pics.json?v=a04128d0',1),read('orbs','orbs.json?v=a04128d0',1),read('game','game.js?v=a04128d0'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
+     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=a04128d0');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
  $('ldr').onclick=()=>{if(window.GAME_ON)location.reload();else go()};setInterval(()=>{if(!fin&&!dead&&Date.now()-last>20000)fail()},1000);
  requestAnimationFrame(draw);go()}
 </script>
@@ -731,10 +735,10 @@ window.PACK={};
 e.querySelector('span').textContent=/Line\//.test(u)?'右下の「︙」から「Safariで開く」を選び、共有ボタンの「ホーム画面に追加」を押してください。':'共有ボタン（□に↑）から「ホーム画面に追加」を選んでください。今のデータは、引きつぎコードで移せます。';const b=document.getElementById('a2btn');b.hidden=false;b.onclick=()=>{b.hidden=true;e.hidden=false};const off=()=>{e.hidden=b.hidden=true};e.querySelector('button').onclick=()=>{e.hidden=true;b.hidden=false};
 /* タイトルを押して遊びはじめたら、じゃまにならないように消す */
 document.addEventListener('click',v=>{if(v.target.closest('#title'))off()},true)})()</script>
-<script>addEventListener('load',()=>setTimeout(()=>{try{if(location.hostname!=='haha22262.github.io')return;let r='';try{r=document.referrer?new URL(document.referrer).origin:'';if(r===location.origin)r=''}catch{}
-const q=new URLSearchParams({p:'/guardians-orb/',s:[screen.width,screen.height,devicePixelRatio||1].join(),rnd:Math.random().toString(36).slice(2,8)});if(r)q.set('r',r);const i=new Image();i.referrerPolicy='no-referrer';i.src='https://guardians-orb.goatcounter.com/count?'+q}catch{}},1500))</script>
+<script>{const ok=f=>{let k;try{k=localStorage.t3ok}catch{}k?f():addEventListener('t3ok',f,{once:true})};addEventListener('load',()=>setTimeout(()=>ok(()=>{try{if(location.hostname!=='haha22262.github.io')return;let r='';try{r=document.referrer?new URL(document.referrer).origin:'';if(r===location.origin)r=''}catch{}
+const q=new URLSearchParams({p:'/guardians-orb/',s:[screen.width,screen.height,devicePixelRatio||1].join(),rnd:Math.random().toString(36).slice(2,8)});if(r)q.set('r',r);const i=new Image();i.referrerPolicy='no-referrer';i.src='https://guardians-orb.goatcounter.com/count?'+q}catch{}}),1500))}</script>
 <script>(()=>{const seen=new Set();const send=w=>{try{if(!w||seen.has(w)||seen.size>40||location.hostname!=='haha22262.github.io')return;seen.add(w);const i=new Image();i.referrerPolicy='no-referrer';i.src='https://guardians-orb.goatcounter.com/count?'+new URLSearchParams({p:w,e:'true',rnd:Math.random().toString(36).slice(2,8)})}catch{}};
 window.tally=send;
-addEventListener('load',()=>setTimeout(()=>{try{const d=new Date(Date.now()+324e5).toISOString().slice(0,10),n=Math.round(Date.parse(d)/864e5),q=JSON.parse(localStorage.t3came||'null');if(!q)localStorage.t3came=JSON.stringify([n,n]);else if(q[1]!==n){send(n-q[0]===1?'もどってきた はじめての日の次の日':n-q[1]===1?'もどってきた 2日つづけて':'もどってきた 何日かぶり');localStorage.t3came=JSON.stringify([q[0],n])}}catch{}
-const o=document.getElementById('oclose');if(o)o.insertAdjacentHTML('beforebegin','<p class="note">遊んだ記録（ステージ、ガシャの種類など）を、名前なしで数えています。</p>')},2500))})()</script>
+const ok=f=>{let k;try{k=localStorage.t3ok}catch{}k?f():addEventListener('t3ok',f,{once:true})};addEventListener('load',()=>setTimeout(()=>ok(()=>{try{const d=new Date(Date.now()+324e5).toISOString().slice(0,10),n=Math.round(Date.parse(d)/864e5),q=JSON.parse(localStorage.t3came||'null');if(!q)localStorage.t3came=JSON.stringify([n,n]);else if(q[1]!==n){send(n-q[0]===1?'もどってきた はじめての日の次の日':n-q[1]===1?'もどってきた 2日つづけて':'もどってきた 何日かぶり');localStorage.t3came=JSON.stringify([q[0],n])}}catch{}
+const o=document.getElementById('oclose');if(o)o.insertAdjacentHTML('beforebegin','<p class="note">遊んだ記録（ステージ、ガシャの種類など）を、名前なしで数えています。</p>')}),2500))})()</script>
 </body></html>
