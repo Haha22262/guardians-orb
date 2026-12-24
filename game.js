@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='43ea14c6'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='43ea14c6'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'43ea14c6',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=43ea14c6');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='351f5145'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='351f5145'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'351f5145',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=351f5145');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -2794,7 +2794,7 @@ function loadCut(ids){const l=ids.filter(k=>CUTS.has(k));for(const k in cutImg)i
 async function cutin(q,m){const el=$('cutin'),foe=q===F,d=foe?-1:1,myth=m.r===6,kind=myth?'myth':m.type,C=CUT[kind],id=q.look in PICS?q.look:q.id,hi=cutImg[id]?.ok,pic=hi?cutImg[id].src:PICS[id],D=myth?1750:m.mega?1450:1250,W=innerWidth,H=fullH(),B=Math.min(H*.46,W*.86,380);
   let[fx,fy,gap]=FACE[id]||[50,42,20];if(hi){fx=fy=42;gap=9}const ih=hi?B*1.36:0,iw=hi?ih*1300/1100:clamp(Math.min(W,520)*.25/(gap/100),B*1.15,B*2.1),cx=W*(foe?.62:.38),ex=foe?100-fx:fx,left=cx-iw*ex/100,top=B*.44-(ih||iw)*fy/100,mask=`-webkit-mask:url(${pic}) center/100% 100%;mask:url(${pic}) center/100% 100%`,box=`left:${left}px;top:${top}px;width:${iw}px;height:${ih||iw}px`,name=[...m.name],fs=Math.min(W*.85/(name.length+.4),B*.27,78);
   el.className=(foe?'foe ':'')+(myth?'myth ':'')+(hi?'hi':'');el.style.setProperty('--a',C[0]);el.style.setProperty('--b',C[1]);el.style.setProperty('--c',C[2]);el.style.setProperty('--d',C[3]);
-  el.innerHTML=`<i class="cb"></i><div class="cw" style="height:${B}px"><div class="cc"><canvas></canvas><div class="cg" style="${box};${mask};background:${C[2]}"></div><div class="cg" style="${box};${mask};background:${C[0]}"></div><img alt="" src="${pic}" style="${box}"><i class="cs"></i></div><i class="ce"></i><i class="ce lo"></i><i class="cf" style="left:${cx+(foe?-1:1)*iw*gap/200}px;top:${B*.44}px"></i><p style="font-size:${fs}px"><small>${q.name}${mxOn?MXB:''}</small><b>${name.map(c=>`<span>${c}</span>`).join('')}</b></p></div><i class="cl"></i>`;
+  el.innerHTML=`<i class="cb"></i><div class="cw" style="height:${B}px"><div class="cc"><canvas></canvas><div class="cg" style="${box};${mask};background:${C[2]}"></div><div class="cg" style="${box};${mask};background:${C[0]}"></div><img alt="" src="${pic}" style="${box}"><i class="cs"></i></div><i class="ce"></i><i class="ce lo"></i><i class="cf" style="left:${cx+(foe?-1:1)*iw*gap/200}px;top:${B*.44}px"></i><p style="font-size:${fs}px"><small>${q.name}${mxOn?MXB:''}</small><b>${name.map(c=>`<span${mxOn?` class="mxg" data-c="${c}"`:''}>${c}</span>`).join('')}</b></p></div><i class="cl"></i>`;
   el.hidden=false;se(m.r>5||CHARS[q.id]?.r>5||m.mega?'cutk':'cut');if(calm){await wait(900);el.hidden=true;return}
   const g=s=>el.querySelector(s),an=(e,f,o)=>e.animate(f,{fill:'both',easing:'cubic-bezier(.1,.8,.2,1)',...o}),T0=140,mir=foe?' scaleX(-1)':'',cv=g('canvas'),r=Math.min(devicePixelRatio||1,1.5);cv.width=W*1.1*r;cv.height=B*r;const x=cv.getContext('2d'),R=seedRnd(name.length*13+3),L=Array.from({length:46},()=>({x:R()*1.6,y:R(),v:1.1+R()*2.6,w:.2+R()*.7,h:.004+R()**3*.05,c:R()*3|0,a:.25+R()*.5}));
   /* 光が走る */
@@ -3176,8 +3176,9 @@ async function summon(m,best,hot,stop,kiw,out=[]){/* 確定演出: 極か幻が�
   m.up.visible=false;se('big');se('chest');flashScreen(l,.9);shake(.2);for(let i=0;i<3;i++)blast(at,[l,'#ffffff',c][i],2.4+i,460+i*160);pillar(V3(),l,1.1+best*.08,6,900);
   puff({at,n:26,tile:'rock',col:[c,l,'#ffffff'],v:6.5,size:[.24,.08],life:1,g:6,vr:7});puff({at,n:hot?70:40,tile:['star','spark'],col:['#ffffff',l,'#ffe9ad'],v:7.5,size:[.4,.04],life:1.1,vr:5,add:.5,drag:1.2});if(best>=5)puff({at:V3(0,3.6,0),n:40,r:2.4,tile:['petal','star'],col:['#ff9fe0','#8ff4ff','#ffe27a','#ffffff'],v:1,dir:[0,-1,0],spread:.5,size:[.26,.18],life:2.4,vr:3});
   await T1(420,()=>{})}
-function pop(a,txt){const v=arena.localToWorld(mid(a).add(new T.Vector3((Math.random()-.5)*.5,.7,0))).project(cam),d=document.createElement('div');
-  d.className='pop';d.textContent=txt;d.style.left=Math.min(innerWidth-50,Math.max(50,(v.x+1)/2*innerWidth))+'px';d.style.top=Math.max(120,(1-v.y)/2*fullH())+'px';document.body.append(d);setTimeout(()=>d.remove(),900)}
+/* kind: numc=クリティカル(虹色) numg=技レベルMAX(金色)。字のふちと色を2枚に分けて重ねる */
+function pop(a,txt,kind){const v=arena.localToWorld(mid(a).add(new T.Vector3((Math.random()-.5)*.5,.7,0))).project(cam),d=document.createElement('div');
+  d.className='pop'+(kind?' dm2 '+kind:'');if(kind)d.innerHTML=`<i aria-hidden="true">${txt}</i><b>${txt}</b>`;else d.textContent=txt;d.style.left=Math.min(innerWidth-50,Math.max(50,(v.x+1)/2*innerWidth))+'px';d.style.top=Math.max(120,(1-v.y)/2*fullH())+'px';document.body.append(d);setTimeout(()=>d.remove(),900)}
 /* クリティカル: 虹色の文字と、星形のひかり */
 function critShow(a){const p=mid(a),v=arena.localToWorld(p.clone().add(new T.Vector3(0,Math.min(1.25,a.h*.5+.35),0))).project(cam),d=document.createElement('div');d.className='crit';d.setAttribute('aria-label','クリティカル');d.innerHTML='<i>CRITICAL</i><b>CRITICAL</b>';d.style.left=clamp((v.x+1)/2*innerWidth,132,innerWidth-132)+'px';d.style.top=Math.max(170,(1-v.y)/2*fullH()-40)+'px';document.body.append(d);setTimeout(()=>d.remove(),1150);se('just');flashScreen('#ffffff',.42);shake(calm?0:.13);
   puff({at:p,n:1,tile:'slash',col:['#ffffff'],size:[3,4],life:.24,rot:.6,drag:0,add:.7});puff({at:p,n:calm?6:22,tile:['streak','spark'],col:['#ff5a7a','#ffb02e','#fff06a','#5affa0','#5ab8ff','#b48cff'],v:7,size:[.42,.04],life:.7,drag:2,add:.6})}
@@ -3995,14 +3996,14 @@ function judge(q,early,a){const el=$('ring'),j=$('judge'),just=q.k==='just',add=
   w.animate(just?[{transform:'scale(2.4)',opacity:0},{transform:'scale(.92)',opacity:1,offset:.22},{transform:'scale(1.08)',offset:.36},{transform:'scale(1)',opacity:1}]:[{transform:'scale(.6)'},{transform:'scale(1.12)',offset:.3},{transform:'scale(1)'}],{duration:just?520:380,easing:'ease-out'})}
 const line2=async(t,ms=750)=>{$('msg').textContent=t;await wait(ms)};
 async function perform(a,b,A,B,m,mul,id){if(!topSkill(A,m))return perform0(a,b,A,B,m,mul,id);mxOn=1;try{return await perform0(a,b,A,B,m,mul,id)}finally{mxOn=0}}
-async function perform0(a,b,A,B,m,mul,id){const live=()=>id===run,th={...THEME[m.type],k:m.type},big=m.cost>=3||m.r>=5||m.mega,melee=m.act==='lunge';$('msg').textContent=`${A.name}の「${m.name}」！`;
+async function perform0(a,b,A,B,m,mul,id){const live=()=>id===run,th={...THEME[m.type],k:m.type},big=m.cost>=3||m.r>=5||m.mega,melee=m.act==='lunge';if(mxOn)$('msg').innerHTML=`${A.name}の「<b class="mxn">${m.name}</b>」！`;else $('msg').textContent=`${A.name}の「${m.name}」！`;
   if(big)dim(m.r>=5||m.mega?.95:.82,th.dark);if(m.r>=5||m.mega){aim(mid(a),.62);await cutin(A,m);if(!live())return}
   if(mxOn){await mxCast(a,m.r>=5||m.mega?260:430);if(!live())return}
   se(m.pow?melee&&!big?'rush':m.type:m.heal?'heal':'up');
   await(MOVEFX[m.id]||FX[m.act])(a,b,th,big);if(!live())return;
   const h0=B.hp,r=useMove(A,B,m,mul,field),end=B.hp;
   if(r.miss){puff({at:mid(b),n:6,tile:'smoke',col:['#fffdf4'],v:1.5,size:[.4,.8],life:.5});if(r.dodged||r.slip)ghost(b,'#ffffff');pop(b,r.dodged?'かわした':r.slip?'よけた':'はずれ');if(melee)await goHome(a);dim(0);aim();hud();await line2(r.dodged?`${B.name}は攻撃をかわした！`:r.slip?`${B.name}は素早くよけた！`:'技は外れてしまった。');return}
-  if(r.hits.length){if(r.crit)critShow(b);B.hp=h0;for(const d of r.hits){B.hp=Math.max(end,B.hp-d);hud();pop(b,d);impact(b,th,big&&r.hits.length<3||m.mega,r.blocked);se(r.blocked?'guard':big&&r.hits.length<3?'big':'hit');if(r.hits.length>1)await wait(140);if(!live())return}
+  if(r.hits.length){if(r.crit)critShow(b);B.hp=h0;for(const d of r.hits){B.hp=Math.max(end,B.hp-d);hud();pop(b,d,r.crit?'numc':mxOn?'numg':'');impact(b,th,big&&r.hits.length<3||m.mega,r.blocked);se(r.blocked?'guard':big&&r.hits.length<3?'big':'hit');if(r.hits.length>1)await wait(140);if(!live())return}
     B.hp=end;hud();if(big)navigator.vibrate?.(60);await Promise.all([hurt(b,big),melee&&goHome(a)]);dim(0);aim();if(!live())return;
     if(r.blocked)await line2(`${B.name}は攻撃をふせいだ！`,500);else if(r.t!==1)await line2(r.t>1?'相性がいい！大ダメージ！':'相性が悪い。ダメージがへった。',650);if(!live())return}
   dim(0);aim();
@@ -4768,7 +4769,7 @@ function duck(on){if(!ac||!bgmOn)return;const g=bgG.gain,n=ac.currentTime;g.canc
 /* ---------- 技のレベルがMAXの時の、少し豪華な演出 ----------
    強さは変わらない。mxOn=1 の間は、puff() の光と火花が少しふえて大きくなり、impact() で金の輪が広がる。映画の技(FILM.on)の中では、何も足さない */
 /* MAXFX=0 の間は出さない(見本のOKが出たら1にする) */
-const MAXFX=0,topSkill=(q,m)=>MAXFX&&!!m&&(q.skl?.[m.id]||1)>=MAX_SKILL,GOLDS=['#fff8d8','#ffe08a','#ffc23a'];
+const MAXFX=1,topSkill=(q,m)=>MAXFX&&!!m&&(q.skl?.[m.id]||1)>=MAX_SKILL,GOLDS=['#fff8d8','#ffe08a','#ffc23a'];
 /* 音: もう読んである音を、ちがう大きさで重ねる(cue.js の CUE の3つ目=使うファイル) */
 Object.assign(CUE,{mxon:[.55,1,'cuteye'],mxhit:[.62,1,'vslam']});for(const[k,o]of[['mxon','cuteye'],['mxhit','vslam']])SE[k]=t=>{const b=cueB[o];if(!b)return SE.hit(t);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=CUE[k][0];s.connect(g).connect(seG);s.start(t)};
 /* 出す瞬間: 足もとに金の輪、体のまわりを金の光がかけ上がり、頭の上に「MAX」 */
@@ -5206,6 +5207,7 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:49,d:'12/24',t:'技レベルMAXの演出と、クリティカルの虹色',b:['レベルMAXの技を使うと、金の光と「MAX」の文字が出て、技の名前とダメージの数字も金色になります。強さは変わりません。','クリティカルの時は、ダメージの数字が虹色になります。']},
   {n:48,d:'12/24',t:'7体の必殺技に、映画のような演出',b:['シグレ、ガルゾード、カイオウと、幻のキャラ4体の必殺技にも、専用の演出をつけました。強さは変わりません。','「なかま」に「持ち物」ボタンができました。アイテムを種類ごとに見られて、押すと手に入れ方がわかります。']},
   {n:47,d:'12/24',t:'聖夜の必殺技に、映画のような演出',b:['レグナス、オルフェ、セラフィと、聖夜の幻のキャラの必殺技に、新しい専用の演出をつけました。強さは変わりません。','演出の途中で画面をタップすると、早送りになります。']},
   {n:46,d:'12/24',t:'カットインの絵を作り直しました',b:['大技のカットインの絵を、全キャラ大きくくっきりした専用の絵にしました。','「育成」の「キャラ」に、持っているキャラ全員の一覧が出ます。押すと、そのまま育てられます。','ゲームを閉じた時に鳴る、短い雑音を直しました。']},
@@ -5313,7 +5315,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='92ba9ba7';
+const VER='46fadaaf';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
