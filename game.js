@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='26b6adca'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='26b6adca'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'26b6adca',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=26b6adca');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='78415bb1'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='78415bb1'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'78415bb1',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=78415bb1');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -4257,19 +4257,268 @@ function runRig(a,dt){const r=rigOf(a);if(!r||calm)return;const S=r.st??={now:Ar
 /* 形の中の点が、いまの姿勢でどこにあるか(がわ 'L' 'R'。手に持つ物も) */
 function rigPt(a,k,p){const r=rigOf(a),v=new T.Vector3(...p);if(!r)return v;const at=i=>{v.sub(r.p[i]).applyAxisAngle(new T.Vector3(r.q[i].x,r.q[i].y,r.q[i].z),r.q[i].w).add(r.p[i])};if(k==='H')at(1);else{const b=k==='L'?2:5;at(b+2);at(b+1);at(b)}at(0);
   const c=a.body.userData.pose,h=clamp(v.y/1.7,0,1.3),t=c.y*h,l=c.x*h;v.y*=1+c.z;v.x*=1-c.z*.5;v.z*=1-c.z*.5;const x=v.x*Math.cos(t)+v.z*Math.sin(t),z=v.z*Math.cos(t)-v.x*Math.sin(t);v.x=x;v.z=z;const y=v.y*Math.cos(l)-v.z*Math.sin(l);v.z=v.z*Math.cos(l)+v.y*Math.sin(l);v.y=y;return v}
-/* 必殺技の映画の演出(cine.js epic.js epic2.js)を入れない版で使う、何もしない代わり。build.py の FILM で切りかえる */
-const FILM={on:0,cam:null,none:1},post={run(){}},filmCam=()=>{},filmTick=()=>{};
-/* ---------- 決めポーズの道具 ----------
-   vic.js が使う光(v7 の cine.js epic2.js から、ここで使う分だけ) */
-const NOISE='uniform sampler2D nz;float n(vec2 p){return texture2D(nz,p/64.).r;}float fb(vec2 p){return n(p)*.5+n(p*2.03+7.1)*.27+n(p*4.1+3.7)*.15+n(p*8.3+1.3)*.08;}';
+/* ---------- 大技の映画 ----------
+   film(a,b,場面)で始まり、終わるともとの画面にもどる。中では FILM の値を変えるだけ:
+   cam=カメラ {p:場所 l:見る所 f:画角 r:かたむき} / bloom=光のにじみ / rad=中心へ流れるぼけ / ab=色ずれ / rays=光のすじ
+   shock()=空気のゆがみ / punch()=一瞬だけ白黒の決めごま / fdome=まわりを包む空間
+   重いスマホでは lite になり、画面の加工だけを休む */
+const FILM={on:0,cam:null,bloom:0,rad:0,ab:0,rays:0,vig:0,neg:0,negT:0,sat:1,shk:0,tint:[1,1,1],c:V3(),fast:0,lite:0,slow:1},SHK={t:9,p:V3(),a:0};
+const FV='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',NOISE='uniform sampler2D nz;float n(vec2 p){return texture2D(nz,p/64.).r;}float fb(vec2 p){return n(p)*.5+n(p*2.03+7.1)*.27+n(p*4.1+3.7)*.15+n(p*8.3+1.3)*.08;}';
+/* ---- 画面の加工。描き終わった画面を写し取り、明るい所だけをにじませて重ねる ---- */
+const post=(()=>{let W=0,H=0,A=null,L=[],ok=true;const sc=new T.Scene(),oc=new T.OrthographicCamera(-1,1,1,-1,0,1),q=new T.Mesh(new T.PlaneGeometry(2,2));q.frustumCulled=false;sc.add(q);
+  const M=(u,f)=>new T.ShaderMaterial({uniforms:u,vertexShader:FV,fragmentShader:f,depthTest:false,depthWrite:false}),v=x=>({value:x});
+  const cut=M({A:v(null),px:v(new T.Vector2())},`uniform sampler2D A;uniform vec2 px;varying vec2 u;void main(){vec3 s=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i==0||i==3?-1.:1.,i<2?-1.:1.)*px;vec3 c=texture2D(A,u+o).rgb;float l=max(c.r,max(c.g,c.b));s+=c*smoothstep(.80,1.05,l+.05);}gl_FragColor=vec4(s*.25,1.);}`);
+  const blur=M({A:v(null),d:v(new T.Vector2())},`uniform sampler2D A;uniform vec2 d;varying vec2 u;void main(){vec3 s=texture2D(A,u).rgb*.227;s+=(texture2D(A,u+d*1.385).rgb+texture2D(A,u-d*1.385).rgb)*.316;s+=(texture2D(A,u+d*3.231).rgb+texture2D(A,u-d*3.231).rgb)*.07;gl_FragColor=vec4(s,1.);}`);
+  const ray=M({A:v(null),c:v(new T.Vector2())},`uniform sampler2D A;uniform vec2 c;varying vec2 u;void main(){vec3 s=vec3(0.);vec2 d=(c-u)/20.;vec2 p=u;float w=1.;for(int i=0;i<18;i++){s+=texture2D(A,p).rgb*w;p+=d;w*=.93;}gl_FragColor=vec4(s/11.,1.);}`);
+  const mix_=M({A:v(null),B:v(null),D:v(null),E:v(null),c:v(new T.Vector2()),k:v(new T.Vector4()),g:v(new T.Vector4()),s:v(new T.Vector4()),r:v(1),t:beat,tc:v(V3(1,1,1))},
+   `uniform sampler2D A,B,D,E;uniform vec2 c;uniform vec4 k,g,s;uniform float r,t;uniform vec3 tc;varying vec2 u;
+    void main(){vec2 w=u;vec2 d=(u-s.xy)*vec2(r,1.);float l=length(d);if(s.w>0.){float q=l-s.z;float z=exp(-q*q*160.)*s.w;w-=normalize(d+1e-5)/vec2(r,1.)*z*sin(q*26.+1.2)*.09;}
+     vec2 e=(w-c);vec3 o;float a=k.z*(.25+dot(e,e)*2.);
+     if(k.y>.002&&g.y<.5){o=vec3(0.);for(int i=0;i<9;i++){float f=1.-k.y*float(i)/9.;vec2 p=c+e*f;o+=vec3(texture2D(A,p+e*a).r,texture2D(A,p).g,texture2D(A,p-e*a).b);}o/=9.;}
+     else if(k.z>.0005)o=vec3(texture2D(A,w+e*a).r,texture2D(A,w).g,texture2D(A,w-e*a).b);else o=texture2D(A,w).rgb;
+     vec3 b=(texture2D(B,w).rgb*.42+texture2D(D,w).rgb*.62)*k.x+texture2D(E,w).rgb*k.w*.30;/* にじみは技の色にそめ、明るい所ほど弱く足して、白くつぶれないようにする */{float q=dot(o,vec3(.3,.59,.11));b*=tc*(1.-.62*q);}o=1.-(1.-o)*(1.-clamp(b,0.,1.));
+     float y=dot(o,vec3(.3,.59,.11));o=mix(vec3(y),o,g.z);o=mix(o,o*o*(3.-2.*o),.35);
+     float m=smoothstep(.36,.42,y+(fract(sin(dot(floor(u*vec2(r,1.)*220.),vec2(12.99,78.2)))*43758.5)-.5)*.05);if(g.y>.5)o=vec3(g.y>1.5?1.-m:m);
+     vec2 h=u-.5;{float vg=g.x*smoothstep(.12,.62,dot(h,h)*1.7);o*=1.-vg*(1.-.75*smoothstep(.6,1.,dot(o,vec3(.3,.59,.11))));o=mix(o,o*tc,vg*.8);}gl_FragColor=vec4(o,1.);}`);
+  const pass=(m,to)=>{q.material=m;R.setRenderTarget(to);R.render(sc,oc)},O=new T.Vector2();
+  const make=()=>{const s=R.getDrawingBufferSize(new T.Vector2());if(s.x===W&&s.y===H&&A)return;W=s.x;H=s.y;A?.dispose();L.forEach(t=>t.dispose());A=new T.FramebufferTexture(W,H);A.minFilter=A.magFilter=T.LinearFilter;A.generateMipmaps=false;const rt=n=>new T.WebGLRenderTarget(Math.max(8,W/n|0),Math.max(8,H/n|0),{depthBuffer:false,generateMipmaps:false});L=[rt(4),rt(4),rt(12),rt(12),rt(8)]};
+  const at=p=>{const w=arena.localToWorld(p.clone()).project(cam);return new T.Vector2(clamp(w.x*.5+.5,-.4,1.4),clamp(w.y*.5+.5,-.4,1.4))};
+  return{run(){if(!ok||FILM.lite||calm)return;try{make();const ac=R.autoClear;R.autoClear=false;/* threeの写し取りは、番号0の口が選ばれていないと、別の絵に書いてしまう */R.state.activeTexture(R.getContext().TEXTURE0);R.copyFramebufferToTexture(O,A);
+      if(!A.image?.width)throw 0;const[a,b,c,d,e]=L,px=(m,t,x,y)=>{m.uniforms.A.value=t.texture;m.uniforms.d.value.set(x/t.width,y/t.height)};
+      cut.uniforms.A.value=A;cut.uniforms.px.value.set(1/W,1/H);pass(cut,a);px(blur,a,1,0);pass(blur,b);px(blur,b,0,1);pass(blur,a);px(blur,a,1.4,0);pass(blur,d);px(blur,d,0,1);pass(blur,c);px(blur,c,1.5,0);pass(blur,d);px(blur,d,0,1.5);pass(blur,c);
+      const C=at(FILM.c);if(FILM.rays>0){ray.uniforms.A.value=a.texture;ray.uniforms.c.value.copy(C);pass(ray,e)}
+      const u=mix_.uniforms;u.A.value=A;u.B.value=a.texture;u.D.value=c.texture;u.E.value=e.texture;u.c.value.copy(C);u.r.value=W/H;u.tc.value.set(...FILM.tint);u.k.value.set(FILM.bloom,FILM.rad,FILM.ab,FILM.rays);u.g.value.set(FILM.vig,FILM.neg,FILM.sat,0);if(SHK.t<1){const p=at(SHK.p);u.s.value.set(p.x,p.y,SHK.t*SHK.z,SHK.a*(1-SHK.t))}else u.s.value.w=0;
+      pass(mix_,null);R.autoClear=ac}catch(x){ok=false;R.setRenderTarget(null);R.autoClear=true;window.__post=String(x?.message||x)}},ok:()=>ok}})();
+const shock=(p,a=1,z=1.5)=>{SHK.t=0;SHK.p.copy(p);SHK.a=a;SHK.z=z},punch=(n=1,ms=70)=>{if(calm)return;FILM.neg=n;FILM.negT=ms/1000};
+/* ---- まわりを包む空間と、その床 ---- */
+const sigilTex=(()=>{const n=1024,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,n,n);x.translate(n/2,n/2);x.strokeStyle=x.fillStyle='#fff';x.lineCap='round';const r=seedRnd(29),ring=(a,w)=>{x.lineWidth=w;x.beginPath();x.arc(0,0,a,0,7);x.stroke()};
+  /* 外の輪: 目もりと、見たことのない文字 */ring(500,5);ring(488,2);ring(418,3);for(let i=0;i<180;i++){x.save();x.rotate(i/180*6.2832);x.fillRect(-1,-486,i%15?2:4,i%15?8:22);x.restore()}
+  const glyph=(s)=>{x.lineWidth=4;const P=[[-1,-1],[0,-1],[1,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1]];x.beginPath();let p=P[r()*9|0];x.moveTo(p[0]*s,p[1]*s);for(let i=0;i<4;i++){p=P[r()*9|0];if(r()<.3)x.arc(p[0]*s*.5,p[1]*s*.5,s*.45,r()*6,r()*6+2.4);else x.lineTo(p[0]*s,p[1]*s)}x.stroke()};
+  for(let i=0;i<48;i++){x.save();x.rotate(i/48*6.2832);x.translate(0,-452);glyph(13);x.restore()}
+  /* 重ねた星と、小さな輪 */x.lineWidth=3;for(const[k,s,a]of[[6,2,410],[6,2,410],[12,5,410]])for(let o=0;o<s;o++){x.beginPath();for(let i=0;i<=k/ (k===6?2:1);i++){const t=(i*(k===6?2:5)+o)/k*6.2832;x.lineTo(Math.sin(t)*a,-Math.cos(t)*a)}x.globalAlpha=k===12?.45:1;x.stroke();x.globalAlpha=1;if(k===12)break}
+  for(let i=0;i<6;i++){x.save();x.rotate(i/6*6.2832);x.translate(0,-410);x.fillStyle='#000';x.beginPath();x.arc(0,0,40,0,7);x.fill();x.fillStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(0,0,40,0,7);x.stroke();x.beginPath();x.arc(0,0,32,0,7);x.stroke();glyph(15);x.restore()}
+  ring(236,3);ring(226,6);ring(176,2);for(let i=0;i<24;i++){x.save();x.rotate(i/24*6.2832);x.translate(0,-201);glyph(10);x.restore()}for(let i=0;i<12;i++){x.save();x.rotate(i/12*6.2832);x.beginPath();x.moveTo(0,-172);x.lineTo(12,-70);x.lineTo(0,-30);x.lineTo(-12,-70);x.closePath();x.lineWidth=2.5;x.stroke();x.restore()}ring(60,4);ring(20,6);
+  const t=new T.CanvasTexture(c);t.anisotropy=4;return t})();
+const domeMat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{t:beat,nz:{value:noiseTex},a:{value:V3()},b:{value:V3()},c:{value:V3()},k:{value:new T.Vector4(1,0,0,0)}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  /* k: x=明るさ y=上への流れ z=中心の光 w=うず */fragmentShader:NOISE+`uniform vec3 a,b,c;uniform vec4 k;uniform float t;varying vec3 d;float st(vec3 p,float s,float z){vec3 q=p*s,i=floor(q),f=fract(q)-.5;float h=fract(sin(dot(i,vec3(12.9,78.2,37.7)))*43758.5);vec3 o=vec3(fract(h*17.),fract(h*31.),fract(h*57.))*.6-.3;return step(z,h)*smoothstep(.16,.0,length(f-o))*(.55+.45*sin(t*3.+h*40.));}
+   void main(){vec3 v=normalize(d);float an=k.w*(1.-abs(v.y))+t*.02;v.xz=mat2(cos(an),-sin(an),sin(an),cos(an))*v.xz;vec2 p=v.xz*2.2/(.45+abs(v.y))*step(0.,1.)+vec2(0.,-t*k.y*.25);vec2 r=vec2(v.x*2.3+v.z*1.7,v.y*3.-t*k.y*.4);
+    float e=smoothstep(.15,.6,abs(v.y)),m=mix(fb(r+fb(r*1.3+t*.03)*1.6),fb(p+fb(p*1.2-t*.03)*1.6),e),w=mix(fb(r*2.1+9.),fb(p*2.1+9.),e);
+    vec3 o=mix(a,b,smoothstep(.3,.72,m));o+=c*pow(smoothstep(.5,.85,m*.75+w*.4),2.)*.75;o+=b*(1.-smoothstep(0.,.3,abs(v.y+.02)))*.5;o*=.45+.75*smoothstep(-.5,.5,v.y);
+    o+=vec3(st(v,34.,.955))+vec3(.8,.9,1.)*st(v,60.,.96)*.6;float s=smoothstep(.72,1.,n(vec2(atan(v.x,v.z)*14.,v.y*1.4-t*k.y*3.)))*k.y;o+=c*s*.6*smoothstep(.75,.1,abs(v.y));o+=c*k.z*pow(max(0.,v.y),3.);gl_FragColor=vec4(o*k.x,1.);}`});
+const fdome=new T.Mesh(new T.SphereGeometry(30,40,24),domeMat);fdome.renderOrder=-30;fdome.visible=false;fdome.frustumCulled=false;scene.add(fdome);
+/* 魔法陣の面。床にも空にも使う。k=ひらき具合 */
+const sigilMat=(c,c2='#ffffff',floor=0)=>new T.ShaderMaterial({uniforms:{m:{value:sigilTex},nz:{value:noiseTex},t:beat,a:{value:new T.Vector3(...hex(c))},b:{value:new T.Vector3(...hex(c2))},k:{value:0},o:{value:.85},f:{value:floor},w:{value:1}},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,
+  vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:NOISE+`uniform sampler2D m;uniform vec3 a,b;uniform float t,k,o,f,w;varying vec2 u;vec2 ro(vec2 p,float g){return mat2(cos(g),-sin(g),sin(g),cos(g))*p;}
+   void main(){float l=length(u);if(l>1.)discard;float g=l>.8?t*.35*w:l>.46?-t*.22*w:t*.7*w;float s=texture2D(m,ro(u,g)*.5+.5).r;float op=k*1.25,e=smoothstep(op,op-.18,l),ed=exp(-pow((l-op+.08)*13.,2.))*step(k,.98);float z=n(u*5.+t*.4);
+    float q=s*(.75+.5*z)*e;vec3 c=a*q*1.05+b*pow(q,3.)*.22+a*ed*1.2;c+=a*exp(-l*3.2)*.14*e+a*exp(-abs(l-.93)*20.)*.16*e;float A=0.;if(f>0.){float h=smoothstep(1.,.55,l);A=f*h;c+=a*.05*h;}gl_FragColor=vec4(c*o,A*o);}`});
+/* 光線。カメラを向く帯に、乱れる光を流す */
+const beamMat=(c,c2)=>new T.ShaderMaterial({uniforms:{nz:{value:noiseTex},t:beat,a:{value:new T.Vector3(...hex(c))},b:{value:new T.Vector3(...hex(c2))},A:{value:V3()},B:{value:V3()},w:{value:1},k:{value:1},o:{value:1}},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,
+  vertexShader:'uniform vec3 A,B;uniform float w,k;varying vec2 u;varying float L;void main(){vec4 p=modelViewMatrix*vec4(A,1.),q=modelViewMatrix*vec4(mix(A,B,k),1.);float x=position.x+.5;vec3 d=q.xyz-p.xyz;L=length(d);vec4 m=mix(p,q,x);vec3 s=normalize(cross(d,m.xyz));m.xyz+=s*position.y*2.*w;u=vec2(x,position.y*2.);gl_Position=projectionMatrix*m;}',
+  fragmentShader:NOISE+`uniform vec3 a,b;uniform float t,o,w;varying vec2 u;varying float L;void main(){float x=u.x*L;float g=fb(vec2(x*1.1-t*11.,u.y*1.6+t*.7)),h=n(vec2(x*2.6-t*22.,u.y*4.));float y=abs(u.y)+(g-.5)*.55*smoothstep(0.,.25,u.x);float cr=exp(-y*y*38.),bd=exp(-y*y*9.)*(.55+.7*g),ed=pow(smoothstep(.45,.95,g+h*.35),2.)*exp(-y*y*3.2);
+    vec3 c=vec3(1.)*cr*1.5+b*bd+a*ed*1.3+a*exp(-y*y*5.)*.4;float e=smoothstep(1.,.86,abs(u.y))*smoothstep(0.,.03,u.x);gl_FragColor=vec4(c*e*o,0.);}`});
+/* 広がる力の輪。床や空中に置く */
 const waveMat=c=>new T.ShaderMaterial({uniforms:{nz:{value:noiseTex},t:beat,a:{value:new T.Vector3(...hex(c))},k:{value:0},o:{value:1}},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:NOISE+`uniform vec3 a;uniform float t,k,o;varying vec2 u;void main(){float l=length(u),g=atan(u.y,u.x);float z=n(vec2(g*5.1,l*3.-t*2.))*.6+n(vec2(g*14.,l*8.-t*5.))*.4;float r=k*.93,q=l-r;float f=q>0.?exp(-q*q*2200.):exp(-q*q*(60.+180.*z));f*=.45+z;gl_FragColor=vec4((a*f*1.2+vec3(1.)*exp(-q*q*1800.)*.8)*o*step(l,1.)*smoothstep(1.,.9,l),0.);}`});
+/* 氷や光の結晶。先のとがった六角の柱を、まとめて描く */
+const cryGeo=(()=>{const g=new T.CylinderGeometry(.5,.36,1,6,1).toNonIndexed(),q=new T.ConeGeometry(.5,.55,6,1).toNonIndexed();q.translate(0,.775,0);const n=g.attributes.position.count+q.attributes.position.count,p=new Float32Array(n*3);p.set(g.attributes.position.array);p.set(q.attributes.position.array,g.attributes.position.array.length);const o=new T.BufferGeometry();o.setAttribute('position',new T.BufferAttribute(p,3));o.translate(0,.5,0);o.computeVertexNormals();return o})();
+const cryMat=(c,c2)=>new T.ShaderMaterial({uniforms:{nz:{value:noiseTex},t:beat,a:{value:new T.Vector3(...hex(c))},b:{value:new T.Vector3(...hex(c2))},h:{value:0},o:{value:1}},transparent:true,vertexShader:'varying vec3 n,v,q;varying float s;void main(){vec4 w=instanceMatrix*vec4(position,1.);vec4 m=modelViewMatrix*w;q=position;s=float(gl_InstanceID);n=normalize(normalMatrix*mat3(instanceMatrix)*normal);v=normalize(-m.xyz);gl_Position=projectionMatrix*m;}',
+  fragmentShader:NOISE.replace('float n(','float N(').replace('fb(vec2 p){return n(p)*.5+n(p*2.03+7.1)*.27+n(p*4.1+3.7)*.15+n(p*8.3+1.3)*.08;}','fb(vec2 p){return N(p)*.6+N(p*3.1)*.4;}')+`uniform vec3 a,b;uniform float t,h,o;varying vec3 n,v,q;varying float s;void main(){vec3 m=normalize(n),V=normalize(v);float f=pow(1.-abs(dot(m,V)),2.2);vec3 r=reflect(-V,m);float e=smoothstep(.25,.95,r.y*.5+.5+(fb(r.xz*3.+s)-.5)*.5);
+    float ag=abs(fract(atan(q.z,q.x)/1.0472+.5)-.5)*2.,ed=smoothstep(.80,.97,1.-ag)+smoothstep(.80,.97,ag)*.0;float i=fb(vec2(q.x*3.+q.z*2.+s*3.7+V.x*2.,q.y*2.2+V.y*2.)),k=smoothstep(.62,.72,fb(vec2(q.y*5.+s,q.x*7.+q.z*5.)));float gr=smoothstep(0.,1.15,q.y);vec3 c=mix(b*.22,mix(b,a,.45),e*.55+i*.35);c=mix(c*.8,c+a*.32,gr);c+=mix(b,vec3(1.),.55)*ed*.75+a*f*.55+vec3(1.)*pow(max(0.,dot(r,normalize(vec3(.4,.8,.45)))),26.)*1.6+a*k*.25;c+=a*(1.-q.y)*.25;c=mix(c,mix(a,vec3(1.),.4)*(.72+.4*f+.3*ed),h);gl_FragColor=vec4(c,o*(.82+.18*f));}`});
+/* n本の結晶。put(i,場所,向き,太さ,長さ)で置く */
+const flatGeo=l=>{const p=[];for(const[g,f]of l){const q=g.index?g.toNonIndexed():g;const a=q.attributes.position,v=V3();for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i);f?.(v);p.push(v.x,v.y,v.z)}}const o=new T.BufferGeometry();o.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));o.computeVertexNormals();return o};
+/* かけら: 両はしのとがった小さな結晶 */
+const chipGeo=flatGeo([[new T.OctahedronGeometry(.5,0),v=>{v.y=v.y*1.4+.5+v.x*.35;v.z*=.6}]]);
+/* 神の槍: 先(y=1.55)が長くとがり、つばの刃が4枚ひらき、柄に輪がはまる */
+const lanceGeo=(()=>{const L=(l,n=6)=>new T.LatheGeometry(l.map(p=>new T.Vector2(...p)),n),B=(r,y0,y1,w,h)=>{/* つばの刃 */const s=new T.BufferGeometry(),a=[r,y0,0],b=[r+w,y1,0],c=[r,y0-h,0],d=[r+w*.25,(y0-h*.35),.035],e=[r+w*.25,(y0-h*.35),-.035];s.setAttribute('position',new T.BufferAttribute(new Float32Array([a,d,b,b,d,c,a,b,e,b,c,e].flat()),3));return s};const l=[[L([[0,1.55],[.045,1.40],[.13,1.10],[.15,1.0],[.06,.90]],4)],[L([[.06,.90],[.10,.87],[.10,.83],[.05,.80],[.042,.12],[.085,.10],[.085,.06],[.04,.03],[0,-.10]],8)],[L([[.045,.62],[.075,.60],[.045,.58]],8)],[L([[.045,.36],[.075,.34],[.045,.32]],8)]];
+  for(let i=0;i<4;i++){const t=i*Math.PI/2,c=Math.cos(t),s=Math.sin(t),r=v=>{const x=v.x,z=v.z;v.x=x*c-z*s;v.z=x*s+z*c};l.push([B(.06,.95,1.16,.24,.20),r],[B(.05,.80,.62,.15,.14),r],[B(.05,.20,.02,.10,.12),r])}return flatGeo(l)})();
+function crystals(n,c,c2,geo=cryGeo){const m=new T.InstancedMesh(geo,cryMat(c,c2),n),o=new T.Object3D();m.frustumCulled=false;m.renderOrder=3;arena.add(m);temps.add(m);const U=V3(0,1,0);for(let i=0;i<n;i++){o.scale.setScalar(0);o.updateMatrix();m.setMatrixAt(i,o.matrix)}
+  return{m,put(i,p,d,w,h,s=0){o.position.copy(p);o.quaternion.setFromUnitVectors(U,d);if(s)o.rotateY(s);o.scale.set(w,Math.max(1e-4,h),w);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.instanceMatrix.needsUpdate=true},end(){drop(m);m.dispose()}}}
+/* 砕けて飛びちる、結晶のかけら。step(秒)を毎コマ呼ぶ */
+function shards(n,p,c,c2,{v=7,g=5,s=.16,r=.4,up=.5}={}){const m=crystals(n,c,c2,chipGeo),L=Array.from({length:n},(_,i)=>{const t=i*2.399,y=1-2*((i+.5)/n),q=Math.sqrt(1-y*y),d=V3(Math.cos(t)*q,y*.8+up,Math.sin(t)*q).normalize();return{d,p:p.clone().addScaledVector(d,r*Math.random()),v:v*(.35+Math.random()*.9),a:V3(rnd(1),rnd(1),rnd(1)).normalize(),w:4+Math.random()*9,s:s*(.35+Math.random()**2*1.6)}}),q=new T.Quaternion(),D=V3();
+  return{m:m.m,step(t){L.forEach((o,i)=>{const k=(1-Math.exp(-t*2.2))/2.2,x=o.p.clone().addScaledVector(o.d,o.v*k);x.y=Math.max(.04,x.y-g*t*t*.5);q.setFromAxisAngle(o.a,o.w*k*2.2);D.set(0,1,0).applyQuaternion(q);const z=o.s*clamp((1.35-t)/.5);m.put(i,x,D,z*.55,z*1.5)})},end:m.end}}
 const plane2=new T.PlaneGeometry(2,2),plane1=new T.PlaneGeometry(1,1,1,1);
+const sigil=(p,s,c,c2,{floor=0,face,w=1}={})=>{const o=add3(plane2,sigilMat(c,c2,floor),p);o.scale.setScalar(s);if(face)o.lookAt(arena.localToWorld(p.clone().add(face)));else o.rotation.x=-Math.PI/2;o.material.uniforms.w.value=w;o.renderOrder=floor?0:4;return o};
+const beam3=(A,B,c,c2)=>{const o=add3(plane1,beamMat(c,c2));o.frustumCulled=false;o.renderOrder=6;o.material.uniforms.A.value.copy(A);o.material.uniforms.B.value.copy(B);return o};
 async function wave3(p,s,c,ms=600,face){const o=add3(plane2,waveMat(c),p.clone());if(face)o.lookAt(arena.localToWorld(p.clone().add(face)));else o.rotation.x=-Math.PI/2;o.scale.setScalar(s);await tween(ms,k=>{o.material.uniforms.k.value=1-(1-k)**2.4;o.material.uniforms.o.value=(1-k)**1.2});drop(o)}
+/* ---- 撮影 ---- */
+const eio=k=>k*k*(3-2*k),eout=k=>1-(1-k)**3,mixV3=(a,b,k)=>a.clone().lerp(b,k);
+/* 1カット。from→to へカメラが動く。each(k)は毎コマ */
+const shot=(ms,A,B,each,ez=eio)=>tween(ms,k=>{const q=ez(k);FILM.cam={p:mixV3(A.p,B.p||A.p,q),l:mixV3(A.l,B.l||A.l,q),f:(A.f||45)+((B.f||A.f||45)-(A.f||45))*q,r:(A.r||0)+((B.r??A.r??0)-(A.r||0))*q};each?.(k)});
+function filmCam(){const c=FILM.cam,s=FILM.shk+shakeA*.7,h=calm?0:.006;const j=(a,b)=>Math.sin(clock*a)*h+rnd(s);cam.position.set(c.p.x+j(1.7),c.p.y+j(2.3),c.p.z+j(1.3));cam.up.set(0,1,0);cam.lookAt(c.l.x+rnd(s),c.l.y+rnd(s),c.l.z);if(c.r)cam.rotateZ(c.r);const tall=innerHeight>innerWidth?1:.72;if(cam.fov!==c.f*tall){cam.fov=c.f*tall;cam.updateProjectionMatrix()}cam.clearViewOffset()}
+let filmT=[],kiHid=[];
+function filmTick(dt){if(!FILM.on)return;if(mode!=='fight'&&!window.FILMTEST)return filmEnd();FILM.shk*=Math.exp(-dt*6);fxLight.intensity=Math.min(fxLight.intensity,3.4);if(FILM.negT>0&&(FILM.negT-=dt)<=0)FILM.neg=0;SHK.t+=dt*1.7;
+  /* 1秒に22コマを切るスマホでは、画面の加工を休む */filmT.push(dt);if(filmT.length>14){filmT.sort((a,b)=>a-b);if(filmT[7]>.045)FILM.lite=1;filmT=[]}}
+function filmEnd(){if(!FILM.on)return;duck(0);cloud.material.uniforms.fm.value=0;for(const a of acts)if(a.wink>4)a.wink=1;Object.assign(FILM,{on:0,cam:null,bloom:0,rad:0,ab:0,rays:0,vig:0,neg:0,sat:1,shk:0,fast:0});SHK.t=9;fdome.visible=false;world3.visible=true;ringOn(true,STAGE_K);cam.fov=45;cam.updateProjectionMatrix();for(const o of kiHid)o.visible=true;kiHid=[];document.documentElement.classList.remove('film');shade.visible=true}
+async function film(a,b,[c0,c1,c2],body,tint=[1,1,1]){if(calm)return body();loadCues(1);duck(1);FILM.tint=tint;FILM.on=1;filmT=[];FILM.fast=0;FILM.bloom=.85;FILM.vig=.75;FILM.ab=.002;cloud.material.uniforms.fm.value=1;dim(0);world3.visible=false;ringOn(false);fdome.visible=true;domeMat.uniforms.a.value.set(...hex(c0));domeMat.uniforms.b.value.set(...hex(c1));domeMat.uniforms.c.value.set(...hex(c2));domeMat.uniforms.k.value.set(1,0,0,0);
+  for(const x of[a,b])x.body.traverse(o=>{if((o.userData.ki||o.geometry?.attributes?.sd)&&o.visible){o.visible=false;kiHid.push(o)}});document.documentElement.classList.add('film');try{await body()}finally{filmEnd()}}
+addEventListener('pointerdown',()=>{if(FILM.on)FILM.fast=1},{passive:true});
+/* ---------- 映画の大技 ----------
+   cine.js の道具で組み立てる。カットごとに shot() を1つ書く。calm(動きをへらす設定)の時は、前の短い演出を使う */
+Object.assign(SE,{
+  eopen:t=>{hiss(seG,t,1.1,{f:180,to:2600,v:.16,type:'bandpass',q:.8,a:.7});for(const[n,d]of[[45,0],[52,.1],[57,.2],[64,.32],[69,.46]])tone(seG,midi(n),t+d,1.5,{type:'triangle',v:.075,vib:1});tone(seG,55,t,1.4,{type:'sine',v:.3,to:82})},
+  ecirc:t=>{for(const[n,d]of[[76,0],[83,.03],[88,.06]])tone(seG,midi(n),t+d,.7,{type:'sine',v:.09});hiss(seG,t,.35,{f:6000,to:1800,v:.08,type:'highpass'});tone(seG,98,t,.35,{type:'sine',v:.3,to:50})},
+  eeye:t=>{tone(seG,midi(96),t,.9,{type:'sine',v:.1});tone(seG,midi(103),t+.04,.8,{type:'sine',v:.06});hiss(seG,t,.25,{f:9000,v:.09,type:'highpass'})},
+  ebeam:t=>{hiss(seG,t,1.7,{f:900,to:3600,v:.36,type:'bandpass',q:.6,a:.05});hiss(seG,t,1.6,{f:240,to:90,v:.4});tone(seG,62,t,1.7,{type:'sawtooth',v:.16,to:44});tone(seG,124,t,1.5,{type:'sawtooth',v:.06,to:330});tone(seG,48,t,1.7,{type:'sine',v:.42,to:36})},
+  eice:t=>{for(let i=0;i<9;i++){tone(seG,midi(84+(i*5)%17),t+i*.045,.32,{type:'triangle',v:.075});hiss(seG,t+i*.045,.07,{f:5200,v:.11,type:'highpass'})}tone(seG,82,t,.6,{type:'sine',v:.4,to:40})},
+  eboom:t=>{hiss(seG,t,.06,{f:7000,v:.34,type:'highpass'});hiss(seG,t,2.1,{f:1700,to:70,v:.52});tone(seG,92,t,1.9,{type:'sine',v:.58,to:24});tone(seG,46,t+.05,2.1,{type:'triangle',v:.34,to:22});for(let i=0;i<12;i++)tone(seG,midi(80+(i*7)%19),t+.08+i*.06,.5,{type:'sine',v:.035})},
+  espear:t=>{hiss(seG,t,.28,{f:5200,to:700,v:.2,type:'bandpass',q:1.2});tone(seG,midi(74),t+.13,.3,{type:'triangle',v:.09,to:midi(62)});hiss(seG,t+.14,.3,{f:1500,v:.28});tone(seG,110,t+.14,.3,{type:'sine',v:.34,to:40})},
+  ebell:t=>{for(const[n,v]of[[50,.17],[62,.11],[69,.08],[74,.07],[81,.04]])tone(seG,midi(n),t,2.8,{type:'sine',v});tone(seG,73,t,1.4,{type:'triangle',v:.2,to:70})}
+});
+/* 目の場所と、顔の向き(形の中の座標) */
+const EYE={rein:[.034,1.80,.13,.42],orfe:[.004,1.945,.14,-.06],sera:[0,1.90,.14,0]};
+const toArena=(a,x,y,z)=>arena.worldToLocal(a.body.localToWorld(V3(x,y,z)));
+/* 場面の向き: s=相手の方 r=右 p(前,右,高さ)=出す側の足もとから */
+function stageOf(a,b){const s=toward(a,b);s.y=0;s.normalize();const r=V3(-s.z,0,s.x),A=foot(a),B=foot(b),at=(o,f,q,y)=>V3(o.x+s.x*f+r.x*q,y,o.z+s.z*f+r.z*q);return{s,r,A,B,D:A.distanceTo(B),a:(f,q,y)=>at(A,f,q,y),b:(f,q,y)=>at(B,f,q,y)}}
+/* 2人の間を広げて、場面を大きく見せる。終わったら元の場所へ */
+function apart(a,b,d){const s=toward(a,b),k=[[a,-d],[b,d]].map(([o,m])=>{const h=o.home.clone();o.home=h.clone().addScaledVector(s,m);o.root.position.copy(o.home);if(o.ps)o.ps.x=null;return[o,h]});return()=>{for(const[o,h]of k){o.home=h;o.root.position.copy(h);if(o.ps)o.ps.x=null}}}
+const eyeCut=async(a,id,ms,col)=>{const e=EYE[id];if(!e)return;a.body.updateWorldMatrix(true,true);const at=(x,y,z)=>(a.body.updateWorldMatrix(true,false),arena.worldToLocal(a.body.localToWorld(rigPt(a,'H',[x,y,z])))),c=at(e[0],e[1],e[2]),k=e[3],f=at(e[0]+Math.sin(k),e[1],e[2]+Math.cos(k)).sub(c),q=f.length();f.y=-q*.05;f.normalize();const r=V3(f.z,0,-f.x).normalize();a.wink=9;a.body.userData.blink?.(false);FILM.c.copy(c);const Z=e[4]||1;se('eeye');
+  await shot(ms,{p:c.clone().addScaledVector(f,q*1.05*Z).addScaledVector(r,q*.26*Z).add(V3(0,-.05,0)),l:c.clone().add(V3(0,-q*.02,0)),f:34,r:-.10},{p:c.clone().addScaledVector(f,q*.92*Z).addScaledVector(r,q*.12*Z),l:c.clone().add(V3(0,-q*.01,0)),f:28,r:-.03},k=>{/* 体のゆれに、カメラもついていく */{const d=at(e[0],e[1],e[2]).sub(c);FILM.cam.p.add(d);FILM.cam.l.add(d)}lit(c.clone().addScaledVector(f,q*.7),col,3.2);puff({at:c.clone().addScaledVector(f,-q*.5).add(V3(rnd(.9),-.7,rnd(.9))),n:1,tile:'spark',col:[col,'#ffffff'],v:2.4,dir:[0,1,0],spread:.05,size:[.07,.01],life:.7,add:.9})},eout)};
+const oldFx={seikan:MOVEFX.seikan,tenrin:MOVEFX.tenrin};
+Object.assign(MOVEFX,{
+  /* 極 レグナス「聖環」: 3つの魔法陣を重ね、宝玉の光で撃ちぬき、巨大な氷の花ごと砕く */
+  async seikan(a,b,th){if(calm)return oldFx.seikan(a,b,th);const back=apart(a,b,1.7),X=[];try{await film(a,b,['#03081c','#0c3a78','#9fe0ff'],async()=>{
+    const G=stageOf(a,b),h=a.h,z=Math.max(1,b.h/1.7),hand=()=>(a.body.updateWorldMatrix(true,false),arena.worldToLocal(a.body.localToWorld(rigPt(a,'L',[-.545,1.79,.42])))),O=hand(),M=G.b(0,0,b.h*.5),W='#a8e4ff',Y='#ffe29a',keep=o=>(X.push(o),o),col=['#ffffff',W,Y];
+    const fl=keep(sigil(foot(a).setY(.03),2.1,Y,'#ffffff',{floor:.5}));
+    const orb=keep(add3(new T.SphereGeometry(1,24,16),glowMat('#ffffff','#7cc8ff',{ai:1,ar:1,add:.7}),O.clone()));orb.scale.setScalar(.01);let n=0;
+    const glowAt=(p,s,a)=>puff({at:p,n:1,tile:'glow',col:[W],size:[s,s],life:.05,drag:0,add:1,a});const suck=(p,r,m)=>{for(let j=0;j<m;j++){const t=n++*2.4,y=Math.sin(n*1.7)*.8;puff({at:V3(p.x+Math.cos(t)*r,p.y+y*r,p.z+Math.sin(t)*r),to:p,n:1,tile:j%3?'streak':'spark',col,size:[j%3?.26:.15,.03],life:.42,add:.7,vr:3})}};
+    /* 1: 足もとから、かかげた宝玉へ */
+    se('eopen');nudge(a,-.10,.1,-.05,900);const RL1={L:{u:[-.55,-.8,.3],f:[-.05,-.05,1]},R:{u:[.7,-.6,-.35],f:[.5,-.4,.6]},sp:[.14,.25,0],hd:[.3,-.1,0]},RL2={L:{u:[-.42,.62,.3],f:[-.06,.97,.25]},R:{u:[.72,-.5,-.45],f:[.75,-.45,.3]},sp:[-.1,-.05,0],hd:[-.26,-.15,0]};rigTo(a,[[1,RL1],[160,RL1],[720,RL2,eout]]);
+    FILM.c.copy(O);
+    await shot(1050,{p:G.a(2.3,.9,.16),l:G.a(0,0,h*.35),f:50,r:.10},{p:G.a(1.9,-.55,h*.62),l:G.a(.1,.05,h*.80),f:40,r:-.03},k=>{fl.material.uniforms.k.value=clamp(k*1.7);O.copy(hand());orb.visible=false;glowAt(O,.55*eout(k),.5);FILM.rays=.35*k;suck(O,1.5,3);lit(O,W,8*k)});
+    /* 2: 目 */
+    rigTo(a,[[380,{L:{u:[-.75,.1,-.1],f:[-.35,.92,.1]},R:{u:[.6,-.65,.2],f:[.3,-.2,.9]},sp:[.04,-.12,0],hd:[.10,.06,0]}]]);await eyeCut(a,'rein',620,W);
+    /* 3: 魔法陣が、うち出す先へ3つ重なる。カメラは大きく回りこむ */
+    const S=[.95,1.6,2.35].map((d,i)=>{const o=keep(sigil(G.a(.7+d*.62,.18,h*.80),[.85,1.25,1.75][i],i===1?'#ffc860':'#5cb8ff','#ffffff',{face:G.s,w:i%2?-1.6:1.6}));o.material.uniforms.o.value=.95;return o}),on=[0,0,0];FILM.c.copy(O);
+    rigTo(a,[[500,{L:{u:[-.8,.2,-.35],f:[-.45,.85,.25]},R:{u:[.3,-.15,.95],f:[.12,.12,1]},sp:[0,-.4,0],hd:[0,.35,0]}],[750,{L:{u:[-.75,.12,-.68],f:[-.35,.75,-.35]},R:{u:[.26,-.05,1],f:[.05,.12,1]},sp:[-.08,-.55,0],hd:[.04,.5,0]}]]);await shot(1250,{p:G.a(1.0,-3.4,1.0),l:G.a(.7,0,h*.72),f:52,r:-.05},{p:G.a(-2.5,1.9,h*1.05),l:G.a(2.6,-.1,h*.62),f:58,r:.04},k=>{S.forEach((o,i)=>{const q=clamp((k-.08-i*.2)/.26);if(q>0&&!on[i]){on[i]=1;se('ecirc');shock(o.position,.5,.7);FILM.shk=.03}o.material.uniforms.k.value=eout(q);o.scale.setScalar([.85,1.25,1.75][i]*(1.25-.25*eout(q)))});O.copy(hand());glowAt(O,.6+.5*k+Math.sin(clock*40)*.05*k,.7);suck(O,1.7,5);FILM.rays=.35+.2*k;FILM.rad=.06*k*k;lit(O,W,12)});
+    /* 4: 一瞬の静けさ。白黒の決めごま */
+    punch(2,130);se('estop');rigTo(a,[[120,{L:{u:[-.18,-.02,1],f:[.04,.06,1]},R:{u:[.75,-.45,-.6],f:[.8,-.2,-.1]},sp:[.16,.42,0],hd:[0,-.36,0]},k=>k*k],[1400,{L:{u:[-.18,.05,1],f:[.04,.12,1]},R:{u:[.78,-.4,-.6],f:[.8,-.1,-.1]},sp:[.05,.36,0],hd:[-.03,-.3,0]}],[700,null]]);FILM.rad=.08;FILM.rays=.2;await shot(130,{p:G.a(.8,3.7,h*.50),l:G.a(.42,0,h*.72),f:50,r:.12},{p:G.a(.8,3.4,h*.50),l:G.a(.42,0,h*.72),f:48,r:.12});
+    /* 5: 発射。真横から追いかける */
+    se('ebeam');flashScreen('#ffffff',.4);FILM.rad=0;FILM.rays=.35;O.copy(hand());const P=O.clone().addScaledVector(G.s,.12),bm=keep(beam3(P,M.clone().addScaledVector(G.s,.2),W,'#e8f8ff')),bu=bm.material.uniforms;bu.w.value=.01;bu.k.value=.02;let hitOn=0;FILM.c.copy(P);
+    const E=keep(add3(new T.SphereGeometry(1,24,16),glowMat('#ffffff','#7cc8ff',{ai:1,ar:1,add:.8}),M.clone()));E.scale.setScalar(.01);
+    await shot(950,{p:G.a(.35,-3.0,h*.58),l:G.a(.62,0,h*.72),f:58,r:-.10},{p:G.b(-1.5,-4.9,.75),l:G.b(-.45,0,b.h*.52),f:56,r:.05},k=>{const q=clamp(k/.20);bu.k.value=.02+.98*q*q;P.copy(hand()).addScaledVector(G.s,.12);bu.A.value.copy(P);bu.w.value=(.26+.20*k+Math.sin(clock*55)*.03)*clamp(k/.06);orb.visible=false;glowAt(P,.9*(1-k)+.3,.8);FILM.c.copy(q<1?P.clone().lerp(M,q):M);FILM.ab=.002+.003*k;
+      if(q>=1){if(!hitOn){hitOn=1;shock(M,1,1.3);FILM.shk=.16;se('ehit');flashScreen('#cfeeff',.5)}E.scale.setScalar(.14+.17*k*z+Math.sin(clock*60)*.03);FILM.shk=Math.max(FILM.shk,.045);puff({at:M,n:7,r:.2,tile:['streak','spark','streak'],col,v:11,dir:[G.s.x*.7,.35,G.s.z*.7],spread:.7,size:[.42,.05],life:.5,add:.5,vr:7});if(Math.random()<.22)slash(b,W,rnd(3))}for(let j=0;j<4;j++){const p=P.clone().lerp(M,Math.random()*Math.min(1,q));puff({at:p,n:1,r:.25,tile:['streak','spark'],col,v:9,dir:[G.s.x,0,G.s.z],spread:.10,size:[.4,.05],life:.25,add:.8})}lit(hitOn?M:P,W,14)},k=>k*k*(3-2*k));
+    drop(bm,E,orb);drop(S);
+    /* 6: 相手のまわりから、巨大な氷がつき出す。下から見上げる */
+    se('eice');flashScreen('#dff4ff',.65);const cr=crystals(34,'#dff4ff','#3f8fe8'),L=[];for(let i=0;i<34;i++){const cy=[-.91,.41],big=i<9,/* 太い柱は、相手のうしろ半分にならべて、王冠のように見せる */AW=Math.atan2(-(G.s.z*cy[0]+G.r.z*cy[1]),-(G.s.x*cy[0]+G.r.x*cy[1])),t=big?AW+(i/8-.5)*2.7:i*2.399,r=(big?.95+.22*(i%3):.55+(i%9)*.13)*z,tilt=big?.20+.09*(i%3):.6+.05*(i%6);L.push({p:V3(G.B.x+Math.cos(t)*r,-.12,G.B.z+Math.sin(t)*r),d:V3(Math.cos(t)*tilt,1,Math.sin(t)*tilt).normalize(),w:(big?.34:.17)*z*(.8+(i*7%5)*.1),h:(big?2.35*(1.05-Math.abs(i/8-.5)*.5):.85)*z*(.75+(i*5%7)*.09),t:i*.011});/* カメラの前をふさぐ氷は、低く細くして手前へ出す */const q=L[i],e=V3(q.p.x-G.B.x,0,q.p.z-G.B.z).normalize(),f=(e.x*G.s.x+e.z*G.s.z)*cy[0]+(e.x*G.r.x+e.z*G.r.z)*cy[1];if(!big&&f>-.25){q.h*=big?.24:.7;q.w*=big?.42:.8;q.p.addScaledVector(e,.3*z)}else if(big)q.h*=1.15}
+    const fl2=keep(sigil(G.b(0,0,.035),2.6*z,'#6cc4ff','#ffffff',{floor:.4}));wave3(G.b(0,0,.06),4.2*z,W,700);FILM.shk=.13;FILM.c.copy(M);FILM.rays=.25;FILM.ab=.002;
+    await shot(620,{p:G.b(-4.7,2.1,.24),l:G.b(0,0,b.h*.62),f:56,r:.07},{p:G.b(-4.2,1.0,.28),l:G.b(0,0,b.h*.74),f:54,r:.02},k=>{fl2.material.uniforms.k.value=clamp(k*2);L.forEach((c,i)=>{const q=clamp((k*.62-c.t)/.15),e=q<1?1-(1-q)**3*Math.cos(q*3):1;cr.put(i,c.p,c.d,c.w*Math.min(1,.4+e*.6),c.h*e,i)});puff({at:V3(G.B.x+rnd(1.3),.1,G.B.z+rnd(1.3)),n:1,tile:'smoke',col:['#5f9fe0','#a8d8ff'],a:.5,v:2,dir:[0,1,0],spread:.5,size:[.7,.2],life:.7,add:.2});lit(G.b(-1.4,.6,1.6),W,5)},eout);
+    /* 7: 静けさ。氷が光り、ひび割れて */
+    se('ehush');await shot(430,{p:G.b(-4.2,1.0,.28),l:G.b(0,0,b.h*.74),f:54,r:.02},{p:G.b(-3.9,.9,.30),l:G.b(0,0,b.h*.76),f:50,r:0},k=>{cr.m.material.uniforms.h.value=k*k*.85;FILM.rays=.2+.4*k;FILM.bloom=.85+.2*k;FILM.rad=.08*k;L.forEach((c,i)=>cr.put(i,c.p.clone().add(V3(rnd(.012)*k,0,rnd(.012)*k)),c.d,c.w,c.h,i))});
+    /* 8: 砕ける。遠くから */
+    punch(1,90);se('eboom');cr.end();const sh=shards(70,M,'#e4f6ff','#3f8fe8',{v:9,s:.30*z,r:.7});let sT=0;fl.visible=false;shock(M,1.6,2.0);FILM.shk=.32;FILM.bloom=1.15;FILM.rad=.2;for(let q=0;q<3;q++)blast(M,['#ffffff',W,Y][q],(2.6+q*.9)*z,520+q*150);wave3(G.b(0,0,.06),7,Y,1000);wave3(M,4.6,W,800,G.s);
+    puff({at:M,n:70,r:.7,tile:['streak','spark'],col:['#ffffff','#cfeeff','#7cc0ff',Y],v:12,size:[.30,.03],life:1.3,g:2,vr:4,add:.8});puff({at:G.b(0,0,.2),n:26,r:.8,tile:'smoke',col:['#dff2ff','#8fc4f0'],v:5,dir:[0,.4,0],size:[1.1,1.9],life:1.3,a:.45});
+    pillar(G.B,W,1.5*z,7.5,1100);
+    await shot(1150,{p:G.b(-3.3,-1.8,.8),l:G.b(0,0,b.h*.6),f:58,r:-.08},{p:G.b(-5.0,-2.7,1.6),l:G.b(-.1,0,b.h*.62),f:56,r:0},k=>{sh.step(k*1.25);FILM.rad=.2*(1-clamp(k*3));FILM.rays=.7*(1-k);FILM.bloom=1.15-.3*k;fl2.material.uniforms.o.value=1-k;lit(M,W,16*(1-k));if(k>.98)sh.end();if(k<.6)puff({at:V3(M.x+rnd(2.4),3+rnd(1),M.z+rnd(2.4)),n:1,tile:'spark',col:['#ffffff',W],v:1.5,dir:[0,-1,0],spread:.2,size:[.09,.02],life:1.3,add:.5})},eout)
+  },[.58,.82,1])}finally{drop(X.filter(o=>temps.has(o)));back()}flashScreen('#ffffff',.5);aim(mid(b),.95);await wait(120)},
+  /* 極 オルフェ「天輪」: 夜空いっぱいに金の輪がひらき、光の槍がふりそそぎ、最後に巨大な1本 */
+  async tenrin(a,b,th){if(calm)return oldFx.tenrin(a,b,th);const back=apart(a,b,1.7),X=[];try{await film(a,b,['#0a0618','#4a2a10','#ffdf8a'],async()=>{
+    const G=stageOf(a,b),h=a.h,z=Math.max(1,b.h/1.7),M=G.b(0,0,b.h*.5),Y='#ffd86a',W='#a8e4ff',col=['#ffffff','#ffe9a8',Y],keep=o=>(X.push(o),o),sky0=G.b(0,0,7.2),up=V3(0,1,0);
+    const fl=keep(sigil(foot(a).setY(.03),2.3,Y,'#ffffff',{floor:.5}));let n=0;
+    const rise=(o,r,m)=>{for(let j=0;j<m;j++)puff({at:V3(o.x+rnd(r),.05,o.z+rnd(r)),n:1,tile:j%2?'spark':'streak',col,v:4.5,dir:[0,1,0],spread:.02,size:[.16,.02],life:1.1,drag:.3,add:.9})};
+    /* 1: 下から、翼と光輪を見上げる */
+    se('eopen');nudge(a,-.06,.08,-.05,900);const SF=[-.2,1,-.03],o1={L:{u:[-.6,-.75,.35],f:[.25,.1,1],p:[SF,[.35,1,.2]]},R:{u:[.5,-.75,.35],f:[-.2,.1,1]},sp:[.16,.15,0],hd:[.32,0,0]},o2={L:{u:[-.5,.6,.35],f:[-.12,.97,.2],p:[SF,[0,1,.05]]},R:{u:[.85,-.2,-.1],f:[.75,.1,.5]},sp:[-.1,-.05,0],hd:[-.24,-.1,0]};rigTo(a,[[1,o1],[200,o1],[800,o2,eout]]);FILM.c.copy(G.a(-.3,0,h*.9));await shot(1150,{p:G.a(2.2,1.1,.14),l:G.a(0,0,h*.45),f:56,r:-.10},{p:G.a(2.5,-.5,.35),l:G.a(0,0,h*.72),f:52,r:.03},k=>{fl.material.uniforms.k.value=clamp(k*1.7);FILM.rays=.45*k;a.root.position.y=.28*eio(k);rise(G.A,1.6,4);lit(G.a(-.4,0,h),Y,9*k)});
+    /* 2: 目 */
+    rigTo(a,[[400,{L:{u:[-.85,-.1,.1],f:[-.35,.8,.45],p:[SF,[0,1,.05]]},R:{u:[.7,-.55,.2],f:[.4,-.1,.9]},hd:[.08,.02,0]}]]);await eyeCut(a,'orfe',620,Y);
+    /* 3: 空に、巨大な輪がひらく */
+    se('ebell');const R=[[3.6,'#ffb83a',1],[2.5,'#ffd070',-1.4],[1.45,'#ffe9a8',2]].map(([s,c,w],i)=>{const o=keep(sigil(sky0.clone().add(V3(0,-i*.75,0)),s*z,c,'#ffffff',{w}));o.material.uniforms.o.value=1.05;return o}),on=[0,0,0],fl2=keep(sigil(G.b(0,0,.035),2.7*z,'#ffb83a','#ffffff',{floor:.4}));FILM.c.copy(sky0);
+    await shot(1250,{p:G.b(-3.6,1.5,.30),l:G.b(0,0,1.2),f:62,r:.10},{p:G.b(-3.2,.6,.22),l:G.b(0,0,4.6),f:74,r:0},k=>{R.forEach((o,i)=>{const q=clamp((k-.10-i*.17)/.34);if(q>0&&!on[i]){on[i]=1;se('ecirc');FILM.shk=.03}o.material.uniforms.k.value=eout(q)});fl2.material.uniforms.k.value=clamp(k*1.5);domeMat.uniforms.k.value.z=.30*k;FILM.rays=.30+.15*k;FILM.bloom=.6;rise(G.B,2,3);lit(M,Y,8*k)});
+    /* 4: 槍の雨。空の輪の上から見おろす */
+    const cr=crystals(30,'#ffe9a0','#d08a18',lanceGeo),dn=V3(0,-1,0),L=[];for(let i=0;i<29;i++){const t=i*2.399,r=(.55+1.75*Math.sqrt(i/29))*z;L.push({x:G.B.x+Math.cos(t)*r,z:G.B.z+Math.sin(t)*r,t:.04+i*.030,s:0})}cr.m.material.uniforms.h.value=.12;
+    FILM.rays=.35;FILM.c.copy(M);await shot(1300,{p:G.b(-1.2,-1.2,8.6),l:G.b(.1,0,0),f:56,r:.25},{p:G.b(-3.1,-2.3,2.0),l:G.b(0,0,b.h*.35),f:60,r:-.03},k=>{L.forEach((o,i)=>{const q=clamp((k-o.t)/.085),y=7.4-6.1*q*q;if(k>o.t-.10)cr.put(i,V3(o.x,q<1?y+1.3:1.42,o.z),dn,.34*z,1.55*z,i);if(q>=1&&!o.s){o.s=1;if(i%3===0)se('espear');FILM.shk=Math.max(FILM.shk,.07);const p=V3(o.x,.08,o.z);puff({at:p,n:7,tile:['spark','streak'],col,v:6,dir:[0,1,0],spread:.7,size:[.34,.04],life:.6,add:.6,g:4,vr:6});puff({at:p,n:1,tile:'ring',col:[Y],size:[.2,1.7],life:.35,add:.7,drag:0});if(i%6===0)wave3(p,1.7,Y,420)}});lit(M,Y,12)},k=>k<.5?4*k**3:1-(-2*k+2)**3/2);
+    /* 5: 最後の1本。静けさのあと、まっすぐ */
+    se('ehush');const sp=crystals(1,'#ffeeb0','#e09a1c',lanceGeo),su=sp.m.material.uniforms;su.h.value=.14;R.forEach(o=>{o.material.uniforms.w.value*=3;o.material.uniforms.o.value=.5});FILM.c.copy(sky0);await shot(640,{p:G.b(-2.2,.9,.25),l:G.b(0,0,5.2),f:60,r:-.06},{p:G.b(-2.0,.7,.25),l:G.b(0,0,5.6),f:50,r:.02},k=>{sp.put(0,sky0.clone().add(V3(0,3.4-2.0*eout(k),0)),dn,2.5*z*eout(clamp(k*1.6)),5.2*eout(clamp(k*1.6)),clock);FILM.rays=.15+.2*k;FILM.bloom=.5+.2*k;FILM.rad=.06*k;for(let j=0;j<4;j++){const t=n++*2.4;puff({at:sky0.clone().add(V3(Math.cos(t)*3,rnd(.5),Math.sin(t)*3)),to:sky0,n:1,tile:'streak',col,size:[.4,.05],life:.4,add:.8})}});
+    /* 槍斧を、頭の上から大きくふり下ろす */
+    {const u1={L:{u:[-.35,.8,-.25],f:[.15,.9,-.4],p:[SF,[.25,.75,-.6]]},R:{u:[.55,.2,.85],f:[.2,.35,.95]},sp:[-.2,-.4,0],hd:[-.12,.3,0]},u2={L:{u:[-.15,-.25,1],f:[.05,-.35,1],p:[SF,[.15,-.25,1]]},R:{u:[.8,-.45,-.45],f:[.85,-.3,-.2]},sp:[.32,.4,0],hd:[-.2,-.32,0]};rigTo(a,[[1,u1],[170,u1],[170,u2,k=>k*k*(3-2*k)],[1500,u2],[700,null]]);FILM.c.copy(G.a(0,0,h));FILM.rays=.3;let sw=0;cr.m.visible=sp.m.visible=false;
+    await shot(560,{p:G.a(2.9,1.35,.55),l:G.a(.15,0,h*.62),f:58,r:.10},{p:G.a(2.3,1.9,.42),l:G.a(.78,0,h*.52),f:64,r:-.04},k=>{if(k>.34&&!sw){sw=1;se('eswing')}FILM.rad=k>.34&&k<.58?.03:0;if(k>.55&&sw<2){sw=2;FILM.shk=.10;puff({at:G.a(.7,0,h*.5),n:22,r:.3,tile:['streak','spark'],col,v:9,dir:[G.s.x,0,G.s.z],spread:.5,size:[.4,.04],life:.5,add:.8})}rise(G.A,1.4,4);lit(G.a(.8,.4,h),Y,12)})}
+    cr.m.visible=sp.m.visible=true;
+    punch(2,110);se('estop');FILM.rad=.22;let done=0;await shot(210,{p:G.b(-4.2,-1.7,.75),l:G.b(0,0,1.9),f:62,r:.05},{p:G.b(-4.0,-1.6,.75),l:G.b(0,0,1.3),f:60,r:.05},k=>sp.put(0,V3(G.B.x,1.4+z*3.6+7*(1-k*k)-3.6*z*k,G.B.z).setY(8.4-3.6*k*k),dn,2.5*z,5.2,0));
+    /* 6: 光の柱と、広がる輪 */
+    punch(1,80);se('eboom');flashScreen('#fffbe0',.9);cr.end();sp.end();shock(M,1.7,2.1);FILM.shk=.34;const sh=shards(60,M,'#ffeeb0','#e09a1c',{v:9,s:.24*z,r:.5});const bm=keep(beam3(G.b(0,0,0),G.b(0,0,14),Y,'#fffbe0')),bu=bm.material.uniforms;wave3(G.b(0,0,.06),7.5,Y,1100);wave3(G.b(0,0,.10),4.5,'#ffffff',700);for(let q=0;q<3;q++)blast(M,['#ffffff',Y,W][q],(2.6+q*.9)*z,520+q*150);
+    puff({at:M,n:70,r:.5,tile:['spark','streak'],col,v:12,size:[.30,.03],life:1.4,g:2,vr:7,add:.6});puff({at:G.b(0,0,.2),n:24,r:.8,tile:'smoke',col:['#fff0c8','#c8903a'],v:5,dir:[0,.4,0],size:[1.1,1.9],life:1.3,a:.4});FILM.c.copy(M);
+    await shot(1350,{p:G.b(-3.5,-1.9,.7),l:G.b(0,0,1.6),f:62,r:.07},{p:G.b(-5.8,-2.9,1.7),l:G.b(0,0,2.3),f:62,r:0},k=>{sh.step(k*1.35);if(k>.98)sh.end();const q=k<.12?k/.12:1-clamp((k-.45)/.55)**1.5;bu.w.value=(.80*z*q+Math.sin(clock*50)*.03)*(q>0?1:0);bu.o.value=Math.min(1,q*1.3);FILM.rad=.22*(1-clamp(k*3));FILM.rays=.6*(1-k*.8);FILM.bloom=.9-.25*k;FILM.shk=Math.max(FILM.shk,.05*(1-k));R.forEach((o,i)=>{o.scale.setScalar([3.6,2.5,1.45][i]*z*(1+k*.5));o.material.uniforms.o.value=1.05*(1-k)});fl2.material.uniforms.o.value=1-k*.8;rise(G.B,2.6,4);lit(M,Y,18*(1-k))},eout)
+  },[1,.80,.42])}finally{drop(X.filter(o=>temps.has(o)));a.root.position.y=0;back()}flashScreen('#fffbe0',.5);aim(mid(b),.95);await wait(120)}
+});
+/* オーロラの幕(haki.js から、この技で使う分だけ) */
+const hkShell=(()=>{const g=new T.PlaneGeometry(1,1,56,22);g.deleteAttribute('normal');return g})();
+const HKNS='float hs(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*45758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}';
+const HS={
+  curtain:[hkShell,'float a=uv.x*6.28318*1.35+t*.18,h=uv.y,r=1.16+.2*sin(a*3.+t*.9)+.1*sin(a*7.-t*1.4)+(uv.x-.5)*.5;p=vec3(cos(a)*r,.1+(h*(.95+.16*sin(a*2.3+t)))*H*1.2+.1*sin(a*4.-t*1.2),sin(a)*r);',
+    'float h=u.y,v=ns(vec2(u.x*46.+sin(t*.6+h)*1.2,t*.8)),w=ns(vec2(u.x*12.-t*.5,h*.8)),k=.3+.9*v*w*1.5;c=h<.45?mix(A,B,h/.45):mix(B,C,(h-.45)/.55);c+=vec3(.5,1.,.8)*smoothstep(.16,.03,h)*.5;o=k*smoothstep(0.,.05,h)*pow(1.-h,.8)*smoothstep(0.,.08,u.x)*smoothstep(1.,.92,u.x);',0.35,.45]};
+const hkMat=(k,H,top)=>{const[,vs,fs,ad,fr]=HS[k];return new T.ShaderMaterial({uniforms:{t:beat,H:{value:top},A:{value:new T.Vector3(...hex(H.A))},B:{value:new T.Vector3(...hex(H.B))},C:{value:new T.Vector3(...hex(H.C))}},side:T.DoubleSide,transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,
+  /* bw=0でない時は、いつもカメラを向く帯にする。zf は体の中心より前か後ろか */
+  vertexShader:'uniform float t,H;varying vec2 u;varying float al,zf;varying vec3 vp;void main(){vec3 p;float bw=0.;al=1.;u=uv;'+vs+'vec4 m=modelViewMatrix*vec4(p,1.),o=modelViewMatrix*vec4(0.,p.y,0.,1.);if(bw>0.){m.xy+=vec2('+(k==='wisp'?'0.,1.':'1.,0.')+')*position.y*bw;}zf=m.z-o.z;vp=m.xyz;gl_Position=projectionMatrix*m;}',
+  fragmentShader:'precision highp float;uniform float t;uniform vec3 A,B,C;varying vec2 u;varying float al,zf;varying vec3 vp;'+HKNS+'void main(){vec3 c;float o,f1=abs(dot(normalize(cross(dFdx(vp),dFdy(vp))),normalize(vp)));'+fs+(HS[k][0]===hkShell?'o*=smoothstep(.0,.42,f1);':'')+`o=clamp(o,0.,1.)*mix(1.,${fr.toFixed(2)},smoothstep(-.1,.35,zf));if(o<.004)discard;gl_FragColor=vec4(c*o,o*${(1-ad*.8).toFixed(2)});}`})};
+
+/* ---------- 映画の大技(つづき): 聖夜のセラフィ、堕天使セラフィ、アウロラ ---------- */
+EYE.serad=EYE.sera;EYE.auro=[-.20,2.08,.34,-1.0,1.6];
+/* 三日月の斬撃。q=進み(0→1)。先が走って、あとから消える。c=ふちの色 */
 const cutMat=(c,c2='#ffffff')=>new T.ShaderMaterial({uniforms:{a:{value:new T.Vector3(...hex(c))},b:{value:new T.Vector3(...hex(c2))},q:{value:0},nz:{value:noiseTex},t:beat},transparent:true,depthWrite:false,depthTest:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:NOISE+'uniform vec3 a,b;uniform float q;varying vec2 u;void main(){float l=length(u),g=atan(u.x,u.y)/3.0+.5;float hd=clamp(q*2.2,0.,1.),tl=clamp(q*2.2-1.,0.,1.);float w=.23*pow(max(0.,sin(clamp(g,0.,1.)*3.1416)),.8)*(1.-tl*.6);float d=(.92-l)/max(w,.001),z=n(vec2(g*18.,l*5.));float e=step(0.,d)*smoothstep(1.,.1,d+z*.5)*smoothstep(hd,hd-.05,g)*smoothstep(tl-.25,tl+.05,g);float k=smoothstep(.34,.02,d)*e;vec3 c=a*e*1.1+b*k*1.3;gl_FragColor=vec4(c,max(k,e*.6)*.5);}'});
 const cut3=(p,s,c,c2)=>{const o=add3(plane2,cutMat(c,c2),p);o.scale.setScalar(s);o.renderOrder=8;return o};
+/* 斬撃を1本。いつもカメラの方を向く。r=かたむき */
 async function cutAt(p,s,c,c2,r,ms=300){const o=cut3(p,s,c,c2);await tween(ms,k=>{o.quaternion.copy(cam.quaternion);o.rotateZ(r);o.material.uniforms.q.value=k;o.scale.setScalar(s*(1+.12*k))});drop(o);o.material.dispose()}
+/* オーロラの幕。p=足もと r=半径 h=高さ */
+const veil3=(p,r,h,A,B,C)=>{const o=add3(hkShell,hkMat('curtain',{A,B,C},1),p);o.scale.set(r,h,r);o.frustumCulled=false;o.renderOrder=3;return o};
+Object.assign(oldFx,{tensho:MOVEFX.tensho,kyokuya:MOVEFX.kyokuya});
+Object.assign(MOVEFX,{
+  /* 極 セラフィ「天翔」: 羽の嵐の中を舞い上がり、光の剣の翼をひらいて、降りそそぎ、最後に自分の剣で十字に斬る。堕天使の時は、同じ技が黒と赤になる */
+  async tensho(a,b,th){if(calm)return oldFx.tensho(a,b,th);const id=(a.look==='serad'||a.id==='serad')?'serad':'sera',bad=id==='serad';
+    const Y=bad?'#ff2a40':'#5affb0',W=bad?'#ff9a8a':'#fff0b0',D=bad?'#5a0010':'#0a7a50',col=bad?['#ff8a8a','#ff2a40','#5a0614']:['#ffffff','#a8ffd8','#ffe29a'],leaf=bad?['#1a0608','#5a0a18','#ff2a40']:['#ffffff','#d8fff0','#ffe9b8'];
+    const back=apart(a,b,1.7),X=[];try{await film(a,b,bad?['#080104','#3a0410','#ff3a4a']:['#02140f','#0c5a48','#ffe9a8'],async()=>{
+    const G=stageOf(a,b),h=a.h,z=Math.max(1,b.h/1.7),M=G.b(0,0,b.h*.5),keep=o=>(X.push(o),o),up=V3(0,1,0),SW=[.13,-1,.12];let n=0,lift=0;
+    const fl=keep(sigil(foot(a).setY(.03),2.3,Y,'#ffffff',{floor:.5}));
+    const swirl=(o,r,y,m,v=1)=>{for(let j=0;j<m;j++){const t=n++*2.399;puff({at:V3(o.x+Math.cos(t)*r,.1+(n%23)/23*y,o.z+Math.sin(t)*r),n:1,tile:j%3?'petal':'spark',col:leaf,v:3.2*v,dir:[-Math.sin(t),.55,Math.cos(t)],spread:.06,size:[.20,.05],life:.75,vr:5,add:bad?.1:.45})}},rise=(o,r,m)=>{for(let j=0;j<m;j++)puff({at:V3(o.x+rnd(r),.05,o.z+rnd(r)),n:1,tile:j%2?'spark':'streak',col,v:4.5,dir:[0,1,0],spread:.02,size:[.16,.02],life:1.1,drag:.3,add:.9})};
+    /* 1: 剣を胸の前に立てる。羽がうずをまく */
+    se('eopen');const p1={L:{u:[-.45,-.8,.45],f:[.55,.3,.8],p:[SW,[.05,-1,.2]]},R:{u:[.5,-.75,.4],f:[-.5,.35,.8]},sp:[.14,0,0],hd:[.34,0,0]},p2={L:{u:[-.35,-.55,.75],f:[.45,.75,.45],p:[SW,[-.03,1,.1]]},R:{u:[.75,-.35,-.3],f:[.7,-.2,.4]},sp:[-.05,.08,0],hd:[-.12,0,0]};rigTo(a,[[1,p1],[160,p1],[760,p2,eout]]);FILM.c.copy(G.a(.2,0,h*.8));
+    await shot(1100,{p:G.a(2.4,-1.0,.16),l:G.a(0,0,h*.40),f:56,r:.10},{p:G.a(2.5,.5,.55),l:G.a(0,0,h*.66),f:52,r:-.03},k=>{fl.material.uniforms.k.value=clamp(k*1.7);FILM.rays=.35*k;lift=.22*eio(k);a.root.position.y=lift;swirl(G.A,1.25,2.6,4);rise(G.A,1.5,2);lit(G.a(.4,0,h*.8),Y,9*k)});
+    /* 2: 目 */
+    await eyeCut(a,id,600,bad?'#ff3a4a':'#ffe29a');
+    /* 3: 空へ舞い上がり、背中に光の剣の翼がひらく */
+    se('ecirc');const N=22,cr=crystals(N,bad?'#ff6a70':'#e8fff4',bad?'#7a0418':'#1fae78',lanceGeo),wing=(i,q)=>{const s=i%2?1:-1,j=i>>1,t=(j+.6)/(N/2),an=(-.55+1.75*t)*q+(1-q)*-1.2,r=(1.15+.95*Math.sin(t*2.4))*q*1.15,d=V3(0,Math.sin(an),0).addScaledVector(G.r,s*Math.cos(an)).addScaledVector(G.s,-.12).normalize();return{p:G.a(-.35,0,lift+h*.72).addScaledVector(d,.45+r*.35),d,r}};
+    cr.m.material.uniforms.h.value=.15;const H3=2.3;rigTo(a,[[500,{L:{u:[-.75,.55,.1],f:[-.45,.85,.1],p:[SW,[-.25,1,.1]]},R:{u:[.9,.25,-.1],f:[.9,.35,.15]},sp:[-.12,0,0],hd:[-.1,0,0]}]]);fl.material.uniforms.o.value=.5;
+    await shot(1300,{p:G.a(3.3,.7,.6),l:G.a(0,0,1.5),f:58,r:-.06},{p:G.a(4.2,-.5,1.9),l:G.a(0,0,H3+h*.62),f:62,r:.03},k=>{lift=.22+(H3-.22)*eio(clamp(k*1.25));a.root.position.y=lift;const c=G.a(0,0,lift+h*.7);FILM.c.copy(c);FILM.rays=.35+.25*k;for(let i=0;i<N;i++){const q=eout(clamp((k-.28-(i>>1)*.028)/.3)),w=wing(i,q);cr.put(i,w.p,w.d,.30*q,1.15*q,i)}swirl(G.A,1.25,lift+2,3,1.3);puff({at:G.a(rnd(.5),rnd(.5),lift+.1),n:2,tile:'petal',col:leaf,v:1.2,dir:[0,-1,0],spread:.3,size:[.2,.05],life:.9,vr:4,add:bad?.1:.4});lit(c,Y,12)});
+    /* 4: 剣の翼が、いっせいに飛ぶ。相手を四方からつらぬく */
+    se('ebell');rigTo(a,[[190,{L:{u:[-.2,-.1,1],f:[.05,-.15,1],p:[SW,[.05,-.2,1]]},R:{u:[.8,-.2,-.6],f:[.8,0,-.3]},sp:[.2,.35,0],hd:[-.05,-.3,0]}]]);const S0=Array.from({length:N},(_,i)=>wing(i,1)),E=S0.map((s,i)=>{const t=i*2.399,r=(.28+.5*((i*.618)%1))*z,y=(.25+.7*((i*.381)%1))*b.h;return V3(G.B.x+Math.cos(t)*r*.6,y,G.B.z+Math.sin(t)*r*.6)}),hitS=[];
+    await shot(1250,{p:G.a(1.2,3.4,H3+h*.2),l:G.a(.6,0,H3+h*.5),f:62,r:.12},{p:G.b(-2.6,-2.7,.75),l:G.b(0,0,b.h*.55),f:58,r:-.05},k=>{for(let i=0;i<N;i++){const t0=.06+i*.030,q=clamp((k-t0)/.16),s=S0[i],e=E[i],side=G.r.clone().multiplyScalar((i%2?1:-1)*(.6+(i%5)*.35)).add(V3(0,.7,0)),c=s.p.clone().lerp(e,q*q).addScaledVector(side,Math.sin(q*Math.PI)*.9),c2=s.p.clone().lerp(e,Math.min(1,q+.04)**2).addScaledVector(side,Math.sin(Math.min(1,q+.04)*Math.PI)*.9),d=q>0&&q<1?c2.sub(c).normalize():q>=1?(hitS[i]?.d||e.clone().sub(s.p).normalize()):s.d;
+        if(q>=1&&!hitS[i]){hitS[i]={d};if(i%3===0)se('espear');FILM.shk=Math.max(FILM.shk,.07);puff({at:e,n:7,tile:['spark','streak'],col,v:7,dir:[d.x,.4,d.z],spread:.7,size:[.36,.04],life:.5,add:.6,vr:6})}
+        cr.put(i,q>=1?e.clone().addScaledVector(d,-.95*z):c,d,.30*z**.5,1.15*z**.5,i);if(q>0&&q<1)puff({at:c,n:1,tile:'streak',col:[Y,W],size:[.4,.05],life:.25,add:.8,drag:0})}FILM.c.copy(M);FILM.rays=.3;FILM.ab=.002+.002*k;lit(M,Y,14*k)},k=>k*k*(3-2*k));
+    /* 5: 静けさ。目の前にあらわれ、十字に斬る */
+    se('ehush');a.root.position.y=0;const hm=a.root.position.clone(),near=G.b(-1.55*z,0,0);a.root.position.set(near.x,.25,near.z);const s1={L:{u:[-.5,.75,-.3],f:[.1,.9,-.4],p:[SW,[.4,.8,-.4]]},R:{u:[.5,.2,.85],f:[.2,.3,.95]},sp:[-.18,-.45,0],hd:[0,.35,0]},s2={L:{u:[.35,-.35,.9],f:[.75,-.45,.5],p:[SW,[.85,-.4,.35]]},R:{u:[.85,-.35,-.45],f:[.85,-.2,-.3]},sp:[.28,.5,0],hd:[-.1,-.4,0]},s3={L:{u:[-.85,.35,.35],f:[-.8,.55,.1],p:[SW,[-.85,.55,0]]},R:{u:[.6,-.6,.4],f:[.5,-.3,.8]},sp:[-.05,-.4,0],hd:[.05,.3,0]};
+    const back2=V3(near.x,0,near.z);rigTo(a,[[1,s1],[330,s1],[110,s2,k=>k*k],[150,s2],[110,s3,k=>k*k],[900,s3],[600,null]]);FILM.c.copy(back2.clone().setY(h*.8));puff({at:back2.clone().setY(1),n:26,r:.5,tile:'petal',col:leaf,v:5,dir:[0,.4,0],size:[.36,.08],life:1,vr:6,add:bad?.1:.4});let ph=0;
+    await shot(820,{p:G.b(-.9*z,-4.0,.55),l:G.b(-.75*z,0,h*.60),f:62,r:.08},{p:G.b(-.6*z,-3.8,.8),l:G.b(-.6*z,0,h*.58),f:62,r:-.05},k=>{FILM.rays=.12;for(const[i,t]of[[0,.44],[1,.76]])if(k>t&&ph===i){ph=i+1;se('eswing');FILM.shk=.10;FILM.rad=.05;cutAt(G.b(-.5*z,0,b.h*.55),1.35*z,Y,'#ffffff',i?2.3:-.75,340);puff({at:M,n:18,r:.2,tile:['streak','spark'],col,v:9,dir:[G.s.x,.2,G.s.z],spread:.6,size:[.4,.04],life:.5,add:.8})}FILM.rad*=.9;lit(M,Y,10)});
+    punch(2,150);se('estop');FILM.rad=.10;await shot(150,{p:G.b(-.7*z,-4.0,.6),l:G.b(-.7*z,0,h*.6),f:62,r:.08},{p:G.b(-.7*z,-3.9,.6),l:G.b(-.7*z,0,h*.6),f:60,r:.08});
+    /* 6: 十字の光がはじける */
+    a.root.position.copy(hm);punch(1,70);se('eboom');flashScreen(bad?'#ff8a90':'#f4fff4',.9);cr.end();shock(M,1.6,2.1);FILM.shk=.32;const sh=shards(56,M,bad?'#ff6a70':'#d8fff0',bad?'#7a0418':'#1fae78',{v:9,s:.24*z,r:.5}),q3=[[0,1,0,14],[1,0,0,7]].map(([y,r,,L])=>{const d=V3(0,y,0).addScaledVector(G.r,r).multiplyScalar(L);return keep(beam3(y?G.b(0,0,0):M.clone().sub(d),M.clone().add(d),Y,W))});wave3(G.b(0,0,.06),7,Y,1100);wave3(G.b(0,0,.10),4.2,'#ffffff',700);for(let q=0;q<3;q++)blast(M,['#ffffff',Y,W][q],(2.5+q*.9)*z,520+q*150);
+    puff({at:M,n:60,r:.5,tile:['spark','streak'],col,v:12,size:[.30,.03],life:1.4,g:2,vr:7,add:.6});puff({at:M,n:46,r:.6,tile:'petal',col:leaf,v:7,dir:[0,.4,0],spread:.9,size:[.42,.12],life:1.8,g:.6,vr:4,add:bad?.05:.4});FILM.c.copy(M);
+    await shot(1350,{p:G.b(-3.6,-2.2,.7),l:G.b(0,0,1.3),f:60,r:-.07},{p:G.b(-5.6,-3.2,1.5),l:G.b(-.4,0,1.8),f:60,r:0},k=>{sh.step(k*1.35);if(k>.98)sh.end();const q=k<.10?k/.10:1-clamp((k-.35)/.6)**1.4;q3.forEach((o,i)=>{const u=o.material.uniforms;u.w.value=((i?.42:.62)*z*q+Math.sin(clock*50+i)*.02)*(q>0?1:0);u.o.value=Math.min(1,q*1.2)});FILM.rad=.20*(1-clamp(k*3));FILM.rays=.55*(1-k*.8);FILM.bloom=.85-.2*k;FILM.shk=Math.max(FILM.shk,.05*(1-k));swirl(G.B,1.6+k*1.6,3,3,1.4);lit(M,Y,18*(1-k))},eout);a.root.position.copy(hm)
+  },bad?[1,.36,.36]:[.62,1,.82])}finally{drop(X.filter(o=>temps.has(o)));a.root.position.y=0;back()}flashScreen(bad?'#ff8a90':'#f4fff4',.5);aim(mid(b),.95);await wait(120)},
+  /* 幻 アウロラ「極夜の天蓋」: 夜空がまるごとオーロラになり、息吹とともにうずまいて、天蓋ごと相手の上に落ちる */
+  async kyokuya(a,b,th){if(calm)return oldFx.kyokuya(a,b,th);const N=['#5affc0','#5ad8ff','#a88aff','#ff8ae0'],back=apart(a,b,2.0),X=[];try{await film(a,b,['#01050f','#08403c','#7a5aff'],async()=>{
+    const G=stageOf(a,b),h=a.h,z=Math.max(1,b.h/1.7),M=G.b(0,0,b.h*.5),keep=o=>(X.push(o),o),col=['#ffffff',...N],mouth=()=>(a.body.updateWorldMatrix(true,true),arena.worldToLocal(a.body.localToWorld(V3(-.36,1.93,.66))));let n=0;
+    const stars=(o,r,y,m)=>{for(let j=0;j<m;j++)puff({at:V3(o.x+rnd(r),Math.random()*y,o.z+rnd(r)),n:1,tile:'star',col,v:.5,dir:[0,1,0],spread:.4,size:[.13,.02],life:1.1,add:.9,vr:2})},set=(o,k)=>{o.material.uniforms.A.value.set(...hex(N[0])).multiplyScalar(k);o.material.uniforms.B.value.set(...hex(N[1])).multiplyScalar(k);o.material.uniforms.C.value.set(...hex(N[2])).multiplyScalar(k)};
+    /* 1: 足もとから見上げる。竜の後ろに、オーロラが立ち上がる */
+    se('eopen');const fl=keep(sigil(foot(a).setY(.03),2.5,N[0],'#ffffff',{floor:.5})),v0=keep(veil3(G.a(-.6,0,0),2.3,.01,N[0],N[1],N[2]));nudge(a,-.10,.12,-.06,900);FILM.c.copy(G.a(0,0,h*.9));
+    await shot(1250,{p:G.a(3.0,1.3,.14),l:G.a(0,0,h*.42),f:58,r:.10},{p:G.a(3.1,-.4,.40),l:G.a(0,0,h*.74),f:58,r:-.03},k=>{fl.material.uniforms.k.value=clamp(k*1.6);v0.scale.y=.01+4.6*eout(k);FILM.rays=.25*k;a.root.position.y=.3*eio(k);stars(G.A,2.2,3,3);lit(G.a(.4,0,h*.8),N[(k*4|0)%4],9*k)});
+    /* 2: 竜の目 */
+    await eyeCut(a,'auro',640,N[0]);
+    /* 3: 空いちめんが、うずまくオーロラになる */
+    se('ebell');const R=[[2.1,5.2],[3.2,6.2],[4.6,7.2]].map(([r,y],i)=>{const o=keep(veil3(G.b(0,0,2.4+i*.5),r*z**.5,.01,N[i],N[i+1],N[(i+2)%4]));o.userData.y=y;return o}),sk=keep(sigil(G.b(0,0,7.6),4.2*z**.5,N[1],'#ffffff',{w:1.4})),on=[0,0,0];domeMat.uniforms.k.value.set(1.15,.6,.2,.8);
+    FILM.c.copy(G.b(0,0,5));await shot(1500,{p:G.b(-3.9,1.6,.30),l:G.b(0,0,1.3),f:62,r:-.10},{p:G.b(-3.4,-.9,.22),l:G.b(0,0,4.3),f:76,r:.05},k=>{R.forEach((o,i)=>{const q=eout(clamp((k-.08-i*.16)/.42));if(q>0&&!on[i]){on[i]=1;se('ecirc');FILM.shk=.03}o.scale.y=.01+o.userData.y*q*.6;o.rotation.y+=.012*(i%2?-1:1)});sk.material.uniforms.k.value=eout(clamp(k*1.3));domeMat.uniforms.k.value.w=.8+2.4*k;FILM.rays=.2+.25*k;FILM.bloom=.75;stars(G.B,3,5,4);lit(M,N[(k*8|0)%4],9*k)});
+    /* 4: 極光の息吹 */
+    se('ebeam');flashScreen('#d8fff0',.4);nudge(a,.22,-.1,.12,500);const P=mouth(),bm=keep(beam3(P,M,N[0],'#e8fff8')),b2=[1,2,3].map(i=>keep(beam3(P,M,N[i],'#ffffff'))),E=keep(add3(new T.SphereGeometry(1,24,16),glowMat('#ffffff',N[0],{ai:1,ar:1,add:.8}),M.clone()));E.scale.setScalar(.01);let hit=0;v0.visible=false;
+    await shot(1250,{p:G.a(2.6,-3.4,h*.75),l:G.a(.7,0,h*.80),f:60,r:.08},{p:G.b(-2.2,-5.0,1.1),l:G.b(-.7,0,b.h*.62),f:58,r:-.05},k=>{const q=clamp(k/.18);P.copy(mouth());const T1=P.clone().lerp(M,q*q);for(const[i,o]of[bm,...b2].entries()){const u=o.material.uniforms,w=i?.30:0,t=clock*9+i*2.09;u.k.value=1;u.A.value.copy(P);u.B.value.copy(T1).addScaledVector(G.r,Math.cos(t)*w).add(V3(0,Math.sin(t)*w,0));u.w.value=(i?.13:.34+.10*k+Math.sin(clock*55)*.03)*clamp(k/.05);u.o.value=i?.8:1}FILM.c.copy(T1);FILM.ab=.002+.003*k;FILM.rays=.35;
+      for(let j=0;j<5;j++){const u=Math.random()*q,t=u*13-clock*16,p=P.clone().lerp(M,u).addScaledVector(G.r,Math.cos(t)*.42).add(V3(0,Math.sin(t)*.42,0));puff({at:p,n:1,tile:['streak','spark'],col,v:7,dir:[G.s.x,0,G.s.z],spread:.05,size:[.42,.06],life:.32,add:.8})}
+      if(q>=1){if(!hit){hit=1;se('ehit');shock(M,1,1.3);FILM.shk=.16;flashScreen('#c8fff0',.5)}E.scale.setScalar(.16+.2*k*z+Math.sin(clock*60)*.03);FILM.shk=Math.max(FILM.shk,.045);puff({at:M,n:6,r:.2,tile:['streak','star'],col,v:10,dir:[G.s.x*.6,.4,G.s.z*.6],spread:.8,size:[.4,.05],life:.55,add:.6,vr:6})}lit(T1,N[(k*10|0)%4],14)},k=>k*k*(3-2*k));drop(bm,E);drop(b2);
+    /* 5: 静まりかえり、天蓋が落ちてくる */
+    se('ehush');const yy=R.map(o=>[o.position.y,o.scale.x]);FILM.c.copy(G.b(0,0,4));await shot(760,{p:G.b(-1.6,-.9,.22),l:G.b(0,0,4.6),f:74,r:.05},{p:G.b(-1.9,-1.1,.22),l:G.b(0,0,3.8),f:70,r:-.02},k=>{R.forEach((o,i)=>{o.rotation.y+=.03+.12*k*k;const s=yy[i][1]*(1-.35*k*k);o.scale.x=o.scale.z=s;set(o,1+.7*k)});sk.position.y=7.6-1.6*k*k;sk.material.uniforms.w.value=1.4+6*k;FILM.rays=.15+.3*k;FILM.rad=.05*k;for(let j=0;j<4;j++){const t=n++*2.4;puff({at:G.b(Math.cos(t)*3.4,Math.sin(t)*3.4,5.5),to:G.b(0,0,4.5),n:1,tile:'streak',col,size:[.4,.05],life:.45,add:.8})}});
+    punch(2,120);se('estop');FILM.rad=.2;await shot(230,{p:G.b(-4.8,-2.4,.8),l:G.b(0,0,2.4),f:62,r:-.06},{p:G.b(-4.6,-2.3,.8),l:G.b(0,0,1.4),f:60,r:-.06},k=>{sk.position.y=6-5.6*k*k;R.forEach((o,i)=>{o.position.y=yy[i][0]*(1-k*k);o.scale.x=o.scale.z=yy[i][1]*(.65-.35*k*k)})});
+    /* 6: 4色の光の柱。オーロラが、地面から吹きあがる */
+    punch(1,80);se('eboom');flashScreen('#eafff6',.95);drop(sk);shock(M,1.8,2.2);FILM.shk=.36;const sh=shards(70,M,'#c8fff0','#5a4ad8',{v:10,s:.25*z,r:.5}),bs=[[0,0,.85],[1,-1,.40],[2,1,.40],[3,0,.30]].map(([c,r,w],i)=>[keep(beam3(G.b(i===3?.9*z:0,r*.95*z,0),G.b(i===3?.9*z:0,r*.95*z,14),N[c],'#ffffff')),w]);wave3(G.b(0,0,.06),8,N[0],1200);wave3(G.b(0,0,.08),6,N[2],950);wave3(G.b(0,0,.10),4.5,'#ffffff',700);for(let q=0;q<4;q++)blast(M,['#ffffff',...N][q],(2.6+q*.8)*z,520+q*140);
+    puff({at:M,n:80,r:.5,tile:['star','spark','streak'],col,v:12,size:[.34,.03],life:1.6,g:1.6,vr:7,add:.6});FILM.c.copy(M);R.forEach((o,i)=>{o.position.y=0});
+    await shot(1650,{p:G.b(-3.8,-2.2,.7),l:G.b(0,0,1.6),f:62,r:.07},{p:G.b(-6.6,-3.4,1.9),l:G.b(0,0,2.7),f:64,r:0},k=>{sh.step(k*1.45);if(k>.98)sh.end();bs.forEach(([o,w],i)=>{const g=clamp(k-i*.05),q=g<=0?0:g<.10?g/.10:1-clamp((g-.4)/.55)**1.5,u=o.material.uniforms;u.w.value=(w*z*q+Math.sin(clock*50+i)*.02)*(q>0?1:0);u.o.value=Math.min(1,q*1.3)});R.forEach((o,i)=>{const e=eout(k),s=yy[i][1]*(.3+1.1*e);o.scale.set(s,(1+i*.6)+4.5*e,s);o.rotation.y+=.03;set(o,1.7*(1-k*.75))});domeMat.uniforms.k.value.w=3.2-1.6*k;FILM.rad=.22*(1-clamp(k*3));FILM.rays=.6*(1-k*.8);FILM.bloom=.85-.2*k;FILM.shk=Math.max(FILM.shk,.05*(1-k));stars(G.B,3.2,5,5);lit(M,N[(k*9|0)%4],18*(1-k))},eout)
+  },[.7,.9,1])}finally{drop(X.filter(o=>temps.has(o)));a.root.position.y=0;back()}flashScreen('#eafff6',.5);aim(mid(b),.95);await wait(120)}
+});
 /* ---------- 勝利の決めポーズ ----------
    victory(勝ったキャラ, いっしょに出ていた仲間か null, 続けてよいか)。
    キャラの種類(VICK)ごとに動きがちがう: blade=ふりぬいて構える bow=矢を放つ wing=舞い上がって翼をひらく roar=ほえる heavy=足をふみならす mage=光を集めて放つ
@@ -4756,6 +5005,7 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:47,d:'12/24',t:'聖夜の必殺技に、映画のような演出',b:['レグナス、オルフェ、セラフィ、アウロラの必殺技に、新しい専用の演出をつけました。強さは変わりません。','演出の途中で画面をタップすると、早送りになります。']},
   {n:46,d:'12/24',t:'カットインの絵を作り直しました',b:['大技のカットインの絵を、全キャラ大きくくっきりした専用の絵にしました。','「育成」の「キャラ」に、持っているキャラ全員の一覧が出ます。押すと、そのまま育てられます。','ゲームを閉じた時に鳴る、短い雑音を直しました。']},
   {n:45,d:'12/24',t:'「なかま」と「育成」の画面を使いやすくしました',b:['「なかま」のキャラの画面で「決定」を押した時だけ、出陣するキャラがかわるようになりました。','技と装備をかえるのは「なかま」、レベルを上げるのは「育成」に分けました。','幻のキャラは、星6つで表示します。強さとガシャの確率は変わりません。','ランクが上がった時とカットインの時に、音が鳴るようになりました。']},
   {n:44,d:'12/24',t:'ボタンやコインの音も新しくしました',b:['ボタン、コイン、宝箱、勝った時、仲間になった時、ガシャなどの音を、戦いの音に合わせて作り直しました。']},
@@ -4861,7 +5111,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='7e85d666';
+const VER='1dadda69';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
