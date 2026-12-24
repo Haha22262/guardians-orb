@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='8f904399'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='8f904399'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'8f904399',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=8f904399');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='4bc65fc6'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='4bc65fc6'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'4bc65fc6',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=4bc65fc6');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -6,7 +6,7 @@ window.GAME_ON=1;if(window.GV!=='8f904399'){let o={};try{o=JSON.parse(localStora
 const TYPES={
   fire: {name:'火',color:'#e2412c',beats:'leaf'},
   water:{name:'水',color:'#2463d6',beats:'fire'},
-  leaf: {name:'草',color:'#17803d',beats:'water'},
+  leaf: {name:'自然',color:'#17803d',beats:'water'},
   plain:{name:'無',color:'#5b5470',beats:''}};
 /* ===== 技 =====  r=レア度(星) cost=使うエネルギー gain=たまるエネルギー pow=威力(1回分) hits=回数 act=動き。効果は note に書いた文のとおり */
 const MOVES={
@@ -251,7 +251,7 @@ const bossOf=id=>BOSSES.find(b=>b.id===id)||EVBOSS.find(b=>b.id===id);
 const BOSS_EVERY=5,MAX_EN=5,GUARD=.25,STRONG=1.35,WEAK=.75;
 /* 対戦のたびにランダムで決まるステージ */
 const FIELDS={
-  grass:{name:'くさち',      type:'leaf', color:'#8fd36b',note:'草の技アップ'},
+  grass:{name:'くさち',      type:'leaf', color:'#8fd36b',note:'自然の技アップ'},
   water:{name:'みずべ',      type:'water',color:'#8fd0ff',note:'水の技アップ'},
   hot:  {name:'あつい大地',  type:'fire', color:'#ff9d6b',note:'火の技アップ'},
   dark: {name:'くらやみ',    big:1.2,     color:'#8d86b8',note:'エネルギー3以上の技アップ'},
@@ -259,11 +259,11 @@ const FIELDS={
   snow: {name:'こおりの山',  type:'water',color:'#cfeaff',note:'水の技アップ'},
   ruin: {name:'天空の遺跡',  type:'plain',color:'#ffe9b0',note:'無の技アップ'},
   ash:  {name:'灰の都',      type:'fire', color:'#ff9a6a',note:'火の技アップ'},
-  glow: {name:'灯りキノコの森',type:'leaf',color:'#7fe8c0',note:'草の技アップ'},
+  glow: {name:'灯りキノコの森',type:'leaf',color:'#7fe8c0',note:'自然の技アップ'},
   geode:{name:'水晶の大空洞',type:'water',color:'#b8d0ff',note:'水の技アップ'},
   mech: {name:'眠れる機械の都',type:'plain',color:'#ffd89a',note:'無の技アップ'},
   xmas: {name:'聖夜の雪の村',type:'water',color:'#cfe4ff',note:'水の技アップ'},
-  holy: {name:'暗夜の大聖堂',type:'leaf', color:'#ff9aa8',note:'草の技アップ'}};
+  holy: {name:'暗夜の大聖堂',type:'leaf', color:'#ff9aa8',note:'自然の技アップ'}};
 /* ごほうび。もっている数だけ、コンピューター戦で効く */
 const ITEMS={
   fang: {name:'するどいキバ',note:'こうげき+8%'},
@@ -306,7 +306,7 @@ const GEARS={
   wand3:  {name:'見習いの杖',    r:3,hp:4,def:3},
   ring4:  {name:'火山の腕輪',    r:4,el:'fire', atk:10,tr:{name:'火のいぶき',  note:'火の技が8%強くなる',bt:'fire',bst:.08}},
   drop4:  {name:'水鏡の首飾り',  r:4,el:'water',def:10,tr:{name:'水のいぶき',  note:'水の技が8%強くなる',bt:'water',bst:.08}},
-  crown4: {name:'若葉の冠',      r:4,el:'leaf', hp:12, tr:{name:'草のいぶき',  note:'草の技が8%強くなる',bt:'leaf',bst:.08}},
+  crown4: {name:'若葉の冠',      r:4,el:'leaf', hp:12, tr:{name:'自然のいぶき',  note:'自然の技が8%強くなる',bt:'leaf',bst:.08}},
   mask4:  {name:'月影の仮面',    r:4,el:'plain',atk:6,def:5,tr:{name:'無のいぶき',note:'無の技が8%強くなる',bt:'plain',bst:.08}},
   sword4: {name:'騎士の剣',      r:4,atk:9,def:3,tr:{name:'先手',  note:'最初の攻撃が1.2倍',first:1.2}},
   shield4:{name:'騎士の盾',      r:4,def:12,tr:{name:'耐火',  note:'やけどしない',cool:1}},
@@ -340,7 +340,7 @@ const GEARS={
   yumi4:  {name:'白羽の弓',      r:4,gx:'gr3',el:'plain',atk:10,def:1,tr:{name:'必中のかまえ',note:'無の技が8%強くなる',bt:'plain',bst:.08}},
   tachi5: {name:'暁の大太刀',    r:5,gx:'gr3',el:'fire',atk:16,hp:4,tr:{name:'日の出の一太刀',note:'火の技が12%強くなり、最初の攻撃が1.3倍',bt:'fire',bst:.12,first:1.3}},
   yoroi5: {name:'蒼龍の大鎧',    r:5,gx:'gr3',el:'water',def:12,hp:12,tr:{name:'龍のうろこ',note:'1回だけ体力1でこらえ、毎ターン体力が2%回復',endure:1,regen:.02}},
-  yari5:  {name:'竹林の十文字槍',r:5,gx:'gr3',el:'leaf',atk:13,def:7,tr:{name:'千の竹',note:'草の技が10%強くなり、与えたダメージの8%だけ回復',bt:'leaf',bst:.1,drain:.08}},
+  yari5:  {name:'竹林の十文字槍',r:5,gx:'gr3',el:'leaf',atk:13,def:7,tr:{name:'千の竹',note:'自然の技が10%強くなり、与えたダメージの8%だけ回復',bt:'leaf',bst:.1,drain:.08}},
   kasa5:  {name:'黒傘と妖刀',    r:5,t:5.5,gx:'gr3',atk:17,def:15,tr:{name:'時雨のかまえ',note:'相手の最初の攻撃をかわし、自分の最初の攻撃が1.3倍',evade:1,first:1.3}},
   senjin6:{name:'天魔の千刃',    r:6,gx:'gr3',hp:18,atk:32,def:22,tr:{name:'千刃乱舞',note:'すべての技が18%強くなり、相手の最初の攻撃をかわし、1回だけ体力1でこらえる',bt:'all',bst:.18,evade:1,endure:1}},
   /* クリスマスの装備ガシャ */
@@ -355,7 +355,7 @@ const GEARS={
   turara4:{name:'氷柱の杖',r:4,gx:'xmg',el:'water',atk:10,hp:2,tr:{name:'冬の声',note:'水の技が8%強くなる',bt:'water',bst:.08}},
   ono5:{name:'霜巨人の大斧',r:5,gx:'xmg',el:'water',atk:16,def:4,tr:{name:'霜の一撃',note:'水の技が12%強くなり、最初の攻撃が1.3倍',bt:'water',bst:.12,first:1.3}},
   ken5:{name:'灯火の聖剣',r:5,gx:'xmg',el:'fire',atk:14,hp:6,tr:{name:'消えない灯',note:'火の技が10%強くなり、毎ターン体力が2%回復',bt:'fire',bst:.1,regen:.02}},
-  koromo5:{name:'深緑の聖衣',r:5,gx:'xmg',el:'leaf',hp:13,def:11,tr:{name:'森の加護',note:'1回だけ体力1でこらえ、草の技が8%強くなる',endure:1,bt:'leaf',bst:.08}},
+  koromo5:{name:'深緑の聖衣',r:5,gx:'xmg',el:'leaf',hp:13,def:11,tr:{name:'森の加護',note:'1回だけ体力1でこらえ、自然の技が8%強くなる',endure:1,bt:'leaf',bst:.08}},
   hosi5:{name:'聖夜の一番星',r:5,t:5.5,gx:'xmg',hp:8,atk:14,def:10,tr:{name:'みちびきの光',note:'すべての技が8%強くなり、最初のエネルギー+1',bt:'all',bst:.08,en:1}},
   kan6:{name:'世界樹の星冠',r:6,gx:'xmg',hp:24,atk:28,def:22,tr:{name:'聖夜の奇跡',note:'倒れても1回だけ体力40%で復活し、すべての技が15%強くなる',revive:.4,bt:'all',bst:.15}},
   orb6:   {name:'創世のオーブ',  r:6,hp:25,atk:25,def:25,tr:{name:'天地創世',note:'倒れても1回だけ体力半分で復活。すべての技が15%強くなる',revive:.5,bt:'all',bst:.15}}};
@@ -3874,7 +3874,7 @@ const RAIN=['#ff62c0','#ffd02e','#58e07a','#58c8ff','#b48cff'];
 /* 段階が上がるほど、立ちのぼる光がふえる */
 function runAura(o,n,z=1){if(!n||calm||Math.random()>.07+n*.05)return;const p=V3();o.getWorldPosition(p);const a=Math.random()*6.283,r=(.45+Math.random()*.3)*z;puff({at:V3(p.x+Math.cos(a)*r,p.y+.1+Math.random()*.6*z,p.z+Math.sin(a)*r),n:1,tile:n>=3?any1(['spark','glow']):'glow',col:n===5?RAIN:[AURA[n],'#ffffff'],v:1.1*z,dir:[0,1,0],spread:.08,size:[.2*z,.02],life:1,drag:.2,add:.7})}
 /* 進化の場面 */
-async function evolve(cid){const c=CHARS[cid],d=S.chars[cid];if(canAlt(cid)){d.dk=1;save();return evoScene(cid,cid+'+',c.alt.look,{from:c.evo.name,to:c.alt.name,th:{...THEME[c.type],dark:'#14020a',lite:'#ff3448',col:['#ff3448','#ff9a7a','#5a0a18']},lead:'<b>黒い羽根が、とけていく……</b><span>赤い闇が、もう一度めをさます。</span>',up:c.alt.up,small:c.alt.evo})}
+async function evolve(cid){const c=CHARS[cid],d=S.chars[cid];if(canAlt(cid)){d.dk=1;save();return evoScene(cid,cid+'+',c.alt.look,{from:c.evo.name,to:c.alt.name,th:{...THEME[c.type],dark:'#14020a',lite:'#ff3448',col:['#ff3448','#ff9a7a','#5a0a18']},lead:'<b>黒い羽根が、とけていく……</b><span>赤い闇が、もう一度めをさます。</span>',/* 第二形態から見た上がり方 */up:Object.fromEntries(Object.keys(EVO).map(k=>[k,Math.round(((100+c.alt.up[k])/(100+EVO[k])-1)*100)])),small:c.alt.evo})}
   if(!canEvo(cid))return;d.evo=1;save();return evoScene(cid,cid,cid+'+',{from:c.name,to:c.evo.name,th:THEME[c.type],lead:`<b>${c.name}の力があふれだす！</b><span>光につつまれていく……</span>`,up:EVO,small:'進化'})}
 /* 姿をかえる(追加の進化をしたあとは、いつでも) */
 function swapForm(cid){const d=S.chars[cid];if(d?.dk==null)return;d.dk=d.dk?0:1;save();se('chest');home();if(!calm&&me){flashScreen(d.dk?'#3a0410':'#fff6dc',.6);puff({at:V3(0,1.1,0),n:36,tile:['petal','spark'],col:d.dk?['#ff3448','#2a0810']:['#ffffff','#ffe29a','#a8ffd8'],v:4,size:[.35,.05],life:1,vr:5,add:.3})}}
@@ -4085,7 +4085,7 @@ const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0
 function mapHud(){mapF=null;const W=worldNow(),st0=firstOf(),lap=lapAt(st0),f=foeFor(pick),boss=isBoss(pick),top=front(),old=pick<top,c2=page>=P2,ev=page>=EVP;
   $('evb').hidden=!eventOn();$('rkb').hidden=!(ev&&eventOn()&&window.rankBox);$('rkb').innerHTML='<svg viewBox="0 0 32 26" aria-hidden="true"><path d="M3 22L1 6l8 6 7-11 7 11 8-6-2 16z" fill="#ffd45e" stroke="#1a1006" stroke-width="1.6"/></svg>ランキング';$('evb').className=ev?'back':S.xm&&!(W2ON&&S.xm===LONG+1&&!S.seen.open91)?'':'new';$('evb').innerHTML=ev?'冒険にもどる':`<img alt="" src="${PICS['#bell4']}"><span><b>${EVENT.name}イベント</b><small>期間限定　<i class="lmt">${limLeft()}</i></small></span><u>挑戦する</u>`;$('wname').innerHTML=`<small>${ev?`${EVENT.name}イベント ${EVENT.word}`:c2?`第${chapAt(st0)}章 ワールド${(page-P2)%3+1}`:lap?`夢の中 ${lap+1}周め`:`ワールド${page+1}`}</small><span>${W.name}</span>${MAPI}`;$('wprev').disabled=page===0||page===P2||page===EVP;$('map').classList.toggle('need',needX(st0));$('wnext').disabled=page>=lastPage();
   $('nodes').replaceChildren(...PADS.map((q,i)=>{const b=document.createElement('button'),st=st0+i,no=numOf(st),lock=st>top;b.className=(st===pick?'on ':'')+(lock?'lock':st<top?'ok':'now');b.innerHTML=lock?LOCK:`<span>${st<top?'✓':''}${i===PADS.length-1?'ボス':no}</span>`;b.setAttribute('aria-label',lock?`ステージ${no}（まだ行けません）`:`ステージ${no}${st<top?'（クリアずみ）':''}`);b.setAttribute('aria-pressed',st===pick);b.addEventListener('click',()=>walkTo(st));return b}));
-  $('mfoe').innerHTML=`<img alt="" src="${PICS[f.look]||PICS[f.id]}"><div><b>${boss?'ボス':`ステージ${numOf(pick)}`}　${f.name}</b><p>${tag(f.type)} レベル${f.lv}${f.gear?` <span class="wg">${GEARS[f.gear].name}</span>`:''}</p><p>${boss&&W===EVENT.W2&&!(S.chars.sera&&S.kuro)?old?dropWord(S):'2回目からの勝ちで、仲間になることがある':old&&boss&&ev?totsu(S.chars[W.join])<MAX_TOTSU?`勝つたびに、${nameOf(W.join)}の凸が上がる！`:'2回目からは、コインが半分':old?'2回目からは、コインが半分':nodeAt(pick)===giftAt(PADS.length)-1&&!S.bag[W.gift]?'勝つと宝箱があく！':boss&&!S.chars[W.join]?'勝つと仲間になる！':boss&&Object.keys(S.chars).length>1?'出す2体を選んで戦います':`${nameOf(S.sel)}（レベル${S.chars[S.sel].lv}）で戦います`}</p>${needX(pick)?needLine():''}</div>`;$('gomap').textContent=boss?'ボスに挑む':'挑む';$('mfoe').className=boss?'boss':''}
+  $('mfoe').innerHTML=`<img alt="" src="${PICS[f.look]||PICS[f.id]}"><div><b>${boss?'ボス':`ステージ${numOf(pick)}`}　${f.name}</b><p>${tag(f.type)} レベル${f.lv}${f.gear?` <span class="wg">${GEARS[f.gear].name}</span>`:''}</p><p>${boss&&W===EVENT.W2&&!(S.chars.sera&&S.kuro)?old?dropWord(S):'2回目からの勝ちで、仲間になることがある':old&&boss&&ev?totsu(S.chars[W.join])<MAX_TOTSU?`勝つたびに、${nameOf(W.join)}の凸が上がる！`:'2回目からは、コインが半分':old?'2回目からは、コインが半分':nodeAt(pick)===giftAt(PADS.length)-1&&!S.bag[W.gift]?'勝つと宝箱があく！':boss&&!S.chars[W.join]?'勝つと仲間になる！':boss&&Object.keys(S.chars).length>1?'出す2体を選んで戦います':`${nameOf(S.sel)}（レベル${S.chars[S.sel].lv}）で戦います`}</p>${needX(pick)?needLine():''}</div>`;if($('mchg'))$('mchg').onclick=async()=>{if(walking||irisStop)return;se('tap');if(await needBox(1))goStage(pick)};$('gomap').textContent=boss?'ボスに挑む':'挑む';$('mfoe').className=boss?'boss':''}
 /* 選んだステージまで、道にそって歩く */
 async function walkTo(st){if(st>front()){se('no');return}if(st===pick||walking)return;const a=nodeAt(pick),b=nodeAt(st),d=Math.sign(b-a),id=run,w=me;pick=st;mapHud();walking=1;for(let i=a;i!==b;i+=d){const p=standAt(i),q=standAt(i+d);se('step');me.yaw=Math.atan2(q.x-p.x,q.z-p.z);await tween(260,k=>{w.root.position.lerpVectors(p,q,k);w.root.position.y=Math.sin(k*Math.PI)*.35+.02});if(id!==run||w!==me){walking=0;return}}walking=0;me.yaw=VIEW;}
 $('wprev').addEventListener('click',()=>{se('tap');mapHome(page-1)});$('wnext').addEventListener('click',()=>{se('tap');mapHome(page+1)});
@@ -4131,11 +4131,11 @@ const front2=()=>frontOf(S,CH2+1);
 $('wname').addEventListener('click',()=>{if(mode!=='map'||walking)return;se('tap');atlas()});
 /* ---------- クリスマスの追加ステージ(暗夜の大聖堂) ----------
    入るには、クリスマスガシャのキャラ、技、装備のどれか(聖夜の力)がいる。判定は story.js の xmPow */
-const needLine=()=>{const own=Object.keys(S.chars).filter(k=>xmPow(S,k)),b=isBoss(pick);return b?`<p class="need ${own.length?'ok':'ng'}">${own.length?'✓ 2体のどちらかに':'✕ '}聖夜の力がいります</p>`:xmPow(S,S.sel)?`<p class="need ok">✓ 聖夜の力（${xmPow(S,S.sel)}）</p>`:'<p class="need ng">✕ 聖夜の力がいります</p>'};
-/* 聖夜の力がない時。持っているキャラがいれば、その場で選べる */
-function needBox(){const el=$('daily'),b=isBoss(pick),own=b?[]:Object.keys(S.chars).filter(k=>xmPow(S,k)).sort((a,b)=>S.chars[b].lv-S.chars[a].lv||CHARS[b].r-CHARS[a].r);let at=own[0];se('no');
-  return new Promise(done=>{const shut=ok=>{el.hidden=true;el.innerHTML='';done(ok)};el.setAttribute('aria-label','聖夜の力がいります');
-    const draw=()=>{el.innerHTML=`<div class="panel grow carry prof pbox nbox"><h2>聖夜の力がいります</h2><p class="nlead">このステージでは、次のどれか1つがあるキャラだけが戦えます。</p><ul class="nlist"><li><b>キャラ</b>聖夜のキャラガシャで仲間にしたキャラ</li><li><b>技</b>聖夜の技ガシャの技を、つけている</li><li><b>装備</b>聖夜の装備ガシャの装備を、つけている</li></ul>${own.length?`<p class="phint">行けるキャラを選んでください</p><div class="icg mtg">${own.map(k=>`<button data-k="${k}" aria-pressed="${k===at}" aria-label="${nameOf(k)} レベル${S.chars[k].lv}"><img alt="" src="${PICS[lookOf(k)]}"><small>Lv.${S.chars[k].lv}</small></button>`).join('')}</div><div class="prow"><button id="pback">もどる</button><button class="main" id="pstart">${nameOf(at)}で行く</button></div>`:'<p class="nlead">技と装備は、持っていれば「なかま」でつけられます。初めての10連は、どのガシャも無料です。</p><div class="prow"><button id="pback">もどる</button><button class="main" id="pgacha">ガシャを見る</button></div>'}</div>`;el.hidden=false;
+const needLine=()=>{const own=Object.keys(S.chars).filter(k=>xmPow(S,k)),b=isBoss(pick);return b?`<p class="need ${own.length?'ok':'ng'}">${own.length?'✓ 2体のどちらかに':'✕ '}聖夜の力がいります</p>`:xmPow(S,S.sel)?`<p class="need ok">✓ 聖夜の力（${xmPow(S,S.sel)}）${own.length>1?'<button id="mchg">キャラ変更</button>':''}</p>`:'<p class="need ng">✕ 聖夜の力がいります</p>'};
+/* 聖夜の力がない時。持っているキャラがいれば、その場で選べる。chg=もう挑める時に「キャラを変える」から開いた */
+function needBox(chg){const el=$('daily'),b=isBoss(pick),own=b?[]:Object.keys(S.chars).filter(k=>xmPow(S,k)).sort((a,b)=>S.chars[b].lv-S.chars[a].lv||CHARS[b].r-CHARS[a].r);let at=chg&&own.includes(S.sel)?S.sel:own[0];if(!chg)se('no');
+  return new Promise(done=>{const shut=ok=>{el.hidden=true;el.innerHTML='';done(ok)};el.setAttribute('aria-label',chg?'出すキャラを選ぶ':'聖夜の力がいります');
+    const draw=()=>{el.innerHTML=`<div class="panel grow carry prof pbox nbox"><h2>${chg?'出すキャラを選ぶ':'聖夜の力がいります'}</h2>${chg?'<p class="nlead">聖夜の力があるキャラだけが出ます。</p>':`<p class="nlead">このステージでは、次のどれか1つがあるキャラだけが戦えます。</p><ul class="nlist"><li><b>キャラ</b>聖夜のキャラガシャで仲間にしたキャラ</li><li><b>技</b>聖夜の技ガシャの技を、つけている</li><li><b>装備</b>聖夜の装備ガシャの装備を、つけている</li></ul>`}${own.length?`${chg?'':'<p class="phint">行けるキャラを選んでください</p>'}<div class="icg mtg">${own.map(k=>`<button data-k="${k}" aria-pressed="${k===at}" aria-label="${nameOf(k)} レベル${S.chars[k].lv}"><img alt="" src="${PICS[lookOf(k)]}"><small>Lv.${S.chars[k].lv}</small></button>`).join('')}</div><div class="prow"><button id="pback">もどる</button><button class="main" id="pstart">${nameOf(at)}で${chg?'挑む':'行く'}</button></div>`:'<p class="nlead">技と装備は、持っていれば「なかま」でつけられます。初めての10連は、どのガシャも無料です。</p><div class="prow"><button id="pback">もどる</button><button class="main" id="pgacha">ガシャを見る</button></div>'}</div>`;el.hidden=false;
       el.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{at=x.dataset.k;se('ok');draw();el.querySelector(`[data-k="${at}"]`).focus({preventScroll:true})});
       $('pback').onclick=()=>{se('back');shut(false)};if($('pstart'))$('pstart').onclick=()=>{se('ok');S.sel=at;save();shut(true)};if($('pgacha'))$('pgacha').onclick=()=>{se('ok');shut(false);kind=LIMG[0]||LIMG[1];gachaHome();$('gbox').scrollTop=0}};draw()})}
 /* 取り憑いた影がはなれて、元のすがたにもどる場面 */
@@ -4351,6 +4351,7 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:28,d:'12/24',t:'「暗夜の大聖堂」で、キャラを変えやすく',until:EVENT.until,b:['聖夜の力があるキャラで挑める時も、「キャラ変更」のボタンから、出すキャラを変えられます。','属性の名前を「草」から「自然」に変えました。相性や強さは同じです。']},
   {n:27,d:'12/24',t:'進化の画面を直しました',b:['新しい版が出たすぐあとに開くと、進化の画面の絵が大きくはみ出すことがありました。ごめんなさい。同じことが起きないようにして、画面も一目で全部見えるようにしました。','アイテムで進化するセラフィには、「堕天進化」のボタンがつきました。第二形態の極光天使に進化してから使えます。','堕天使セラフィの体力、攻撃、まもりを上げました。極光天使より、どれも高くなります。もう進化させた人の分も上がります。','ホーム画面やブラウザで遊んでいる時は、新しい版が出ると、データを保存してから自動で新しくなります。戦いやガシャのとちゅうでは切りかわりません。']},
   {n:26,d:'12/24',t:'名前の書体をかっこよく',b:['進化、ガシャの登場、ボスの登場、必殺技で大きく出る名前と技名が、鋭い書体になりました。属性ごとに色が変わります。']},
   {n:25,d:'12/24',t:'進化の前に、必要なものがわかるように',b:['進化の前に、必要なレベルやアイテムと、今持っている数、進化で上がる強さが見られます。']},
@@ -4435,7 +4436,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='03015965';
+const VER='0af47377';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
@@ -4590,8 +4591,8 @@ const rkCard=()=>({n:rkName(S.nick),i:myFace(),c:rkUse().join(','),z:Object.keys
 const rkVal=v=>typeof v==='number'?{integerValue:String(v)}:{stringValue:v},rkRead=d=>{const f=d.fields||{},g=k=>f[k]?.integerValue!=null?+f[k].integerValue:f[k]?.stringValue??f[k]?.timestampValue;return{id:d.name.split('/').pop(),up:d.updateTime,...Object.fromEntries(['n','i','c','z','e','r','w','t','q'].map(k=>[k,g(k)]))}};
 const rkGet=async(d=rkDay())=>{try{return rkRead(await call(`${RKU}/rank/${d}/u/${auth.uid}`,{headers:await head(),cache:'no-store'}))}catch(e){if(e.st===404)return null;throw e}};
 /* ためた勝ちを送る。返事がとどかなかった時に2回数えないよう、印 q で見わける */
-async function rkSend(force){if(!rkOn()||rkBusy)return rkBusy;return rkBusy=(async()=>{const me=auth;try{for(let k=0;k<3;k++){const m=rkMe();if(!m.n&&!(m.f?.k)&&!(force&&m.w))break;if(!m.f?.k&&m.n){m.f={k:Math.min(m.n,10),q:rand().slice(0,12)};m.n-=m.f.k;jset('t3rk',m)}
-    const o=await rkGet();if(auth!==me||!rkOn())return;if(o&&m.f?.k&&o.q===m.f.q){const z=rkMe();z.w=o.w;z.f=null;jset('t3rk',z);if(!z.n)break;continue}
+async function rkSend(force){if(!rkOn()||rkBusy)return rkBusy;return rkBusy=(async()=>{await 0;/* 送るものがない時も、rkBusy に入ったあとで消えるように */const me=auth;try{for(let k=0;k<3;k++){const m=rkMe();if(!m.n&&!(m.f?.k)&&!(force&&m.w))break;if(!m.f?.k&&m.n){m.f={k:Math.min(m.n,10),q:rand().slice(0,12)};m.n-=m.f.k;jset('t3rk',m)}
+    const o=await rkGet();if(auth!==me||!rkOn())return;if(o&&m.f?.k&&o.q===m.f.q){const z=rkMe();z.w=o.w;z.f=null;jset('t3rk',z);rkCache=null;if(!z.n)break;continue}
     /* ほかのスマホで参加をやめていた時は、かってにもどさない */
     if(!o&&m.w){jset('t3rk',{d:m.d,n:0,w:0,old:m.old});jdel('t3rj');return}
     const c=rkCard(),add=m.f?.k||0,w=Math.min(500,(o?.w||0)+add);if(!w)break;if(o&&w===o.w&&rkSig(o)===rkSig(c)){m.w=w;m.f=null;jset('t3rk',m);break}
