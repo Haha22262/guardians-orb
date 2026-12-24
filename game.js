@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='36fb6e0d'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='36fb6e0d'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'36fb6e0d',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=36fb6e0d');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='ced8ae46'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='ced8ae46'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'ced8ae46',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=ced8ae46');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -4290,7 +4290,7 @@ const VICM={
 /* ---------- 録音の効果音 ----------
    sfx/ のファイル(素材: SFX Kit by Wyzowl, CC0。/home/user/snd/make.py で重ねて作った)。名前:[大きさ, 種類の数]。
    読めていない時は、下の計算の音が鳴る。戦いが始まる時に読む。戦いの音は make4.py */
-const CUE={hit:[.95,3],big:[1.05,2],dash:[.42,2],rush:[.38,2],guard:[.72],fire:[.42],water:[.44],leaf:[.42],plain:[.44],charge:[.3],heal:[.4],up:[.5],just:[.7],hush:[.5],gate:[.85],gateb:[.85],roar:[.4,1,'vroar'],vswing:[.7,2],vroar:[.95],vslam:[1],vwing:[.75],vgather:[.65],vfire:[.8],vset:[.85],vsetk:[1]},cueB={};let cueOn=0;
+const CUE={hit:[.95,3],big:[1.05,2],dash:[.42,2],rush:[.38,2],guard:[.72],fire:[.42],water:[.44],leaf:[.42],plain:[.44],charge:[.3],heal:[.4],up:[.5],just:[.7],hush:[.5],gate:[.85],gateb:[.85],roar:[.4,1,'vroar'],vswing:[.7,2],vroar:[.95],vslam:[1],vwing:[.75],vgather:[.65],vfire:[.8],vset:[.85],vsetk:[1],tap:[.22],ok:[.24],back:[.21],no:[.23],step:[.17,2],coin:[.33],chest:[.33],win:[.28],lose:[.28],fill:[.15],join:[.28],heart:[.41],brink:[.26],talk:[.17,3],warn:[.25],rise0:[.35],rise1:[.35],rise2:[.64],risek:[1.05],risem:[.86],myth:[.62]},cueB={};let cueOn=0;
 Object.assign(SE,{rush:t=>SE.step(t),vswing:t=>SE.hit(t),vroar:t=>SE.roar(t),vslam:t=>SE.big(t),vwing:t=>SE.step(t),vgather:t=>SE.charge(t),vfire:t=>SE.heal(t),vset:t=>SE.chest(t),vsetk:t=>SE.big(t)});
 for(const k in CUE){const f=SE[k];let n=0;const[v,m=1,o=k]=CUE[k];SE[k]=t=>{const b=cueB[o+(m>1?n++%m:'')];if(!b)return f(t);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(seG);s.start(t)}}
 function loadCues(){if(cueOn||!ac)return;cueOn=1;for(const k in CUE){if(CUE[k][2])continue;const m=CUE[k][1]||1;for(let i=0;i<m;i++){const n=k+(m>1?i:'');fetch(`sfx/${n}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((o,x)=>ac.decodeAudioData(b,o,x)?.catch?.(()=>{}))).then(b=>cueB[n]=b).catch(()=>{})}}}
@@ -4722,7 +4722,8 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
-  {n:43,d:'12/24',t:'戦いの効果音を新しくしました',b:['攻撃、防御、回復、クリティカルなど、戦いの音がリアルで迫力のある音になりました。']},
+  {n:44,d:'12/24',t:'ボタンやコインの音も新しくしました',b:['ボタン、コイン、宝箱、勝った時、仲間になった時、ガシャなどの音を、戦いの音に合わせて作り直しました。']},
+{n:43,d:'12/24',t:'戦いの効果音を新しくしました',b:['攻撃、防御、回復、クリティカルなど、戦いの音がリアルで迫力のある音になりました。']},
   {n:42,d:'12/24',t:'負けた時の音楽をつけました',b:['バトルに負けた時に、静かな専用の曲が流れるようになりました。']},
   {n:41,d:'12/24',t:'横画面でも遊べるようになりました',b:['スマホを横にすると、横の画面に合わせた並べ方に切り替わります。縦のままでも、今までどおり遊べます。']},
   {n:40,d:'12/24',t:'ランクのごほうびができました',b:['ランクが50上がるごとに、コインがもらえます。ランク50、150、250などは2000コイン、100、200、300などは5000コインです。','届いたら、プレゼントボックスで受けとれます。']},
@@ -4824,7 +4825,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='46b7c8c9';
+const VER='5d12efa0';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
