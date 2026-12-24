@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='4e36dda8'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='4e36dda8'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'4e36dda8',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=4e36dda8');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='7cb4afc6'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='7cb4afc6'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'7cb4afc6',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=7cb4afc6');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -4204,7 +4204,7 @@ function openPick(tab,i=0){using=true;growTab=tab;growFrom='one';resetSet();slot
 function openGrow(tab,msg='',see=null){growSee=see;using=false;growTab=tab||growTab;resetSet();gearReset();growBox(msg)}
 const growBack=()=>{if(using){oneTab={char:'st',move:'mv',gear:'ge'}[growTab];return oneView()}growSee=null;growBox();const l=$('gwc');l.scrollTop=whoY};let whoY=0;
 function growBox(msg=''){const enter=mode!=='grow';if(enter){show('grow');bgm('home');setField('open');choosing=1;first=null;solo(curId());hideMe()}
-  $('grow').classList.toggle('use',using);drawNav();
+  $('grow').classList.toggle('use',using);document.querySelector('#grow>.pgt').textContent=using?'なかま':'育成';drawNav();
   const list=!using&&growTab==='char'&&!S.chars[growSee],one=using||growTab==='char'&&!list;$('gwho').hidden=!one;$('grow').classList.toggle('list',list);$('grow').classList.toggle('see',one&&!using);if(!using&&!list&&growTab==='char')viewId=growSee;
   const id=curId(),c=CHARS[id],d=S.chars[id],many=Object.keys(S.chars).length>1;
   $('gwho').innerHTML=`<div class="gwt"><button id="gwb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>もどる</button>${using?`<b class="gwh">${growTab==='move'?'技':'装備'}をえらぶ</b>`:'<b class="gwh">キャラを育てる</b>'}</div><div class="gwr">${using?`<button id="gwp" aria-label="前のキャラ" ${many?'':'disabled'}>‹</button>`:''}<img alt="" src="${PICS[lookOf(id)]}" style="${auraCss(auraN(d))}"><p><b>${nameOf(id)}</b><span>${tag(c.type)}${tierK(id)===5.5?'<em>極</em>':c.r===6?'<em>幻</em>':''}<small>レベル${d.lv}</small></span><i class="stars">${stars(c.r)}</i></p>${using?`<button id="gwn" aria-label="次のキャラ" ${many?'':'disabled'}>›</button>`:''}</div>`;
@@ -5526,6 +5526,7 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:67,d:'12/25',t:'「なかま」と「育成」の画面に、題名をつけました',im:'news67',b:['画面の上の題名で、どちらの画面にいるか、すぐわかるようにしました。','設定の「音楽について」を、いちばん上に動かしました。戦いの中で「あきらめる」と押しまちがえないようにするためです。']},
   {n:66,d:'12/24',t:'覇気と稲妻が、キャラごとに変わりました',im:'news65b',b:['極と幻のキャラがまとう覇気の形と色、稲妻の色と走り方を、1体ずつ変えました。見た目だけの変更で、強さは同じです。','戦っている間の設定から、「お問い合わせ」と「はじめる前に」をなくしました。どちらも、地図の画面の設定から開けます。']},
   {n:65,d:'12/24',t:'「そろえる」の対戦は、装備なしになりました',im:'news65',b:['オンライン対戦でレベルを「そろえる」を選ぶと、おたがいに装備をつけていない状態で戦います。装備の強さと特性は入りません。','「そろえない」の対戦では、今までどおり装備も使えます。']},
   {n:64,d:'12/24',t:'ほかの人のプロフィールの「？」をなくしました',b:['ランキングやフレンドのプロフィールで、まだ持っていない幻のキャラが「？」になっていました。ガシャと同じ黒い影の姿で出るようにしました。']},
@@ -5617,7 +5618,7 @@ const priv=async()=>{let h='<h2 id="agh">データの扱いについて</h2><p>�
   d.innerHTML=`<div class="agp">${h}</div><button class="main wide" id="agb">もどる</button>`;d.querySelectorAll('.back').forEach(e=>e.parentElement.tagName==='P'?e.parentElement.remove():e.remove());d.scrollTop=0;$('agb').onclick=()=>{se('back');main()}};
 d.addEventListener('cancel',e=>{if(must)e.preventDefault()});d.addEventListener('close',()=>{if(must)d.showModal()});
 window.agreeBox=first=>{if(d.open||first&&(+store.get('t3ok')>=AGN||mode!=='title'))return;must=!!first;main();d.showModal()};
-const b=document.createElement('button');b.className='big wide';b.id='oagree';b.textContent='はじめる前に';$('cred').before(b);b.onclick=()=>{se('tap');$('opt').close();agreeBox()}}
+const b=document.createElement('button');b.className='big wide';b.id='oagree';b.textContent='はじめる前に';$('ask').after(b);b.onclick=()=>{se('tap');$('opt').close();agreeBox()}}
 /* ---------- 改行 ----------
    日本語は、放っておくと名前や言葉のとちゅうで折り返す。言葉の切れ目にだけ見えない印(U+200B)を入れて、そこでだけ折り返す。
    画面に文字が出るたびに自動で直すので、ほかの場所では何も気にしなくてよい */
@@ -5652,7 +5653,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='0c918670';
+const VER='f295f424';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
