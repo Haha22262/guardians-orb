@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='37d0fb40'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='37d0fb40'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'37d0fb40',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=37d0fb40');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='6cf42ccb'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='6cf42ccb'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'6cf42ccb',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=6cf42ccb');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -2407,7 +2407,7 @@ function setField(id){field=id;const f=FIELDS[id];setLand(id);
 /* ---------- 動き ---------- */
 const jobs=new Set();
 const tween=(ms,f)=>new Promise(r=>{const j={t:0,ms,f,r};jobs.add(j)});
-function stepJobs(dt){for(const j of[...jobs]){j.t+=dt*1000;const k=Math.min(1,j.t/j.ms);j.f(k);if(k>=1){jobs.delete(j);j.r()}}}
+function stepJobs(dt){for(const j of[...jobs]){j.t+=dt*1000;const k=Math.min(1,j.t/j.ms);/* 1つの動きが失敗しても、画面全体は止めない */try{j.f(k)}catch(e){console.error(e);j.t=j.ms}if(j.t>=j.ms){jobs.delete(j);j.r()}}}
 /* ===== 技の演出 =====
    puff()=光や葉っぱなどの粒を出す  aim()=カメラを寄せる  dim()=まわりを暗くする  MOVEFX=技ごとの動き */
 const V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),rnd=(a=1,b=-a)=>b+Math.random()*(a-b),any1=l=>l[Math.random()*l.length|0];
@@ -3864,7 +3864,7 @@ const orbOf=o=>{const d=document.createElement('div'),char=o.k==='char',[a,b,c]=
   d.innerHTML=`<div class="sph"><i class="glow"></i><img class="stand" alt="" src="${OP['b'+r]}"><img class="it" alt="" src="${picOf(o)}" ${char?`style="${auraCss(o.totsu)}"`:''}><div class="whole"><img class="neb" alt="" src="${OP['n'+r]}"><img class="gls" alt="" src="${OP['s'+r]}"><svg viewBox="0 0 100 100" aria-hidden="true">${crackPath({3:4,4:6,5:9,6:12}[r]).map(p=>`<path d="${p}" pathLength="1"/>`).join('')}</svg></div></div><b class="stars">${rankT(r,o.t)}</b><span>${char?nameOf(o.id):defOf(o).name}</span><small${o.isNew?' class="new"':''}>${o.isNew?'NEW':o.totsu?`凸${o.totsu}段階`:o.lv?`強化+${o.lv-1}`:`<i class="ovr" aria-label="${GROW[o.gk].name}${o.gn}個">${artOf(o.gk)}×${o.gn}</i>`}${o.core?`<i class="ovr" aria-label="極星の核1個">${artOf('hs')}×1</i>`:''}</small>`;return d};
 const openOrb=d=>{d.classList.remove('back','hot');d.removeAttribute('aria-label')};
 /* ガラスの破片と光の粒。破片は、オーブの絵をそのまま細かく切り分けたもの。動きおわったら消す */
-function shards(s,r){const w=s.offsetWidth,rows={3:2,4:3,5:3,6:4}[r],cols={3:7,4:8,5:11,6:12}[r],pt=(R,t)=>[50+Math.cos(t)*R,46.7+Math.sin(t)*R],end=(e,k,m)=>e.animate(k,m).finished.then(()=>e.remove(),()=>e.remove());
+function orbBits(s,r){const w=s.offsetWidth,rows={3:2,4:3,5:3,6:4}[r],cols={3:7,4:8,5:11,6:12}[r],pt=(R,t)=>[50+Math.cos(t)*R,46.7+Math.sin(t)*R],end=(e,k,m)=>e.animate(k,m).finished.then(()=>e.remove(),()=>e.remove());
   for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){const R0=i/rows*33,R1=(i+1)/rows*33,st=6.283/cols,t=(j+(i%2)*.5)*st,q=()=>(Math.random()-.5),P=[pt(R0+q()*4,t),pt(R1+q()*3,t+q()*.2),pt(R1+q()*3,t+st+q()*.2),...(i?[pt(R0+q()*4,t+st)]:[])],xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),X=Math.min(...xs),Y=Math.min(...ys),W=Math.max(...xs)-X,H=Math.max(...ys)-Y,u=w/100,e=document.createElement('i');e.className='shard';/* 重くならないように、破片1つぶんの大きさだけの部品にする */
     e.style.cssText=`left:${X*u}px;top:${Y*u}px;width:${W*u}px;height:${H*u}px;background-image:url(${OP.g4}),url(${OP['n'+r]});background-size:${w}px ${w}px,${w*.658}px ${w*.658}px;background-position:${-X*u}px ${-Y*u}px,${(17.1-X)*u}px ${(13.8-Y)*u}px;clip-path:polygon(${P.map(p=>`${((p[0]-X)/W*100).toFixed(1)}% ${((p[1]-Y)/H*100).toFixed(1)}%`).join()})`;s.append(e);
     const D=w*(.35+Math.random()*(.25+r*.14)),a=t+st/2+q()*.5,x=Math.cos(a)*D,y=Math.sin(a)*D;end(e,[{transform:'none',opacity:1},{transform:`translate(${x*.75}px,${y*.75}px) rotate3d(${q()},${q()},.4,${200*q()}deg) scale(.9)`,opacity:1,offset:.45},{transform:`translate(${x}px,${y+w*.5}px) rotate3d(${q()},${q()},.5,${620*q()}deg) scale(.45)`,opacity:0}],{duration:520+r*110+Math.random()*260,easing:'cubic-bezier(.12,.7,.45,1)',fill:'both'})}
@@ -3879,7 +3879,7 @@ async function crackOrb(d,r,ms){d.classList.add('hot');const sp=d.querySelector(
 async function breakOrb(d,o,rest,stop){const r=o.r,s=d.querySelector('.sph'),deal=$('deal'),ms=OMS[r];if(stop()||calm){openOrb(d);return}
   if(r>=4){se(r===6?'hush':r===5?'charge':'up');crackOrb(d,r,ms*.55);await rest(ms*.55)}else{crackOrb(d,3,130);await rest(130)}
   openOrb(d);if(stop())return;
-  s.querySelector('.it').animate([{transform:'scale(.2)',filter:'brightness(4)'},{transform:`scale(${1.05+r*.05})`,offset:.6},{transform:'none'}],{duration:300+r*40,easing:'ease-out'});shards(s,r);burstLayer(s,'pop',[{transform:'scale(.5)',opacity:1},{transform:`scale(${1.1+r*.12})`,opacity:0}],240+r*50);burstLayer(s,'ringx',[{transform:'scale(.7)',opacity:1},{transform:`scale(${1.3+r*.22})`,opacity:0}],320+r*70);
+  s.querySelector('.it').animate([{transform:'scale(.2)',filter:'brightness(4)'},{transform:`scale(${1.05+r*.05})`,offset:.6},{transform:'none'}],{duration:300+r*40,easing:'ease-out'});orbBits(s,r);burstLayer(s,'pop',[{transform:'scale(.5)',opacity:1},{transform:`scale(${1.1+r*.12})`,opacity:0}],240+r*50);burstLayer(s,'ringx',[{transform:'scale(.7)',opacity:1},{transform:`scale(${1.3+r*.22})`,opacity:0}],320+r*70);
   if(r===3)se('step');if(r===4){se('coin');s.querySelector('.stand').animate([{filter:'brightness(3)'},{filter:'none'}],{duration:500})}
   if(r>=5){se(r===6?'myth':'chest');se('big');burstLayer(d,r===6?'col my':'col',[{transform:'scaleX(.1)',opacity:1},{transform:'scaleX(1)',opacity:1,offset:.25},{transform:'scaleX(.2)',opacity:0}],r===6?1500:900);burstLayer(deal,r===6?'skyx my':'skyx',[{opacity:0},{opacity:1,offset:.15},{opacity:0}],r===6?1900:650);d.parentNode.animate([{transform:'none'},{transform:'translate(5px,-4px)'},{transform:'translate(-5px,3px)'},{transform:'translate(3px,2px)'},{transform:'none'}],{duration:r===6?520:300});if(r===6)navigator.vibrate?.([40,40,120])}
   await rest(ms*.45)}
@@ -3908,13 +3908,13 @@ async function spin10(n){if(S.coins<costOf(n)&&!(n>1&&freeTen(S,kind)))return;wi
 /* 出たものを見せる。one=ポイントで交換したとき */
 async function showPull(out,n,one){preload(out.filter(o=>o.k==='char'&&special(o)).map(o=>lookOf(o.id)));const M=altarOf(kind),id=++run,live=()=>id===run,hot=out.find(o=>o.r===6&&special(o))||out.find(special);showMachine(kind);ringOn(true);setLand(shrineOf());sureLoad();
   $('gacha').hidden=$('nav').hidden=$('hbar').hidden=true;$('coins').textContent=S.coins;let over=false,shown=false,wakeUp;const sb=$('scenebtn'),hurry=new Promise(r=>wakeUp=r);sb.textContent='スキップ';sb.hidden=false;sb.onclick=()=>{over=true;wakeUp();se('tap')};
-  await Promise.race([summon(M,Math.max(...out.map(o=>o.r)),!!hot,()=>over||shown||!live(),out.some(o=>o.t),out),hurry]);shown=true;if(over){$('sv')?.remove();sureHush(.12)}if(!live())return;over=false;aim();mood();dim(0);spin=0;M.g.visible=false;bgm('gacha');
+  await Promise.race([summon(M,Math.max(...out.map(o=>o.r)),!!hot,()=>over||shown||!live(),out.some(o=>o.t),out).catch(e=>console.error(e)),hurry]);shown=true;if(over){$('sv')?.remove();sureHush(.12)}if(!live())return;over=false;aim();mood();dim(0);spin=0;M.g.visible=false;bgm('gacha');
   /* オーブをならべて、順番に割る */
   const deal=$('deal'),grid=document.createElement('div'),btns=document.createElement('div');grid.className='grid'+(n>1?'':' one');btns.className='btns';const cards=out.map(orbOf);grid.append(...cards);const sk=document.createElement('button');sk.textContent='スキップ';btns.append(sk);deal.replaceChildren(grid,btns);deal.hidden=false;sb.hidden=true;let nap=null;sk.onclick=()=>{over=true;nap?.();se('tap')};
   const rest=ms=>over?Promise.resolve():new Promise(r=>{nap=r;setTimeout(r,ms)});if(!calm&&!over)cards.forEach((c,i)=>c.animate([{translate:'0 -46vh',scale:.3,opacity:0},{translate:'0 6px',scale:1.06,opacity:1,offset:.75},{translate:'0',scale:1,opacity:1}],{duration:380,delay:i*45,fill:'backwards',easing:'cubic-bezier(.2,.8,.3,1.1)'}));await rest(420+n*45);
   for(let i=0;i<out.length;i++){const o=out[i],c=cards[i];if(!live())return;
-    if(special(o)){se('charge');nap=null;if(!calm)crackOrb(c,o.r,900);await wait(calm?200:900);if(!live())return;deal.hidden=true;await(o.r===6?mythScene(o,id):fiveScene(o,id));if(!live())return;setLand(shrineOf());bgm('gacha');deal.hidden=false;openOrb(c);over=false;if(!calm)shards(c.querySelector('.sph'),o.r);await rest(320);continue}
-    await breakOrb(c,o,rest,()=>over)}
+    if(special(o)){se('charge');nap=null;if(!calm)crackOrb(c,o.r,900);await wait(calm?200:900);if(!live())return;deal.hidden=true;try{await(o.r===6?mythScene(o,id):fiveScene(o,id))}catch(e){console.error(e);guest.clear();for(const k of['five','myth','gname','scenebtn'])$(k).hidden=true;dim(0)}if(!live())return;setLand(shrineOf());bgm('gacha');deal.hidden=false;openOrb(c);over=false;if(!calm)orbBits(c.querySelector('.sph'),o.r);await rest(320);continue}
+    /* 演出で失敗しても、中身は必ず見せて先へ進む */try{await breakOrb(c,o,rest,()=>over)}catch(e){console.error(e);openOrb(c)}}
   const close=document.createElement('button'),more=document.createElement('button');close.textContent='もどる';more.className='main';more.innerHTML=`もう${n>1?10:1}回<small style="display:block">${costOf(n)}コイン</small>`;more.disabled=S.coins<costOf(n);btns.className=one?'btns':'btns two';btns.replaceChildren(...(one?[close]:[close,more]));const back=()=>{deal.hidden=true;star=null;gachaHome();toGacha()};close.onclick=()=>{se('back');back()};more.onclick=()=>{se('ok');back();spin10(n)}}
 /* ガシャポイントの交換 */
 function tradeBox(k){kind=k;const el=$('daily'),pt=S.pt?.[k]||0,l=POOLS[k].filter(p=>TRADE[tierOf(p)]).sort((a,b)=>tierOf(a)-tierOf(b));se('tap');el.setAttribute('aria-label','ガシャポイントの交換');
@@ -5233,6 +5233,7 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:53,d:'12/24',t:'ガシャが途中で止まる不具合を直しました',b:['ガシャのオーブが割れる時に、画面が止まることがありました。直したので、最後まで見られます。','止まった時に引いたものは、なくなっていません。「なかま」などで確かめられます。']},
   {n:52,d:'12/24',t:'勝った後に選ぶアイテムがなくなりました',b:['ステージに勝った後に、戦いで効くアイテムを1つ選ぶ機能をなくしました。その分、敵とボスを弱くして、勝ちやすさは前とほぼ同じにしてあります。','持っていたアイテムは、1個につき「成長のしずく」5個に変わりました。冒険の宝箱から出る宝物は、そのまま使えます。']},
   {n:51,d:'12/24',t:'必殺技がひと目でわかるように',b:['専用の映像がある技に、赤い「必殺技」のしるしをつけました。','必殺技の映像の間、右上の「SKIP」を押すと、映像を飛ばせます。ダメージなどは変わりません。','「聖夜の奇跡」のガシャの映像を、きれいでなめらかに作り直しました。']},
   {n:50,d:'12/24',t:'ランキングができました',b:['冒険がどこまで進んでいるかの順位と、クリスマスのラスボスに今日勝った回数の順位が見られます。クリスマスの順位は、毎日0時に新しくなります。','Googleでログインして、「参加する」を押した人だけがのります。Googleの名前やメールアドレスは出ません。','はじめの説明の文章に、ランキングのことを足しました。もう一度出るので、読んでから進んでください。']},
@@ -5344,7 +5345,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='3499a540';
+const VER='ac9e5693';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
