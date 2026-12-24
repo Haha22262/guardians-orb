@@ -3278,7 +3278,7 @@ function home(fromTop){const enter=mode!=='home'||fromTop===true;show('home');bg
   if(!see.length)box.innerHTML='<p class="note">あてはまるキャラクターがいません。</p>';
   if(enter){dex.scrollTop=0;const q=box.querySelector(':checked')?.parentNode;if(q){const a=q.getBoundingClientRect(),b=dex.getBoundingClientRect();if(a.bottom>b.bottom)dex.scrollTop=a.top-b.top-90}}else dex.scrollTop=y;
   const g=d.gear;$('card').hidden=two;$('card').innerHTML=`<p class="cn"><b>${nameOf(id)}</b></p><p>${tag(c.type)}<span class="stars">${stars(c.r)}</span></p><p class="cl"><span>レベル${d.lv}</span>${pips(totsu(d))}</p>${statBars(id)}<p class="cs">${g?`<img alt="" src="${gearPic(g)}">${gearName(g)}`:canAlt(id)?'追加の進化ができる！':d.evo?'進化ずみ':canEvo(id)?'進化できる！':`レベル${c.evo.lv}で進化`}</p>`;
-  $('gogrow').hidden=$('goset').hidden=$('gogear').hidden=two;$('goevo').hidden=two||!canEvo(id)&&!canAlt(id);$('goform').hidden=two||d.dk==null;$('goform').style.top=`${$('card').offsetTop+$('card').offsetHeight-44-(totsu(d)?52:0)}px`;$('goaura').hidden=two||!totsu(d);$('goaura').style.top=`${$('card').offsetTop+$('card').offsetHeight-44}px`;$('goevo').textContent=canAlt(id)?`${ITEMS[c.alt.item].name}で進化させる！`:`${c.name}を進化させる！`;$('gocpu').hidden=!two;$('gocpu').textContent=first?'対戦する':'決定';
+  $('gogrow').hidden=$('goset').hidden=$('gogear').hidden=two;$('goevo').hidden=two||!nextEvo(id);$('goevo').classList.toggle('q',!canEvo(id)&&!canAlt(id));$('goform').hidden=two||d.dk==null;$('goform').style.top=`${$('card').offsetTop+$('card').offsetHeight-44-(totsu(d)?52:0)}px`;$('goaura').hidden=two||!totsu(d);$('goaura').style.top=`${$('card').offsetTop+$('card').offsetHeight-44}px`;$('goevo').textContent=canAlt(id)?`${ITEMS[c.alt.item].name}で進化させる！`:canEvo(id)?`${c.name}を進化させる！`:'進化に必要なもの';$('gocpu').hidden=!two;$('gocpu').textContent=first?'対戦する':'決定';
   const bag=Object.entries(S.bag).filter(([k,n])=>ITEMS[k]&&n>0&&k!=='lunch').sort(([a],[b])=>(ITEMS[b].gift||0)-(ITEMS[a].gift||0)).map(([k,n])=>[k,ITEMS[k].name+(ITEMS[k].gift?'':`×${n|0}`)]);if(S.kuro)bag.unshift(['kuro',ITEMS.kuro.name]);
   const wi=[['a','第1章'],['b','第2章から'],['x',EVENT.name]].flatMap(([t,n])=>{const q=wbAt(S,wbFront(S,t)),l=WITEM.filter(k=>q[k]).map(k=>[k,`${ITEMS[k].name}×${q[k]}`]);return l.length?[`<div class="bagl"><b>${n}のアイテム <small>今のワールドだけ</small></b><div>${chips(l)}</div></div>`]:[]}).join('');
   $('note').innerHTML=two?'1台のスマホを交代で使います。レベル、アイテム、装備、進化や凸の強さは使いません（見た目は出ます）。幻は、星5と同じくらいの強さになります。':(bag.length?`<div class="bagl"><b>もちもの</b><div>${chips(bag)}</div></div>`:wi?'':'もちもの: まだありません。冒険で集めよう。')+wi;
@@ -3369,7 +3369,7 @@ function iconOf(id){if(icons[id])return icons[id];const Z=192,m=MOVES[id],C={fir
   /* 金の細いふち。レア度の低い技は、鋼のふち */
   g=x.createLinearGradient(0,0,Z,Z);(hi?['#fff3c0','#c98f34','#6a3f10','#f0cc78']:m.r===4?['#e8d3a0','#94703a','#4a3214','#c8a868']:['#d8e0ee','#6c7890','#2c3448','#a8b4ca']).forEach((v,i)=>g.addColorStop(i/3,v));rr(x,6,27);x.lineWidth=8;x.strokeStyle='#070a18';x.stroke();x.lineWidth=5;x.strokeStyle=g;x.stroke();rr(x,11,22);x.lineWidth=1.2;x.strokeStyle='#ffffff30';x.stroke();return icons[id]=c.toDataURL()}
 /* ---------- 技をかえる ---------- */
-$('goevo').addEventListener('click',()=>evolve(S.sel));
+$('goevo').addEventListener('click',()=>{se('tap');evoBox(S.sel)});
 /* ---------- 技をかえる ----------
    上の4つがいまの技。かえたい枠を選んで、下の一覧から新しい技を押すと、2つを並べてくらべられる。入れかえたらすぐ保存する */
 let slot=0,picked=null,mfType='',mfRare=0,undo=null;
@@ -3522,8 +3522,8 @@ function lineup(){const l=POOLS[kind],own=ownOf;
 const STATS=[['体力','hp'],['こうげき','atk'],['まもり','def'],['素早さ','spd']],statBars=id=>{const v=S.chars[id]?statsAt(id):statNum(newSide(id,{})),o=S.chars[id]?ownStats(id):v;return STATS.map(([t,k],i)=>bar(t,CHARS[id].st[k],v[i],v[i]-o[i])).join('')};
 /* くわしい説明 */
 function detail(p){if(hidden6(p)){$('dbody').innerHTML=`<img class="${shadeCls(p)}" alt="" src="${shadeOf(p)}"><h2>？？？</h2><p>${{yaku:'八つの雲の向こうから、見おろしているという。',koku:'黒い煙の奥で、赤い目がひらくという。',kokuen:'すべてを灰にして、幕をおろす炎。',crown6:'王のいない玉座で、いまも煙をあげている。',mugen:'千の刃が、月のない夜にまわりだすという。',tenrai:'空がさけ、天下に雷がふりそそぐ。',senjin6:'持ち主をえらぶ、うかぶ刃。',auro:'極夜の空いちめんに、光のたてがみがゆれるという。',kiseki:'一年に一度だけ、空がこたえてくれるという。',kan6:'世界樹のいちばん上で、千年かがやいていたという。'}[p.id]||{char:'世界のはじまりから、時を見てきたという。',move:'星空の力がこもった、伝説の一撃。',gear:'世界を生んだ光が、いまも中で燃えている。'}[p.k]}</p><p>${defOf(p).gx?TITLE(defOf(p).gx)+'から':''}${pct(RATE[p.k][6])}で出る、幻の${GNAME[p.k]}です。手に入れると、姿と力がわかります。</p>`;$('det').showModal();return}if(p.k==='gear')return gearDetail(p.id);const ch=p.k==='char',c=ch?CHARS[p.id]:MOVES[p.id],g=ch&&MOVES[c.sig],d=ch&&S.chars[p.id],n=totsu(d);
-  $('dbody').innerHTML=(ch?`<div class="evl"><figure><img alt="" src="${PICS[p.id]}" style="${d?.evo?'':auraCss(auraN(d))}"><figcaption>${c.name}</figcaption></figure><b aria-hidden="true">▶&#xFE0E;</b><figure><img alt="" src="${PICS[p.id+'+']}" ${d?.evo?`style="${auraCss(auraN(d))}"`:'class="sh"'}><figcaption>${d?.evo?c.evo.name:'？？？'}<small>${d?.evo?'進化ずみ':`レベル${c.evo.lv}で進化`}</small></figcaption></figure>${c.alt?`<b aria-hidden="true">▶&#xFE0E;</b><figure><img alt="" src="${PICS[c.alt.look]}" ${d?.dk!=null?'':'class="sh"'}><figcaption>${d?.dk!=null?c.alt.name:'？？？'}<small>${d?.dk!=null?'追加の進化ずみ':ITEMS[c.alt.item].name+'で進化'}</small></figcaption></figure>`:''}</div>`:`<img alt="" src="${iconOf(p.id)}"><h2>${c.name}</h2>`)+`<p>${tag(c.type)} <span class="stars">${stars(p.r||c.r)}${c.t?' 極':''}</span>${evTag(c)}${d?` レベル${d.lv}`:''}</p>`+(g?`<div class="bars">${statBars(p.id)}</div><p class="note">${d?'いまの強さです。緑の「+」は、装備とアイテムで増えた分です。':'仲間になったとき（レベル1）の強さです。'}素早さが高いほうが先に動き、差が大きいと、たまに攻撃をよけます。</p><p>凸 ${n}/${MAX_TOTSU} ${pips(n)}<br><small>${c.lim?'2周めからのボスに勝つたびに':'ガシャでかぶるたびに'}、強さ+${TOTSU*100}%とオーラの色</small></p><p class="sig"><img alt="" src="${iconOf(c.sig)}"><span>とくい技 <b>${g.name}</b><small>${say(g)}</small></span></p>`:`<p>${say(c)}</p>`);$('det').showModal();$('det').scrollTop=0}
-$('dclose').addEventListener('click',()=>$('det').close());$('det').addEventListener('click',e=>{if(e.target===$('det'))$('det').close()});
+  $('dbody').innerHTML=(ch?`<div class="evl"><figure><img alt="" src="${PICS[p.id]}" style="${d?.evo?'':auraCss(auraN(d))}"><figcaption>${c.name}</figcaption></figure><b aria-hidden="true">▶&#xFE0E;</b><figure><img alt="" src="${PICS[p.id+'+']}" ${d?.evo?`style="${auraCss(auraN(d))}"`:'class="sh"'}><figcaption>${d?.evo?c.evo.name:'？？？'}<small>${d?.evo?'進化ずみ':`レベル${c.evo.lv}で進化`}</small></figcaption></figure>${c.alt?`<b aria-hidden="true">▶&#xFE0E;</b><figure><img alt="" src="${PICS[c.alt.look]}" ${d?.dk!=null?'':'class="sh"'}><figcaption>${d?.dk!=null?c.alt.name:'？？？'}<small>${d?.dk!=null?'追加の進化ずみ':ITEMS[c.alt.item].name+'で進化'}</small></figcaption></figure>`:''}</div>${nextEvo(p.id)?`<button class="evb" data-ev="${p.id}">進化に必要なもの</button>`:''}`:`<img alt="" src="${iconOf(p.id)}"><h2>${c.name}</h2>`)+`<p>${tag(c.type)} <span class="stars">${stars(p.r||c.r)}${c.t?' 極':''}</span>${evTag(c)}${d?` レベル${d.lv}`:''}</p>`+(g?`<div class="bars">${statBars(p.id)}</div><p class="note">${d?'いまの強さです。緑の「+」は、装備とアイテムで増えた分です。':'仲間になったとき（レベル1）の強さです。'}素早さが高いほうが先に動き、差が大きいと、たまに攻撃をよけます。</p><p>凸 ${n}/${MAX_TOTSU} ${pips(n)}<br><small>${c.lim?'2周めからのボスに勝つたびに':'ガシャでかぶるたびに'}、強さ+${TOTSU*100}%とオーラの色</small></p><p class="sig"><img alt="" src="${iconOf(c.sig)}"><span>とくい技 <b>${g.name}</b><small>${say(g)}</small></span></p>`:`<p>${say(c)}</p>`);$('det').showModal();$('det').scrollTop=0}
+$('dclose').addEventListener('click',()=>$('det').close());$('det').addEventListener('click',e=>{const v=e.target.closest('[data-ev]');if(v){se('tap');$('det').close();S.sel===v.dataset.ev||(S.sel=v.dataset.ev,save(),home());evoBox(v.dataset.ev);return}if(e.target===$('det'))$('det').close()});
 function gachaHome(){show('gacha');acts.forEach(a=>a.root.visible=false);spin=0;zoom=1;aim();dim(0);mood();setLand('shrine');showMachine(kind);ringOn(true);mapG.visible=false;bgm('gacha');gachaList()}
 /* タブは3つ。1つのタブの中に、出るものが同じ種類のガシャを上から順にならべる */
 /* 期間限定のガシャは、その間だけいちばん上に出す */
@@ -3832,6 +3832,20 @@ const rzItem=(k,num)=>({art:artOf(k),name:ITEMS[k]?.name||(k==='coin'?'コイン
 const rzHtml=({who,got,notes=[]})=>`<div class="rzc">${who.map(({id,x0,n})=>`<div data-c="${id}">${avatar(lookOf(id))}<p><b>${nameOf(id)}</b>${isMax(x0.lv)?'':`<small>経験値 +${n}</small>`}${xpBar(x0)}</p></div>`).join('')}</div>${got.length?`<h3>手に入れたもの</h3><ul class="rzg">${got.map(rzTile).join('')}</ul>`:''}${notes.length?`<ul class="rzn">${notes.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}`;
 /* 選んだごほうびを、一覧のうしろに足す */
 const rzAdd=g=>{const l=$('exp').querySelector('.rzg');if(l)l.insertAdjacentHTML('beforeend',rzTile(g))};
+/* ---------- 進化の前の確認 ----------  いるものと、持っている数を見てから進化する。足りない時は、手に入れ方を出す */
+/* 次の進化。k: evo=レベルの進化 alt=アイテムの追加の進化 なし=もう進化しない */
+const nextEvo=id=>{const c=CHARS[id],d=S.chars[id];return!d?null:c.evo&&!d.evo?'evo':c.alt&&d.evo&&d.dk==null?'alt':null};
+/* そのレベルまでに、成長のしずくがあと何個いるか */
+const dropsTo=(d,lv)=>{if(d.lv>=lv)return 0;let x=xpLeft(d);for(let l=d.lv+1;l<lv;l++)x+=needXp(l)*xpMul(l);return Math.max(1,Math.ceil(x/GROW.drop.xp))};
+function evoBox(id){const k=nextEvo(id);if(!k)return;const c=CHARS[id],d=S.chars[id],a=k==='alt',to=a?c.alt.look:id+'+',ready=a?canAlt(id):canEvo(id),now=mine(id),keep={...d};
+  if(a)d.dk=1;else d.evo=1;const nx=mine(id);S.chars[id]=Object.assign(d,keep);if(!('evo'in keep))delete d.evo;if(!('dk'in keep))delete d.dk;
+  const n=dropsTo(d,c.evo.lv),have=growOf('drop'),row=(ok,pic,t,v,sub)=>`<li class="${ok?'ok':'ng'}">${pic}<p><b>${t}</b>${sub?`<small>${sub}</small>`:''}</p><strong>${v}</strong></li>`,
+   rows=a?row(true,avatar(id+'+'),nameOf(id),'<em>進化ずみ</em>')+row(!!S[c.alt.item],artOf(c.alt.item),ITEMS[c.alt.item].name,`${S[c.alt.item]?1:0}<i>/1</i>`,S[c.alt.item]?'使っても、なくなりません':'クリスマスのラスボスに2回目から勝つと、落ちることがあります')
+     :row(d.lv>=c.evo.lv,avatar(id),'レベル',`${d.lv}<i>/${c.evo.lv}</i>`,d.lv>=c.evo.lv?'アイテムは、いりません':`対戦に勝つか、「育てる」で上がります`)+(ready?'':row(have>=n,artOf('drop'),GROW.drop.name,`${have}<i>/${n}</i>`,'レベルを上げるアイテム。対戦だけで上げれば、なくても進化できます')),
+   st=[['体力','max'],['こうげき','atk'],['まもり','def'],['素早さ','spd']].filter(([,q])=>now[q]!=null&&(q!=='spd'||nx[q]!==now[q])).map(([t,q])=>{const f=q==='atk'||q==='def'?100:1,x=Math.round(now[q]*f),y=Math.round(nx[q]*f);return`<li><span>${t}</span><b>${x}</b><i>▶&#xFE0E;</i><b class="${y>x?'up':y<x?'dn':''}">${y}</b></li>`}).join('');
+  const el=$('daily');el.setAttribute('aria-label','進化');el.hidden=false;
+  el.innerHTML=`<div class="panel evq" id="evq"><h2>${a?'追加の進化':'進化'}</h2><div class="evf"><figure><img alt="" src="${PICS[lookOf(id)]}"><figcaption>${nameOf(id)}</figcaption></figure><b aria-hidden="true">▶&#xFE0E;</b><figure><img alt="" class="sh" src="${PICS[to]}"><figcaption>？？？</figcaption></figure></div><h3>進化に必要なもの</h3><ul class="evn">${rows}</ul><h3>進化すると</h3><ul class="evs">${st}</ul><button class="main wide" id="evgo" ${ready?'':'disabled'}>${ready?'進化させる':'まだ進化できません'}</button>${!ready&&!a?'<button class="wide" id="evup">育てる</button>':''}<button class="wide" id="evx">とじる</button></div>`;
+  const shut=()=>{el.hidden=true;el.innerHTML=''};$('evx').onclick=()=>{se('back');shut()};$('evgo').onclick=()=>{shut();evolve(id)};if($('evup'))$('evup').onclick=()=>{se('tap');S.sel=id;growTab='char';growBox()}}
 /* ---------- 進化とオーラ ---------- */
 /* 凸の段階ごとのオーラの色。5段階めは虹色 */
 const AURA=['','#58c8ff','#58e07a','#ffd02e','#ff62c0','#ffffff'],auraName=['','みずいろ','みどり','きんいろ','ももいろ','虹色'];
@@ -4327,6 +4341,7 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:25,d:'12/24',t:'進化の前に、必要なものがわかるように',b:['進化の前に、必要なレベルやアイテムと、今持っている数、進化で上がる強さが見られます。「なかま」の画面の「進化に必要なもの」や「くわしく」から開けます。']},
   {n:24,d:'12/24',t:'セラフィの追加の進化「堕天使」',b:['クリスマスのラスボスが、2回目からの勝ちで、10%の確率で「堕天の黒羽」を落とします。10回勝てば、必ず手に入ります。','極光天使セラフィに使うと、堕天使セラフィに進化します。「なかま」の画面の「姿をかえる」で、いつでも元の姿にもどせます。','地図の「クリスマスイベント」のボタンを、見つけやすくしました。']},
   {n:23,d:'12/24',t:'勝った後の画面と、技レベルMAXの印',b:['戦いが終わると、手に入れたコイン、経験値、アイテム、仲間が、1つの窓でわかるようになりました。','レベルが最大（10）の技に、金の「MAX」の印がつき、枠が光ります。戦いの時の技のボタンでも見えます。']},
   {n:22,d:'12/24',t:'クリスマスイベント開催記念 1000コイン',until:EVENT.until,b:['プレゼントボックスに、1000コインを届けました。1人1回です。上のプレゼントのボタンから受けとれます。12/31の23:59まで。','「お詫びのプレゼント」の10000コインも、受けとりは12/31の23:59までになりました。まだの方は、お早めにどうぞ。']},
@@ -4408,7 +4423,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='ba348bc0';
+const VER='4ab69f34';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
