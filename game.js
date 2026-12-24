@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='78415bb1'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='78415bb1'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'78415bb1',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=78415bb1');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='43ea14c6'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='43ea14c6'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'43ea14c6',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=43ea14c6');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -2436,7 +2436,9 @@ const cloud=new T.Mesh(pg,new T.ShaderMaterial({uniforms:{map:{value:sheetTex},f
 cloud.frustumCulled=false;cloud.renderOrder=9;arena.add(cloud);
 const bits=[],rgb={},toRGB=c=>rgb[c]??=hex(c);
 /* 粒を出す。at=場所 r=ばらつき v=速さ dir=向き spread=ひろがり size=[はじめ,おわり] life=秒 g=落ちる力 add=1で光る to=集まる先 */
+let mxOn=0;
 function puff({at,n=8,r=0,tile='glow',col=['#ffffff'],v=0,dir=[0,1,0],spread=1,size=[.3,0],life=.6,g=0,drag=2,add=0,vr=0,rot,stretch=0,to,delay=0,a=1}){
+  if(mxOn&&!FILM.on){n=Math.ceil(n*1.35);size=[size[0]*1.16,size[1]*1.16];if(add&&n>3)col=[...col,'#ffe08a']}
   if(calm)n=Math.ceil(n/3);for(let i=0;i<n&&bits.length<PMAX;i++){let x,y,z;do{x=rnd();y=rnd();z=rnd()}while(x*x+y*y+z*z>1);const s=v*(.5+Math.random()*.7);
     bits.push({x:at.x+x*r,y:at.y+y*r,z:at.z+z*r,vx:(x*spread*1.4+dir[0]*(1-spread))*s,vy:(y*spread*1.4+dir[1]*(1-spread))*s,vz:(z*spread*1.4+dir[2]*(1-spread))*s,t:-delay*Math.random(),L:life*(.7+Math.random()*.6),s0:size[0]*(.7+Math.random()*.6),s1:size[1],ti:TILE[Array.isArray(tile)?any1(tile):tile],c0:toRGB(any1(col)),c1:toRGB(any1(col)),g,drag,add,ro:rot??rnd(3.14),vr:rnd(vr),st:stretch,to,a})}}
 function runBits(dt){let n=0;for(let i=bits.length;i--;){const b=bits[i];b.t+=dt;if(b.t>=b.L){bits[i]=bits[bits.length-1];bits.pop();continue}/* 線の粒は puff を通らないので、上限をこえた分はここで描かない(こえると画面が止まる) */if(b.t<0||n>=PMAX)continue;const k=b.t/b.L,d=Math.exp(-b.drag*dt);
@@ -2485,6 +2487,7 @@ const THEME={fire:{col:['#fff3a0','#ffb42e','#ff6a1e','#e2321c'],tile:'flame',c:
 const mid=a=>a.root.position.clone().add(V3(0,a.h*.48,0)),foot=a=>V3(a.root.position.x,.05,a.root.position.z),toward=(a,b)=>b.home.clone().sub(a.home).normalize();
 /* 当たった瞬間: ひかり、輪、すじ、一瞬の停止 */
 function impact(b,th,strong,blocked){const p=mid(b),z=Math.max(1,b.h/1.7);if(blocked){puff({at:p,n:1,tile:'ring',col:['#fffdf4'],size:[.4,2.2],life:.35,drag:0});puff({at:p,n:10,tile:'spark',col:['#ffffff','#bfe8ff'],v:3,size:[.3,0],life:.4});shake(.03);if(b.sh)b.sh.material.uniforms.o.value=2.2;return}
+  if(mxOn)mxHit(b,strong);
   puff({at:p,n:2,tile:'glow',col:['#ffffff',th.lite],size:[(strong?2.3:1.6)*z,.3],life:.2,add:1,drag:0});puff({at:p,n:1,tile:'spark',col:['#ffffff'],size:[(strong?2.3:1.7)*z,.4],life:.24,rot:.5,add:.6});puff({at:p,n:1,tile:'ring',col:[th.lite],size:[.5,(strong?4:2.6)*z],life:.42,drag:0,add:.15});
   puff({at:p,n:strong?20:10,tile:'streak',col:['#ffffff',th.lite,th.c],v:strong?8:6,size:[.3,.05],life:.34,stretch:.5,drag:3,add:.7});puff({at:p,n:strong?20:9,r:.2,tile:th.tile,col:th.col,v:strong?4.4:3.2,size:[strong?.36:.28,.04],life:.75,g:th.tile==='flame'?-1.5:4,vr:6,add:th.add});
   puff({at:foot(b),n:strong?8:4,r:.4,tile:'smoke',col:['#fffdf4','#e8ddc4'],v:1.6,dir:[0,.4,0],size:[.3,.8],life:.6,a:.7});b.flash.value=1;lit(p,th.lite,strong?16:8);shake(strong?.15:.05);stopFor(strong?.14:.055);kickA=calm?0:strong?.17:.05;if(strong){ink(th.lite);flashScreen(th.lite,.45);speedLines(360);blast(p,th.lite,2.1*z);crack(foot(b),th.lite,1.2*z);roll=calm?0:(Math.random()<.5?-1:1)*.055;
@@ -2791,7 +2794,7 @@ function loadCut(ids){const l=ids.filter(k=>CUTS.has(k));for(const k in cutImg)i
 async function cutin(q,m){const el=$('cutin'),foe=q===F,d=foe?-1:1,myth=m.r===6,kind=myth?'myth':m.type,C=CUT[kind],id=q.look in PICS?q.look:q.id,hi=cutImg[id]?.ok,pic=hi?cutImg[id].src:PICS[id],D=myth?1750:m.mega?1450:1250,W=innerWidth,H=fullH(),B=Math.min(H*.46,W*.86,380);
   let[fx,fy,gap]=FACE[id]||[50,42,20];if(hi){fx=fy=42;gap=9}const ih=hi?B*1.36:0,iw=hi?ih*1300/1100:clamp(Math.min(W,520)*.25/(gap/100),B*1.15,B*2.1),cx=W*(foe?.62:.38),ex=foe?100-fx:fx,left=cx-iw*ex/100,top=B*.44-(ih||iw)*fy/100,mask=`-webkit-mask:url(${pic}) center/100% 100%;mask:url(${pic}) center/100% 100%`,box=`left:${left}px;top:${top}px;width:${iw}px;height:${ih||iw}px`,name=[...m.name],fs=Math.min(W*.85/(name.length+.4),B*.27,78);
   el.className=(foe?'foe ':'')+(myth?'myth ':'')+(hi?'hi':'');el.style.setProperty('--a',C[0]);el.style.setProperty('--b',C[1]);el.style.setProperty('--c',C[2]);el.style.setProperty('--d',C[3]);
-  el.innerHTML=`<i class="cb"></i><div class="cw" style="height:${B}px"><div class="cc"><canvas></canvas><div class="cg" style="${box};${mask};background:${C[2]}"></div><div class="cg" style="${box};${mask};background:${C[0]}"></div><img alt="" src="${pic}" style="${box}"><i class="cs"></i></div><i class="ce"></i><i class="ce lo"></i><i class="cf" style="left:${cx+(foe?-1:1)*iw*gap/200}px;top:${B*.44}px"></i><p style="font-size:${fs}px"><small>${q.name}</small><b>${name.map(c=>`<span>${c}</span>`).join('')}</b></p></div><i class="cl"></i>`;
+  el.innerHTML=`<i class="cb"></i><div class="cw" style="height:${B}px"><div class="cc"><canvas></canvas><div class="cg" style="${box};${mask};background:${C[2]}"></div><div class="cg" style="${box};${mask};background:${C[0]}"></div><img alt="" src="${pic}" style="${box}"><i class="cs"></i></div><i class="ce"></i><i class="ce lo"></i><i class="cf" style="left:${cx+(foe?-1:1)*iw*gap/200}px;top:${B*.44}px"></i><p style="font-size:${fs}px"><small>${q.name}${mxOn?MXB:''}</small><b>${name.map(c=>`<span>${c}</span>`).join('')}</b></p></div><i class="cl"></i>`;
   el.hidden=false;se(m.r>5||CHARS[q.id]?.r>5||m.mega?'cutk':'cut');if(calm){await wait(900);el.hidden=true;return}
   const g=s=>el.querySelector(s),an=(e,f,o)=>e.animate(f,{fill:'both',easing:'cubic-bezier(.1,.8,.2,1)',...o}),T0=140,mir=foe?' scaleX(-1)':'',cv=g('canvas'),r=Math.min(devicePixelRatio||1,1.5);cv.width=W*1.1*r;cv.height=B*r;const x=cv.getContext('2d'),R=seedRnd(name.length*13+3),L=Array.from({length:46},()=>({x:R()*1.6,y:R(),v:1.1+R()*2.6,w:.2+R()*.7,h:.004+R()**3*.05,c:R()*3|0,a:.25+R()*.5}));
   /* 光が走る */
@@ -3492,7 +3495,7 @@ function pickCard(k,two,on,tap){const q=CHARS[k],o=S.chars[k],l=document.createE
   if(!o){l.innerHTML=`<img class="shade" alt="" src="${PICS[k]}"><b>？？？</b><small>${noOf(k)}</small>`;l.setAttribute('aria-label',`${noOf(k)} まだ仲間になっていません`);l.onclick=()=>{se('tap');shadow(k)};return l}
   l.innerHTML=`<input type="radio" name="who" value="${k}"><img alt="" src="${PICS[lookOf(k)]}" style="${auraCss(auraN(o))}"><i class="ty" style="--c:${TYPES[q.type].color}">${TYPES[q.type].name}</i>${rTag(k)}${(canEvo(k)||canAlt(k))&&!two?'<i class="ev">進化</i>':evOnly(q)?'<i class="lim">限定</i>':''}${o.fv&&!two?`<i class="fv" aria-label="お気に入り">${STAR}</i>`:''}${k===S.sel&&!two?'<i class="so">出陣中</i>':''}<b>${nameOf(k)}</b><small>レベル${o.lv|0}</small>${totsu(o)?pips(totsu(o)):''}`;
   const i=l.querySelector('input');i.checked=on;/* もう選んでいるキャラを押した時も開くように、change ではなく click で受ける */i.addEventListener('click',()=>{se('tap');tap(k)});return l}
-function home(fromTop){const two=choosing===2;if(!two&&hv==='one')return oneHome();const was=$('home').className,enter=mode!=='home'||fromTop===true;$('home').className=two?'two':'list';show('home');bgm('home');const id=S.sel,box=$('picks'),dex=$('dex'),y=was==='one'?listY:dex.scrollTop;if(two)$('wname').textContent='友達と対戦';
+function home(fromTop){const two=choosing===2;if(!two&&hv==='one')return oneHome();if(!two&&hv==='bag')return bagHome();const was=$('home').className,enter=mode!=='home'||fromTop===true;$('home').className=two?'two':'list';show('home');bgm('home');const id=S.sel,box=$('picks'),dex=$('dex'),y=was==='one'||was==='bag'?listY:dex.scrollTop;if(two)$('wname').textContent='友達と対戦';
   if(enter)dxType='',dxRare=0,dxFav=false,dxWord=$('dq').value='';
   $('lead').innerHTML=`${first?'2人目':'1人目'}のキャラクターを選んでください`;$('lead').hidden=$('dfil').hidden=!two;$('dtop').hidden=two;
   const see=two?DEX.filter(k=>S.chars[k]&&(!dxType||CHARS[k].type===dxType)&&(!dxRare||CHARS[k].r===dxRare)):seeList();if(two)filters($('dfil'),home);else drawTop(see);
@@ -3500,11 +3503,7 @@ function home(fromTop){const two=choosing===2;if(!two&&hv==='one')return oneHome
   if(!see.length)box.innerHTML=`<p class="note">${!two&&dxFav&&!DEX.some(k=>S.chars[k]?.fv)?'お気に入りは、まだいません。キャラの画面で「お気に入り」を押すと、ここに出ます。':'あてはまるキャラクターがいません。'}</p>`;
   if(enter){dex.scrollTop=0;const q=box.querySelector(':checked')?.parentNode;if(q){const a=q.getBoundingClientRect(),b=dex.getBoundingClientRect();if(a.bottom>b.bottom)dex.scrollTop=a.top-b.top-90}}else dex.scrollTop=y;
   $('gocpu').textContent=first?'対戦する':'決定';
-  const bag=Object.entries(S.bag).filter(([k,n])=>ITEMS[k]&&n>0&&k!=='lunch').sort(([a],[b])=>(ITEMS[b].gift||0)-(ITEMS[a].gift||0)).map(([k,n])=>[k,ITEMS[k].name+(ITEMS[k].gift?'':`×${n|0}`)]);if(S.kuro)bag.unshift(['kuro',ITEMS.kuro.name]);
-  const wi=[['a','第1章'],['b','第2章から'],['x',EVENT.name]].flatMap(([t,n])=>{const q=wbAt(S,wbFront(S,t)),l=WITEM.filter(k=>q[k]).map(k=>[k,`${ITEMS[k].name}×${q[k]}`]);return l.length?[`<div class="bagl"><b>${n}のアイテム <small>今のワールドだけ</small></b><div>${chips(l)}</div></div>`]:[]}).join('');
-  $('note').innerHTML=two?'1台のスマホを交代で使います。レベル、アイテム、装備、進化や凸の強さは使いません（見た目は出ます）。幻は、星5と同じくらいの強さになります。':(bag.length?`<div class="bagl"><b>もちもの</b><div>${chips(bag)}</div></div>`:wi?'':'もちもの: まだありません。冒険で集めよう。')+wi;
-  if(!two){const ml=T_MAT.filter(k=>matOf(k)).map(k=>[k,`${MATS[k].name}×${matOf(k)}`]);if(ml.length){$('note').innerHTML+=`<div class="bagl"><b>進化の素材</b><div>${chips(ml)}</div></div>`;if(!bag.length&&!wi)$('note').firstChild.remove();bag.push(0)}}
-  $('note').classList.toggle('bagn',!two&&!!(bag.length||wi));
+  $('note').innerHTML=two?'1台のスマホを交代で使います。レベル、アイテム、装備、進化や凸の強さは使いません（見た目は出ます）。幻は、星5と同じくらいの強さになります。':'';$('note').hidden=!two;
   if(two)cast(mine(first||id),mine(id));else{if(!me||enter||was!=='list')solo(id);hideMe()}setField('open');dexSoon()}
 /* 形がまだ読めていない時は、台を空にせず、前のキャラを立たせておき、読めたら入れかえる */
 function holdStage(id){const old=me;loadModel(lookOf(id)).then(()=>{if(mode==='home'&&choosing!==2&&hv==='one'&&curId()===id&&me===old)solo(id)})}
@@ -3568,6 +3567,28 @@ $('nkgo').addEventListener('click',()=>{S.sel=curId();save();se('ok');goMark()})
 $('goform').addEventListener('click',()=>swapForm(curId()));$('goaura').addEventListener('click',()=>{se('tap');auraBox(curId())});$('info').addEventListener('click',()=>{se('tap');detail({k:'char',id:curId()})});
 /* 横にさっとはらうと、となりのキャラへ。ゆっくり動かすと、今まで通り回せる */
 const swipeTo=(q,e)=>{if(!q||mode!=='home'||hv!=='one'||choosing===2)return false;const x=e.clientX-q.x,y=e.clientY-q.y;if(e.timeStamp-q.t>320||Math.abs(x)<56||Math.abs(x)<Math.abs(y)*1.6)return false;toNear(x<0?1:-1);return true};
+/* ---------- 持ち物 ----------
+   なかまの一覧の上の「持ち物」から開く画面(hv='bag')。タブで分け、マスには絵と数だけ。押すと、下に説明と手に入れ方が出る */
+let bagTab='grow',bagSee='';const BTAB=[['grow','育成'],['evo','進化'],['etc','その他']];
+const BWHERE={drop:'対戦に勝つと、もらえることがある。ボスにはじめて勝つと3個',scroll:'対戦に勝つと、もらえることがある。ボスにはじめて勝つと2個',ore:'対戦に勝つと、もらえることがある。ボスにはじめて勝つと3個'};
+/* タブの中身。[見出し,[[絵の番号,数,名前,できること,手に入れ方]…]] */
+function bagList(){
+  if(bagTab==='grow')return[['',Object.keys(GROW).map(k=>[k,growOf(k),GROW[k].name,GROW[k].note,BWHERE[k]])]];
+  if(bagTab==='evo'){const mk=l=>l.map(k=>[k,matOf(k),MATS[k].name,k==='hs'?'極と幻のキャラの進化に使う':`${TYPES[MATS[k].t].name}属性の${k[0]==='c'?'★5':'★3と★4'}の進化に使う`,matWhere(k)]),al=S.kuro?[['kuro',1,ITEMS.kuro.name,`${ITEMS.kuro.note}。使ってもなくならない`,`${EVENT.name}のラスボスが落とす`]]:[];
+    return[['',[...mk(T_MAT),...al]]]}
+  const from=k=>{const p=PLACES.find(p=>p.W.gift===k);return p?`「${p.W.name}」の宝箱`:''},has=Object.entries(S.bag||{}).filter(([k,n])=>ITEMS[k]&&n>0&&k!=='lunch'),r=[];
+  const g=has.filter(q=>ITEMS[q[0]].gift).map(([k])=>[k,0,ITEMS[k].name,`${ITEMS[k].note}。持っているだけで、いつもきく`,from(k)]);if(g.length)r.push(['宝物',g]);
+  const o=has.filter(q=>!ITEMS[q[0]].gift).map(([k,n])=>[k,n|0,ITEMS[k].name,`1個につき${ITEMS[k].note}。いつもきく`,'前の版で手に入れたもの']);if(o.length)r.push(['いつもきくアイテム',o]);
+  for(const[t,n]of[['a','第1章'],['b','第2章から'],['x',EVENT.name]]){const q=wbAt(S,wbFront(S,t)),l=WITEM.filter(k=>q[k]).map(k=>[k+'@'+t,q[k],ITEMS[k].name,`1個につき${ITEMS[k].note}。今のワールドの中だけできく`,'ステージに勝って、ごほうびで選ぶ']);if(l.length)r.push([`${n}のアイテム`,l])}
+  return r}
+function bagHome(){const enter=mode!=='home'||$('home').className!=='bag';$('home').className='bag';if(enter){show('home');bgm('home')}hideMe();$('wname').textContent='持ち物';
+  const L=bagList(),all=L.flatMap(q=>q[1]),box=$('bagv'),y=enter?0:box.querySelector('.bgs')?.scrollTop||0;if(!all.some(q=>q[0]===bagSee))bagSee=(bagTab!=='etc'&&all.find(q=>q[1])||all[0]||[''])[0];const s=all.find(q=>q[0]===bagSee),art=k=>artOf(k.split('@')[0]);
+  box.innerHTML=`<div class="gwt"><button data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>もどる</button><b class="gwh">持ち物</b></div><div class="bgt" role="tablist">${BTAB.map(([k,t])=>`<button role="tab" data-t="${k}" aria-selected="${k===bagTab}">${t}</button>`).join('')}</div>
+   <div class="bgs">${L.map(([h,l])=>`${h?`<h3>${h}</h3>`:''}<div class="bgg">${l.map(q=>`<button data-k="${q[0]}" class="${q[1]||bagTab==='etc'?'':'zero'}" aria-pressed="${q[0]===bagSee}" aria-label="${q[2]}${q[1]?` ${q[1]}個`:''}">${art(q[0])}${q[1]||bagTab!=='etc'?`<b>${q[1]}</b>`:''}</button>`).join('')}</div>`).join('')||'<p class="note">まだありません。冒険で、宝箱をあけたり、ステージに勝ったりすると手に入ります。</p>'}</div>
+   ${s?`<div class="bgd">${art(s[0])}<div><p class="bgn"><b>${s[2]}</b>${s[1]||bagTab!=='etc'?`<span>${s[1]}個</span>`:''}</p><p>${s[3]}</p>${s[4]?`<p class="bgw"><i>手に入れ方</i>${s[4]}</p>`:''}</div></div>`:''}`;
+  box.querySelector('.bgs').scrollTop=y;box.querySelector('[data-back]').onclick=()=>{se('back');hv='list';home()};
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{se('tap');bagTab=b.dataset.t;bagSee='';bagHome();box.querySelector('.bgs').scrollTop=0});box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{se('tap');bagSee=b.dataset.k;bagHome()})}
+$('dqb').addEventListener('click',()=>{se('tap');listY=$('dex').scrollTop;hv='bag';bagHome()});
 
 /* 技のアイコン。大きい絵と小さい絵の組み合わせ */
 const ICON={yukiku:'star glow',kurumi:'star glow',syuri:'star glow',tomosi:'star glow',okuri:'star glow',siraha:'star glow',oogane:'star glow',gouka:'star glow',hosie:'star glow',hyobaku:'star glow',seika:'star glow',seikan:'star glow',tenrin:'star glow',kyokuya:'star glow',tensho:'star glow',yukida:'star glow',hibana:'star glow',hiragi:'star glow',suzune:'star glow',sori:'star glow',turara:'star glow',danro:'star glow',yadori:'star glow',hosino:'star glow',daifub:'star glow',seiza:'star glow',taiju:'star glow',hakugin:'star glow',kiseki:'star glow',seiya:'snow star',hoshi:'petal glow',shoran:'snow streak',kaimon:'star bolt',tackle:'slash',guard:'bubble spark',rest:'plus star',spark:'spark flame',dash:'flame streak',cheer:'flame plus',bubble:'bubble bubble',wave:'drop drop',salt:'plus drop',seed:'leaf spark',storm:'leaf leaf',pollen:'petal smoke',star:'star streak',jab:'slash slash',focus:'bolt spark',magma:'rock flame',volcano:'flame rock',mist:'smoke drop',whirl:'ring drop',drain:'leaf plus',thorn:'petal leaf',breaker:'rock bolt',counter:'ring slash',rage:'bolt flame',thief:'smoke star',flare:'spark flame',castle:'snow spark',world:'petal plus',meteor:'star flame',hero:'star bolt',gamble:'spark bolt',erupt:'flame flame',tentacle:'slash drop',judge:'leaf bolt',hole:'ring star',genesis:'spark star',hinoto:'slash flame',doku:'bubble bolt',taiga:'drop ring',kakure:'slash leaf',guren:'ring flame',ikkaku:'streak rock',agito:'rock leaf',yakumo:'ring star',haikiba:'slash rock',kagaribi:'flame leaf',oborobi:'smoke drop',raika:'flame spark',shienso:'slash smoke',okibuki:'flame smoke',kaijin:'star flame',sekirai:'bolt smoke',shed:'leaf ring',sting:'streak leaf',rinka:'flame star',kemuri:'smoke smoke',dokuga:'slash drop',kokaku:'rock ring',enmaku:'smoke ring',kagura:'petal flame',chugun:'rock leaf',suiryu:'drop slash',okibaku:'flame rock',enryu:'smoke bolt',kokuen:'flame bolt',takeyari:'slash leaf',sazanami:'slash drop',taikobi:'flame spark',kagenui:'slash smoke',yamakudaki:'rock leaf',onibi:'flame smoke',tsubakio:'petal slash',joheki:'rock ring',ginga:'slash slash',akajuji:'slash flame',soryu:'slash drop',shigure:'slash bolt',mugenjin:'slash ring',ittosen:'slash streak',tsubute:'rock rock',hiya:'streak flame',mizukiri:'drop streak',tokkoe:'bolt plus',kama:'slash leaf',takiotoshi:'drop bolt',hinawa:'flame bolt',bunshin:'smoke star',fuurin:'leaf plus',suiro:'bubble ring',homura:'ring flame',fudo:'ring bolt',tenrai:'bolt bolt',zenith:'star streak'},icons={};
@@ -3973,8 +3994,10 @@ function judge(q,early,a){const el=$('ring'),j=$('judge'),just=q.k==='just',add=
   const w=document.createElement('p');w.innerHTML=`<strong>${just?[...q.t].map((c,i)=>`<span style="color:${['#ff8fb4','#ffb27a','#ffe066','#a8f58a','#7af0d0','#8adcff','#c8a8ff','#ff9fe0'][i]}">${c}</span>`).join(''):q.t}</strong><small>${q.mul<1?(early?'EARLY　':'LATE　'):''}威力${q.mul}倍</small>`;j.append(w);
   w.animate(just?[{transform:'scale(2.4)',opacity:0},{transform:'scale(.92)',opacity:1,offset:.22},{transform:'scale(1.08)',offset:.36},{transform:'scale(1)',opacity:1}]:[{transform:'scale(.6)'},{transform:'scale(1.12)',offset:.3},{transform:'scale(1)'}],{duration:just?520:380,easing:'ease-out'})}
 const line2=async(t,ms=750)=>{$('msg').textContent=t;await wait(ms)};
-async function perform(a,b,A,B,m,mul,id){const live=()=>id===run,th={...THEME[m.type],k:m.type},big=m.cost>=3||m.r>=5||m.mega,melee=m.act==='lunge';$('msg').textContent=`${A.name}の「${m.name}」！`;
+async function perform(a,b,A,B,m,mul,id){if(!topSkill(A,m))return perform0(a,b,A,B,m,mul,id);mxOn=1;try{return await perform0(a,b,A,B,m,mul,id)}finally{mxOn=0}}
+async function perform0(a,b,A,B,m,mul,id){const live=()=>id===run,th={...THEME[m.type],k:m.type},big=m.cost>=3||m.r>=5||m.mega,melee=m.act==='lunge';$('msg').textContent=`${A.name}の「${m.name}」！`;
   if(big)dim(m.r>=5||m.mega?.95:.82,th.dark);if(m.r>=5||m.mega){aim(mid(a),.62);await cutin(A,m);if(!live())return}
+  if(mxOn){await mxCast(a,m.r>=5||m.mega?260:430);if(!live())return}
   se(m.pow?melee&&!big?'rush':m.type:m.heal?'heal':'up');
   await(MOVEFX[m.id]||FX[m.act])(a,b,th,big);if(!live())return;
   const h0=B.hp,r=useMove(A,B,m,mul,field),end=B.hp;
@@ -3994,7 +4017,7 @@ async function saveShow(a,A,id){if(id!==run)return false;se('charge');hud();circ
 /* ボスは体力が半分になると怒る */
 async function rage(live){if(F.boss&&F.hp&&!F.angry&&F.hp<=F.max/2){F.angry=true;hud();se('roar');shake(.16);foe.flash.value=1;aim(mid(foe),.72);await tween(600,k=>{foe.root.scale.setScalar(foe.z*(1+Math.sin(k*Math.PI*3)*.08+k*.08));puff({at:mid(foe),n:3,r:.5,tile:['flame','smoke'],col:['#ff5a24','#ffb02e','#5a1420'],v:3,dir:[0,1,0],spread:.5,size:[.5,.1],life:.6,add:.3})});if(!live())return false;await line2(`${F.name}が怒りだした！こうげきが上がった！`,1100);aim();if(!live())return false}return true}
 async function turn(m,fm){busy=true;turns++;const id=run,live=()=>id===run;const pm=P.stun?null:m,em=F.stun?null:fm;hud();if(pm?.swap&&!await swapIn(id))return;
-  for(const [q,a,b,B,mv] of[[P,me,foe,F,pm],[F,foe,me,P,em]])if(mv?.guard){useMove(q,B,mv,1,field);shieldOn(a);$('msg').textContent=`${q.name}の「${mv.name}」！`;se('guard');hud();await wait(600);if(!live())return}
+  for(const [q,a,b,B,mv] of[[P,me,foe,F,pm],[F,foe,me,P,em]])if(mv?.guard){useMove(q,B,mv,1,field);shieldOn(a);if(topSkill(q,mv))mxCast(a,0);$('msg').textContent=`${q.name}の「${mv.name}」！`;se('guard');hud();await wait(600);if(!live())return}
   /* 素早さが高いほうから動く */
   const seq=[[me,foe,P,F,pm,true],[foe,me,F,P,em,vs]];if(!goesFirst(P,F))seq.reverse();
   for(const [a,b,A,B,mv,man] of seq){if(!A.hp||!B.hp)continue;
@@ -4372,8 +4395,8 @@ const toArena=(a,x,y,z)=>arena.worldToLocal(a.body.localToWorld(V3(x,y,z)));
 function stageOf(a,b){const s=toward(a,b);s.y=0;s.normalize();const r=V3(-s.z,0,s.x),A=foot(a),B=foot(b),at=(o,f,q,y)=>V3(o.x+s.x*f+r.x*q,y,o.z+s.z*f+r.z*q);return{s,r,A,B,D:A.distanceTo(B),a:(f,q,y)=>at(A,f,q,y),b:(f,q,y)=>at(B,f,q,y)}}
 /* 2人の間を広げて、場面を大きく見せる。終わったら元の場所へ */
 function apart(a,b,d){const s=toward(a,b),k=[[a,-d],[b,d]].map(([o,m])=>{const h=o.home.clone();o.home=h.clone().addScaledVector(s,m);o.root.position.copy(o.home);if(o.ps)o.ps.x=null;return[o,h]});return()=>{for(const[o,h]of k){o.home=h;o.root.position.copy(h);if(o.ps)o.ps.x=null}}}
-const eyeCut=async(a,id,ms,col)=>{const e=EYE[id];if(!e)return;a.body.updateWorldMatrix(true,true);const at=(x,y,z)=>(a.body.updateWorldMatrix(true,false),arena.worldToLocal(a.body.localToWorld(rigPt(a,'H',[x,y,z])))),c=at(e[0],e[1],e[2]),k=e[3],f=at(e[0]+Math.sin(k),e[1],e[2]+Math.cos(k)).sub(c),q=f.length();f.y=-q*.05;f.normalize();const r=V3(f.z,0,-f.x).normalize();a.wink=9;a.body.userData.blink?.(false);FILM.c.copy(c);const Z=e[4]||1;se('eeye');
-  await shot(ms,{p:c.clone().addScaledVector(f,q*1.05*Z).addScaledVector(r,q*.26*Z).add(V3(0,-.05,0)),l:c.clone().add(V3(0,-q*.02,0)),f:34,r:-.10},{p:c.clone().addScaledVector(f,q*.92*Z).addScaledVector(r,q*.12*Z),l:c.clone().add(V3(0,-q*.01,0)),f:28,r:-.03},k=>{/* 体のゆれに、カメラもついていく */{const d=at(e[0],e[1],e[2]).sub(c);FILM.cam.p.add(d);FILM.cam.l.add(d)}lit(c.clone().addScaledVector(f,q*.7),col,3.2);puff({at:c.clone().addScaledVector(f,-q*.5).add(V3(rnd(.9),-.7,rnd(.9))),n:1,tile:'spark',col:[col,'#ffffff'],v:2.4,dir:[0,1,0],spread:.05,size:[.07,.01],life:.7,add:.9})},eout)};
+const eyeCut=async(a,id,ms,col)=>{/* ほかのキャラがこの技をつけている時は、目の場所がわからないので、体の上の方を少し遠くから写す */const own=[a.id,a.look].some(x=>x&&String(x).replace('+','')===id),e=own?EYE[id]:[0,0,0,.5,1];if(!e)return;a.body.updateWorldMatrix(true,true);const at=(x,y,z)=>(a.body.updateWorldMatrix(true,false),arena.worldToLocal(a.body.localToWorld(rigPt(a,'H',[x,y,z])))),c=own?at(e[0],e[1],e[2]):foot(a).add(V3(0,a.h*.62,0)),k=e[3],f=at(e[0]+Math.sin(k),e[1],e[2]+Math.cos(k)).sub(at(e[0],e[1],e[2])),q=own?f.length():a.h*1.75;f.y=-q*.05;f.normalize();const r=V3(f.z,0,-f.x).normalize();a.wink=9;a.body.userData.blink?.(false);FILM.c.copy(c);const Z=e[4]||1;se('eeye');
+  await shot(ms,{p:c.clone().addScaledVector(f,q*1.05*Z).addScaledVector(r,q*.26*Z).add(V3(0,-.05,0)),l:c.clone().add(V3(0,-q*.02,0)),f:34,r:-.10},{p:c.clone().addScaledVector(f,q*.92*Z).addScaledVector(r,q*.12*Z),l:c.clone().add(V3(0,-q*.01,0)),f:28,r:-.03},k=>{/* 体のゆれに、カメラもついていく */if(own){const d=at(e[0],e[1],e[2]).sub(c);FILM.cam.p.add(d);FILM.cam.l.add(d)}lit(c.clone().addScaledVector(f,q*.7),col,3.2);puff({at:c.clone().addScaledVector(f,-q*.5).add(V3(rnd(.9),-.7,rnd(.9))),n:1,tile:'spark',col:[col,'#ffffff'],v:2.4,dir:[0,1,0],spread:.05,size:[.07,.01],life:.7,add:.9})},eout)};
 const oldFx={seikan:MOVEFX.seikan,tenrin:MOVEFX.tenrin};
 Object.assign(MOVEFX,{
   /* 極 レグナス「聖環」: 3つの魔法陣を重ね、宝玉の光で撃ちぬき、巨大な氷の花ごと砕く */
@@ -4519,6 +4542,171 @@ Object.assign(MOVEFX,{
     await shot(1650,{p:G.b(-3.8,-2.2,.7),l:G.b(0,0,1.6),f:62,r:.07},{p:G.b(-6.6,-3.4,1.9),l:G.b(0,0,2.7),f:64,r:0},k=>{sh.step(k*1.45);if(k>.98)sh.end();bs.forEach(([o,w],i)=>{const g=clamp(k-i*.05),q=g<=0?0:g<.10?g/.10:1-clamp((g-.4)/.55)**1.5,u=o.material.uniforms;u.w.value=(w*z*q+Math.sin(clock*50+i)*.02)*(q>0?1:0);u.o.value=Math.min(1,q*1.3)});R.forEach((o,i)=>{const e=eout(k),s=yy[i][1]*(.3+1.1*e);o.scale.set(s,(1+i*.6)+4.5*e,s);o.rotation.y+=.03;set(o,1.7*(1-k*.75))});domeMat.uniforms.k.value.w=3.2-1.6*k;FILM.rad=.22*(1-clamp(k*3));FILM.rays=.6*(1-k*.8);FILM.bloom=.85-.2*k;FILM.shk=Math.max(FILM.shk,.05*(1-k));stars(G.B,3.2,5,5);lit(M,N[(k*9|0)%4],18*(1-k))},eout)
   },[.7,.9,1])}finally{drop(X.filter(o=>temps.has(o)));a.root.position.y=0;back()}flashScreen('#eafff6',.5);aim(mid(b),.95);await wait(120)}
 });
+/* ---------- 映画の大技(3つめ): シグレ、ムゲン、ガルゾード、カイオウ、ヤクモ、コクエン、アマトキ ----------
+   EP(技, {はなす広さ d, 空の色 c, カットインの色 tint, 終わりの光 end}, 中身) で1つずつ書く。中身に渡すもの:
+   G=場面の向き h=出す側の高さ z=受ける側の大きさ M=受ける側の中心 keep=終わったら消す物 */
+Object.assign(EYE,{sigu:[-.15,1.205,.2,-.12,.85],mugen:[.14,1.485,.2,.42,1.05],garu:[.13,1.42,.2,1.0,1.7],kaio:[.27,1.53,.25,.85,1.6],yaku:[-.2,1.5,.12,-1.05,1.4],koku:[-.19,1.70,.08,-1.05,1.5],toki:[.16,1.10,.25,.45,1.5]});
+const EP=(name,{d=1.7,c,tint,end='#ffffff'},body)=>{oldFx[name]=MOVEFX[name];MOVEFX[name]=async(a,b,th)=>{if(calm)return oldFx[name](a,b,th);const back=apart(a,b,d),X=[],keep=o=>(X.push(o),o);
+  try{await film(a,b,c,async()=>{const G=stageOf(a,b);await body({a,b,G,h:a.h,z:Math.max(1,b.h/1.7),M:G.b(0,0,b.h*.5),keep})},tint)}finally{drop(X.filter(o=>temps.has(o)));a.root.visible=true;a.root.position.y=0;back()}
+  flashScreen(end,.5);aim(mid(b),.95);await wait(120)}};
+let epN=0;
+/* 地面から立ちのぼる / まわりから集まる / うずをまく、つぶ */
+const upP=(o,r,m,col,tile=['spark','streak'],s=.16,v=4.5)=>{for(let j=0;j<m;j++)puff({at:V3(o.x+rnd(r),.05,o.z+rnd(r)),n:1,tile,col,v,dir:[0,1,0],spread:.03,size:[s,.02],life:1.1,drag:.3,add:.9})},
+ inP=(p,r,m,col,tile=['streak','spark'],s=.3)=>{for(let j=0;j<m;j++){const t=epN++*2.4,y=Math.sin(epN*1.7)*.8;puff({at:V3(p.x+Math.cos(t)*r,Math.max(.05,p.y+y*r),p.z+Math.sin(t)*r),to:p,n:1,tile,col,size:[s,.04],life:.45,add:.7,vr:3})}},
+ roundP=(o,r,y,m,col,{tile='smoke',s=[.8,1.3],v=2.4,add=0,a=.8,life=.8}={})=>{for(let j=0;j<m;j++){const t=epN++*2.399;puff({at:V3(o.x+Math.cos(t)*r,.1+(epN%19)/19*y,o.z+Math.sin(t)*r),n:1,tile,col,v,dir:[-Math.sin(t),.3,Math.cos(t)],spread:.06,size:s,life,add,a,vr:2})}};
+/* 最後の一撃で、まわりへ広がる光 */
+const burst3=(G,M,z,cs,n=4)=>{shock(M,1.7,2.1);FILM.shk=.34;for(let q=0;q<n;q++)blast(M,cs[q%cs.length],(2.5+q*.85)*z,520+q*140);wave3(G.b(0,0,.06),7.5,cs[1],1150);wave3(G.b(0,0,.10),4.6,'#ffffff',720)};
+/* 光の柱の太さ: すっと太くなり、ゆっくり消える */
+const colK=k=>k<.10?k/.10:1-clamp((k-.38)/.58)**1.4;
+/* まっすぐな斬り口。画面のむきに r だけかたむけた線が走って、細くなって消える */
+async function lineCut(p,l,c,r,w=.12,ms=360){const d=V3(Math.cos(r),Math.sin(r),0).applyQuaternion(cam.quaternion).multiplyScalar(l),o=beam3(p.clone().sub(d),p.clone().add(d),c,'#ffffff'),u=o.material.uniforms;u.k.value=.01;await tween(ms,k=>{u.k.value=Math.min(1,k*5);u.w.value=w*(1-k)**1.5+.004;u.o.value=1-k*k});drop(o)}
+/* 刀: 平たい刃、つば、柄 */
+const swordGeo=flatGeo([[new T.LatheGeometry([[0,1.5],[.05,1.34],[.085,1.15],[.09,.16],[0,.13]].map(p=>new T.Vector2(...p)),4),v=>{v.z*=.28;v.x+=v.y*v.y*.05}],[new T.CylinderGeometry(.15,.15,.035,8),v=>{v.y+=.12}],[new T.CylinderGeometry(.034,.04,.34,6),v=>{v.y-=.06}]]);
+/* きば: 根もとが太く、少し曲がる */
+const fangGeo=flatGeo([[new T.ConeGeometry(.5,1,7,5),v=>{v.y+=.5;v.x+=v.y*v.y*.22}]]);
+
+/* 極 シグレ「時雨・無明斬り」: 雨の夜。雨つぶが止まり、すれちがいざまの一太刀。傘の影が動き出すと、斬られた光がひらく */
+EP('shigure',{d:1.9,c:['#010206','#0c1624','#8a6a2a'],tint:[1,.84,.5],end:'#fff0c8'},async({a,b,G,h,z,M,keep})=>{
+  const Y='#ffc84a',W='#dfeaff',col=['#ffffff','#ffe29a',Y],up=V3(0,1,0),dn=V3(-.10,-1,.03).normalize();
+  const rain=(o,r,m,y=4.2)=>{for(let j=0;j<m;j++)puff({at:V3(o.x+rnd(r),y+rnd(.8),o.z+rnd(r)),n:1,tile:'streak',col:['#7f9cc4','#c8dcf4'],v:13,dir:[dn.x,dn.y,dn.z],spread:.004,size:[.34,.26],life:.42,drag:0,a:.6,add:.25});for(let j=0;j<m/3;j++)puff({at:V3(o.x+rnd(r),.05,o.z+rnd(r)),n:2,tile:'spark',col:['#c8dcf4'],v:1.6,dir:[0,1,0],spread:.4,size:[.09,.02],life:.22,a:.7,add:.3})};
+  /* 1: 雨。ぬれた地面から、傘の下の侍を見上げる */
+  se('ehush');const fl=keep(sigil(foot(a).setY(.03),2.2,Y,'#ffffff',{floor:.5}));fl.material.uniforms.o.value=.55;nudge(a,.10,-.10,-.04,900);FILM.rays=.05;FILM.bloom=.7;
+  await shot(1150,{p:G.a(2.5,1.1,.14),l:G.a(0,0,h*.42),f:54,r:.08},{p:G.a(2.2,-.35,.34),l:G.a(0,0,h*.62),f:48,r:-.02},k=>{rain(G.a(.6,0,0),2.4,7);fl.material.uniforms.k.value=clamp(k*1.3);lit(G.a(1.0,.5,h*.8),'#ffd890',5*k+2)});
+  /* 2: 眼帯のない方の目 */
+  await eyeCut(a,'sigu',640,Y);
+  /* 3: 雨つぶが、空中で止まる。腰を落とす */
+  se('estop');const N=110,cr=crystals(N,'#f0f6ff','#6a90c0',chipGeo),D=Array.from({length:N},(_,i)=>{const t=i*2.399,r=.7+(i*.618%1)*3.4;return{p:G.a(G.D*.5+Math.cos(t)*r*1.3,Math.sin(t)*r,.15+(i*.381%1)*3.1),s:.05+(i*.27%1)*.05}});cr.m.material.uniforms.h.value=.25;
+  FILM.sat=.35;nudge(a,.34,-.62,-.16,1300);
+  await shot(900,{p:G.a(.2,-3.6,.95),l:G.a(.25,0,h*.60),f:60,r:-.03},{p:G.a(-.2,-3.0,.72),l:G.a(.12,0,h*.56),f:52,r:.03},k=>{D.forEach((o,i)=>cr.put(i,o.p,up,o.s,o.s*2.6));inP(G.a(.45,.2,h*.36),1.2,2,col,'spark',.14);puff({at:G.a(.45,.2,h*.36),n:1,tile:'glow',col:[Y],size:[.2+.5*k*k,.1],life:.05,drag:0,add:1});lit(G.a(.8,-.6,h*.6),Y,4+7*k)});
+  /* 4: 一太刀。白黒の世界に、線だけが走る */
+  se('eswing');const from=a.root.position.clone();ghost(a,Y);a.root.visible=false;punch(2,170);FILM.rad=.16;const P=G.a(.2,0,h*.46),Q=G.b(2.4,0,b.h*.52),bm=keep(beam3(P,Q,Y,'#ffffff')),bu=bm.material.uniforms;bu.w.value=.03;bu.k.value=.01;
+  await shot(240,{p:G.a(G.D*.45,-5.2,1.1),l:G.a(G.D*.5,0,.95),f:60,r:.06},{p:G.a(G.D*.6,-5.0,1.0),l:G.a(G.D*.62,0,.95),f:58,r:.02},k=>{bu.k.value=Math.min(1,k*2.2);bu.w.value=.10*(1-k*.6);D.forEach((o,i)=>cr.put(i,o.p,up,o.s,o.s*2.6))},k=>k);
+  /* 5: 背中合わせ。何も起きない */
+  const e=G.b(1.9*z**.5,0,0);a.root.position.set(e.x,0,e.z);a.root.visible=true;nudge(a,.10,.16,-.06,1400);se('ehush');FILM.rad=0;FILM.sat=.15;FILM.vig=1;
+  await shot(980,{p:G.b(3.75,-.98,.6),l:G.b(.6,-.02,h*.57),f:46,r:.03},{p:G.b(3.6,-.85,.56),l:G.b(.6,.02,h*.58),f:42,r:0},k=>{bu.w.value=.022*(1-k)+.006;bu.o.value=.9;D.forEach((o,i)=>cr.put(i,o.p,up,o.s,o.s*2.6));if(k>.7)puff({at:M,n:1,tile:'glow',col:[Y],size:[.35*k,.1],life:.06,drag:0,add:1,a:(k-.7)*2})});
+  /* 6: 斬られた線が、いっせいにひらく */
+  drop(bm);FILM.sat=1;FILM.vig=.75;punch(1,80);se('eboom');flashScreen('#fff4d0',.9);burst3(G,M,z,['#ffffff',Y,'#e8902a']);cr.end();const sh=shards(76,M,'#fff6d8','#c88a1a',{v:10,s:.24*z,r:.5}),cuts=[.38,-.55,1.25,2.2,-1.2,.05,1.75];cuts.forEach((r,i)=>setTimeout(()=>{if(FILM.on){lineCut(M.clone().add(V3(rnd(.3),rnd(.45),rnd(.3))),(3.2+i*.25)*z,i%3===1?W:Y,r,.12*z);if(i%2)se('eswing');FILM.shk=Math.max(FILM.shk,.10)}},i*85));
+  puff({at:M,n:60,r:.4,tile:['streak','spark'],col,v:13,size:[.36,.03],life:1.3,g:2,vr:5,add:.7});FILM.c.copy(M);let zn=0;
+  await shot(1500,{p:G.b(-2.9,-2.7,.6),l:G.b(.3,0,b.h*.62),f:62,r:-.09},{p:G.b(-4.7,-3.7,1.5),l:G.b(.5,0,1.15),f:58,r:0},k=>{sh.step(k*1.4);if(k>.98)sh.end();FILM.rad=.20*(1-clamp(k*3));FILM.rays=.5*(1-k);FILM.shk=Math.max(FILM.shk,.045*(1-k));rain(G.b(0,0,0),3,6);if(k*12>zn&&k<.7){zn++;const t=zn*2.4,p=G.b(Math.cos(t)*1.5*z,Math.sin(t)*1.5*z,.05);zap(p.clone().setY(3.8),p,zn%2?Y:'#ffffff',8)}lit(M,Y,18*(1-k))},eout);a.root.position.copy(from)});
+
+/* 幻 ムゲン「夢幻千刃」: 空をうめる千の刀が、輪になってめぐり、四方から降りそそぐ。最後に、天から1本の大太刀 */
+EP('mugenjin',{d:2,c:['#05020f','#26105a','#b48cff'],tint:[.82,.72,1],end:'#e4d8ff'},async({a,b,G,h,z,M,keep})=>{
+  const V='#a878ff',W='#7ff0ff',col=['#ffffff','#d8c4ff',V,W],up=V3(0,1,0),N=96;
+  se('eopen');const fl=keep(sigil(foot(a).setY(.03),2.5,V,'#ffffff',{floor:.5}));nudge(a,-.10,.10,-.06,1000);
+  const cr=crystals(N,'#e8dcff','#6a3ae0',swordGeo);cr.m.material.uniforms.h.value=.38;
+  await shot(1150,{p:G.a(2.9,1.2,.14),l:G.a(0,0,h*.45),f:58,r:.10},{p:G.a(3.1,-.4,.4),l:G.a(0,0,h*.74),f:54,r:-.03},k=>{fl.material.uniforms.k.value=clamp(k*1.6);FILM.rays=.3*k;a.root.position.y=.22*eio(k);upP(G.A,1.8,4,col);lit(G.a(.8,0,h*.8),V,9*k)});
+  await eyeCut(a,'mugen',620,V);
+  /* 3: 千の刀が、空に3つの輪をえがく */
+  se('ebell');const ring=(i,t,q)=>{const j=i%3,n=i/3|0,A=n/(N/3)*6.2832+t*[.7,-.9,1.2][j],r=[1.7,2.7,3.8][j]*z**.4,y=[2.9,3.5,4.3][j];return{p:G.b(Math.cos(A)*r,Math.sin(A)*r,y*q+(1-q)*-1.2),A}},sk=keep(sigil(G.b(0,0,6.6),3.9,V,'#ffffff',{w:1.5}));domeMat.uniforms.k.value.set(1.1,.5,.2,.8);let T0=0,rg=0;
+  await shot(1500,{p:G.b(-4.1,1.7,.32),l:G.b(0,0,1.3),f:62,r:-.09},{p:G.b(-3.7,-1.0,.24),l:G.b(0,0,3.5),f:76,r:.04},k=>{T0=k*1.6;for(let i=0;i<N;i++){const q=eout(clamp((k-(i%3)*.12-(i/3|0)*.006)/.42)),o=ring(i,T0,q);cr.put(i,o.p,V3(0,-1,0).lerp(up,1-clamp(q*1.4)).add(V3(.001,0,0)).normalize(),.9*q,.78*q,o.A)}if(k*3>rg&&rg<3){rg++;se('ecirc');FILM.shk=.04}sk.material.uniforms.k.value=eout(clamp(k*1.2));FILM.rays=.2+.25*k;FILM.bloom=.75;upP(G.B,2.6,3,col);lit(M,V,10*k)});
+  /* 4: 四方から、つぎつぎに降る。地面につきささる */
+  se('ebeam');const S0=Array.from({length:N},(_,i)=>ring(i,T0,1).p),E=S0.map((_,i)=>{const t=i*2.399,r=(.35+1.75*Math.sqrt(i/N))*z;return G.b(Math.cos(t)*r,Math.sin(t)*r,.05)}),dr=S0.map((s,i)=>E[i].clone().sub(s).normalize()),on=new Uint8Array(N);
+  const putFall=k=>{for(let i=0;i<N;i++){const t=(i*37%N)/N*.80,q=clamp((k-t)/.13),d=dr[i];if(q>=1&&!on[i]){on[i]=1;if(i%6===0)se('espear');FILM.shk=Math.max(FILM.shk,.05);puff({at:E[i],n:4,tile:['spark','streak'],col,v:5,dir:[0,1,0],spread:.6,size:[.28,.03],life:.4,add:.7,vr:5})}cr.put(i,S0[i].clone().lerp(E[i],q*q).addScaledVector(d,-1.15*q),d,.9,.78,i);if(q>0&&q<1&&i%2)puff({at:S0[i].clone().lerp(E[i],q*q),n:1,tile:'streak',col:[V,W],size:[.5,.05],life:.2,add:.8,drag:0})}};
+  FILM.c.copy(M);await shot(1500,{p:G.b(-4.6,-2.4,2.5),l:G.b(0,0,1.7),f:64,r:.10},{p:G.b(-3.4,2.9,.8),l:G.b(0,0,.95),f:60,r:-.05},k=>{putFall(k);FILM.rays=.3;FILM.ab=.002+.002*k;if(Math.random()<.22)cutAt(M.clone().add(V3(rnd(.3),rnd(.4),rnd(.3))),(.9+Math.random()*.5)*z,Math.random()<.5?V:W,'#ffffff',rnd(3),240);lit(M,V,14)},k=>k);
+  /* 5: 刀の墓場。天に、1本の大太刀 */
+  se('ehush');drop(sk);const big=crystals(1,'#ffffff','#7a4aff',swordGeo),bd=V3(0,-1,0).addScaledVector(G.r,.0001).normalize();big.m.material.uniforms.h.value=.5;const H0=7.6;FILM.sat=.5;
+  await shot(820,{p:G.b(-3.0,-1.5,.22),l:G.b(0,0,1.8),f:66,r:.05},{p:G.b(-3.2,-1.7,.22),l:G.b(0,0,3.6),f:72,r:-.02},k=>{putFall(1);big.put(0,G.b(0,0,H0),bd,4.2*eout(k),3.4*eout(k));inP(G.b(0,0,5.2),2.6,4,col);FILM.rays=.2+.3*k;lit(G.b(0,0,3),W,9*k)});
+  punch(2,130);se('estop');FILM.rad=.18;await shot(200,{p:G.b(-5.2,-2.4,1.2),l:G.b(0,0,2.4),f:62,r:-.06},{p:G.b(-5.0,-2.3,1.0),l:G.b(0,0,1.6),f:60,r:-.06},k=>big.put(0,G.b(0,0,H0-(H0-4.9)*k*k),bd,4.2,3.4),k=>k);
+  /* 6: 刀がいっせいに砕けて、紫と青の光になる */
+  FILM.sat=1;punch(1,80);se('eboom');flashScreen('#efe6ff',.95);cr.end();big.end();burst3(G,M,z,['#ffffff',V,W,'#5a2ad0']);const sh=shards(96,M,'#efe4ff','#6a3ae0',{v:11,s:.25*z,r:.7}),bs=[[0,.8,V],[1,.3,W],[-1,.3,W]].map(([r,w,c])=>[keep(beam3(G.b(0,r*z,0),G.b(0,r*z,14),c,'#ffffff')),w]);puff({at:M,n:80,r:.5,tile:['spark','streak'],col,v:13,size:[.34,.03],life:1.5,g:1.8,vr:6,add:.7});FILM.c.copy(M);
+  await shot(1600,{p:G.b(-3.8,2.4,.6),l:G.b(0,0,1.5),f:62,r:.08},{p:G.b(-6.4,3.4,1.9),l:G.b(0,0,2.4),f:62,r:0},k=>{sh.step(k*1.45);if(k>.98)sh.end();bs.forEach(([o,w],i)=>{const q=colK(clamp(k-i*.04)),u=o.material.uniforms;u.w.value=Math.max(0,w*z*q+Math.sin(clock*50+i)*.02);u.o.value=Math.min(1,q*1.2)});FILM.rad=.22*(1-clamp(k*3));FILM.rays=.6*(1-k*.8);FILM.bloom=.85-.2*k;FILM.shk=Math.max(FILM.shk,.05*(1-k));upP(G.B,2.6,4,col);lit(M,V,18*(1-k))},eout)});
+
+/* 極 ガルゾード「太古の大顎」: 大地をふみ鳴らし、つき進む。地面の下から、山のような顎がひらいて、とじる */
+EP('agito',{d:1.9,c:['#020a06','#123c22','#e0a83a'],tint:[.86,1,.62],end:'#eaffc8'},async({a,b,G,h,z,M,keep})=>{
+  const Y='#ffc83a',V='#5aea90',col=['#ffffff','#d8ffb0',V,Y],dust=['#6a7a52','#a8a070','#3a4a30'],up=V3(0,1,0),rocks=(o,r,m,v=5)=>puff({at:o,n:m,r,tile:'rock',col:['#5a5a48','#8a8264','#3a4030'],v,dir:[0,1,0],spread:.45,size:[.30,.08],life:1,g:7,vr:7});
+  se('vroar');let st=0;nudge(a,-.16,.06,-.08,900);
+  await shot(1100,{p:G.a(3.3,1.0,.12),l:G.a(.2,0,h*.42),f:56,r:.10},{p:G.a(3.0,-.5,.28),l:G.a(.2,0,h*.62),f:54,r:-.05},k=>{if(k*3>st){st++;FILM.shk=.10;wave3(G.a(.2,0,.05),3.2,V,520);rocks(G.a(.4,0,.05),1.3,9);se('ecirc')}FILM.rays=.25*k;puff({at:V3(G.A.x+rnd(1.6),.15,G.A.z+rnd(1.6)),n:1,tile:'smoke',col:dust,v:1,size:[.6,1.1],life:.8,a:.5});upP(G.A,1.6,2,col);lit(G.a(1.4,.6,h*.8),Y,8*k+3)});
+  await eyeCut(a,'garu',600,Y);
+  /* 3: 突進。横から追いかける */
+  se('eswing');const hm=a.root.position.clone(),e=G.b(-1.75*z,0,0);let sN=0;
+  await shot(820,{p:G.a(.6,-3.6,.45),l:G.a(.5,0,h*.45),f:62,r:-.07},{p:G.b(-1.4,-4.0,.55),l:G.b(-1.0,0,b.h*.5),f:62,r:.03},k=>{const q=k*k;a.root.position.set(hm.x+(e.x-hm.x)*q,Math.abs(Math.sin(k*12.5))*.14,hm.z+(e.z-hm.z)*q);const f=foot(a);puff({at:V3(f.x+rnd(.4),.1,f.z+rnd(.4)),n:3,tile:'smoke',col:dust,v:2.4,dir:[-G.s.x,.5,-G.s.z],spread:.2,size:[.5,1.2],life:.7,a:.6});puff({at:V3(f.x,h*.6*Math.random(),f.z),n:2,r:.3,tile:'streak',col,v:8,dir:[-G.s.x,0,-G.s.z],spread:.03,size:[.55,.1],life:.25,add:.7});if(k*5>sN){sN++;FILM.shk=.09;rocks(f,.4,5,4);se('espear')}FILM.rad=.04*k;FILM.cam.l.set(f.x,h*.5,f.z).addScaledVector(G.s,.35);FILM.cam.p.copy(FILM.cam.l).addScaledVector(G.r,-3.5+.4*k).addScaledVector(G.s,.9-1.3*k).setY(.5);lit(f.setY(1),Y,8)},k=>k);
+  /* 4: 地面がわれて、顎がせり上がる */
+  {/* 地面にもぐって、消える */const f=foot(a);rocks(f,.6,26,8);puff({at:f.setY(.4),n:16,r:.5,tile:'smoke',col:dust,v:3,dir:[0,.6,0],size:[1,1.8],life:.9,a:.7});a.root.visible=false}se('eice');FILM.shk=.16;FILM.rad=0;const N=30,cr=crystals(N,'#f4ffd8','#1f9a5a',fangGeo);cr.m.material.uniforms.h.value=.72;const gum=[0,1].map(i=>{const o=keep(add3(new T.TorusGeometry(1,.13,10,44),glowMat('#d8ffb0','#1f9a5a',{ai:.9,ar:1,add:.35})));o.rotation.x=Math.PI/2;return o});const fl=keep(sigil(G.b(0,0,.035),2.9*z,V,'#ffffff',{floor:.4}));rocks(G.B,1.6,34,8);
+  const jaw=k=>{for(let i=0;i<N;i++){const s=i%2?1:-1,j=i>>1,t=(j+.5)/(N/2)*6.2832,r=1.25*z,w=(j%2?.34:.48)*z,l=(j%2?.95:1.45)*z,c=Math.cos(t)*r,q=Math.sin(t)*r,y=s>0?(3.3-2.05*k)*z:(-.35+.40*k)*z,d=V3(0,-s,0).addScaledVector(G.s,-Math.cos(t)*.22).addScaledVector(G.r,-Math.sin(t)*.22).normalize();cr.put(i,G.b(c*(1-.25*k),q*(1-.25*k),y),d,w,l,j)}gum.forEach((o,i)=>{o.position.copy(G.b(0,0,(i?-.35+.40*k:3.3-2.05*k)*z+cr.m.position.y));o.scale.setScalar(1.27*z*(1-.25*k));o.scale.z=1.1*z})};
+  await shot(900,{p:G.b(-4.3,-2.2,.20),l:G.b(0,0,1.0),f:62,r:.09},{p:G.b(-4.6,-2.7,.34),l:G.b(0,0,1.55*z),f:62,r:-.02},k=>{cr.m.position.y=-(1-eout(clamp(k*1.5)))*3.6*z;/* 下から生えてくる */jaw(0);fl.material.uniforms.k.value=clamp(k*1.7);FILM.rays=.25;FILM.shk=Math.max(FILM.shk,.05);puff({at:V3(G.B.x+rnd(1.7),.1,G.B.z+rnd(1.7)),n:1,tile:'smoke',col:dust,v:2.6,dir:[0,1,0],spread:.3,size:[.4,.9],life:.5,a:.3});upP(G.B,1.7,3,col);lit(M,V,12*k)});
+  se('ehush');await shot(420,{p:G.b(-3.2,-1.9,.34),l:G.b(0,0,1.45*z),f:62,r:.02},{p:G.b(-3.0,-1.8,.36),l:G.b(0,0,1.40*z),f:58,r:.05},k=>{jaw(-.12*k);FILM.rays=.2+.3*k;FILM.sat=1-.5*k});
+  /* 5: とじる */
+  FILM.sat=1;punch(2,120);se('estop');FILM.rad=.2;await shot(130,{p:G.b(-3.6,-2.2,.7),l:G.b(0,0,1.0),f:62,r:-.07},{p:G.b(-3.4,-2.1,.7),l:G.b(0,0,1.0),f:60,r:-.07},k=>jaw(k*k),k=>k);
+  punch(1,70);se('eboom');flashScreen('#f0ffd0',.9);burst3(G,M,z,['#ffffff',V,Y]);rocks(G.B,1.2,50,11);puff({at:M,n:60,r:.5,tile:['streak','spark','leaf'],col,v:12,size:[.38,.05],life:1.3,g:2,vr:6,add:.4});puff({at:G.b(0,0,.2),n:20,r:.9,tile:'smoke',col:dust,v:7,dir:[0,.25,0],size:[.9,1.7],life:1.1,a:.42});FILM.c.copy(M);let broke=0,sh=null;
+  await shot(1450,{p:G.b(-3.6,-2.4,.6),l:G.b(0,0,1.0),f:62,r:-.08},{p:G.b(-5.6,-3.5,1.6),l:G.b(-.3,0,1.35),f:60,r:0},k=>{if(k<.22)jaw(1+Math.sin(k*60)*.02);else{if(!broke){broke=1;cr.end();gum.forEach(o=>o.visible=false);sh=shards(64,M,'#f4ffd8','#1f9a5a',{v:8,s:.30*z,r:1});FILM.shk=.2;se('ehit')}sh.step((k-.22)*1.7);if(k>.98)sh.end()}FILM.rad=.2*(1-clamp(k*3));FILM.rays=.5*(1-k);FILM.shk=Math.max(FILM.shk,.05*(1-k));fl.material.uniforms.o.value=1-k;lit(M,V,18*(1-k))},eout);a.root.position.copy(hm)});
+
+/* 極 カイオウ「灰燼帝の裁き」: 燃えるやりが玉座のように並び、4本ずつ落ちる。世界が灰になり、その灰が、もう一度燃え上がる */
+EP('kaijin',{d:1.8,c:['#0a0503','#4a1a08','#ff9a3a'],tint:[1,.66,.34],end:'#ffe8b0'},async({a,b,G,h,z,M,keep})=>{
+  const Y='#ffb03a',R='#ff5a1a',col=['#ffffff','#ffe0a0',Y,R],ash=['#d8d2d4','#8a8486','#4a4446'],up=V3(0,1,0),ember=(o,r,m)=>{for(let j=0;j<m;j++)puff({at:V3(o.x+rnd(r),.05+Math.random()*1.4,o.z+rnd(r)),n:1,tile:'spark',col:[Y,R,'#ffe0a0'],v:1.8,dir:[.2,1,0],spread:.25,size:[.12,.02],life:1.3,add:.95,drag:.3})},fire=(p,n,s,v=2.2,life=.5,r=.1)=>puff({at:p,n,r,tile:'smoke',col:['#ff8a2a','#ff5a10','#ffb84a','#c8300a'],v,dir:[0,1,0],spread:.22,size:[s,s*.25],life,add:.92,a:.42,vr:2.5}),snow=(o,r,m)=>{for(let j=0;j<m;j++)puff({at:V3(o.x+rnd(r),3.2+rnd(.8),o.z+rnd(r)),n:1,tile:'petal',col:ash,v:.9,dir:[.1,-1,0],spread:.2,size:[.13,.07],life:2,a:.9,vr:3,drag:0})};
+  se('eopen');const fl=keep(sigil(foot(a).setY(.03),2.4,Y,'#ffffff',{floor:.5}));nudge(a,-.16,.08,-.08,1000);
+  await shot(1100,{p:G.a(3.0,1.2,.14),l:G.a(0,0,h*.42),f:56,r:.10},{p:G.a(3.0,-.4,.32),l:G.a(0,0,h*.66),f:52,r:-.03},k=>{fl.material.uniforms.k.value=clamp(k*1.6);FILM.rays=.35*k;ember(G.A,1.9,5);fire(V3(G.A.x+rnd(1.7),.1,G.A.z+rnd(1.7)),2,.6,2.6,.6);lit(G.a(1,0,h*.7),Y,11*k)});
+  await eyeCut(a,'kaio',620,Y);
+  /* 3: 燃えるやりが、空にそろう */
+  se('ebell');const N=16,cr=crystals(N,'#ffb860','#ff5a10',lanceGeo);cr.m.material.uniforms.h.value=.75;const sk=keep(sigil(G.b(0,0,5.6),3.3*z**.5,Y,'#ffffff',{w:1.2})),at=(i,t)=>{const A=i/N*6.2832+t,r=(i%2?1.35:2.15)*z**.6;return G.b(Math.cos(A)*r,Math.sin(A)*r,i%2?4.0:4.6)},dn=V3(.0001,-1,0).normalize();let tt=0;
+  await shot(1300,{p:G.b(-4.0,-1.7,.30),l:G.b(0,0,1.2),f:62,r:.09},{p:G.b(-3.8,.8,.24),l:G.b(0,0,3.3),f:76,r:-.03},k=>{tt=k*1.3;sk.material.uniforms.k.value=eout(clamp(k*1.4));for(let i=0;i<N;i++){const q=eout(clamp((k-.15-i*.03)/.3)),p=at(i,tt);cr.put(i,p,dn,1.05*q,1.35*q,i);if(q>0&&Math.random()<.3)fire(p.clone().setY(p.y-1.7*q),1,.42,1.6,.4,.05)}FILM.rays=.2+.2*k;ember(G.B,2.6,3);lit(M,Y,10*k)});
+  /* 4: 4回にわけて落ちる */
+  const S0=Array.from({length:N},(_,i)=>at(i,tt)),E=S0.map((_,i)=>{const t=i*2.399,r=(.25+.95*Math.sqrt(i/N))*z;return G.b(Math.cos(t)*r,Math.sin(t)*r,.05)}),dv=S0.map((s,i)=>E[i].clone().sub(s).normalize()),on=[];FILM.c.copy(M);
+  await shot(1350,{p:G.b(-4.6,2.4,1.5),l:G.b(0,0,1.5),f:62,r:-.08},{p:G.b(-3.5,-2.7,.7),l:G.b(0,0,.95),f:58,r:.05},k=>{for(let i=0;i<N;i++){const w=i%4,q=clamp((k-.06-w*.23)/.12);if(q>=1&&!on[i]){on[i]=1;if(i<4){se('ehit');FILM.shk=.17;shock(M,.8,1.2);flashScreen('#ffd890',.35);wave3(G.b(0,0,.06),3.6*z,Y,560)}puff({at:E[i],n:12,tile:['spark','streak'],col,v:8,dir:[0,1,0],spread:.5,size:[.32,.04],life:.6,add:.8,g:2,vr:5});fire(E[i],5,.8,3.4,.6,.2)}cr.put(i,S0[i].clone().lerp(E[i],q*q).addScaledVector(dv[i],-1.6*q),dv[i],1.05,1.35,i);if(q>0&&q<1)fire(S0[i].clone().lerp(E[i],q*q),2,.5,.6,.35,.05)}FILM.rays=.3;ember(G.B,1.8,4);lit(M,R,16)},k=>k);
+  /* 5: 色が消え、すべてが灰になる */
+  se('ehush');drop(sk);const c0=cr.m.material.uniforms;FILM.vig=1;
+  await shot(1000,{p:G.b(-3.3,-2.3,.42),l:G.b(0,0,b.h*.55),f:54,r:.03},{p:G.b(-3.0,-2.0,.38),l:G.b(0,0,b.h*.56),f:48,r:0},k=>{FILM.sat=1-.95*eout(k);FILM.rays=0;FILM.bloom=.85-.4*k;c0.h.value=.75*(1-k);snow(G.b(-.6,0,0),2.6,4);if(k>.6)puff({at:G.b(0,0,.2),n:1,r:.3,tile:'spark',col:[R],v:.8,size:[.12,.02],life:.6,add:1})});
+  /* 6: 灰が燃え上がる */
+  FILM.sat=1;FILM.vig=.75;punch(1,80);se('eboom');flashScreen('#fff0c8',.95);cr.end();burst3(G,M,z,['#ffffff',Y,R]);const sh=shards(70,M,'#fff0c0','#ff4a10',{v:9,s:.24*z,r:.7}),pl=keep(beam3(G.b(0,0,0),G.b(0,0,14),R,'#fff0b0'));puff({at:M,n:70,r:.5,tile:['spark','streak'],col,v:13,size:[.4,.04],life:1.3,g:1,vr:5,add:.8});fire(M,26,1.5,6,.9,.6);puff({at:G.b(0,0,.3),n:16,r:.8,tile:'smoke',col:['#3a2a26','#6a5450'],v:7,dir:[0,.4,0],size:[1.1,2.2],life:1.5,a:.6});FILM.c.copy(M);
+  await shot(1600,{p:G.b(-3.7,-2.3,.6),l:G.b(0,0,1.5),f:62,r:-.08},{p:G.b(-6.0,-3.4,1.8),l:G.b(0,0,2.1),f:62,r:0},k=>{sh.step(k*1.45);if(k>.98)sh.end();const q=colK(k),u=pl.material.uniforms;u.w.value=Math.max(0,.95*z*q+Math.sin(clock*50)*.03);u.o.value=Math.min(1,q*1.2);{const t=epN++*2.4,r=(1+1.4*k)*z;fire(G.b(Math.cos(t)*r,Math.sin(t)*r,.1),2,.9*(1-k*.5),4.5*(1-k*.6),.65)};snow(G.b(-1.6,0,0),3,2);ember(G.B,2.8,4);FILM.rad=.22*(1-clamp(k*3));FILM.rays=.55*(1-k*.8);FILM.shk=Math.max(FILM.shk,.05*(1-k));lit(M,Y,20*(1-k))},eout)});
+
+/* 幻 ヤクモ「八雲日輪」: 雲がうずまいてひらき、日輪が空にあらわれる。五すじの光の龍が落ち、最後に太陽そのものが降りてくる */
+EP('yakumo',{d:2,c:['#14040e','#7a2418','#ffc85a'],tint:[1,.76,.42],end:'#fff0c8'},async({a,b,G,h,z,M,keep})=>{
+  const Y='#ffcf3a',R='#ff6a2a',V='#b48cff',col=['#ffffff','#fff0b0',Y,R],cl=['#fff0dc','#ffb890','#c890d8'],up=V3(0,1,0);
+  se('eopen');const fl=keep(sigil(foot(a).setY(.03),2.5,Y,'#ffffff',{floor:.5}));nudge(a,-.10,.10,-.05,1000);
+  await shot(1150,{p:G.a(3.1,1.3,.16),l:G.a(0,0,h*.42),f:58,r:.10},{p:G.a(3.1,-.4,.42),l:G.a(0,0,h*.7),f:54,r:-.03},k=>{fl.material.uniforms.k.value=clamp(k*1.6);FILM.rays=.35*k;a.root.position.y=.45*eio(k);roundP(G.A,1.9,.7,2,cl,{s:[.6,1.1],a:.5});upP(G.A,1.8,3,col);lit(G.a(1,0,h*.8),Y,10*k)});
+  await eyeCut(a,'yaku',640,Y);
+  /* 3: 雲がひらいて、日輪 */
+  se('ebell');const Q=G.b(0,0,5.4),sun=keep(add3(new T.SphereGeometry(1,40,28),glowMat('#fffbe0','#ff7a1e',{ai:1,ar:1,flow:2}),Q.clone())),sk=keep(sigil(Q.clone().add(V3(0,.05,0)),3.4,Y,'#ffffff',{w:1.1})),sk2=keep(sigil(Q.clone().add(V3(0,.4,0)),4.6,R,'#ffffff',{w:-.8}));sun.scale.setScalar(.01);domeMat.uniforms.k.value.set(1.1,.3,.2,1);FILM.c.copy(Q);
+  const clouds=(k,r0,m)=>{for(let i=0;i<m;i++){const t=(epN++%8)*.785+k*2,r=r0*(.8+Math.random()*.5);puff({at:G.b(Math.cos(t)*r,Math.sin(t)*r,5.2+rnd(.4)),n:1,tile:'smoke',col:cl,size:[1.3,1.9],life:.7,v:.5,a:.55})}};let rg=0;
+  await shot(1500,{p:G.b(-4.0,1.6,.30),l:G.b(0,0,1.3),f:62,r:-.09},{p:G.b(-3.7,-.8,.22),l:G.b(0,0,3.9),f:78,r:.03},k=>{const q=eout(clamp((k-.25)/.6));sun.scale.setScalar(.02+.85*q);sk.material.uniforms.k.value=q;sk2.material.uniforms.k.value=eout(clamp((k-.4)/.6));if(k>.25+rg*.18&&rg<3){rg++;se('ecirc');FILM.shk=.04}clouds(k,.6+2.6*eout(k),3);FILM.rays=.2+.45*q;FILM.bloom=.75;domeMat.uniforms.k.value.z=.5*q;lit(Q,Y,16*q);upP(G.B,2.6,2,col)});
+  /* 4: 五すじの光の龍 */
+  let li=-1;const L=Array.from({length:5},(_,i)=>{const t=i*1.2566+.5;return G.b(Math.cos(t)*.75*z,Math.sin(t)*.7*z,.05)});FILM.c.copy(M);
+  await shot(1550,{p:G.b(-4.8,-2.6,2.0),l:G.b(0,0,2.2),f:66,r:.08},{p:G.b(-3.9,2.8,.9),l:G.b(0,0,1.3),f:62,r:-.05},k=>{for(let i=0;i<5;i++){const q=(k-.04-i*.17)/.17;if(q<0||q>1.2)continue;const e=L[i];for(let j=0;j<7;j++){const u=clamp(q-j*.03);if(u<=0||u>=1)continue;const w=Math.sin(u*3.14)*.9,A=u*11+i*1.3,p=Q.clone().lerp(e,u*u*.6+u*.4).addScaledVector(G.r,Math.cos(A)*w).addScaledVector(G.s,Math.sin(A)*w);puff({at:p,n:2,r:.07,tile:j?['flame','spark']:'glow',col:j?[col[1+(i+j)%3],i%2?V:R]:['#ffffff'],size:[(j?.75:.9)*(1-j*.07),.12],life:.42,add:.65})}if(q>=1&&li<i){li=i;se('ehit');FILM.shk=.15;shock(e.clone().setY(.6),.7,1);wave3(e.clone().setY(.06),2.8*z,i%2?V:Y,520);pillar(e,i%2?V:Y,.42,4.2,460);puff({at:e,n:16,tile:['flame','spark','streak'],col,v:8,dir:[0,1,0],spread:.5,size:[.5,.05],life:.7,add:.6,vr:5})}}clouds(k,3.1,1);FILM.rays=.4;lit(M,Y,14)},k=>k);
+  /* 5: 太陽が降りてくる */
+  se('ehush');sk.visible=sk2.visible=false;const y0=5.4;FILM.c.copy(sun.position);
+  await shot(900,{p:G.b(-3.0,-1.5,.20),l:G.b(0,0,3.2),f:76,r:.05},{p:G.b(-3.4,-1.8,.20),l:G.b(0,0,2.6),f:72,r:-.02},k=>{sun.position.y=y0-1.9*k*k;sun.scale.setScalar(.87+.55*k+Math.sin(clock*30)*.012);FILM.rays=.5+.4*k;FILM.rad=.05*k;inP(sun.position,2.8,5,col);FILM.shk=Math.max(FILM.shk,.03*k);lit(sun.position,Y,18)});
+  punch(2,120);se('estop');FILM.rad=.2;await shot(220,{p:G.b(-5.2,-2.5,.9),l:G.b(0,0,1.9),f:62,r:-.06},{p:G.b(-5.0,-2.4,.9),l:G.b(0,0,1.3),f:60,r:-.06},k=>{sun.position.y=3.5-(3.5-b.h*.45)*k*k},k=>k);
+  /* 6: 日の出のような、大爆発 */
+  punch(1,90);se('eboom');flashScreen('#fff8e0',.98);burst3(G,M,z,['#ffffff',Y,R,V],5);const pl=[[0,.9,Y],[1.1,.32,R],[-1.1,.32,V]].map(([r,w,c])=>[keep(beam3(G.b(0,r*z,0),G.b(0,r*z,14),c,'#fff4c8')),w]),sh=shards(66,M,'#fff4c8','#ff6a1a',{v:10,s:.24*z,r:.6});puff({at:M,n:80,r:.5,tile:['flame','spark','streak'],col,v:13,size:[.5,.04],life:1.5,g:1.4,vr:6,add:.6});puff({at:G.b(0,0,.4),n:24,r:1,tile:'smoke',col:cl,v:7,dir:[0,.25,0],size:[1.2,2.4],life:1.5,a:.5});FILM.c.copy(M);
+  await shot(1700,{p:G.b(-3.9,2.3,.6),l:G.b(0,0,1.4),f:62,r:.08},{p:G.b(-6.8,3.3,1.9),l:G.b(0,0,2.5),f:64,r:0},k=>{const e=eout(clamp(k*2.4));sun.scale.setScalar(1.4*z*(1+.7*e)*(1-clamp((k-.15)/.4)));sun.material.uniforms.o.value=1-clamp((k-.1)/.4);sh.step(k*1.5);if(k>.98)sh.end();pl.forEach(([o,w],i)=>{const q=colK(clamp(k-i*.04)),u=o.material.uniforms;u.w.value=Math.max(0,w*z*q+Math.sin(clock*50+i)*.02);u.o.value=Math.min(1,q*1.2)});FILM.rad=.24*(1-clamp(k*3));FILM.rays=.75*(1-k*.8);FILM.shk=Math.max(FILM.shk,.055*(1-k));upP(G.B,3,4,col);lit(M,Y,20*(1-k))},eout)});
+
+/* 幻 コクエン「黒煙赤雷」: 黒い煙が世界をのみ、赤い雷が近づいてくる。まっ暗な静けさのあと、赤い稲妻が天をさく */
+EP('sekirai',{d:2,c:['#040103','#1c0610','#c0142e'],tint:[1,.30,.36],end:'#ffb0b8'},async({a,b,G,h,z,M,keep})=>{
+  const R='#ff1e3a',W='#ffc0c8',col=['#ffffff','#ff8a8a',R],soot=['#0c070c','#1c1018','#2a1420'],bolt=(p,w,c=R)=>{zap(V3(p.x+rnd(.6),4.6,p.z+rnd(.6)),p,c,w);puff({at:p,n:8,tile:['spark','streak'],col,v:6,dir:[0,1,0],spread:.5,size:[.32,.03],life:.4,add:.9});lit(p.clone().setY(.8),R,16)};
+  se('vroar');nudge(a,-.14,.08,-.08,1000);const fl=keep(sigil(foot(a).setY(.03),2.5,R,'#ffffff',{floor:.5}));let zn=0;
+  await shot(1150,{p:G.a(3.1,1.2,.14),l:G.a(0,0,h*.42),f:58,r:.10},{p:G.a(3.1,-.4,.34),l:G.a(0,0,h*.7),f:54,r:-.04},k=>{fl.material.uniforms.k.value=clamp(k*1.6);FILM.rays=.25*k;roundP(G.A,2.0,2.2*k+.3,3,soot,{a:.85});if(k*3.2>zn){zn++;const t=zn*2.2;bolt(G.a(-1.2+Math.cos(t)*.7,Math.sin(t)*1.7,.05),6);se('espear');FILM.shk=.08}upP(G.A,1.8,2,col);lit(G.a(1.1,0,h*.7),R,10*k+3)});
+  await eyeCut(a,'koku',620,R);
+  /* 3: 煙の竜巻が、相手をつつむ。赤い雷が、だんだん近づく */
+  se('ebeam');const vs=[[1.7,5.2],[2.6,6.4]].map(([r,y],i)=>{const o=keep(veil3(G.b(0,0,0),r*z,.01,'#3a0612',i?R:'#7a0a1c','#ff5a6a'));o.userData.y=y;return o});domeMat.uniforms.k.value.set(1.3,.8,.2,1.6);zn=0;FILM.c.copy(M);
+  await shot(1700,{p:G.b(-5.0,2.4,.5),l:G.b(0,0,1.3),f:62,r:-.08},{p:G.b(-3.7,-1.6,.28),l:G.b(0,0,2.5),f:72,r:.05},k=>{vs.forEach((o,i)=>{o.scale.y=.01+o.userData.y*eout(clamp(k*1.6-i*.2))*.62;o.rotation.y+=.07*(i?-1:1)});for(let j=0;j<5;j++){const t=epN++*2.399+k*9,y=(epN%23)/23*3.6*eout(clamp(k*1.5)),r=(1.45+.35*y)*z,f=Math.cos(t);if(f>-.1||j===0)puff({at:G.b(f*r,Math.sin(t)*r,y),n:1,tile:'smoke',col:['#1c1018','#341420','#4a1420'],size:f>-.1?[.9,1.5]:[.35,.6],life:.6,v:2.6,dir:[-Math.sin(t),.3,Math.cos(t)],spread:.05,a:f>-.1?.75:.4,vr:2})}if(k*k*13>zn){zn++;const t=zn*2.4,r=2.6*(1-k)+.45;bolt(G.b(Math.cos(t)*r,Math.sin(t)*r,.05),7+zn*.4,zn%4?R:'#ffffff');se(zn%2?'espear':'ecirc');FILM.shk=.06+.1*k}FILM.rays=.2;FILM.ab=.002+.004*k});
+  /* 4: まっ暗。赤い線だけが、わずかに残る */
+  se('ehush');drop(vs);domeMat.uniforms.k.value.set(.12,0,0,0);FILM.vig=1.2;FILM.sat=.8;FILM.rays=0;
+  await shot(850,{p:G.b(-2.7,-1.0,b.h*.5),l:G.b(0,0,b.h*.52),f:46,r:.03},{p:G.b(-2.5,-.7,b.h*.5),l:G.b(0,0,b.h*.6),f:42,r:-.02},k=>{puff({at:G.b(rnd(.7),rnd(.7),Math.random()*b.h),n:1,tile:'spark',col:[R],v:.6,dir:[0,1,0],size:[.10,.02],life:.6,add:1});if(Math.random()<.10+.25*k){const t=rnd(3),p=G.b(Math.cos(t)*.55,Math.sin(t)*.55,rnd(.5)+b.h*.5);zap(p,M,R,2)}lit(M,R,2+5*k)});
+  punch(2,130);se('estop');await shot(130,{p:G.b(-5.0,-2.2,.7),l:G.b(0,0,2.2),f:66,r:-.07},{p:G.b(-4.9,-2.1,.7),l:G.b(0,0,2.1),f:64,r:-.07});
+  /* 5: 天がさける */
+  FILM.sat=1;FILM.vig=.75;domeMat.uniforms.k.value.set(1.25,1,.3,2);punch(1,90);se('eboom');flashScreen('#ff6a78',.95);burst3(G,M,z,['#ffffff',R,'#7a0a24'],5);const pl=[[0,.62,R],[.9,.26,R],[-.9,.26,'#ff6a5a']].map(([r,w,c])=>[keep(beam3(G.b(0,r*z,0),G.b(r*.5,r*z*1.5,14),c,'#ffe0e4')),w]),sh=shards(64,M,'#ff8a96','#4a0614',{v:10,s:.25*z,r:.6});puff({at:M,n:70,r:.5,tile:['spark','streak'],col,v:13,size:[.4,.03],life:1.3,g:1.6,vr:6,add:.8});puff({at:G.b(0,0,.4),n:22,r:1.1,tile:'smoke',col:soot,v:8,dir:[G.s.x*.5,.4,G.s.z*.5],size:[1,2],life:1.2,a:.6});FILM.c.copy(M);zn=0;
+  await shot(1700,{p:G.b(-3.9,-2.2,.55),l:G.b(0,0,1.5),f:64,r:-.08},{p:G.b(-6.6,-3.2,1.7),l:G.b(0,0,2.4),f:64,r:0},k=>{sh.step(k*1.45);if(k>.98)sh.end();pl.forEach(([o,w],i)=>{const q=colK(clamp(k-i*.03)),u=o.material.uniforms;u.w.value=Math.max(0,w*z*q*(1+Math.sin(clock*70+i*2)*.16));u.o.value=Math.min(1,q*1.2)});if(k*16>zn&&k<.75){zn++;const t=zn*2.4,r=(.6+k*3.4)*z;bolt(G.b(Math.cos(t)*r,Math.sin(t)*r,.05),11,zn%3?R:'#ffffff');if(zn%4===1)se('ehit')}FILM.rad=.24*(1-clamp(k*3));FILM.rays=.5*(1-k*.8);FILM.shk=Math.max(FILM.shk,.07*(1-k));lit(M,R,22*(1-k))},eout)});
+
+/* 幻 アマトキ「はじまりの刻」: 空に大時計。針が12時をさすと、時が止まる。12の星がひとつずつ中心へ帰り、世界が生まれなおす */
+EP('genesis',{d:2,c:['#02041a','#143a7a','#ffe29a'],tint:[.72,.9,1],end:'#ffffff'},async({a,b,G,h,z,M,keep})=>{
+  const Y='#ffd86a',W='#8ff4ff',P='#ff9fe0',V='#b48cff',C=[W,Y,P,V],col=['#ffffff',W,Y,P],up=V3(0,1,0),stars=(o,r,y,m)=>{for(let j=0;j<m;j++)puff({at:V3(o.x+rnd(r),Math.random()*y,o.z+rnd(r)),n:1,tile:'star',col,v:.5,dir:[0,1,0],spread:.4,size:[.13,.02],life:1.1,add:.9,vr:2})};
+  se('eopen');const fl=keep(sigil(foot(a).setY(.03),2.5,Y,'#ffffff',{floor:.5}));nudge(a,-.10,.10,-.05,1000);
+  await shot(1150,{p:G.a(2.8,1.1,.14),l:G.a(0,0,h*.42),f:56,r:.10},{p:G.a(2.9,-.4,.45),l:G.a(0,0,h*.85),f:52,r:-.03},k=>{fl.material.uniforms.k.value=clamp(k*1.6);FILM.rays=.35*k;a.root.position.y=.6*eio(k);stars(G.A,2.2,3,4);upP(G.A,1.6,2,col);lit(G.a(1,0,h),W,9*k)});
+  await eyeCut(a,'toki',620,W);
+  /* 3: 相手の後ろの空に、大時計。針が回る */
+  se('ebell');const O=G.b(1.6,0,2.75),Rk=2.35,face=G.s.clone().negate(),ck=keep(sigil(O,Rk*1.28,Y,'#ffffff',{face,w:.25})),ck2=keep(sigil(O.clone().addScaledVector(G.s,.3),Rk*1.75,'#5ab8ff','#ffffff',{face,w:-.35})),st=crystals(12,'#ffffff','#5ab8ff',chipGeo),hd=crystals(2,'#fff6d0','#ffb03a',lanceGeo);st.m.material.uniforms.h.value=.5;hd.m.material.uniforms.h.value=.4;ck2.material.uniforms.o.value=.7;
+  /* 時計の上の向き: 0=12時、右まわり(カメラから見て) */const dir=t=>V3(0,Math.cos(t),0).addScaledVector(G.r,Math.sin(t)),hour=(i,r=Rk)=>O.clone().addScaledVector(face,.12).addScaledVector(dir(i/12*6.2832),r),hands=(m,s=1)=>{const o=O.clone().addScaledVector(face,.18);hd.put(0,o,dir(m),1.0*s,1.35*s);hd.put(1,o,dir(m/12),1.3*s,.92*s)};let tk=0;FILM.c.copy(O);
+  await shot(1700,{p:G.b(-4.6,1.8,.7),l:G.b(.6,0,1.7),f:62,r:-.06},{p:G.b(-5.0,-.2,1.0),l:G.b(.8,0,2.2),f:62,r:0},k=>{const q=eout(clamp(k*2));ck.material.uniforms.k.value=q;ck2.material.uniforms.k.value=eout(clamp(k*1.6-.2));const m=-6.2832*2*(1-eio(clamp((k-.1)/.9)));hands(m,q);for(let i=0;i<12;i++){const e=eout(clamp((k-.12-i*.045)/.15));st.put(i,hour(i),up,.34*e,.46*e,clock*1.5+i);if(e>0&&tk<=i){tk=i+1;if(i%2===0)se('espear')}}stars(G.B,3,4,4);FILM.rays=.2+.25*k;FILM.bloom=.75;lit(M,W,9*k)});
+  /* 4: 12時。時が止まる */
+  se('ecirc');punch(2,120);FILM.sat=.08;FILM.vig=1;shock(O,1.2,1.4);const fz=crystals(70,'#ffffff','#a8c8e8',chipGeo),D=Array.from({length:70},(_,i)=>{const t=i*2.399,r=.8+(i*.618%1)*3;return G.b(Math.cos(t)*r,Math.sin(t)*r,.2+(i*.381%1)*3.4)});fz.m.material.uniforms.h.value=.3;
+  await shot(1050,{p:G.b(-3.6,-1.4,.55),l:G.b(.5,0,1.7),f:58,r:.05},{p:G.b(-3.4,-1.0,.60),l:G.b(.5,0,1.8),f:54,r:.02},k=>{hands(0);for(let i=0;i<12;i++)st.put(i,hour(i),up,.34,.46,i);D.forEach((p,i)=>fz.put(i,p,up,.06,.10,i));FILM.rays=.05});
+  /* 5: 星がひとつずつ、中心へ */
+  FILM.sat=1;FILM.vig=.75;fz.end();const on=[],core=keep(add3(new T.SphereGeometry(1,32,20),glowMat('#ffffff',W,{ai:1,ar:1,add:.8}),M.clone()));core.scale.setScalar(.01);
+  await shot(1250,{p:G.b(-4.6,2.6,1.4),l:G.b(.3,0,1.6),f:62,r:-.06},{p:G.b(-3.5,-1.9,.8),l:G.b(0,0,1.0),f:58,r:.05},k=>{hands(k*k*18);for(let i=0;i<12;i++){const q=clamp((k-i*.062)/.2),s=hour(i),A=q*4,w=Math.sin(q*3.14)*1.1,p=s.lerp(M,q*q).addScaledVector(G.r,Math.sin(A+i)*w).add(V3(0,Math.cos(A+i)*w*.5,0)),e=q<1?1:0;st.put(i,p,up,.34*e,.46*e,clock*6+i);if(q>0&&q<1)puff({at:p,n:2,tile:['star','streak'],col:[C[i%4],'#ffffff'],size:[.45,.05],life:.4,add:.8,vr:4});if(q>=1&&!on[i]){on[i]=1;se('espear');FILM.shk=.06+.008*i;shock(M,.4,.8);puff({at:M,n:8,tile:['star','spark'],col:[C[i%4],'#ffffff'],v:6,size:[.34,.03],life:.5,add:.8,vr:4})}}const n=on.filter(Boolean).length;core.scale.setScalar(.02+.045*n*z**.5+Math.sin(clock*40)*.01);FILM.c.copy(M);FILM.rays=.3+.3*k;FILM.rad=.04*k;lit(M,C[(k*12|0)%4],14)},k=>k);
+  /* 6: 点になって消え、はじまりの光がひろがる */
+  se('ehush');hd.end();st.end();await shot(480,{p:G.b(-3.5,-1.9,.8),l:G.b(0,0,1.0),f:56,r:.05},{p:G.b(-3.3,-1.8,.8),l:G.b(0,0,1.0),f:50,r:.02},k=>{core.scale.setScalar(.55*z**.5*(1-k)**2+.02);inP(M,2.6,8,col);FILM.rad=.10*k;domeMat.uniforms.k.value.x=1-.8*k;ck.material.uniforms.o.value=ck2.material.uniforms.o.value=1-k});
+  domeMat.uniforms.k.value.set(1.5,.6,.6,2.4);punch(1,110);se('eboom');flashScreen('#ffffff',1);drop(ck,ck2);burst3(G,M,z,['#ffffff',...C],5);const sh=shards(84,M,'#f4fbff','#7a8ae8',{v:11,s:.24*z,r:.5}),pl=[[0,.85,W],[1,.3,Y],[-1,.3,P],[0,.3,V]].map(([r,w,c],i)=>[keep(beam3(G.b(i===3?1:0,r*z,0),G.b(i===3?1:0,r*z,14),c,'#ffffff')),w]);wave3(G.b(0,0,.08),9,P,1400);puff({at:M,n:90,r:.5,tile:['star','spark','streak'],col,v:14,size:[.36,.03],life:1.7,g:1,vr:6,add:.8});
+  await shot(1800,{p:G.b(-3.9,2.3,.6),l:G.b(0,0,1.5),f:64,r:.08},{p:G.b(-7.0,3.2,2.0),l:G.b(0,0,2.6),f:64,r:0},k=>{core.scale.setScalar(1.9*z*eout(clamp(k*3)));core.material.uniforms.o.value=1-clamp(k*2.4);sh.step(k*1.55);if(k>.98)sh.end();pl.forEach(([o,w],i)=>{const q=colK(clamp(k-i*.04)),u=o.material.uniforms;u.w.value=Math.max(0,w*z*q+Math.sin(clock*50+i)*.02);u.o.value=Math.min(1,q*1.2)});FILM.rad=.26*(1-clamp(k*3));FILM.rays=.7*(1-k*.8);FILM.shk=Math.max(FILM.shk,.055*(1-k));stars(G.B,3.4,5,6);lit(M,C[(k*9|0)%4],20*(1-k))},eout)});
 /* ---------- 勝利の決めポーズ ----------
    victory(勝ったキャラ, いっしょに出ていた仲間か null, 続けてよいか)。
    キャラの種類(VICK)ごとに動きがちがう: blade=ふりぬいて構える bow=矢を放つ wing=舞い上がって翼をひらく roar=ほえる heavy=足をふみならす mage=光を集めて放つ
@@ -4577,6 +4765,19 @@ function loadCues(film){if(FILM.none)film=0;if(!ac||cueOn&(film?2:1))return;if(f
 
 /* 映画の間は、曲を小さくして、技の音を前に出す */
 function duck(on){if(!ac||!bgmOn)return;const g=bgG.gain,n=ac.currentTime;g.cancelScheduledValues(n);g.setValueAtTime(g.value,n);g.linearRampToValueAtTime(on?.14:.5,n+(on?.25:.9))}
+/* ---------- 技のレベルがMAXの時の、少し豪華な演出 ----------
+   強さは変わらない。mxOn=1 の間は、puff() の光と火花が少しふえて大きくなり、impact() で金の輪が広がる。映画の技(FILM.on)の中では、何も足さない */
+/* MAXFX=0 の間は出さない(見本のOKが出たら1にする) */
+const MAXFX=0,topSkill=(q,m)=>MAXFX&&!!m&&(q.skl?.[m.id]||1)>=MAX_SKILL,GOLDS=['#fff8d8','#ffe08a','#ffc23a'];
+/* 音: もう読んである音を、ちがう大きさで重ねる(cue.js の CUE の3つ目=使うファイル) */
+Object.assign(CUE,{mxon:[.55,1,'cuteye'],mxhit:[.62,1,'vslam']});for(const[k,o]of[['mxon','cuteye'],['mxhit','vslam']])SE[k]=t=>{const b=cueB[o];if(!b)return SE.hit(t);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=CUE[k][0];s.connect(g).connect(seG);s.start(t)};
+/* 出す瞬間: 足もとに金の輪、体のまわりを金の光がかけ上がり、頭の上に「MAX」 */
+async function mxCast(a,ms=430){se('mxon');const p=foot(a),z=Math.max(1,a.h/1.7),v=arena.localToWorld(mid(a).add(V3(0,a.h*.5+.28,0))).project(cam),d=document.createElement('div');d.className='mxp';d.innerHTML='<b>MAX</b>';d.style.left=clamp((v.x+1)/2*innerWidth,60,innerWidth-60)+'px';d.style.top=Math.max(208,(1-v.y)/2*fullH())+'px';document.body.append(d);setTimeout(()=>d.remove(),1000);
+  if(calm)return wait(200);const on=mxOn;mxOn=0;circle(p,'#ffc83a',1.15*z,900);lit(mid(a),'#ffd25a',9);a.flash.value=.55;
+  puff({at:mid(a),n:1,tile:'ring',col:['#ffe9a8'],size:[.5,2.7*z],life:.42,drag:0,add:.5});for(let i=0;i<18;i++){const t=i*2.4,r=(.55+(i%3)*.12)*z;puff({at:V3(p.x+Math.cos(t)*r,.05+(i%5)*.1,p.z+Math.sin(t)*r),n:1,tile:i%3?'streak':'spark',col:GOLDS,v:(3.2+(i%4)*.7)*z,dir:[0,1,0],spread:.05,size:[i%3?.34:.2,.04],life:.5,stretch:.6,drag:1.2,add:.8,delay:i*.014})}
+  mxOn=on;await wait(ms)}
+/* 当たった瞬間: 金の輪と火花、重い音 */
+let mxT=0;function mxHit(b,strong){const p=mid(b),z=Math.max(1,b.h/1.7),t=performance.now(),again=t-mxT<700;mxT=t;if(!again)se('mxhit');if(calm)return;const on=mxOn;mxOn=0;puff({at:p,n:1,tile:'ring',col:['#ffd96a'],size:[.4,(strong?3.2:1.9)*z],life:.38,drag:0,add:.8,a:.5});puff({at:p,n:again?6:14,tile:'streak',col:GOLDS,v:strong?8.5:6.5,size:[.36,.05],life:.42,stretch:.6,drag:3,add:.8});puff({at:p,n:again?4:9,r:.15,tile:'spark',col:GOLDS,v:3,size:[.3,.03],life:.7,g:4,vr:5,add:.7});if(!again){shake(strong?.05:.045);if(!strong)flashScreen('#ffe08a',.16)}mxOn=on}
 /* ---------- 友達と遊ぶ(コードのやりとり) ----------
    通信は使わない。コードをLINEなどで送り合い、相手のチームとはコンピューターが動かす形で戦う */
 let bout=null,ally=null,bond=0,turns=0,view='hub',draft=[];
@@ -5005,7 +5206,8 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
-  {n:47,d:'12/24',t:'聖夜の必殺技に、映画のような演出',b:['レグナス、オルフェ、セラフィ、アウロラの必殺技に、新しい専用の演出をつけました。強さは変わりません。','演出の途中で画面をタップすると、早送りになります。']},
+  {n:48,d:'12/24',t:'7体の必殺技に、映画のような演出',b:['シグレ、ガルゾード、カイオウと、幻のキャラ4体の必殺技にも、専用の演出をつけました。強さは変わりません。','「なかま」に「持ち物」ボタンができました。アイテムを種類ごとに見られて、押すと手に入れ方がわかります。']},
+  {n:47,d:'12/24',t:'聖夜の必殺技に、映画のような演出',b:['レグナス、オルフェ、セラフィと、聖夜の幻のキャラの必殺技に、新しい専用の演出をつけました。強さは変わりません。','演出の途中で画面をタップすると、早送りになります。']},
   {n:46,d:'12/24',t:'カットインの絵を作り直しました',b:['大技のカットインの絵を、全キャラ大きくくっきりした専用の絵にしました。','「育成」の「キャラ」に、持っているキャラ全員の一覧が出ます。押すと、そのまま育てられます。','ゲームを閉じた時に鳴る、短い雑音を直しました。']},
   {n:45,d:'12/24',t:'「なかま」と「育成」の画面を使いやすくしました',b:['「なかま」のキャラの画面で「決定」を押した時だけ、出陣するキャラがかわるようになりました。','技と装備をかえるのは「なかま」、レベルを上げるのは「育成」に分けました。','幻のキャラは、星6つで表示します。強さとガシャの確率は変わりません。','ランクが上がった時とカットインの時に、音が鳴るようになりました。']},
   {n:44,d:'12/24',t:'ボタンやコインの音も新しくしました',b:['ボタン、コイン、宝箱、勝った時、仲間になった時、ガシャなどの音を、戦いの音に合わせて作り直しました。']},
@@ -5111,7 +5313,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='1dadda69';
+const VER='92ba9ba7';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
