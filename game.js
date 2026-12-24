@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='8f27ea21'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='8f27ea21'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'8f27ea21',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=8f27ea21');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='b8b5643c'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='b8b5643c'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'b8b5643c',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=b8b5643c');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -663,6 +663,28 @@ stage.position.y=-.08;stage.receiveShadow=true;arena.add(stage);
 for(const [r,c] of [[1.8],[.5]]){const m=new T.Mesh(new T.RingGeometry(r-.06,r,64),ringC);m.rotation.x=-Math.PI/2;m.position.y=.004;m.receiveShadow=true;arena.add(m);rings.push(m)}
 const floor=new T.Mesh(new T.PlaneGeometry(9,9),new T.ShadowMaterial({opacity:.28}));floor.rotation.x=-Math.PI/2;floor.position.y=-.165;floor.receiveShadow=true;arena.add(floor);
 
+/* ---------- 絵と形の読みこみ ----------
+   電波がとぎれて読めなかったら、間をあけて読み直す。GitHub版(SITE)では、一度読んだものをスマホの中(Cache)に残し、次からは通信しない。
+   ファイルの名前のうしろの ?v= は、1つずつの中身から作る(pages.py)。変わっていないものは、新しい版でも読み直さない。
+   Cache が使えない所や、いっぱいの時は、残さずにふつうに読む */
+const NETC='guardians-files',napMs=ms=>new Promise(r=>setTimeout(r,ms));
+const online=ms=>navigator.onLine!==false?napMs(ms):new Promise(r=>{const f=()=>{clearTimeout(t);removeEventListener('online',f);r()},t=setTimeout(f,8000);addEventListener('online',f)});
+/* 中身を最後まで読めた時だけ、成功にする。max=1回に待つ時間 */
+async function grab(u,n=5,max=25000){for(let i=0;;i++){const c=new AbortController(),t=setTimeout(()=>c.abort(),max*(1+i*.5));let gone=0;
+  try{const r=await fetch(u,{signal:c.signal});if(!r.ok){gone=r.status===404;throw Error('HTTP '+r.status)}return await r.blob()}catch(e){if(gone||i>=n-1)throw e}finally{clearTimeout(t)}await online([400,1200,3000,6000][i]||6000)}}
+const shelf=async()=>{try{return SITE&&window.caches?await caches.open(NETC):null}catch{return null}};
+async function fileOf(u,n){const c=await shelf();try{const h=await c?.match(u);if(h){const b=await h.blob();if(b.size)return b}}catch{}const b=await grab(u,n);if(c)c.put(u,new Response(b)).catch(()=>{});return b}
+/* <img> が読めなかった時: 同じ絵をもう一度読む */
+document.addEventListener('error',e=>{const m=e.target;if(m?.tagName!=='IMG'||!/(^|\/)pic\//.test(m.getAttribute('src')||''))return;const u=m.getAttribute('src'),n=m._rt=(m._ru===u?m._rt|0:0)+1;m._ru=u;if(n>8)return;online([400,1000,2500,5000][n-1]||8000).then(()=>{if(m.getAttribute('src')===u)m.src=PICS[Object.keys(PICSRC).find(k=>PICSRC[k]===u)]||u})},true);
+/* 遊んでいるうちに、全部の絵を先に読んでおく(約5MB。はじめの1回だけ)。持っているキャラから。読めたら、画面の絵もすぐ出せる形に入れかえる */
+const PICSRC={...PICS};
+async function picsReady(){if(!SITE)return;keepAsk();const l=Object.keys(PICSRC).filter(k=>/^pic\//.test(PICSRC[k])),own=k=>{const b=k.replace('+','');return S.chars[b]?0:k[0]==='#'?1:2};l.sort((a,b)=>own(a)-own(b));let i=0;
+  const one=async()=>{while(i<l.length){const k=l[i++],u=PICSRC[k];try{const b=await fileOf(u,4),o=URL.createObjectURL(b.type.startsWith('image/')?b:new Blob([b],{type:'image/webp'}));PICS[k]=o;for(const m of document.images)if(m.getAttribute('src')===u&&!(m.complete&&m.naturalWidth))m.src=o}catch{}}};
+  await Promise.all([one(),one(),one()]);
+  /* 前の版の、もう使わない分を片づける */
+  try{const c=await shelf();if(c){const ok=new Set([...Object.values(PICSRC),...Object.keys(MTOP).map(modelFile)].map(u=>new URL(u,location.href).href));for(const r of await c.keys())if(!ok.has(r.url))c.delete(r)}}catch{}}
+/* スマホの空きが少ない時に、保存データごと消されにくいようにお願いする(聞く窓は出ない。Firefoxだけは窓が出るのでしない) */
+const keepAsk=()=>{if(SITE&&!/Firefox|FxiOS/.test(navigator.userAgent))try{navigator.storage?.persist?.().catch(()=>{})}catch{}};
 /* ===== キャラクターを作る仕組み =====
    丸や棒の部品をなめらかにつなげて、1つの体にします。
    e=だ円 [中心],[半径],色   c=棒 [始点],[終点],太さ1,太さ2,色   e2/c2=左右おそろい   p/p2=色だけぬる */
@@ -900,7 +922,7 @@ function decal(pos,cv){const n=DN,uv=[],idx=[];for(let j=0;j<=n;j++)for(let i=0;
 /* ---- キャラの形を用意する ----
    bake.js で計算しておいたファイル(mdl/)を読む。読めないときだけ、その場で計算する(1体0.3〜1秒かかる) */
 const made={},MTOP={"cat":1.583,"bear":1.7633,"turtle":1.4591,"mochi":1.2739,"rabbit":2.0274,"pen":1.6586,"mush":1.6814,"sheep":1.2261,"dragon":1.9262,"whale":1.7021,"deer":2.1443,"moon":1.6738,"golem":2.3177,"jelly":2.4776,"tree":2.9465,"dark":2.5407,"poco":1.6263,"ruri":1.6595,"koda":1.7098,"yoru":1.5053,"popo":1.6913,"toki":1.7842,"yuki":1.5153,"sora":1.6643,"frost":2.6751,"griff":2.8169,"hino":1.6139,"aoga":1.3408,"kawa":1.3936,"shino":1.685,"enja":1.7633,"kuro":2.261,"garu":1.9052,"yaku":2.3006,"haro":1.4346,"sumi":1.4541,"kasu":1.8624,"kun":2.1016,"shien":2.7233,"okibi":2.0996,"kaio":2.5035,"koku":2.7191,"iburi":2.6076,"hoku":1.8412,"sigu":2.4459,"take":2.308,"nagi":1.8442,"gouz":2.0682,"tsuba":2.1604,"akat":2.215,"ryuz":3.1287,"mugen":3.0823,"don":2.0777,"haya":1.8497,"gan":2.1996,"tate":2.4467,"gin":1.9726,"myco":2.7318,"tomo":1.7014,"crys":2.8,"kirara":1.62,"kishin":2.558,"neji":1.542,"norg":2.56,"noel":1.795,"rein":2.0881,"orfe":3.0052,"sera":3.1363,"serad":3.1363,"yumo":1.58,"kurum":1.7887,"hiira":1.4311,"roso":1.6439,"tont":1.5714,"fuku":1.6763,"cari":2.15,"kram":1.6259,"momi":2.024,"hiro":2.5506,"homu":3.355,"auro":4.5561,"toki+":2.3013,"yuki+":2.1536,"sora+":1.9872,"hino+":1.9075,"aoga+":1.7775,"kawa+":1.9716,"shino+":1.9855,"enja+":2.0159,"kuro+":2.4538,"garu+":2.6088,"yaku+":3.0278,"haro+":1.7735,"sumi+":1.8837,"kasu+":2.3796,"kun+":2.7836,"shien+":2.7851,"okibi+":2.3727,"kaio+":2.6133,"koku+":2.8246,"hoku+":2.0713,"take+":2.4146,"nagi+":2.163,"don+":2.314,"haya+":2.0235,"gan+":2.502,"tate+":2.5196,"gin+":1.9726,"gouz+":2.3886,"tsuba+":2.4535,"akat+":2.4644,"ryuz+":3.1287,"sigu+":2.4459,"mugen+":3.5596,"noel+":2.576,"tomo+":2.247,"kirara+":2.048,"neji+":1.9808,"yumo+":1.6464,"kurum+":1.8737,"hiira+":1.5567,"roso+":2.017,"tont+":1.684,"fuku+":2.3412,"cari+":2.3952,"kram+":1.9938,"momi+":2.1918,"hiro+":2.5506,"homu+":3.355,"auro+":4.5562,"rein+":2.7,"orfe+":3.13,"sera+":3.2736,"cat+":1.9728,"bear+":2.1241,"turtle+":1.8206,"mochi+":1.7485,"rabbit+":2.3597,"pen+":1.8848,"mush+":2.3386,"sheep+":1.7459,"dragon+":2.376,"whale+":2.268,"deer+":2.8925,"moon+":2.0118,"poco+":1.9939,"ruri+":1.9952,"koda+":2.0676,"yoru+":1.825,"popo+":1.9894},MQ='?v=1a9d865f',wait4={};
-const modelFile=id=>`mdl/${id.replace('+','_evo')}.json${MQ}`;
+const MV={"akat":"1e0803","akat_evo":"17945a","aoga":"3aaa0a","aoga_evo":"6923f6","auro":"5112e1","auro_evo":"fd7e6d","bear":"284aa9","bear_evo":"7556f0","cari":"fb7453","cari_evo":"d31f41","cat":"32be9a","cat_evo":"19a9b6","crys":"f424d0","dark":"688a20","deer":"aa50bc","deer_evo":"1f3e7c","don":"2e3c9d","don_evo":"7aca2e","dragon":"d187ff","dragon_evo":"b4bc0c","enja":"255d72","enja_evo":"5f7c3d","frost":"348af3","fuku":"532119","fuku_evo":"e989de","gan":"3f4ec8","gan_evo":"582df6","garu":"58f0c7","garu_evo":"d7cf1f","gin":"3a30af","gin_evo":"326ea2","golem":"030f62","gouz":"472461","gouz_evo":"0f390e","griff":"6cbe73","haro":"971759","haro_evo":"25c53e","haya":"07a435","haya_evo":"364a2d","hiira":"b7041b","hiira_evo":"8a40d7","hino":"5727d1","hino_evo":"75bb06","hiro":"91610f","hiro_evo":"711b92","hoku":"777e44","hoku_evo":"7e66c3","homu":"4c1af7","homu_evo":"8f079a","iburi":"12189d","jelly":"ef69bd","kaio":"7a3d97","kaio_evo":"eb4e5e","kasu":"eea2a8","kasu_evo":"e11081","kawa":"a843fc","kawa_evo":"73f5d2","kirara":"2834a2","kirara_evo":"d06a24","kishin":"11b945","koda":"20dd29","koda_evo":"844a0c","koku":"99f525","koku_evo":"28c806","kram":"9e391f","kram_evo":"ac8539","kun":"42f360","kun_evo":"ec76f2","kuro":"e5e485","kuro_evo":"5262e0","kurum":"a43892","kurum_evo":"a3cec5","mochi":"fda1d4","mochi_evo":"06ba4d","momi":"6b673c","momi_evo":"b0c292","moon":"4b0f8c","moon_evo":"0c13d8","mugen":"61bc95","mugen_evo":"ac25f8","mush":"9e8d49","mush_evo":"bae310","myco":"dde60c","nagi":"a90bd3","nagi_evo":"16f152","neji":"8e4163","neji_evo":"8e0687","noel":"8fee17","noel_evo":"0f9cce","norg":"99e693","okibi":"2693d0","okibi_evo":"b95737","orfe":"8232b8","orfe_evo":"a8ab7e","pen":"2a34f3","pen_evo":"d3170f","poco":"299b28","poco_evo":"dfb582","popo":"d9700b","popo_evo":"82c569","rabbit":"142ea6","rabbit_evo":"274ca4","rein":"8a04df","rein_evo":"a9500d","roso":"f177b9","roso_evo":"870f7d","ruri":"478f45","ruri_evo":"55da22","ryuz":"5ccb9e","ryuz_evo":"6f3d57","sera":"f1dd53","sera_evo":"c08f05","serad":"0c3446","sheep":"5b3d98","sheep_evo":"8859ec","shien":"f34f3f","shien_evo":"2cc90c","shino":"671508","shino_evo":"062270","sigu":"4d8be8","sigu_evo":"df99b5","sora":"0a05a9","sora_evo":"d2e2ba","sumi":"0d39bc","sumi_evo":"0051a1","take":"9c5740","take_evo":"1204d4","tate":"34d279","tate_evo":"0aee64","toki":"2d6267","toki_evo":"267462","tomo":"8ce381","tomo_evo":"6ee506","tont":"fdff0c","tont_evo":"199313","tree":"617d24","tsuba":"706023","tsuba_evo":"e9063c","turtle":"4086b3","turtle_evo":"b9a0ec","whale":"d20846","whale_evo":"f236bb","yaku":"0a852c","yaku_evo":"086c40","yoru":"820ee7","yoru_evo":"26deef","yuki":"efc7ae","yuki_evo":"e0b3d4","yumo":"4dc94e","yumo_evo":"bd77b6"},modelFile=id=>{const f=id.replace('+','_evo');return`mdl/${f}.json${MV[f]?'?v='+MV[f]:MQ}`};
 function modelOf(id){if(made[id])return made[id];const K=kit(),f=MODELS[id](K)||{},geo=sculpt(K,(f.cell||.03)*.9),dec=[];if(f.eye){const y=f.eye;for(const q of y.at||[])dec.push(decalGeo(K,q[0],q[1],y.w,y.h,q[3],q[4],q[2]));if(!y.at)for(const s of y.one?[y.one]:[-1,1])dec.push(decalGeo(K,s*y.x,y.y,y.w,y.h,s*(y.a||0),s*(y.rot||0),y.z||0))}if(f.mouth){const m=f.mouth,q=m.at||[0,m.y,0,0];dec.push(decalGeo(K,q[0],q[1],m.w,m.w*.67,q[3],0,q[2]))}geo.computeBoundingBox();return made[id]={geo,pos:dec,f,top:geo.boundingBox.max.y}}
 /* つめた数字の列を、3Dの形にもどす */
 async function unpackModel(J){const q=atob(J.b),raw=new Uint8Array(q.length);for(let i=0;i<raw.length;i++)raw[i]=q.charCodeAt(i);const B=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),n=J.n,m=J.m;let at=0;/* 重い計算の前に、画面を1回動かす */await new Promise(r=>setTimeout(r));
@@ -918,7 +940,7 @@ async function unpackFace(F){const q=atob(F.b),raw=new Uint8Array(q.length);for(
   const g=new T.BufferGeometry();for(const[k,a,s]of[['position',P,3],['normal',N,3],['uv',U,2],['dl',L,3],['color',C,3],['fx',X,2]])g.setAttribute(k,new T.BufferAttribute(a,s));g.setIndex(new T.BufferAttribute(I,1));
   const im=new Image;await new Promise((r,x)=>{im.onload=r;im.onerror=x;im.src=F.map});const t=new T.Texture(im);t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;return{geo:g,map:t}}
 /* 1体ぶんを用意する。同じものを2回は読まない */
-const loadModel=id=>made[id]?Promise.resolve(made[id]):wait4[id]??=(async()=>{try{if(!(id in MTOP))throw 0;const r=await fetch(modelFile(id));if(!r.ok)throw 0;return await unpackModel((await r.json())[0])}catch{return modelOf(id)}finally{delete wait4[id]}})();
+const loadModel=id=>made[id]?Promise.resolve(made[id]):wait4[id]??=(async()=>{try{if(!(id in MTOP))throw 0;const u=modelFile(id),get=async()=>unpackModel(JSON.parse(await(await fileOf(u)).text())[0]);try{return await get()}catch(e){/* 残しておいた分がこわれていたら、捨てて読み直す */if(!await(await shelf())?.delete(u))throw e;return await get()}}catch{return modelOf(id)}finally{delete wait4[id]}})();
 /* すぐ使いそうなキャラを、先に用意しておく */
 const preload=ids=>Promise.all([...new Set(ids)].filter(i=>MODELS[i]).map(loadModel));
 /* 画面に置く1体を作る。まだ読めていなければ、読めたときに中身が入る */
@@ -3871,7 +3893,7 @@ $('again').addEventListener('click',()=>{se('ok');if(bout)return matchNext();vs?
 let P,F,busy=false,vs=false,chosen=null;
 function prep(){pair=null;vs=choosing===2;if(vs){P=mine(first,true);F=mine(S.sel,true);P.short=P.name;F.short=F.name;P.who={n:'1人目 '+(S.nick||''),i:myFace()};F.who={n:'2人目',i:F.look};P.name='1人目 '+P.name;F.name='2人目 '+F.name}else{P=mine(S.sel,0,stNow);F=foeFor(stNow);mateId=F.boss?mateOf():'';if(mateId)pair=mine(mateId,0,stNow)}}
 /* 形を読み終わるまで待つ(長くても4秒)。ボスに勝つと仲間になるキャラも、先に読んでおく */
-const ready=async(...q)=>{if(!vs&&!bout&&q[1]?.boss)preload([worldOf(stNow).join]);await Promise.race([preload(q.map(o=>o.look||o.id)),wait(4000)])};
+const ready=async(...q)=>{if(!vs&&!bout&&q[1]?.boss)preload([worldOf(stNow).join]);await Promise.race([preload(q.map(o=>o.look||o.id)),wait(20000)])};
 function hud(){$('top').className=F.boss?'b':'';if(F.boss)mood(F.angry?'angry':'boss');const hc=[P,F].map(hudCard),T0=$('top');T0.querySelectorAll('.ally').forEach(e=>e.remove());if(hc.some((d,i)=>T0.children[i]!==d))T0.replaceChildren(...hc);if(ally)$('top').insertAdjacentHTML('beforeend',bondBar());if(pair){$('top').insertAdjacentHTML('beforeend',pairBar());$('swap').onclick=()=>choose(SWAP)}
   const w=chosen?F:P;$('moves').querySelectorAll('.move').forEach((b,i)=>b.disabled=busy||!canUse(w,MOVES[w.moves[i]]));if($('combo'))$('combo').disabled=busy}
 const hint=(m,t)=>{const k=m.pow?match(m.type,t.type):1;return k>1?'<em>有利</em>':k<1?'<em class="bad">不利</em>':''};
@@ -4369,6 +4391,7 @@ async function mythScene(o,id){const live=()=>id===run,box=$('myth'),txt=box.que
   let on=true;$('scenebtn').textContent='つづける';const tap=pressNext().then(()=>on=false);
   while(on&&live())await tween(400,()=>{if(!calm&&Math.random()<.12)feather()});
   if(live())await tap;g.className='';g.hidden=true;end();guest.clear();setLand(shrineOf())}
+let foeT=0;
 /* ---------- 冒険の地図 ---------- */
 /* 5つの足場の場所 [右,おく] */
 const PAD5=[[-.95,-2],[.8,-1.35],[-.85,-.35],[.9,.55],[-.05,1.9]],PAD7=[[-1.1,-2.05],[.1,-1.9],[1.15,-1.2],[.1,-.5],[-1.05,.1],[.95,.7],[-.05,1.9]];let PADS=PAD5;const mapG=new T.Group();mapG.visible=false;arena.add(mapG);
@@ -4395,6 +4418,7 @@ const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0
 function mapHud(){mapF=null;const W=worldNow(),st0=firstOf(),lap=lapAt(st0),f=foeFor(pick),boss=isBoss(pick),top=front(),old=pick<top,c2=page>=P2,ev=page>=EVP;
   $('evb').hidden=!eventOn();$('rkb').hidden=!window.rankBox;$('rkb').innerHTML='<svg viewBox="0 0 32 26" aria-hidden="true"><path d="M3 22L1 6l8 6 7-11 7 11 8-6-2 16z" fill="#ffd45e" stroke="#1a1006" stroke-width="1.6"/></svg>ランキング';$('evb').className=ev?'back':S.xm&&!(W2ON&&S.xm===LONG+1&&!S.seen.open91)?'':'new';$('evb').innerHTML=ev?'冒険にもどる':`<img alt="" src="${PICS['#bell4']}"><span><b>${EVENT.name}イベント</b><small>期間限定　<i class="lmt">${limLeft()}</i></small></span><u>挑戦する</u>`;$('wname').innerHTML=`<small>${ev?`${EVENT.name}イベント ${EVENT.word}`:c2?`第${chapAt(st0)}章 ワールド${(page-P2)%3+1}`:lap?`夢の中 ${lap+1}周め`:`ワールド${page+1}`}</small><span>${W.name}</span>${MAPI}`;$('wprev').disabled=page===0||page===P2||page===EVP;$('map').classList.toggle('need',needX(st0));$('wnext').disabled=page>=lastPage();
   $('nodes').replaceChildren(...PADS.map((q,i)=>{const b=document.createElement('button'),st=st0+i,no=numOf(st),lock=st>top;b.className=(st===pick?'on ':'')+(lock?'lock':st<top?'ok':'now');b.innerHTML=lock?LOCK:`<span>${st<top?'✓':''}${i===PADS.length-1?'ボス':no}</span>`;b.setAttribute('aria-label',lock?`ステージ${no}（まだ行けません）`:`ステージ${no}${st<top?'（クリアずみ）':''}`);b.setAttribute('aria-pressed',st===pick);b.addEventListener('click',()=>walkTo(st));return b}));
+  /* 次に戦う2体の形を、選んでいる間に読んでおく */clearTimeout(foeT);foeT=setTimeout(()=>preload([f.look||f.id,lookOf(S.sel)]),500);
   $('mfoe').innerHTML=`<img alt="" src="${PICS[f.look]||PICS[f.id]}"><div><b>${boss?'ボス':`ステージ${numOf(pick)}`}　${f.name}</b><p>${tag(f.type)} レベル${f.lv}${f.gear?` <span class="wg">${GEARS[f.gear].name}</span>`:''}</p><p>${boss&&W===EVENT.W2&&!(S.chars.sera&&S.kuro)?old?dropWord(S):'2回目からの勝ちで、仲間になることがある':old&&boss&&ev?totsu(S.chars[W.join])<MAX_TOTSU?`勝つたびに、${nameOf(W.join)}の凸が上がる！`:'2回目からは、コインが半分':old?'2回目からは、コインが半分':nodeAt(pick)===giftAt(PADS.length)-1&&!S.bag[W.gift]?'勝つと宝箱があく！':boss&&!S.chars[W.join]?'勝つと仲間になる！':boss&&Object.keys(S.chars).length>1?'出す2体を選んで戦います':`${nameOf(S.sel)}（レベル${S.chars[S.sel].lv}）で戦います`}</p>${needX(pick)?needLine():''}</div>`;if($('mchg'))$('mchg').onclick=async()=>{if(walking||irisStop)return;se('tap');if(await needBox(1))goStage(pick)};$('gomap').textContent=boss?'ボスに挑む':'挑む';$('mfoe').className=boss?'boss':''}
 /* 選んだステージまで、道にそって歩く */
 async function walkTo(st){if(st>front()){se('no');return}if(st===pick||walking)return;const a=nodeAt(pick),b=nodeAt(st),d=Math.sign(b-a),id=run,w=me;pick=st;mapHud();walking=1;for(let i=a;i!==b;i+=d){const p=standAt(i),q=standAt(i+d);se('step');me.yaw=Math.atan2(q.x-p.x,q.z-p.z);await tween(260,k=>{w.root.position.lerpVectors(p,q,k);w.root.position.y=Math.sin(k*Math.PI)*.35+.02});if(id!==run||w!==me){walking=0;return}}walking=0;me.yaw=VIEW;}
@@ -4663,6 +4687,7 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:33,d:'12/24',t:'絵やキャラが出ないことがある不具合を直しました',b:['電波がとぎれた時に、絵や敵の姿が出ないままになることがありました。読めなかった時は、自動で読み直すようにしました。','一度読んだ絵は、スマホの中に残しておくようにしました。次からは早く出て、通信もへります（はじめの1回だけ、絵を全部読むので約5MB使います）。']},
   {n:32,d:'12/24',t:'「育成」ができて、装備も育てられるようになりました',b:['下のメニューに「育成」がつきました。キャラのレベル、技、装備を、ここでまとめて育てられます。技と装備をかえるのも、ここからです。','装備にもレベルがつきました（最大10）。新しいアイテム「鍛錬石」で上げます。1レベルごとに、上がる強さが5%ずつふえます。鍛錬石は、ステージやボスに勝つと手に入ります。今持っている装備は、レベル1から始まり、弱くなることはありません。','「なかま」は、一覧とキャラの画面に分かれて見やすくなりました。名前でさがす、お気に入り、属性やレア度でのしぼりこみができます。キャラを押すと、大きく見られます。横にはらうと、次のキャラに変わります。']},
   {n:31,d:'12/24',t:'勝った時に「決めポーズ」がつきました',b:['剣をふるキャラは斬って構え、竜はほえて翼を広げるなど、キャラに合った動きをします。極と幻は、専用の長いポーズです。2体で出たボス戦は、2体でいっしょに決めます。','決めポーズのぶん、結果の画面が出るまでが少し長くなりました。画面をタップすると飛ばせます。']},
   {n:30,d:'12/24',t:'ガシャに「確定演出」がつきました',b:['極か幻が出る時だけに流れる、特別な演出です。流れたら、かならず極か幻が出ます。極と幻で、中身がちがいます。出る確率は、前と同じです。','クリスマスのガシャには、年内だけの専用の演出があります。はじめに流れ星が通ることもあります。','演出は、画面をタップすると飛ばせます。','バトルに入る時の黒い画面が長い時に、「LOADING」と出るようになりました。']},
@@ -4754,7 +4779,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='5bbc9519';
+const VER='a12a4c7e';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
@@ -4763,7 +4788,7 @@ async function start(d){
     /* 前の版のデータ: 進んだところまでの仲間と宝物を渡して、見おわった場面にしるしをつける */
     if(!o.seen){S.seen={};award(S);WORLDS.forEach((w,i)=>{if(S.stage>i*NODES+1)S.seen['open'+i]=1;if(S.stage>i*NODES+giftAt(NODES))S.seen['gift'+i]=1;if(S.stage>(i+1)*NODES){S.seen['after'+i]=1;S.catchup=1}});save()}}}catch{}
   if(d?.P?.hp>0&&d.F?.hp>0&&FIELDS[d.field]&&S.chars[d.P.id]&&MODELS[d.F.id]){S.sel=d.P.id;P=d.P;F=d.F;pair=d.pair&&S.chars[d.mateId]?d.pair:null;mateId=pair?d.mateId:'';vs=false;stNow=d.st||S.stage;cast(P,F);setField(d.field);battle()}else titleScreen();
-  warmUp();requestAnimationFrame(tick);Promise.race([Promise.all([preload([lookOf(S.sel)]),titlePics()]),wait(6000)]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{window.LOADED?.();agreeBox(true)})))}
+  warmUp();requestAnimationFrame(tick);Promise.race([Promise.all([preload([lookOf(S.sel)]),titlePics()]),wait(6000)]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{window.LOADED?.();agreeBox(true);setTimeout(picsReady,900)})))}
 /* ---------- 2つのデータを、なくさずに合わせる ----------
    b=前に合わせた時のデータ(ないときは null)  l=このスマホ  c=アカウント
    集めたものは消さない。レベルや段階は高いほう。使うと減るもの(コインなど)は、前の時から増えた分と減った分を両方たす。
