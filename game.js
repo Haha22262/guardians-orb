@@ -406,8 +406,11 @@ function newSide(id,o={}){const c=o.def||CHARS[id],st=o.duel&&c.duel||c.st,lv=o.
   hp=Math.round(100*ev('hp')*st.hp*up*dup*(1+.04*n('berry')+.1*wn('berry')+.08*n('pot')+.08*n('cinder')+.08*n('suzu')+.08*n('spring'))*(o.hp||1));
   return{id,look:id+(o.evo?'+':''),au:o.au,totsu:o.totsu??(o.n?Math.min(MAX_TOTSU,o.n-1):0),type:c.type,name:o.evo&&c.evo?c.evo.name:c.name,lv,max:hp,hp,atk:ev('atk')*st.atk*up*dup*(1+.03*n('fang')+.08*wn('fang')+.08*n('acorn')+.08*n('wind')+.08*n('geoheart'))*(o.atk||1),def:ev('def')*st.def*(1+.03*(lv-1))*dup*(1+.03*n('stone')+.08*wn('stone')+.08*n('pearl')+.08*n('frostgem')+.08*n('shroom')),spd:(c.st.spd||1)*(1+.006*(lv-1))*(1+gearUp(w?.id,'spd',w?.lv)/100),gear:w?.id,tr,saved:0,struck:0,en:Math.min(MAX_EN,1+(tr?.en||0)+Math.min(2,n('cell')+wn('cell'))+n('lamp')+(!o.duel&&c.en||0)),
     moves:o.moves,mlv:o.mlv||{},skl:o.skl||{},guard:false,counter:0,burn:0,up:1,upT:0,df:1,dfT:0,stun:false,evade:tr?.evade?99:0,seal:0,wound:0,ward:0,rest:0,boss:!!o.boss,duel:!!o.duel,sig:c.sig,angry:false,turn:0}}
+/* 止める効果(休み、封じる)を受けたり、攻撃をかわされたりした側には「守り(ward)」がつく。守りの間は、止める技もかわす技もきかず、必ず動ける。
+   キャラや技に関係なく、useMove の中だけで決めるので、これから足す技にも効く。HOLD=止められた時 DODGE=かわされた時の、守りの長さ(かかった番も数える) */
+const HOLD=5,DODGE=4,guardUp=(s,n)=>{s.ward=Math.max(s.ward||0,n)};
 /* 相手に攻撃させない技(休み、封じる、かわす)。使った次の自分の番は、この仲間の技をどれも使えない */
-const holds=m=>!!(m.halt||m.stun||m.seal||m.evade)&&m.cost>0;for(const m of Object.values(MOVES))if(holds(m)&&m.note)m.note+='。次の自分の番は、止める技、封じる技、かわす技を使えない';
+const holds=m=>!!(m.halt||m.stun||m.seal||m.evade)&&m.cost>0;for(const m of Object.values(MOVES))if(holds(m)&&m.note)m.note+='。次の自分の番は、止める技、封じる技、かわす技を使えない。一度きいた相手には、しばらくきかない';
 /* 大技を封じられている間は、エネルギー3以上の技を使えない */
 const canUse=(s,m)=>s.en>=m.cost&&!(s.seal&&m.cost>=3&&!m.free)&&!(s.rest&&holds(m)&&!m.free);
 const match=(a,b)=>TYPES[a].beats===b?STRONG:TYPES[b].beats===a?WEAK:1;
@@ -422,7 +425,7 @@ function useMove(a,b,m,timing=1,field='open',rnd=Math.random){
   if(m.wipe){r.wiped=b.upT||b.dfT||b.evade;b.up=b.df=1;b.upT=b.dfT=b.evade=0}
   if(m.evade)a.evade=2;
   if(m.miss&&rnd()<m.miss){r.miss=true;return r}
-  if(b.evade){b.evade=0;r.miss=r.dodged=true;return r}
+  if(b.evade){/* 99=装備の「最初の攻撃をかわす」。守りがあっても、1回はかわせる */if(!a.ward||b.evade>9){b.evade=0;r.miss=r.dodged=true;guardUp(a,DODGE);return r}r.read=true;b.evade=0}
   {const q=slipOf(a,b,m);if(q&&rnd()<q){r.miss=r.slip=true;return r}}
   r.t=match(m.type,b.type);r.blocked=b.guard&&!m.pierce;
   const base=m.pow*movePower(a,m)*timing*r.t*(m.type===a.type?1.15:1)*(f.type===m.type?1.2:1)*(m.cost>=3&&f.big||1)*(m.low?2-a.hp/a.max:1)*a.up*(a.angry?1.15:1)*(m.mega?a.seal?.8:m.mega:1)*(m.r===6&&a.duel?.72:1)*(a.tr?.bst&&(a.tr.bt===m.type||a.tr.bt==='all')?1+a.tr.bst:1)*(!a.struck&&a.tr?.first||1)*a.atk/(b.def*b.df);if(!a.struck&&a.tr?.first)r.first=true;a.struck=1;
@@ -433,9 +436,8 @@ function useMove(a,b,m,timing=1,field='open',rnd=Math.random){
   if(m.steal&&!r.blocked){r.stole=Math.min(m.steal,b.en);b.en-=r.stole;a.en=Math.min(MAX_EN,a.en+r.stole)}
   if(m.burn&&!r.blocked&&b.hp&&!b.tr?.cool){b.burn=m.burn;r.burn=true}
   /* 必ず止める技は、つづけて効かない(ward の間は休みにならない)。友達との対戦では1回だけ */
-  if(m.halt&&!r.blocked&&b.hp){if(b.ward)r.warded=true;else{b.stun=r.stun=true;b.stunBy=m.type;b.ward=b.duel?99:5}}
-  else if(m.stun&&!r.blocked&&b.hp&&!b.ward&&rnd()<m.stun*(b.boss?.5:1)){b.stun=true;r.stun=true;b.stunBy=m.type}
-  if(m.seal&&!r.blocked&&b.hp){b.seal=m.seal+1;r.seal=true}if(m.wound&&!r.blocked&&b.hp){b.wound=m.wound+1;r.wound=true}
+  const free=b.ward;if(!r.blocked&&b.hp&&(m.halt||m.stun&&rnd()<m.stun*(b.boss?.5:1))){if(free)r.warded=true;else{b.stun=r.stun=true;b.stunBy=m.type;guardUp(b,m.halt&&b.duel?99:HOLD)}}
+  if(m.seal&&!r.blocked&&b.hp&&!free){b.seal=m.seal+1;r.seal=true;guardUp(b,m.seal+HOLD-1)}else if(m.seal&&free&&!r.blocked&&b.hp)r.warded=true;if(m.wound&&!r.blocked&&b.hp){b.wound=m.wound+1;r.wound=true}
   if(b.counter&&r.blocked){r.back=Math.round(full*b.counter*(a.boss?.6:1));a.hp=Math.max(0,a.hp-r.back);if(!a.hp)r.rose=rescue(a)}
   return r}
 /* ターンの終わり: やけどのダメージと、効果の残りターン */
@@ -3118,7 +3120,7 @@ async function shadowIn(b,th){if(calm||!b.userData.pose)return;const f=b.userDat
 function landed(b){if(!b.userData.pose)return;nudge(b.userData.act??={root:guest,body:b,t:1},.1,0,-.26,120);puff({at:V3(0,.05,0),n:12,r:.35,tile:'smoke',col:['#fffdf4','#e8ddf4'],v:2.2,dir:[0,.25,0],size:[.3,.9],life:.6,a:.6});shake(.05);se('step')}
 /* 動けない間: 体に電気が走って、小さくふるえる。水と氷の技で止まった時は、青白い電気に雪がまじる */
 const zapCol=q=>q.stunBy==='water'?['#ffffff','#b8f2ff','#4aa8ff']:['#ffffff','#fff3a0','#ffd02e'];
-function runZap(dt){for(const[q,a]of[[P,me],[F,foe]]){if(!a||!q)continue;const on=q.stun&&q.hp>0&&mode==='fight'&&a.root.visible;if(!on){if(a.zapOn){a.zapOn=0;a.body.position.x=0}continue}a.zapOn=1;
+function runZap(dt){for(const[q,a]of[[P,me],[F,foe]]){if(!a||!q)continue;const on=q.stun&&!q.late&&q.hp>0&&mode==='fight'&&a.root.visible;if(!on){if(a.zapOn){a.zapOn=0;a.body.position.x=0}continue}a.zapOn=1;
   if(!calm)a.body.position.x=Math.sin(clock*71)*.018*(Math.sin(clock*5)>-.2?1:.2);a.zap=(a.zap||0)-dt;if(a.zap>0)continue;a.zap=calm?.7:.13+Math.random()*.12;
   puff({at:mid(a),n:3,r:a.h*.4,tile:'bolt',col:zapCol(q),v:.5,size:[.74,.34],life:.24,add:.45});puff({at:mid(a),n:2,r:a.h*.42,tile:q.stunBy==='water'?'snow':'spark',col:zapCol(q),v:1.4,size:[.2,.02],life:.4,add:.5})}}
 /* 止まった瞬間と、動けなかった番に、電気が一気に走る */
@@ -3691,11 +3693,12 @@ async function perform(a,b,A,B,m,mul,id){const live=()=>id===run,th={...THEME[m.
     B.hp=end;hud();if(big)navigator.vibrate?.(60);await Promise.all([hurt(b,big),melee&&goHome(a)]);dim(0);aim();if(!live())return;
     if(r.blocked)await line2(`${B.name}は攻撃をふせいだ！`,500);else if(r.t!==1)await line2(r.t>1?'相性がいい！大ダメージ！':'相性が悪い。ダメージがへった。',650);if(!live())return}
   dim(0);aim();
+  if(r.read)await line2(`${A.name}は動きを見切った！かわせない！`,600);if(!live())return;
   if(r.first)await line2(`特性「${A.tr.name}」！ ${A.name}の先制攻撃！`,600);
   if(r.saved&&!await saveShow(b,B,id))return;
   if(r.back){pop(a,r.back);hud();await hurt(a);await line2(`カウンター！${r.back}ダメージを返した！`);if(r.rose&&!await saveShow(a,A,id))return}
   if(r.heal){if(m.pow)se('heal');pop(a,'+'+r.heal);hud();await wait(450)}
-  if(!live())return;const t=[m.up&&`${A.name}のこうげきが上がった！`,m.df&&`${A.name}のまもりが上がった！`,r.burn&&`${B.name}はやけどした！`,r.wiped&&`${B.name}の強化が消えた！`,m.evade&&`${A.name}は次の攻撃をかわすかまえだ！`,r.stun&&`${B.name}は次のターン動けない！`,r.warded&&`${B.name}は、もう動きを止められない！`,r.seal&&`${B.name}の大技を封じた！`,r.wound&&`${B.name}は体力を回復できなくなった！`,r.stole&&`エネルギーを${r.stole}うばった！`].filter(Boolean);hud();if(r.stun)zapHit(b,B);for(const x of t){await line2(x);if(!live())return}}
+  if(!live())return;const t=[m.up&&`${A.name}のこうげきが上がった！`,m.df&&`${A.name}のまもりが上がった！`,r.burn&&`${B.name}はやけどした！`,r.wiped&&`${B.name}の強化が消えた！`,m.evade&&`${A.name}は次の攻撃をかわすかまえだ！`,r.stun&&`${B.name}は次のターン動けない！`,r.warded&&`${B.name}には、まだ止める技がきかない！`,r.seal&&`${B.name}の大技を封じた！`,r.wound&&`${B.name}は体力を回復できなくなった！`,r.stole&&`エネルギーを${r.stole}うばった！`].filter(Boolean);hud();if(r.stun)zapHit(b,B);for(const x of t){await line2(x);if(!live())return}}
 /* 装備の特性で、倒れずにこらえた */
 async function saveShow(a,A,id){if(id!==run)return false;se('charge');hud();circle(foot(a),'#ffcf3a',1.1,1100);pillar(foot(a),'#ffe9ad',.8,3.6,1100);pop(a,A.tr.name);await line2(A.tr.revive?`特性「${A.tr.name}」！ ${A.name}は光につつまれて復活した！`:`特性「${A.tr.name}」！ ${A.name}はこらえた！`,1200);return id===run}
 /* ボスは体力が半分になると怒る */
@@ -3709,7 +3712,7 @@ async function turn(m,fm){busy=true;turns++;const id=run,live=()=>id===run;const
     if(mv.charge){se('charge');$('msg').textContent=`${A.name}が力をためている…！`;dim(.85,'#4a0f1c');{const th={...THEME.fire,k:'fire'};pillar(foot(a),'#ff5a24',1.1,3.4,1000);shake(.05);await gather(a,th,true);await gather(a,th,true)}dim(0);aim();if(!live())return;continue}
     let mul=1;/* 1台を交代で使う対戦では、タップなしで進む */if(mv.pow&&man&&!vs){mul=await timing(a);if(!live())return}else await wait(250);if(!live())return;
     if(mv.mega){await line2(`${A.name}の必殺技！`,700);if(!live())return}
-    await perform(a,b,A,B,mv,mul,id);if(!live())return;
+    A.late=A.stun;await perform(a,b,A,B,mv,mul,id);A.late=false;if(!live())return;
     if(!await rage(live))return}
   if(ally){await allyTurn(id);if(!live()||!await rage(live))return}
   acts.forEach(a=>{if(a.sh)a.root.remove(a.sh);a.sh=null});
@@ -4294,6 +4297,7 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:19,d:'12/24',t:'相手を止め続けられる不具合を直しました',b:['「相手が休むかも」「必ず止める」「大技を封じる」「次をかわす」の技を続けて使うと、相手がずっと動けなくなることがありました。','これからは、一度止められたり、かわされたりした側は、しばらくその効果を受けず、必ず動けます。自分も敵も、同じ決まりです。そのため、止める技をくり返す戦い方は、前より弱くなります。','ガシャの「極 1%」の文字の色を、全部のガシャで金色にそろえました。']},
   {n:18,d:'12/24',t:'体力とエネルギーの見た目が新しくなりました',b:['自分は左の青、相手は右の赤で、どちらのメーターかすぐわかります。','エネルギーは、光るオーブになりました。5つたまると、金色に変わります。','体力がのこり少なくなると、自分のメーターがオレンジに変わります。']},
   {n:17,d:'12/24',t:'バトルの舞台が広くなりました',b:['戦う時の丸い舞台を広げ、カメラを少し引きました。技を出す時は、キャラに近づきます。','期間限定のガシャに、残りの日数が大きく出るようになりました。最後の1日は、残り時間が出ます。']},
   {n:16,d:'12/24',t:'聖夜のキャラガシャと、追加ステージ',until:EVENT.until,big:1,b:['クリスマスだけのキャラガシャが始まりました。14体のキャラが出ます。初めての10連は無料です。12/31の23:59まで。手に入れたキャラは、そのあとも使えます。','極（1%）は「レグナス」と「オルフェ」の2体、0.1%の幻もいます。','雪の村の先に、追加ステージ「暗夜の大聖堂」が開きました。聖夜のガシャのキャラ、技、装備のどれか1つを持って挑む、とてもむずかしいステージです。クリアすると、最後のボスが仲間になります。','設定（歯車）に「お問い合わせ」のボタンができました。']},
@@ -4354,7 +4358,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='0a21af08';
+const VER='6dc379c8';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
