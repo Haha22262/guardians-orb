@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='b8b5643c'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='b8b5643c'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'b8b5643c',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=b8b5643c');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='c858c842'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='c858c842'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'c858c842',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=c858c842');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -4687,6 +4687,7 @@ setTimeout(()=>{if($('ogoogle'))return;const b=document.createElement('button');
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:34,d:'12/24',t:'「育成」のキャラをえらぶ画面を直しました',b:['「育てるキャラをえらぶ」の画面で、下に動かせず、左右に動いてしまう不具合を直しました。']},
   {n:33,d:'12/24',t:'絵やキャラが出ないことがある不具合を直しました',b:['電波がとぎれた時に、絵や敵の姿が出ないままになることがありました。読めなかった時は、自動で読み直すようにしました。','一度読んだ絵は、スマホの中に残しておくようにしました。次からは早く出て、通信もへります（はじめの1回だけ、絵を全部読むので約5MB使います）。']},
   {n:32,d:'12/24',t:'「育成」ができて、装備も育てられるようになりました',b:['下のメニューに「育成」がつきました。キャラのレベル、技、装備を、ここでまとめて育てられます。技と装備をかえるのも、ここからです。','装備にもレベルがつきました（最大10）。新しいアイテム「鍛錬石」で上げます。1レベルごとに、上がる強さが5%ずつふえます。鍛錬石は、ステージやボスに勝つと手に入ります。今持っている装備は、レベル1から始まり、弱くなることはありません。','「なかま」は、一覧とキャラの画面に分かれて見やすくなりました。名前でさがす、お気に入り、属性やレア度でのしぼりこみができます。キャラを押すと、大きく見られます。横にはらうと、次のキャラに変わります。']},
   {n:31,d:'12/24',t:'勝った時に「決めポーズ」がつきました',b:['剣をふるキャラは斬って構え、竜はほえて翼を広げるなど、キャラに合った動きをします。極と幻は、専用の長いポーズです。2体で出たボス戦は、2体でいっしょに決めます。','決めポーズのぶん、結果の画面が出るまでが少し長くなりました。画面をタップすると飛ばせます。']},
@@ -4779,7 +4780,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='a12a4c7e';
+const VER='22199d92';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
