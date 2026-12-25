@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='687605bb'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='687605bb'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'687605bb',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=687605bb');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='92aa60ac'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='92aa60ac'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'92aa60ac',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=92aa60ac');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -11,7 +11,7 @@ const TYPES={
 /* ===== 技 =====  r=レア度(星) cost=使うエネルギー gain=たまるエネルギー pow=威力(1回分) hits=回数 act=動き。効果は note に書いた文のとおり */
 const MOVES={
   tackle:{name:'たいあたり',    type:'plain',r:3,cost:0,gain:1,pow:13,act:'lunge',note:'エネルギーが1たまる'},
-  guard: {name:'まもる',        type:'plain',r:3,cost:0,gain:1,guard:1,act:'guard',note:'このターンに受けるダメージが75%へる。エネルギーが1たまる'},
+  guard: {name:'まもる',        type:'plain',r:3,cost:0,gain:1,guard:1,act:'guard',note:'このターンに受けるダメージが75%へる。エネルギーが1たまる。つづけては使えない'},
   rest:  {name:'ひとやすみ',    type:'plain',r:3,cost:2,heal:.26,act:'aura',note:'体力を26%回復'},
   spark: {name:'パチパチ火花',  type:'fire', r:3,cost:1,pow:19,act:'shots',note:''},
   dash:  {name:'かえんダッシュ',type:'fire', r:3,cost:3,pow:36,act:'lunge',note:''},
@@ -582,7 +582,7 @@ function gainXp(c,n){let up=0;while(n>0&&c.lv<MAX_LV){const q=xpLeft(c);if(n>=q)
 function newSide(id,o={}){const c=o.def||CHARS[id],st=o.duel&&c.duel||c.st,lv=o.lv||1,up=1+.06*(lv-1),bag=o.bag||{},n=k=>bag[k]||0,wn=k=>o.wb?.[k]||0,dup=1+TOTSU*((o.n||1)-1),dk=o.dk===1&&o.evo&&c.alt||null,ev=k=>(o.evo&&!o.look?1+(dk?.up||EVO)[k]/100:1)*(1+gearUp(w?.id,k,w?.lv,w?.gl)/100),w=o.wear,tr=GEARS[w?.id]?.tr,
   hp=Math.round(100*ev('hp')*st.hp*up*dup*(1+.04*n('berry')+.1*wn('berry')+.08*n('pot')+.08*n('cinder')+.08*n('suzu')+.08*n('spring'))*(o.hp||1));
   return{id,look:dk?.look||c.look||id+(o.evo?'+':''),au:o.au,totsu:o.totsu??(o.n?Math.min(MAX_TOTSU,o.n-1):0),type:c.type,name:dk?.name||(o.evo&&c.evo?c.evo.name:c.name),lv,max:hp,hp,atk:ev('atk')*st.atk*up*dup*(1+.03*n('fang')+.08*wn('fang')+.08*n('acorn')+.08*n('wind')+.08*n('geoheart')+.08*n('tsuna')+.08*n('hari'))*(o.atk||1),def:ev('def')*st.def*(1+.03*(lv-1))*dup*(1+.03*n('stone')+.08*wn('stone')+.08*n('pearl')+.08*n('frostgem')+.08*n('shroom')+.08*n('gyaku')),spd:(c.st.spd||1)*(1+.006*(lv-1))*(1+gearUp(w?.id,'spd',w?.lv,w?.gl)/100),gear:w?.id,tr,saved:0,struck:0,en:Math.min(MAX_EN,1+(tr?.en||0)+Math.min(2,n('cell')+wn('cell'))+n('lamp')+(!o.duel&&c.en||0)),
-    moves:o.moves,mlv:o.mlv||{},skl:o.skl||{},guard:false,counter:0,burn:0,up:1,upT:0,nx:0,df:1,dfT:0,stun:false,evade:tr?.evade?99:0,seal:0,wound:0,ward:0,rest:0,srest:0,boss:!!o.boss,duel:!!o.duel,sig:c.sig,sup:dk?.sup||c.sup,angry:false,turn:0}}
+    moves:o.moves,mlv:o.mlv||{},skl:o.skl||{},guard:false,counter:0,burn:0,up:1,upT:0,nx:0,df:1,dfT:0,stun:false,evade:tr?.evade?99:0,seal:0,wound:0,ward:0,rest:0,srest:0,grest:0,boss:!!o.boss,duel:!!o.duel,sig:c.sig,sup:dk?.sup||c.sup,angry:false,turn:0}}
 /* 止める効果(休み、封じる)を受けたり、攻撃をかわされたりした側には「守り(ward)」がつく。守りの間は、止める技もかわす技もきかず、必ず動ける。
    キャラや技に関係なく、useMove の中だけで決めるので、これから足す技にも効く。HOLD=止められた時 DODGE=かわされた時の、守りの長さ(かかった番も数える) */
 /* クリティカルの起きやすさと強さ。装備の特性 tr.crit があれば足す(ナイトの装備から) */
@@ -594,7 +594,7 @@ const holds=m=>!!(m.halt||m.stun||m.seal||m.evade)&&m.cost>0;for(const m of Obje
 /* 必殺技 = キャラが1つずつ持っている技(sig)と、超必殺技。ガシャでも出る、エネルギー2以下の軽い技(火山キックなど)はふくめない。どれか1つを使うと、次のターンは、どの必殺技も使えない(はるさんの決定、12/25)。
    srest=あと何ターンか(使ったターンも数える)。ボスが予告して出す技(free)は数えない */
 let SIGS=null;const isSig=m=>!!m&&(!!m.sup||(SIGS||=new Set(Object.values(CHARS).map(c=>c.sig).filter(i=>MOVES[i].boss||MOVES[i].cost>=3))).has(m.id));
-const canUse=(s,m)=>s.en>=m.cost&&!(s.srest&&!m.free&&isSig(m))&&/* 超必殺技は、1回の戦いで1体1度だけ(はるさんの決定、12/25) */!(m.sup&&s.supd)&&!(s.seal&&m.cost>=3&&!m.free)&&!(s.rest&&holds(m)&&!m.free);
+const canUse=(s,m)=>s.en>=m.cost&&!(s.srest&&!m.free&&isSig(m))&&/* 「まもる」は、つづけて使えない(はるさんの決定、12/26)。ほかに使える技が1つもない時だけは、動けなくならないように使える */!(s.grest&&m.id==='guard'&&s.moves.some(i=>i!=='guard'&&canUse(s,MOVES[i])))&&/* 超必殺技は、1回の戦いで1体1度だけ(はるさんの決定、12/25) */!(m.sup&&s.supd)&&!(s.seal&&m.cost>=3&&!m.free)&&!(s.rest&&holds(m)&&!m.free);
 const match=(a,b)=>TYPES[a].beats===b?STRONG:TYPES[b].beats===a?WEAK:1;
 /* 攻撃する側から見た相性。tr.win=どの属性にも有利になる装備(日蝕の砕剣)。守る時の相性は変わらない */
 /* rev=逆潮: のこっている間、有利と不利がさかさま */
@@ -606,7 +606,7 @@ const MATE=new WeakMap(),pairUp=(a,b)=>{MATE.set(a,b);MATE.set(b,a)},
 /* 技を1つ使う。使った結果を返す */
 function useMove(a,b,m,timing=1,field='open',rnd=Math.random){
   const f=FIELDS[field],r={hits:[],t:1};if(m.sup)a.supd=1;if(holds(m))a.rest=2;if(isSig(m)&&!m.free)a.srest=2;a.en=clamp(a.en-(m.free?0:m.cost)+(m.gain||0),0,MAX_EN);
-  if(m.guard){a.guard=true;a.counter=m.counter||0}
+  if(m.guard){a.guard=true;a.counter=m.counter||0;if(m.id==='guard')a.grest=2}
   if(m.up){a.up=m.up;a.upT=3}if(m.df){a.df=m.df;a.dfT=3}
   if(m.nx)a.nx=m.nx;if(m.evade&&!m.pow)a.evade=2;
   if(m.heal&&!a.wound){r.heal=Math.min(Math.round(a.max*m.heal*movePower(a,m)*(f.heal||1)*(a.boss?.3:1)),a.max-a.hp);a.hp+=r.heal}
@@ -637,7 +637,7 @@ function useMove(a,b,m,timing=1,field='open',rnd=Math.random){
 /* ターンの終わり: やけどのダメージと、効果の残りターン */
 function endTurn(s){let d=0;s.guard=s.hitT=false;s.soft=0;s.counter=0;s.rose=s.mend=0;if(s.burn&&s.hp){s.burn--;d=Math.max(1,Math.round(s.max*(s.boss?.02:.06)));s.hp=Math.max(0,s.hp-d);if(!s.hp)s.rose=rescue(s)}
   if(s.tr?.regen&&s.hp&&!s.wound){s.mend=Math.min(Math.round(s.max*s.tr.regen),s.max-s.hp);s.hp+=s.mend}
-  if(s.upT&&!--s.upT)s.up=1;if(s.dfT&&!--s.dfT)s.df=1;for(const k of['seal','wound','ward','evade','rest','rev','srest'])if(s[k]&&s[k]<99)s[k]--;s.dive=0;return d}
+  if(s.upT&&!--s.upT)s.up=1;if(s.dfT&&!--s.dfT)s.df=1;for(const k of['seal','wound','ward','evade','rest','rev','srest','grest'])if(s[k]&&s[k]<99)s[k]--;s.dive=0;return d}
 /* コンピューターの考え方。ボスは4ターンごとに力をためて、次のターンに必殺技を出す */
 const SUPCH={id:'charge',name:'終わりのかまえ',charge:1,supw:1,cost:0,act:'aura'};
 const CHARGE={id:'charge',name:'力をためる',charge:1,cost:0,act:'aura'};
@@ -905,7 +905,7 @@ const onMove=(x,id)=>{const q=onNow(x);if(/^swap\d$/.test(id)){const n=+id[4];re
 /* 時間切れの時に選ぶ技: エネルギーがいらない攻撃、なければ使えるもの */
 const onAuto=x=>{const q=onNow(x),l=q.moves.filter(m=>canUse(q,MOVES[m]));return l.find(m=>MOVES[m].pow&&!MOVES[m].cost)||l[0]||'-'};
 /* 今の形の印。2台でちがっていたら、計算がずれている */
-const onHash=R=>{let h=2166136261;for(const x of[R.a,R.b])for(const v of[x.at,...x.s.flatMap(q=>[q.hp,q.en,q.stun?1:0,q.ward,q.upT,(q.nx||0)*10,q.dfT,q.seal,q.rest,q.evade,q.up*100,q.df*100,q.srest])])h=Math.imul(h^(v|0)+7,16777619);return(h>>>0).toString(36)};
+const onHash=R=>{let h=2166136261;for(const x of[R.a,R.b])for(const v of[x.at,...x.s.flatMap(q=>[q.hp,q.en,q.stun?1:0,q.ward,q.upT,(q.nx||0)*10,q.dfT,q.seal,q.rest,q.evade,q.up*100,q.df*100,q.srest,q.grest])])h=Math.imul(h^(v|0)+7,16777619);return(h>>>0).toString(36)};
 const onFirst=R=>goesFirst(onNow(R.a),onNow(R.b))?['a','b']:['b','a'],onOver=R=>{const a=R.a.s.some(q=>q.hp),b=R.b.s.some(q=>q.hp);return a&&b?'':a?'a':b?'b':'d'};
 /* 1ターン分を、画面なしで進める(つなぎ直した時と、確かめる時) */
 function onTurn(R,ma,mb){const pick={a:onMove(R.a,ma),b:onMove(R.b,mb)},ot={a:'b',b:'a'};R.n++;for(const k of['a','b'])if(pick[k]?.swap){R[k].at=pick[k].to;stepIn(onNow(R[k]))}for(const k of['a','b'])brace(onNow(R[k]),pick[k]);
@@ -4768,7 +4768,7 @@ const MXB='<b class="mxb">MAX</b>';
 /* 必殺技 = 専用の演出(epic.js epic2.js epic3.js)がある技。どのキャラがつけても演出が出る。演出を足したら、ここにも足す */
 const ULTS=['seikan','tenrin','tensho','kyokuya','shigure','mugenjin','agito','kaijin','yakumo','sekirai','genesis','daichi','meito','itsuya','eijin','nisshoku','shushoku','shugetsu','seisou','hoshiugachi','tokidachi','meio','shuen0'],/* キャラが1つずつ持つ技は、どれも必殺技と出す(はるさん、12/25) */isUlt=id=>isSig(MOVES[id]),ultB=id=>isUlt(id)?'<b class="ultb">必殺技</b>':'';
 /* 技が5つ以上の時の、小さいボタンに出す短い説明。1つだけ出す */const brief1=m=>(m.pow?`威力${Math.round(m.pow)}${m.hits?`×${m.hits}`:''}`:m.guard?`被ダメ${fxPct(GUARD-1)}`:m.gain>1?m.soft?'被ダメ-30%':m.nx?`次の攻撃${m.nx}倍`:'チャージ':brief(m).split(/<|[\s\u3000・]/)[0])+gainTag(m);
-function ask(q,t){dtShut?.();$('moves').className=q.moves.length>4?'two six':'two six c4';$('moves').replaceChildren(...q.moves.map(id=>{const m=MOVES[id],b=document.createElement('button');const top=q.skl[id]>=MAX_SKILL;b.className='move'+(top?' mx':'')+(isUlt(id)?' ult':'');b.id='mv-'+id;b.style.setProperty('--c',TYPES[m.type].color);b.innerHTML=`<i style="background-image:url(${iconOf(id)})"></i>${top?MXB:''}${ultB(id)}${costTag(m)}<span><u class="nm${[...m.name].length>6?' lg':''}">${m.name}</u><small>${q.srest&&isSig(m)?'次のターンまで休み':q.rest&&holds(m)?'あと1回休み':brief1(m)}</small></span>${hint(m,q===P?F:P,q)}`;b.addEventListener('click',()=>choose(m));return b}));
+function ask(q,t){dtShut?.();$('moves').className=q.moves.length>4?'two six':'two six c4';$('moves').replaceChildren(...q.moves.map(id=>{const m=MOVES[id],b=document.createElement('button');const top=q.skl[id]>=MAX_SKILL;b.className='move'+(top?' mx':'')+(isUlt(id)?' ult':'');b.id='mv-'+id;b.style.setProperty('--c',TYPES[m.type].color);b.innerHTML=`<i style="background-image:url(${iconOf(id)})"></i>${top?MXB:''}${ultB(id)}${costTag(m)}<span><u class="nm${[...m.name].length>6?' lg':''}">${m.name}</u><small>${q.srest&&isSig(m)?'次のターンまで休み':q.grest&&id==='guard'&&!canUse(q,m)?'連続使用不可':q.rest&&holds(m)?'あと1回休み':brief1(m)}</small></span>${hint(m,q===P?F:P,q)}`;b.addEventListener('click',()=>choose(m));return b}));
   /* 長い名前は、1行に入る大きさまで小さくする */$('moves').querySelectorAll('.nm').forEach(u=>{const r=document.createRange();r.selectNodeContents(u);const w=r.getBoundingClientRect().width,W=u.closest('button').clientWidth-14;if(W>0&&w>W)u.style.fontSize=parseFloat(getComputedStyle(u).fontSize)*W/w+'px'});
   /* 超必殺技: いつも技の上に出しておく。オーブが5個たまると金色に光って押せる。1回の戦いで1度だけ */if(q.sup){const m=MOVES[q.sup],b=document.createElement('button'),go=canUse(q,m),n=Math.min(q.en,MAX_EN);b.id='supb';b.className=q.supd?'done':go?'go':'wait';b.innerHTML=`<i style="background-image:url(${iconOf(m.id)})"></i><span><small>超必殺技</small><b>${m.name}</b></span><u aria-label="オーブ ${n}/${MAX_EN}">${q.supd?'<em>使用済み</em>':`<q>${Array.from({length:MAX_EN},(_,k)=>`<s${k<n?' class="on"':''}></s>`).join('')}</q><em>${go?'5個使用':n<MAX_EN?`オーブあと${MAX_EN-n}個`:q.srest?'次のターンまで休み':'使用不可'}</em>`}</u>`;b.addEventListener('click',()=>choose(m));$('moves').prepend(b)}
   if(ally&&bond>=BOND){const b=document.createElement('button');b.className='main big';b.id='combo';b.textContent=COMBO.name;b.addEventListener('click',()=>{bond=0;choose(COMBO)});$('moves').prepend(b)}hud();$('msg').textContent=t||`${q.name}の技を選んでください。`}
@@ -4801,7 +4801,7 @@ const dtPow=(q,m)=>Math.round(m.pow*movePower(q,m)*10)/10,dtBig=(q,m)=>m.pow?`�
 const dtLv=(q,m)=>{const id=m.sup&&q.sig||m.id;return q.skl?.[id]||q.skl?.[m.as]||1};
 const dtR=m=>RTIER(RK3.move.r(m.id));
 /* 今使えない時の理由 */
-const dtNo=(q,m)=>m.sup&&q.supd?'この戦いでは、もう使いました。':q.en<m.cost?`エネルギーが、あと${m.cost-q.en}たりません。`:q.seal&&m.cost>=3&&!m.free?'封じられていて、エネルギー3以上の技は使えません。':q.rest&&holds(m)&&!m.free?'止める技、封じる技、かわす技は、つづけて使えません。':'';
+const dtNo=(q,m)=>m.sup&&q.supd?'この戦いでは、もう使いました。':q.en<m.cost?`エネルギーが、あと${m.cost-q.en}たりません。`:q.seal&&m.cost>=3&&!m.free?'封じられていて、エネルギー3以上の技は使えません。':q.grest&&m.id==='guard'&&!canUse(q,m)?'「まもる」は、つづけて使えません。':q.rest&&holds(m)&&!m.free?'止める技、封じる技、かわす技は、つづけて使えません。':'';
 const dtMove=(q,m,t)=>{const k=t?hint(m,t,q):'',no=t?dtNo(q,m):'',cost=m.cost?`消費${m.cost}`:'';return`<div class="dtm" style="--c:${TYPES[m.type].color}"><img alt="" src="${iconOf(m.id)}"><div><b>${m.name}</b><p><strong>${dtBig(q,m)}</strong>${cost?`<span>${cost}</span>`:''}${m.gain?`<span class="dtw">エネルギー+${m.gain}</span>`:''}</p></div></div><p class="dtx">${m.sup?'<b class="ultb">超必殺技</b>':ultB(m.id)}${tag(m.type)}${m.sup?'':`<em>${dtR(m)}</em>`}<u>Lv.${dtLv(q,m)}</u>${k}</p><p class="dtx">${moveNote(m)||'追加の効果なし'}</p>${m.pow&&Math.round(dtPow(q,m))!==Math.round(m.pow)?`<p class="dty">技を育てた分で、威力${Math.round(m.pow)}→${Math.round(dtPow(q,m))}</p>`:''}${no?`<p class="dtn">${no}</p>`:''}`};
 let dtShut=null;
 function dtOpen(m){dtShut?.();const q=chosen?F:P,t=q===P?F:P,el=document.createElement('div');el.id='mvd';el.innerHTML=`<div role="dialog" aria-label="${m.name}の説明">${dtMove(q,m,t)}<button>閉じる</button></div>`;document.body.append(el);
@@ -7249,6 +7249,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:89,d:'12/26',t:'「まもる」を続けて使えなくしました',im:'news89',b:['「まもる」を使った次のターンは、「まもる」を使えません。守りながらエネルギーをためるのが強すぎたためです。その次のターンからは、また使えます。','冒険、ボス、友達との対戦、オンライン対戦の全部で同じです。敵も、続けて使えません。']},
   {n:88,d:'12/26',t:'イベント開催記念 5000コイン',im:'news88',b:['イベントの開催を記念して、プレゼントボックスに5000コインを届けました。1人1回、受け取れます。']},
   {n:87,d:'12/26',t:'お詫びの10000コインを届けました',im:'news87',b:['データが消えてしまった方がいました。申し訳ありませんでした。お詫びに、プレゼントボックスに10000コインを届けました。1人1回、受け取れます。10人記念のプレゼントとは別に届いています。','Googleログインをしておくと、データがネットにも残り、機種変更をしたり、ホーム画面のアイコンを消したりしても、続きから遊べます。']},
   {n:86,d:'12/26',t:'ユーザー登録10人記念 10000コイン',im:'news86',b:['ユーザー登録が10人になりました。遊んでくださって、ありがとうございます。記念に、プレゼントボックスに10000コインを届けました。1人1回、受け取れます。']},
@@ -7401,7 +7402,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='d39b4fe9';
+const VER='b5a8f3b5';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
