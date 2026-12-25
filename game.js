@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='6b0faf4e'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='6b0faf4e'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'6b0faf4e',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=6b0faf4e');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='8253386a'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='8253386a'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'8253386a',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=8253386a');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -4438,9 +4438,9 @@ function hallGate(el){const id=S.sel,[a,n]=formSum(),l=RK3.char.own().filter(k=>
   <button class="ngt dx" data-h="dex">${l.map((k,i)=>`<img class="d${i}" alt="" src="${PICS[lookOf(k)]}">`).join('')}<span><b>図鑑</b><small>入手したキャラと、<br>進化した姿を見る</small></span><em><s>入手済み<u>${a} / ${n}</u></s><q><i style="width:${a/n*100}%"></i></q></em><i>›</i></button>`;
   el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{if(b.dataset.h==='go')viewId=S.sel;nhY={pick:0,dex:0};toHv(b.dataset.h)})}
 /* 出陣 */
-function hallGo(el,id){const c=CHARS[id],d=S.chars[id],v=statsAt(id),top=[1500,1500,1500,900,260],on=id===S.sel,g=d.gear,q=g&&GEARS[g],ev=canEvo(id)||canAlt(id);
-  el.innerHTML=nhHead('出陣',`<button data-fv aria-pressed="${!!d.fv}">${STAR}お気に入り</button>`)+`<div class="ngp" style="--c:${TYPES[c.type].color}"><img alt="" src="${PICS[lookOf(id)]}" style="${auraCss(auraN(d))}"><button class="ngtap" data-c aria-label="キャラ変更"></button><div class="ngs"><p>レベル<b>${d.lv}</b></p>${STATS.map(([t],i)=>`<p><span>${t}</span><b>${v[i]}</b><i><s style="width:${Math.min(100,v[i]/top[i]*100)}%"></s></i></p>`).join('')}</div>
-   <div class="ngn"><b>${nameOf(id)}</b><p>${tag(c.type)}<em data-r="${tierK(id)}">${RTIER(tierK(id))}</em>${totsu(d)?pips(totsu(d)):''}</p></div>${totsu(d)?'<button class="n3d nau" data-au><i></i>オーラ変更</button>':''}<button class="n3d" data-3d>3Dで詳細表示</button></div>
+function hallGo(el,id){const c=CHARS[id],d=S.chars[id],v=statsAt(id),v0=statsAt(id,d.lv,null),top=[1500,1500,1500,900,260],on=id===S.sel,g=d.gear,q=g&&GEARS[g],ev=canEvo(id)||canAlt(id);
+  el.innerHTML=nhHead('出陣',`<button data-fv aria-pressed="${!!d.fv}">${STAR}お気に入り</button>`)+`<div class="ngp" style="--c:${TYPES[c.type].color}"><img alt="" src="${PICS[lookOf(id)]}" style="${auraCss(auraN(d))}"><button class="ngtap" data-c aria-label="キャラ変更"></button><div class="ngs"><p>レベル<b>${d.lv}</b></p>${STATS.map(([t],i)=>`<p><span>${t}</span><b${v[i]>v0[i]?' class="up"':''}>${v[i]}</b><i><s style="width:${Math.min(100,v[i]/top[i]*100)}%"></s></i></p>`).join('')}</div>
+   <div class="ngn"><b>${nameOf(id)}</b><p>${tag(c.type)}<em data-r="${tierK(id)}">${RTIER(tierK(id))}</em>${totsu(d)?pips(totsu(d)):''}</p></div></div><div class="ngx">${totsu(d)?'<button class="nau" data-au><i></i>オーラ変更</button>':''}<button data-3d>3Dで詳細表示</button></div>
   <div class="ngb"><section><h3>技</h3><div class="ngm">${setOf().map((m,i)=>m?`<button data-m="${i}" class="${isUlt(m)?'ult':''}" style="--c:${TYPES[MOVES[m].type].color}">${ultB(m)}<img alt="" src="${iconOf(m)}"><b>${MOVES[m].name.replace('チャージ','<wbr>チャージ')}</b><small>${MOVES[m].pow?`威力${Math.round(basePow(m))}${MOVES[m].hits?`×${MOVES[m].hits}`:''}`:MOVES[m].cost?`消費${MOVES[m].cost}`:`+${MOVES[m].gain||0}`}</small></button>`:`<button data-m="${i}" class="emp"><i>＋</i><b>空き</b></button>`).join('')}</div></section><section><h3>装備</h3><button class="nge${q?'':' emp'}" data-g>${q?`<img alt="" src="${gearPic(g)}"><b>${GEARS[g].name}</b><small>Lv.${glOf(g)}</small>`:'<i>＋</i><b>なし</b>'}</button></section></div>
   <footer>${ev?'<button class="nev" data-ev>'+(canAlt(id)?c.alt.evo:'進化')+'可能</button>':''}<div class="ngf"><button data-c>キャラ変更</button><button class="main" data-ok ${on?'disabled':''}>${on?'出陣中':'このキャラに決定'}</button></div></footer>`;
   const Q=s=>el.querySelector(s);Q('[data-b]').onclick=()=>{viewId='';toHv('gate','back')};Q('[data-fv]').onclick=()=>{if(d.fv)delete d.fv;else d.fv=1;save();se(d.fv?'ok':'back');hall()};Q('[data-3d]').onclick=()=>{se('tap');spinView()};if(totsu(d))Q('[data-au]').onclick=()=>{se('tap');auraBox(id)};
@@ -5076,9 +5076,9 @@ function raiseOne(el,K,id,msg){const lv=K.lv(id),max=K.max(),mx=lv>=max,have=gro
   let top=0;while(!mx&&top<max-lv&&K.cost(id,top+1)<=have)top++;rzN=clamp(rzN,1,Math.max(1,top));
   /* 1レベル分に足りなくても、キャラには、持っている分だけ経験値として使える */const some=char&&!mx&&!top&&have>0;
   el.className='on1';el.innerHTML=`<header><button id="rzb" aria-label="一覧にもどる">${BKI}</button><h2>${K.t}の育成</h2></header>
-  <div class="qpic p-${growTab}" ${e!=='any'?`style="--c:${TYPES[e].color}"`:''}><p>${e==='any'?'':tag(e)}<em data-r="${r}">${RTIER(r)}</em>${growTab==='move'?ultB(id):''}</p><img alt="" src="${K.pic(id)}">${many?'<button class="ar" data-s="-1" aria-label="前へ">‹</button><button class="ar" data-s="1" aria-label="次へ">›</button>':''}</div>
-  <div class="qbody"><div class="qinf"><h3>${K.name(id)}</h3><dl></dl>${K.more(id)?`<p>${K.more(id)}</p>`:''}</div>${char&&(canEvo(id)||nextEvo(id))?evoCard(id):''}</div>
-  <footer>${mx?'<p class="rmax"><b>MAX</b>いちばん高いレベルです</p>':`<div class="qstp"><button data-n="-1" aria-label="上げる数をへらす">−</button><output></output><button data-n="1" aria-label="上げる数をふやす">＋</button><button data-n="99">最大</button></div><p class="need"></p><button class="main" id="rzgo"></button>`}<p class="fmsg" role="status">${msg}</p></footer>`;
+  <div class="qpic p-${growTab}" ${e!=='any'?`style="--c:${TYPES[e].color}"`:''}><img alt="" src="${K.pic(id)}">${many?'<button class="ar" data-s="-1" aria-label="前へ">‹</button><button class="ar" data-s="1" aria-label="次へ">›</button>':''}<p class="fmsg" role="status">${msg}</p></div>
+  <div class="qbody"><div class="qinf"><h3><span>${K.name(id)}</span><span class="qtg">${e==='any'?'':tag(e)}<em data-r="${r}">${RTIER(r)}</em>${growTab==='move'?ultB(id):''}</span></h3><dl></dl>${K.more(id)?`<p>${K.more(id)}</p>`:''}</div>${char?canEvo(id)||nextEvo(id)?evoCard(id):`<p class="rvc rvn">${c.evo?'進化済み':'進化なし'}</p>`:''}</div>
+  <footer>${mx?'<p class="rmax"><b>MAX</b>いちばん高いレベルです</p>':`<div class="qstp"><button data-n="-1" aria-label="上げる数をへらす">−</button><output></output><button data-n="1" aria-label="上げる数をふやす">＋</button><button data-n="99">最大</button></div><p class="need"></p><button class="main" id="rzgo"></button>`}</footer>`;
   const q=s=>el.querySelector(s),fresh=()=>{const n=mx?0:rzN,row=(t,a,b)=>`<div><dt>${t}</dt><dd>${b==null||a===b?`<b>${a}</b>`:`${a}<i>▶</i><b class="up">${b}</b>`}</dd></div>`;q('dl').innerHTML=row('レベル',mx?`${lv} MAX`:lv,n?lv+n:null)+K.rows(id,n).map(x=>row(...x)).join('');if(mx)return;const need=K.cost(id,n),ok=need<=have;
       q('output').textContent=`${n}レベル強化`;q('.need').innerHTML=some?`${artOf(K.ic)}レベル${lv+1}まで <b>${need}個</b><em>(所持数 ${have}個)</em>`:`${artOf(K.ic)}${GROW[K.ic].name} <b class="${ok?'':'no'}">${need}個</b><em>(所持数 ${have}個)</em>`;
       $('rzgo').textContent=some?`${have}個を全て使用`:ok?'レベルアップ':`あと${need-have}個たりません`;$('rzgo').disabled=!ok&&!some;q('[data-n="-1"]').disabled=n<=1;q('[data-n="1"]').disabled=q('[data-n="99"]').disabled=n>=Math.max(1,top)};
@@ -7757,6 +7757,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:106,d:'12/26',t:'「出陣」と「キャラの育成」の画面を見やすくしました',im:'newsraise',b:['「出陣」で、オーラ変更と3Dのボタンがステータスに重なっていたのを直しました。装備で上がっている数字は、緑で出ます。','「キャラの育成」で、進化の枠が切れずに、1つの画面で全部見えるようにしました。左の切り替えボタンも、札と重なりません。','進化できるキャラと、できないキャラで、絵とボタンの位置が変わらないようにしました。強さは、変えていません。']},
   {n:105,d:'12/26',t:'アイコンが変えられない不具合を直しました',im:'newsicon',b:['「名前とアイコン」で選んだアイコンが、×で閉じると元にもどっていました。押したらすぐ保存されるように直しました。「決定」のボタンも、いつも見えます。','そのあと、アイコンの一覧のいちばん下が「決定」の裏に隠れていたのも直しました。全部のアイコンを選べます。','プロフィールの称号だけ、文字の形と色がちがっていたのも直しました。どの画面でも同じ文字で出ます。']},
   {n:104,d:'12/26',t:'持ち物の「進化」が開かない不具合を直しました',im:'news104',b:['「なかま」の持ち物で「進化」を押しても、進化の素材の一覧が開かなくなっていました。押すと、素材の数、使うキャラ、入手方法が見られるように直しました。','素材の数は、へっていません。ご迷惑をおかけしました。']},
   {n:103,d:'12/26',t:'育成の画面から、進化できるようになりました',im:'news103',b:['育成のキャラの一覧に「進化可能」のしるしが出ます。上の帯を押すと、進化可能なキャラだけを見られます。','キャラの育成の画面には、進化に必要なレベルと素材が、あとどれだけかが出ます。そろっていれば、そのまま進化できます。']},
@@ -7926,7 +7927,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='58bb8f2b';
+const VER='12097c75';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
