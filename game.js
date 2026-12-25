@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='c7ee2351'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='c7ee2351'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'c7ee2351',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=c7ee2351');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='d877574e'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='d877574e'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'d877574e',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=d877574e');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -4476,7 +4476,7 @@ const BWHERE={drop:'対戦に勝つと、もらえることがある。ボスに
 /* タブの中身。[見出し,[[絵の番号,数,名前,できること,手に入れ方]…]] */
 function bagList(){
   if(bagTab==='grow')return[['',Object.keys(GROW).map(k=>[k,growOf(k),GROW[k].name,GROW[k].note,BWHERE[k]])]];
-  if(bagTab==='evo'){const mk=l=>l.map(k=>[k,matOf(k),MATS[k].name,k==='kg'?'極のキャラの覇王進化に使う':k==='hs'?'極と幻のキャラの進化に使う':`${TYPES[MATS[k].t].name}属性の${k[0]==='c'?'★5':'★3と★4'}の進化に使う`,matWhere(k)]),al=S.kuro?[['kuro',1,ITEMS.kuro.name,`${ITEMS.kuro.note}。使ってもなくならない`,`${EVENT.name}のラスボスが落とす`]]:[];
+  if(bagTab==='evo'){const mk=l=>l.map(k=>[k,matOf(k),MATS[k].name,k==='kg'?'極のキャラの覇王進化に使う':k==='hs'?'極と幻のキャラの進化に使う':k==='mk'||k==='sk'?'オルディオスの進化に使う':`${TYPES[MATS[k].t].name}属性の${k[0]==='c'?'★5':'★3と★4'}の進化に使う`,matWhere(k)]),al=S.kuro?[['kuro',1,ITEMS.kuro.name,`${ITEMS.kuro.note}。使ってもなくならない`,`${EVENT.name}のラスボスが落とす`]]:[];
     return[['',[...mk(T_MAT),...al]]]}
   const from=k=>{const p=PLACES.find(p=>p.W.gift===k);return p?`「${p.W.name}」の宝箱`:''},has=Object.entries(S.bag||{}).filter(([k,n])=>ITEMS[k]&&n>0&&k!=='lunch'),r=[];
   const g=has.filter(q=>ITEMS[q[0]].gift).map(([k])=>[k,0,ITEMS[k].name,`${ITEMS[k].note}。持っているだけで、いつもきく`,from(k)]);if(g.length)r.push(['宝物',g]);
@@ -7757,6 +7757,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:104,d:'12/26',t:'持ち物の「進化」が開かない不具合を直しました',im:'news104',b:['「なかま」の持ち物で「進化」を押しても、進化の素材の一覧が開かなくなっていました。押すと、素材の数、使うキャラ、入手方法が見られるように直しました。','素材の数は、へっていません。ご迷惑をおかけしました。']},
   {n:103,d:'12/26',t:'育成の画面から、進化できるようになりました',im:'news103',b:['育成のキャラの一覧に「進化可能」のしるしが出ます。上の帯を押すと、進化可能なキャラだけを見られます。','キャラの育成の画面には、進化に必要なレベルと素材が、あとどれだけかが出ます。そろっていれば、そのまま進化できます。']},
   {n:102,d:'12/26',t:'進化のレベルの表示を直しました',b:['ガシャの「見る」で開くキャラの説明に、上がる前の進化レベルが出ていて、そのレベルになっても進化できませんでした。正しいレベルと、進化に必要な素材が出るように直しました。例: 魔王祭の幻のキャラは、レベル28ではなく、レベル40と極星の核1個です。','進化レベルが上がる前に、もう進化できるようになっていた一部のキャラが、進化できなくなっていました。前のレベルのまま進化できるように直しました。ご迷惑をおかけしました。']},
   {n:101,d:'12/26',t:'技の威力の表示を直しました（お詫びの1000コイン）',im:'news101',b:['戦いの画面の技のボタンに、技レベルを上げる前の威力が出ていました。ダメージはこれまでも、上げた分だけ強くなっています。ボタンにも、上げた後の威力が出るように直しました。','お詫びに、プレゼントボックスに1000コインを入れました。申し訳ありませんでした。']},
@@ -7924,7 +7925,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='d3a95f12';
+const VER='33776232';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
