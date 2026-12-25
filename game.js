@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='7d8a29b1'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='7d8a29b1'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'7d8a29b1',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=7d8a29b1');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='0bff3a07'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='0bff3a07'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'0bff3a07',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=0bff3a07');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -7751,6 +7751,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:99,d:'12/26',t:'新しい版への切りかわりを、遊びのじゃまにならないようにしました',im:'news99',b:['ゲームが新しくなった時、バトル、ガシャ、対戦をしている方は、終わって結果まで見たあと、地図にもどった時に切りかわります。出陣の準備をしている間も切りかわりません。','対戦の相手と版がちがう時は、どちらを新しくすればいいかが画面に出ます。']},
   {n:98,d:'12/26',t:'イベントに必要なキャラを、イベント情報に書きました',b:['クリスマスと「亡国の騎士団」には、イベントのキャラ、技、装備がないと挑戦できないステージがあります。どのステージに何が必要かを、「イベント情報」に一覧でのせました。']},
   {n:97,d:'12/26',t:'育て切ったイベントのラスボスが、一番強くなりました',b:['イベントのラスボスを仲間にして、覇王進化と完凸まで育てると、ガシャのキャラより強くなるようにしました。むずかしいイベントのボスほど強くなります。','今回上がったのは、クリスマスと亡国の騎士団のラスボスです。覇王進化で上がる能力と、凸1段階で上がる能力が増えました。もう育てている方のキャラも、そのまま強くなっています。','仲間にしたばかりの強さは、今までと同じです。']},
   {n:96,d:'12/26',t:'引きつぎコードをなくしました',im:'news90',b:['同じプレゼントを何度も受け取れてしまうことがあったため、引きつぎコードを完全になくしました。前に作ったコードも使えません。ご迷惑をおかけします。','今遊んでいるデータは、そのまま残っています。機種を変える時は、同じGoogleアカウントでログインすると、続きから遊べます。','LINEなどのアプリの中だけで遊んでいたデータは、Safariなどのブラウザには移せません。']},
@@ -7913,7 +7914,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='2bf9ee37';
+const VER='709bb0df';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
@@ -8267,12 +8268,12 @@ const vsPack=()=>JSON.stringify(onPack(S,onTwo(),auraN));
 async function vsAskOut(f,eq){await roomClean();const r=rand().slice(0,16),d={a:auth.uid,b:f.u,s:crypto.getRandomValues(new Uint32Array(1))[0]>>>1,t:NTS,v:NV(),l:eq,f:(l=>l[Math.random()*l.length|0])(Object.keys(FIELDS)),pa:vsPack()};await nt('PUT','room/'+r,d);jset('t3rm',[...(jget('t3rm')||[]),{r,t:Date.now()}].slice(-30));await nt('PUT',`inv/${f.u}/${auth.uid}`,{r,t:NTS,v:NV(),l:eq});const w=ntWait={r,f,till:Date.now()+6e4};
   const stop=async msg=>{if(ntWait!==w)return;ntWait=null;clearInterval(w.iv);w.rm.close();nt('DELETE',`inv/${f.u}/${auth.uid}`).catch(()=>{});if($('ntwait')){$('daily').hidden=true;$('daily').innerHTML=''}onHub(0);if(msg)setTimeout(()=>clSayNt(msg),60)};
   ntPop('返事を待っています',`<div class="panel rkb rkf vsb" id="ntwait"><div class="vs2"><div>${avatar(myFace())}<b>${esc(rkName(S.nick))}</b></div><i>VS</i><div>${vsFace(f.i)}<b>${esc(f.n)}</b></div></div><h2>返事を待っています</h2><p class="note" style="text-align:center">${LVN(eq)}対戦　あと<b id="ntsec">60</b>秒</p><button class="wide" id="ntstop">やめる</button></div>`);$('ntstop').onclick=()=>{se('back');nt('PUT',`room/${r}/e/a`,'void').catch(()=>{});stop('')};
-  w.rm=roomOpen(r,q=>{if(ntWait!==w)return;if(q.e?.b)return void stop(`${f.n}さんは、今は対戦できないようです。`);if(q.pb){ntWait=null;clearInterval(w.iv);roomGo(r,'a',q,f,w.rm)}});w.iv=setInterval(()=>{const s=Math.ceil((w.till-Date.now())/1000);if($('ntsec'))$('ntsec').textContent=Math.max(0,s);if(s<=0){nt('PUT',`room/${r}/e/a`,'void').catch(()=>{});stop('返事がありませんでした。')}},500)}
+  w.rm=roomOpen(r,q=>{if(ntWait!==w)return;if(q.e?.b){window.updNow?.();return void stop(`${f.n}さんは、今は対戦できないようです。`)};if(q.pb){ntWait=null;clearInterval(w.iv);roomGo(r,'a',q,f,w.rm)}});w.iv=setInterval(()=>{const s=Math.ceil((w.till-Date.now())/1000);if($('ntsec'))$('ntsec').textContent=Math.max(0,s);if(s<=0){nt('PUT',`room/${r}/e/a`,'void').catch(()=>{});stop('返事がありませんでした。')}},500)}
 /* 1日たった自分の部屋を消す */
 async function roomClean(){const l=jget('t3rm')||[];for(const o of l.filter(o=>Date.now()-o.t>864e5))await nt('DELETE','room/'+o.r).catch(()=>{});jset('t3rm',l.filter(o=>Date.now()-o.t<=864e5))}
 /* 申しこまれた時 */
-async function ntAsked(o){ntSeenInv=o.r;const f=(await frLoad(1)).l.find(x=>x.u===o.u);if(!f||!ntFree())return void(ntSeenInv='');se('chest');const old=o.v!==NV(),no=async()=>{nt('PUT',`room/${o.r}/e/b`,'void').catch(()=>{});nt('DELETE',`inv/${auth.uid}/${o.u}`).catch(()=>{})};
-  const draw=()=>{const shut=ntPop('対戦の申しこみ',`<div class="panel rkb rkf vsb" id="ntask"><div class="rkt">${vsFace(f.i)}<h2>${esc(f.n)}から<br>対戦の申しこみ！</h2><p>${kaiName(f.p)}</p><p id="pti"></p></div><p class="lvq"><b>${LVN(o.l)}対戦</b>${lvNote(o.l)}</p>${old?'<p class="note">ゲームの版が2人でちがうので、対戦できません。2人とも、ゲームを閉じて開き直してください。</p>':`<p class="nh">対戦に出す3体<small>押すとかえられます</small></p>${twoHtml()}`}<p class="fmsg" id="ntmsg" role="status"></p>${old?'':'<button class="main big wide" id="aok">戦う</button>'}<button class="wide" id="ano">${old?'とじる':'ことわる'}</button></div>`);twoBind($('daily'),draw);tiInto('pti',f.u);$('ano').onclick=()=>{se('back');no();shut()};
+async function ntAsked(o){ntSeenInv=o.r;const f=(await frLoad(1)).l.find(x=>x.u===o.u);if(!f||!ntFree())return void(ntSeenInv='');se('chest');const old=o.v!==NV(),me=+o.v>NV(),no=async()=>{nt('PUT',`room/${o.r}/e/b`,'void').catch(()=>{});nt('DELETE',`inv/${auth.uid}/${o.u}`).catch(()=>{})};
+  const draw=()=>{const shut=ntPop('対戦の申しこみ',`<div class="panel rkb rkf vsb" id="ntask"><div class="rkt">${vsFace(f.i)}<h2>${esc(f.n)}から<br>対戦の申しこみ！</h2><p>${kaiName(f.p)}</p><p id="pti"></p></div><p class="lvq"><b>${LVN(o.l)}対戦</b>${lvNote(o.l)}</p>${old?'<p class="note">'+(me?'新しい版が出ています。この窓を閉じると、自動で新しくなります。そのあとで、もう一度申しこんでもらってください。':'相手のゲームが、まだ前の版です。相手が新しい版になってから、もう一度申しこんでもらってください。')+'</p>':`<p class="nh">対戦に出す3体<small>押すとかえられます</small></p>${twoHtml()}`}<p class="fmsg" id="ntmsg" role="status"></p>${old?'':'<button class="main big wide" id="aok">戦う</button>'}<button class="wide" id="ano">${old?'とじる':'ことわる'}</button></div>`);twoBind($('daily'),draw);tiInto('pti',f.u);$('ano').onclick=()=>{se('back');no();shut();if(old)window.updNow?.()};
     if($('aok'))$('aok').onclick=async()=>{$('aok').disabled=true;se('ok');try{if(onTwo().length<ON_N)throw new ClErr('TWO');await nt('PUT',`room/${o.r}/pb`,vsPack());nt('DELETE',`inv/${auth.uid}/${o.u}`).catch(()=>{});let go=0;const rm=roomOpen(o.r,q=>{if(go)return;if(q.e?.a){go=1;rm.close();clSayNt('相手が取り消しました。');return}if(q.pa&&q.pb){go=1;roomGo(o.r,'b',q,f,rm)}})}catch(e){if($('aok')){$('aok').disabled=false;clSayNt(e.code==='TWO'?ON_FEW:ntErr(e))}}}};draw()}
 /* ---- 部屋。変わるたびに f(部屋の全部) を呼ぶ。10秒なにも来ない時は、自分で読みに行く ---- */
 function roomOpen(r,f){let d={},es=null,dead=false,last=Date.now(),again=0;const put=(p,v,merge)=>{const k=p.split('/').filter(Boolean);if(!k.length)d=merge?{...d,...v}:v||{};else{let o=d;for(const x of k.slice(0,-1))o=o[x]=o[x]&&typeof o[x]==='object'?o[x]:{};const z=k.at(-1);if(merge)o[z]={...o[z],...v};else if(v==null)delete o[z];else o[z]=v}};
@@ -8280,7 +8281,7 @@ function roomOpen(r,f){let d={},es=null,dead=false,last=Date.now(),again=0;const
   const pull=async()=>{try{const q=await nt('GET','room/'+r);if(!dead&&q){last=Date.now();d=q;tell()}}catch{}},iv=setInterval(()=>{if(!dead&&!document.hidden&&Date.now()-last>1e4){last=Date.now();pull();if(es?.readyState!==1)open()}},2000),vis=()=>{if(!document.hidden)pull()};document.addEventListener('visibilitychange',vis);open();
   return{get d(){return d},pull,on(g){f=g},close(){dead=true;clearInterval(iv);document.removeEventListener('visibilitychange',vis);es?.close()}}}
 /* ---- 対戦を始める ---- */
-async function roomGo(r,k,q,f,rm,back){const R=onNew(q.pa,q.pb,q.s|0,FIELDS[q.f]?q.f:'open',!!q.l),fk=k==='a'?'b':'a';if(!R||q.v!==NV()){rm.close();nt('PUT',`room/${r}/e/${k}`,'void').catch(()=>{});$('daily').hidden=true;$('daily').innerHTML='';onHub(0);setTimeout(()=>clSayNt('対戦を始められませんでした。2人とも、ゲームを開き直してください。'),60);return}
+async function roomGo(r,k,q,f,rm,back){const R=onNew(q.pa,q.pb,q.s|0,FIELDS[q.f]?q.f:'open',!!q.l),fk=k==='a'?'b':'a';if(!R||q.v!==NV()){rm.close();nt('PUT',`room/${r}/e/${k}`,'void').catch(()=>{});$('daily').hidden=true;$('daily').innerHTML='';onHub(0);setTimeout(()=>clSayNt('2人のゲームの版がちがうので、対戦を始められませんでした。新しい版になってから、もう一度ためしてください。'),60);window.updNow?.();return}
   if(!ntMe)try{const o=await ladOf(auth.uid);ntMe={p:o.p,w:o.w}}catch{}
   for(let n=1;back&&q.m?.[n]?.a&&q.m[n]?.b;n++)onTurn(R,q.m[n].a.split('|')[0],q.m[n].b.split('|')[0]);
   jset('t3on',{u:auth.uid,r,k,f:{u:f.u,n:f.n,i:f.i,p:f.p},t:Date.now()});
@@ -8386,17 +8387,21 @@ new MutationObserver(()=>{if(!$('title').hidden)setTimeout(firstBox,350)}).obser
 /*cl-test*/return()=>setTimeout(()=>{if(store.get('tenohira3_lr'))backFromLogin();else if(auth)clSync();else firstBox()},150);})();
 const hot=window.claude?.hot;hot?.snapshot?.(()=>mode==='fight'&&!busy&&!vs&&!bout?{P,F,pair,mateId,field,st:stNow}:{});
 hot?.ready?hot.ready(start):start(hot?.data);clStart();/* ---------- 新しい版への自動更新(GitHub版だけ) ----------
-   もどってきた時と、遊んでいる間の10分ごとに ver.json を見る。新しければ、マップなど、とちゅうでない場面で保存してから読みこみ直す。
+   もどってきた時と、遊んでいる間の10分ごとに ver.json を見る。新しければ、バトル、ガシャ、対戦が終わって結果まで見終わり、マップかタイトルにもどってから、保存して読みこみ直す。
+   出陣の画面はバトルの準備の間なので、待つ。対戦で2人の版がちがった時(updNow)だけは、友達の画面でも、窓を閉じたら新しくする
    先に新しい index.html を取り直し、中の印が ver.json と同じだと確かめてから動くので、古いまま何度もくり返すことはない。同じ版への更新は2回まで */
-{let next='',last=Date.now(),busy=false,q=0;const URL0=location.origin+location.pathname+location.search;
+{let next='',last=Date.now(),busy=false,q=0,want=false,duel=0;const URL0=location.origin+location.pathname+location.search;
 const tries=v=>{try{const o=JSON.parse(store.get('t3up')||'null');return o?.v===v?o.n:0}catch{return 0}};
 const look=async()=>{if(busy||!window.GV||document.hidden)return;busy=true;last=Date.now();try{const r=await fetch('ver.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!/^[0-9a-f]{8}$/.test(v)||v===window.GV||tries(v)>=2)return;
   const h=await(await fetch(URL0,{cache:'reload'})).text();if(h.includes(`GV='${v}'`))next=v}catch{}finally{busy=false}};
-/* 何もしていない場面か。戦い、ガシャ、進化、会話、窓を開いている時、文字を打っている時は待つ */
-const idle=()=>['title','map','home'].includes(mode)&&!walking&&!document.hidden&&$('daily').hidden&&$('deal').hidden&&$('scenebtn').hidden&&$('get').hidden&&$('lvup').hidden&&!document.querySelector('dialog[open]')&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'');
+/* 何もしていない場面か。戦い、出陣の準備、ガシャ、進化、会話、窓を開いている時、文字を打っている時は待つ。
+   オンライン対戦のとちゅうで切れた人は、対戦にもどれるように待つ(印が残ったままの時のために、3分まで) */
+const onRoom=()=>{if(!store.get('t3on')){duel=0;return false}duel||=Date.now();return Date.now()-duel<18e4};
+const idle=()=>(['title','map'].includes(mode)||want&&mode==='friend')&&!onRoom()&&!walking&&!document.hidden&&$('daily').hidden&&$('deal').hidden&&$('scenebtn').hidden&&$('get').hidden&&$('lvup').hidden&&!document.querySelector('dialog[open]')&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'');
 setInterval(()=>{if(!next){if(Date.now()-last>6e5)look();return}q=idle()?q+1:0;if(q<3)return;if(LAST!==null&&(sync(),!save())){next='';return}
-  const v=next;next='';if(!store.set('t3up',JSON.stringify({v,n:tries(v)+1})))return;const d=document.createElement('div');d.id='upd';d.setAttribute('role','status');d.innerHTML=`<p>${waitArt('')}<b>新しくなりました</b><span>データを保存して、読みこみ直します…</span></p>`;document.body.append(d);setTimeout(()=>location.reload(),1600)},1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>3e4)look()});addEventListener('pageshow',e=>{if(e.persisted)look()});setTimeout(look,8000);
-const s=document.createElement('style');s.textContent='#upd{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#060a1ad9}#upd p{margin:0;padding:22px 26px;text-align:center;border:1.5px solid #f3d68c;background:linear-gradient(#1a2656,#0c1433);color:#fff}#upd b{display:block;font:800 22px/1.4 var(--head);color:#ffefb8}#upd span{font:500 14px/1.7 var(--text)}';document.head.append(s)}
+  const v=next;next='';if(!store.set('t3up',JSON.stringify({v,n:tries(v)+1})))return;const d=document.createElement('div');d.id='upd';d.setAttribute('role','status');d.innerHTML=`<div class="ub">${waitArt('')}<b>新しくなりました</b><span>データを保存して、読みこみ直します…</span></div>`;document.body.append(d);setTimeout(()=>location.reload(),1600)},1000);
+/* 画面をさわっている間は、数え直す */for(const e of['pointerdown','keydown','scroll'])addEventListener(e,()=>{q=0},{capture:true,passive:true});
+window.updNow=()=>{want=true;look()};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>3e4)look()});addEventListener('pageshow',e=>{if(e.persisted)look()});setTimeout(look,8000);
+const s=document.createElement('style');s.textContent='#upd{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#060a1ad9}#upd .ub{margin:0;padding:22px 26px;text-align:center;border:1.5px solid #f3d68c;background:linear-gradient(#1a2656,#0c1433);color:#fff}#upd b{display:block;font:800 22px/1.4 var(--head);color:#ffefb8}#upd span{font:500 14px/1.7 var(--text)}';document.head.append(s)}
 
 }}
