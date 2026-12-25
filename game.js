@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='55515c07'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='55515c07'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'55515c07',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=55515c07');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='7d8a29b1'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='7d8a29b1'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'7d8a29b1',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=7d8a29b1');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -7732,23 +7732,26 @@ new MutationObserver(()=>{if($('opt').open)nickMark()}).observe($('opt'),{attrib
    今やっているガシャとイベントのまとめ。お知らせの「イベント情報」のタブに出る。確率、日数、ラインナップは、ガシャとイベントの設定から読む(ここには書かない)。
    新しいイベントを足す時は INFO に1つ足す。rev をふやすと、もう一度だけ自動で開く。fest=FESTS の id、ev=EVS の k、pk=のせるキャラ(幻は、持っていない間は影になる) */
 const INFO=[{fest:'kn',ev:2,rev:1,pk:['borg','mado','yumi','anko','vald'],lead:'闇の騎士たちのガシャと、4つのステージのイベントを開催中です。',
-  evt:()=>[`4つのステージを、順番に進みます。最後の相手は、${bossOf(MST[3].boss).name}。`,'<b>ステージ1</b> ナイトの★3を1体','<b>ステージ2</b> ナイトの★3か★4を1体','<b>ステージ3と4</b> 2体で戦います。どちらかに、ナイトのキャラ、技、装備のどれか1つがいります','<b>ステージ4の裏</b> ステージ4に勝つと開きます。ほとんどの人が勝てない、とてつもない強さです。予告をよく見て、攻略法を見つけてください',`<b>イベントバフ</b> 裏もふくめた全部のステージで、魔王祭のキャラは攻撃が${KBUF.atk}倍、受けるダメージが${KBUF.def}倍になります`],
+  evt:()=>[`4つのステージを、順番に進みます。最後の相手は、${bossOf(MST[3].boss).name}。`,'<b>ステージ4の裏</b> ステージ4に勝つと開きます。ほとんどの人が勝てない、とてつもない強さです。予告をよく見て、攻略法を見つけてください',`<b>イベントバフ</b> 裏もふくめた全部のステージで、魔王祭のキャラは攻撃が${KBUF.atk}倍、受けるダメージが${KBUF.def}倍になります`],
+  need:()=>[['ステージ1','ナイトの★3のキャラ'],['ステージ2','ナイトの★3か★4のキャラ'],['ステージ3、4、4の裏','2体のどちらかに、ナイトのキャラ、技、装備のどれか1つ'],],
   get:()=>`最後のボスは、はじめて勝つと必ず仲間になります。2回目からは、第二形態に進化する素材が${MJ.p*100}%で手に入ります。${MJ.n}勝するあいだに出なければ、必ず1個もらえます。${MJ.need}個で進化できます。裏に勝つと、さらに先の姿に進化する素材が、必ず1個もらえます。`},
  {fest:'xm',ev:1,rev:1,pk:['rein','orfe','auro'],lead:'聖夜のガシャと、クリスマスのイベントを開催中です。',
-  evt:()=>['7つのステージに勝つと、続きの「暗夜の大聖堂」が開きます。続きには、聖夜のキャラ、技、装備のどれかがいります。'],
+  evt:()=>['7つのステージに勝つと、続きの「暗夜の大聖堂」が開きます。'],
+  need:()=>[['ステージ1〜7','条件なし。どのキャラでも挑戦可能'],['ステージ8〜13','聖夜のキャラ、技、装備のどれか1つがあるキャラ'],['ステージ14（ボス）','2体のどちらかに、聖夜のキャラ、技、装備のどれか1つ'],],
   get:()=>`続きの最後のボスは、2回目の勝ちから${SERA.p*100}%で仲間になります。${SERA.n}回勝つと、必ず仲間になります。`}];
 const infoOn=()=>INFO.map(q=>({...q,f:festOf(q.fest),e:EVS.find(e=>e.k===q.ev)})).filter(q=>festOn(q.f)||q.e.on()),infoKey=q=>q.fest+q.rev,infoSeen=()=>(store.get('t3info')||'').split(','),infoNew=()=>infoOn().some(q=>!infoSeen().includes(infoKey(q)));
 const infoMark=()=>store.set('t3info',[...new Set([...infoSeen(),...infoOn().map(infoKey)])].filter(Boolean).slice(-40).join(','));
 function infoHtml(){const l=infoOn();return l.map(q=>{const k0=q.f.g[0],up=RATE[k0][5]>RATE.char[5],log=LOGS().find(e=>e.id===q.fest);return`<section class="inf ${q.fest}"><img class="ib" alt="" src="pic/info-${q.fest}.webp" onerror="this.remove()"><h3>${q.e.name}</h3><p class="il"><i class="lmt" data-e="${q.fest}">${limLeft(q.f)}</i>（${q.f.word}）</p><p>${q.lead}</p>
   ${festOn(q.f)?`<h4>ガシャ</h4><p>${RARES(k0).map(r=>`<span class="ir">${r===6?'幻':r===5.5?'極':'★'+r}<b>${RATE[k0][r]}%</b></span>`).join('')}</p>${up?`<p>★5が、いつもの${RATE.char[5]}%より出やすくなっています。</p>`:''}<div class="ig">${q.f.g.map(k=>`<div><b>${GNAME[POOLS[k][0].k]}</b><button data-go="${k}">ガシャへ</button><button class="sub" data-lu="${k}">ラインナップ</button></div>`).join('')}</div>
   <h4>目玉のキャラ</h4><div class="ip">${q.pk.map(id=>{const p=POOLS[k0].find(p=>p.id===id),h=hidden6(p),c=CHARS[id];return`<button data-det="${id}"><img alt="" class="${h?shadeCls(p):''}" src="${h?shadeOf(p):PICS[id]}"><b>${h?'？？？':c.name}</b><small>${c.r===6?'幻':'極'}${h?'':` ${TYPES[c.type].name}`}</small></button>`}).join('')}</div>`:''}
-  ${q.e.on()?`<h4>イベント</h4><img class="ie" alt="" src="${PICS[q.e.pic]||PICS.norg}">${q.evt().map(t=>`<p>${t}</p>`).join('')}<p>${q.get()}</p><button class="main" data-ev="${q.ev}">イベントに挑戦</button>`:''}
+  ${q.e.on()?`<h4>イベント</h4><img class="ie" alt="" src="${PICS[q.e.pic]||PICS.norg}">${q.evt().map(t=>`<p>${t}</p>`).join('')}<div class="ineed"><b>挑戦に必要なイベントキャラ</b><dl>${q.need().map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><small>技か装備をつけて条件を満たせば、ほかのガシャのキャラでも挑戦可能です。</small></div><p>${q.get()}</p><button class="main" data-ev="${q.ev}">イベントに挑戦</button>`:''}
   ${log?`<h4>ログインボーナス</h4><p>${log.word}。デイリーとは別に、7日分もらえます。${log.L.days.some(d=>d.ch)?log.L.days.map((d,i)=>d.ch?`${i+1}日目は★${CHARS[d.ch].r}の${CHARS[d.ch].name}`:'').filter(Boolean).join('、')+'です。':''}</p><button class="sub wide" data-log="${q.fest}">${log.got?'見る':'今日の分を受取'}</button>`:''}</section>`}).join('')||'<p class="note">今、開催しているイベントはありません。</p>'}
 function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).forEach(b=>b.onclick=()=>f(b.dataset[k]));on('go',k=>{close();kind=k;openGacha()});on('lu',k=>{const k0=kind;openLineup(k);kind=k0});on('det',id=>{se('tap');detail(infoOn().flatMap(q=>POOLS[q.f.g[0]]).find(p=>p.id===id))});on('ev',k=>{close();/* 地図の場面(ログインボーナスなど)が終わってから行く */const t=()=>playing?setTimeout(t,120):goEvent(+k);t()});on('log',t=>{close();dayBox(t)})}
 /* ---------- お知らせ ----------
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:98,d:'12/26',t:'イベントに必要なキャラを、イベント情報に書きました',b:['クリスマスと「亡国の騎士団」には、イベントのキャラ、技、装備がないと挑戦できないステージがあります。どのステージに何が必要かを、「イベント情報」に一覧でのせました。']},
   {n:97,d:'12/26',t:'育て切ったイベントのラスボスが、一番強くなりました',b:['イベントのラスボスを仲間にして、覇王進化と完凸まで育てると、ガシャのキャラより強くなるようにしました。むずかしいイベントのボスほど強くなります。','今回上がったのは、クリスマスと亡国の騎士団のラスボスです。覇王進化で上がる能力と、凸1段階で上がる能力が増えました。もう育てている方のキャラも、そのまま強くなっています。','仲間にしたばかりの強さは、今までと同じです。']},
   {n:96,d:'12/26',t:'引きつぎコードをなくしました',im:'news90',b:['同じプレゼントを何度も受け取れてしまうことがあったため、引きつぎコードを完全になくしました。前に作ったコードも使えません。ご迷惑をおかけします。','今遊んでいるデータは、そのまま残っています。機種を変える時は、同じGoogleアカウントでログインすると、続きから遊べます。','LINEなどのアプリの中だけで遊んでいたデータは、Safariなどのブラウザには移せません。']},
   {n:95,d:'12/26',t:'戦いのルールと、技ガシャの映像を新しくしました',im:'news95',b:['能力に「魔力」が増えました。ビームや空からふる技は魔力、体当たりや斬る技はこうげきで強くなります。キャラと同じ属性の技は1.25倍、苦手な属性の技は0.75倍になります。技を選ぶ時に、しるしで確かめられます。','必殺技を使ったあとの休みが、1ターンから3ターンに伸びました。超必殺技も同じです。残りのターンは、戦いのボタンに出ます。次のターンに必ず相手を止める技は、70%の確率に変わりました。','相手を眠らせる技ができました。「うとうと花粉」と「夢見の胞子嵐」です。','技ガシャの極と幻の必殺技9つに、専用の映像がつきました。レベルが最大の技と装備は「MAX」と出ます。']},
@@ -7910,7 +7913,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='3970f881';
+const VER='2bf9ee37';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
