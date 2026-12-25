@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='d877574e'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='d877574e'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'d877574e',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=d877574e');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='4ae2f7b6'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='4ae2f7b6'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'4ae2f7b6',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=4ae2f7b6');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -7723,9 +7723,9 @@ const NOBODY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><c
 function meMark(){$('mepic').innerHTML=avatar(myFace());const b=$('mename');b.textContent=S.nick||'名前の設定';b.className=S.nick?'':'no';$('merank').textContent='ランク'+rankAt(S.rx).r}
 /* 名前とアイコンを決める画面。first=はじめての人へのおすすめ(あとで決めてもよい) */
 function nickBox(after,first){const el=$('daily');let pick=S.icon||'';const own=Object.keys(CHARS).filter(k=>S.chars[k]).flatMap(k=>S.chars[k].evo?[k,k+'+']:[k]),now=()=>pick||S.sel+(S.chars[S.sel]?.evo?'+':'');
-  el.setAttribute('aria-label','名前とアイコン');el.innerHTML=`<div class="panel grow carry prof"><h2>${first?'きみの名前を教えてね':'名前とアイコン'}</h2><div class="pf"><span id="pfpic"></span>${nickIn('nickin')}</div><p>${NICKNOTE}</p>${ONLIVE&&!first?`<h3>称号<small>押すと変えられます</small></h3><button class="${tiHas(S.tn)&&titleOf(S.tn)?'tipl':'tibtn'}" id="nti" aria-label="称号を変える">${tiTag(S.tn)||'未設定'}</button>`:''}<h3>アイコン</h3><div class="icg">${own.map(k=>`<button data-k="${k}" aria-label="${k.endsWith('+')?CHARS[k.slice(0,-1)].evo.name:CHARS[k].name}">${avatar(k)}</button>`).join('')}</div><p class="fmsg" role="status" id="cmsg"></p><button class="main wide" id="nickok">決定</button><button class="wide" id="cclose">${first?'後で設定':'閉じる'}</button></div>`;el.hidden=false;
-  const mark=()=>{$('pfpic').innerHTML=avatar(now());el.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===now()))},shut=()=>{el.hidden=true;el.innerHTML='';meMark();after?.()};mark();el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{se('tap');pick=b.dataset.k;mark()});
-  if($('nti'))$('nti').onclick=()=>{se('tap');titleBox(()=>nickBox(after,first))};$('cclose').onclick=()=>{se('back');shut()};$('nickok').onclick=()=>{if(!$('nickin').value.trim()){se('no');$('cmsg').textContent='名前を入れてください。';return}if(pick)S.icon=pick;if(!setNick('nickin')){se('no');$('cmsg').textContent='このブラウザはデータを保存できない設定です。';return}se('ok');shut()}}
+  el.setAttribute('aria-label','名前とアイコン');el.innerHTML=`<div class="panel grow carry prof"><h2>${first?'きみの名前を教えてね':'名前とアイコン'}</h2><div class="pf"><span id="pfpic"></span>${nickIn('nickin')}</div><p>${NICKNOTE}</p>${ONLIVE&&!first?`<h3>称号<small>押すと変えられます</small></h3><button class="${tiHas(S.tn)&&titleOf(S.tn)?'tipl':'tibtn'}" id="nti" aria-label="称号を変える">${tiTag(S.tn)||'未設定'}</button>`:''}<h3>アイコン</h3><div class="icg">${own.map(k=>`<button data-k="${k}" aria-label="${k.endsWith('+')?CHARS[k.slice(0,-1)].evo.name:CHARS[k].name}">${avatar(k)}</button>`).join('')}</div><div class="stick pfok"><p class="fmsg" role="status" id="cmsg"></p><button class="main wide" id="nickok">決定</button></div><button class="wide" id="cclose">${first?'後で設定':'閉じる'}</button></div>`;el.hidden=false;
+  const mark=()=>{$('pfpic').innerHTML=avatar(now());el.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===now()))},shut=()=>{el.hidden=true;el.innerHTML='';meMark();after?.()};mark();el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{se('tap');pick=b.dataset.k;mark();/* アイコンは、押したらすぐ保存する(決定を押さずに閉じても、消えないように) */if(first)return;S.icon=pick;const ok=save();meMark();window.mePush?.();$('cmsg').textContent=ok?'アイコンを変更しました。':'このブラウザはデータを保存できない設定です。'});
+  if($('nti'))$('nti').onclick=()=>{se('tap');/* 書きかけの名前は、称号からもどっても残す */const w=$('nickin').value;titleBox(()=>{nickBox(after,first);$('nickin').value=w})};$('cclose').onclick=()=>{se('back');shut()};$('nickok').onclick=()=>{if(!$('nickin').value.trim()){se('no');$('cmsg').textContent='名前を入れてください。';return}if(pick)S.icon=pick;if(!setNick('nickin')){se('no');$('cmsg').textContent='このブラウザはデータを保存できない設定です。';return}window.mePush?.();se('ok');shut()}}
 $('me').addEventListener('click',()=>{if(!['map','home','grow','gacha','friend'].includes(mode)||!$('daily').hidden)return;se('tap');nickBox()});
 /* 名前がまだない人に、冒険の前に1回だけすすめる */
 async function askNick(){if(S.nick||store.get('t3nick'))return;store.set('t3nick','1');$('title').hidden=$('tcarry').hidden=true;await new Promise(r=>nickBox(r,true))}
@@ -7757,6 +7757,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:105,d:'12/26',t:'アイコンが変えられない不具合を直しました',im:'newsicon',b:['「名前とアイコン」で選んだアイコンが、×で閉じると元にもどっていました。押したらすぐ保存されるように直しました。「決定」のボタンも、いつも見えます。','プロフィールの称号だけ、文字の形と色がちがっていたのも直しました。どの画面でも同じ文字で出ます。']},
   {n:104,d:'12/26',t:'持ち物の「進化」が開かない不具合を直しました',im:'news104',b:['「なかま」の持ち物で「進化」を押しても、進化の素材の一覧が開かなくなっていました。押すと、素材の数、使うキャラ、入手方法が見られるように直しました。','素材の数は、へっていません。ご迷惑をおかけしました。']},
   {n:103,d:'12/26',t:'育成の画面から、進化できるようになりました',im:'news103',b:['育成のキャラの一覧に「進化可能」のしるしが出ます。上の帯を押すと、進化可能なキャラだけを見られます。','キャラの育成の画面には、進化に必要なレベルと素材が、あとどれだけかが出ます。そろっていれば、そのまま進化できます。']},
   {n:102,d:'12/26',t:'進化のレベルの表示を直しました',b:['ガシャの「見る」で開くキャラの説明に、上がる前の進化レベルが出ていて、そのレベルになっても進化できませんでした。正しいレベルと、進化に必要な素材が出るように直しました。例: 魔王祭の幻のキャラは、レベル28ではなく、レベル40と極星の核1個です。','進化レベルが上がる前に、もう進化できるようになっていた一部のキャラが、進化できなくなっていました。前のレベルのまま進化できるように直しました。ご迷惑をおかけしました。']},
@@ -7925,7 +7926,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='33776232';
+const VER='5c56b34a';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
@@ -8337,7 +8338,7 @@ let ntBackBusy=0;async function ntBack(){const j=jget('t3on');if(!j||j.u!==auth?
     const settle=win=>{jdel('t3on');const o={r:j.r,k:j.k,eq:!!q.l,foe:j.f,me:{...ntCard()},rm:{close(){}}};onb=o;return onDone(o,win,'gone')};if(q.e?.[fk]==='win')return settle('lose');if(q.e?.[fk]==='lose')return settle('win');if(q.e?.[fk]==='void')return jdel('t3on');if(Date.now()+ntSkew-(q.h?.[fk]||q.t)>6e4){jdel('t3on');nt('PUT',`room/${j.r}/e/${j.k}`,'void').catch(()=>{});return}
     if(!ntFree())return;const shut=ntPop('対戦のとちゅう',`<div class="panel rkb rkf vsb" id="ntre"><div class="rkt">${vsFace(j.f.i)}<h2>${esc(j.f.n)}との<br>対戦のとちゅうです</h2></div><button class="main big wide" id="rgo">対戦にもどる</button><button class="wide" id="rno">あきらめる（負けになります）</button></div>`);$('rno').onclick=()=>{se('back');shut();settle('lose')};$('rgo').onclick=async()=>{se('ok');$('rgo').disabled=true;const rm=roomOpen(j.r,()=>{});await rm.pull();roomGo(j.r,j.k,rm.d,j.f,rm,true)}}catch{}finally{ntBackBusy=0}}
 setInterval(()=>{if(ntAll()&&!onb&&!document.hidden&&jget('t3on')&&ntFree()&&!$('ntre'))ntBack()},1500);
-if(NTLIVE){window.onHub=onHub;window.ntDrop=ntWipe;window.tiPush=()=>tiPush().catch(()=>{})}
+if(NTLIVE){/* 名前やアイコンを変えたら、フレンドにすぐ伝える(ふだんは2分に1回) */window.mePush=()=>{ntBeatAt=0};window.onHub=onHub;window.ntDrop=ntWipe;window.tiPush=()=>tiPush().catch(()=>{})}
 /* ---------- グループとチャット(GitHub版だけ。on-net.js のあとに入る) ----------
    入れるのは、メンバーにフレンドがいて、招待された人だけ。20人まで。送れるのはスタンプ(s番号)と文(t+50文字まで)。7日で消える。
    文を送るには、ルールの rtdb-rules-2.json を貼って、cloud-config.json の chat を 1 にする。それまでは決まった言葉(w番号) */
