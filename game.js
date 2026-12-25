@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='9318e3ca'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='9318e3ca'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'9318e3ca',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=9318e3ca');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='f8889636'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='f8889636'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'f8889636',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=f8889636');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -156,7 +156,7 @@ const MOVES={
   daichi:{name:'三日月・大地割り',type:'fire',r:5,boss:1,cost:4,pow:62,pierce:1,burn:3,act:'quake',note:'「まもる」をつらぬき、3ターンやけどさせる'},
   meito: {name:'冥灯の葬列',    type:'water',r:5,boss:1,cost:4,pow:61,pierce:1,wound:2,act:'rain',note:'「まもる」をつらぬき、2ターン回復させない'},
   itsuya:{name:'古森の一矢',    type:'leaf', r:5,boss:1,cost:4,pow:60,pierce:1,drain:.3,act:'shots',note:'「まもる」をつらぬき、ダメージの30%を回復'},
-  eijin: {name:'影縫いの凶刃',  type:'plain',r:5,boss:1,cost:3,pow:50,pierce:1,evade:1,act:'lunge',note:'「まもる」をつらぬき、次の攻撃をかわす'},
+  eijin: {name:'影縫いの凶刃',  type:'plain',r:5,boss:1,cost:3,pow:50,pierce:1,evade:.5,act:'lunge',note:'「まもる」をつらぬき、50%で次の攻撃をかわす'},
   nisshoku:{name:'日蝕の終剣',  type:'plain',r:6,boss:1,cost:4,pow:82,pierce:1,wipe:1,halt:1,act:'lunge',note:'強化を消し、「まもる」をつらぬき、次のターン相手を必ず止める'},
   /* 超必殺技(sup:1)。エネルギーが5たまった時だけ、技の枠とは別に打てる。CHARS の sup で持ち主が決まる */
   shushoku:{name:'終蝕・千年の夜',type:'plain',r:6,boss:1,sup:1,cost:5,pow:128,pierce:1,wipe:1,halt:1,act:'lunge',note:'強化を消し、「まもる」をつらぬき、次のターン相手を必ず止める'},
@@ -242,7 +242,7 @@ const CHARS={
   deer:  {name:'モリオウ',  type:'leaf', r:5,sig:'world', evo:{lv:20,name:'シキモリオウ'},st:{hp:1.12,atk:1.1,def:1.16}},
   moon:  {name:'ツキミミ',  type:'plain',r:5,sig:'meteor',evo:{lv:21,name:'マンゲツミミ'},st:{hp:1.05,atk:1.22,def:1.1}},
   /* 幻のキャラ。en=最初のエネルギーのおまけ duel=友達対戦のときだけ使う強さ(星5と同じくらい) */
-  toki:  {name:'アマトキ',  type:'plain',r:6,sig:'genesis',en:2,evo:{lv:25,name:'アマノトキワ'},st:{hp:1.53,atk:1.58,def:1.5},duel:{hp:1.1,atk:0.9,def:1.1}},
+  toki:  {name:'アマトキ',  type:'plain',r:6,sig:'genesis',en:2,evo:{lv:25,name:'アマノトキワ'},st:{hp:1.53,atk:1.58,def:1.5},duel:{hp:1.08,atk:.86,def:1.1}},
   /* ここから下は冒険でだけ仲間になる限定キャラ。ガシャでは出ません */
   poco:  {name:'ポコガン',  type:'fire', r:5,lim:1,sig:'erupt',   evo:{lv:14,name:'ドカガン'},alt:{g:1,look:'golem',name:'ボルガン',evo:'覇王進化',lv:32,up:UP3},st:{hp:1.16,atk:1.12,def:1.1}},
   ruri:  {name:'ルリネ',    type:'water',r:5,lim:1,sig:'tentacle',evo:{lv:15,name:'ルリヒメ'},alt:{g:1,look:'jelly',name:'メデューラ',evo:'覇王進化',lv:34,up:UP3},st:{hp:1.1,atk:1.16,def:1.1}},
@@ -320,10 +320,10 @@ const CHARS={
   hata:{name:'スケルヴァ',type:'leaf',r:4,gx:'knc',sig:'gaiki',evo:{lv:13,name:'骸旗王スケルヴァ'},st:{hp:1.12,atk:1.08,def:1.08}},
   ryuk:{name:'ドラグラス',type:'fire',r:5,gx:'knc',sig:'ryuenso',evo:{lv:21,name:'炎竜将ドラグラス'},st:{hp:1.14,atk:1.26,def:1.08}},
   souk:{name:'グラシエル',type:'water',r:5,gx:'knc',sig:'hyosyo',evo:{lv:21,name:'氷晶皇グラシエル'},st:{hp:1.1,atk:1.28,def:1.1}},
-  borg:{name:'ブランドル',type:'fire',r:5,gx:'knc',t:5.5,hk:3,en:1,sig:'daichi',sup:'shugetsu',evo:{lv:25,name:'月斧王ブランドル'},st:{hp:1.39,atk:1.37,def:1.38},duel:{hp:0.96,atk:0.87,def:1.02}},
+  borg:{name:'ブランドル',type:'fire',r:5,gx:'knc',t:5.5,hk:3,en:1,sig:'daichi',sup:'shugetsu',evo:{lv:25,name:'月斧王ブランドル'},st:{hp:1.39,atk:1.37,def:1.38},duel:{hp:1.01,atk:.97,def:1.02}},
   mado:{name:'ネクロード',type:'water',r:5,gx:'knc',t:5.5,hk:3,en:1,sig:'meito',sup:'seisou',evo:{lv:25,name:'冥灯皇ネクロード'},st:{hp:1.36,atk:1.52,def:1.34},duel:{hp:1.01,atk:.97,def:1.02}},
   yumi:{name:'シルヴァレン',type:'leaf',r:5,gx:'knc',t:5.5,hk:3,en:1,sig:'itsuya',sup:'hoshiugachi',evo:{lv:25,name:'古森王シルヴァレン'},st:{hp:1.38,atk:1.5,def:1.34},duel:{hp:1.01,atk:.97,def:1.02}},
-  anko:{name:'ヴァルグ',type:'plain',r:5,gx:'knc',t:5.5,hk:3,en:1,sig:'eijin',sup:'tokidachi',evo:{lv:25,name:'影刃皇ヴァルグ'},st:{hp:1.3,atk:1.48,def:1.32},duel:{hp:1.01,atk:.97,def:1.02}},
+  anko:{name:'ヴァルグ',type:'plain',r:5,gx:'knc',t:5.5,hk:3,en:1,sig:'eijin',sup:'tokidachi',evo:{lv:25,name:'影刃皇ヴァルグ'},st:{hp:1.3,atk:1.48,def:1.32},duel:{hp:.92,atk:.8,def:1.02}},
   vald:{name:'アルヴァディス',type:'plain',r:6,gx:'knc',hk:4,en:2,sig:'nisshoku',sup:'shushoku',evo:{lv:28,name:'日蝕王アルヴァディス'},st:{hp:1.57,atk:1.66,def:1.5},duel:{hp:1.08,atk:0.98,def:1.04}},
   /* 魔王祭のラスボス。仲間になるのはイベントだけ。evo.mat=第二形態にいる素材 alt=第三形態(完凸で) */
   maou:{name:'影冠の王オルディオス',type:'plain',r:5,lim:1,ev:1,fes:'knc',t:5.5,hk:5,en:1,sig:'meio',evo:{lv:24,name:'黒翼の冥王オルディオス',mat:'mk',mn:3},alt:{look:'maouz',name:'白き終焉オルディオス',evo:'覇王進化',hk:5,g:3,lv:24,mat:'sk',sup:'shuen0',up:{hp:31,atk:33,def:24}},st:{hp:1.5,atk:1.5,def:1.42},duel:{hp:0.98,atk:0.92,def:1.03}},
@@ -4302,7 +4302,7 @@ const hideMe=()=>{if(me)me.root.visible=false};
 let dxAt=-1;const oneLook=id=>dxAt<0?lookOf(id):formsOf(id)[dxAt][0];
 const spinView=(at=-1)=>{dxAt=at;hv='one';choosing=1;first=null;spin=0;zoom=1;home()};
 /* 次の進化までを1つのボタンにまとめたもの。「育成」でも使う */
-function evoCard(id){const k=canEvo(id)?'evo':nextEvo(id),c=CHARS[id],d=S.chars[id],a=k==='alt',go=canEvo(id)||canAlt(id),L=a?c.alt.lv:c.evo.lv,pic=k?`<img alt="" class="sh" src="${PICS[a?c.alt.look:id+'+']}">`:`<img alt="" src="${PICS[lookOf(id)]}">`;
+function evoCard(id){const k=canEvo(id)?'evo':nextEvo(id),c=CHARS[id],d=S.chars[id],a=k==='alt',go=canEvo(id)||canAlt(id),L=evoLv(id,a),pic=k?`<img alt="" class="sh" src="${PICS[a?c.alt.look:id+'+']}">`:`<img alt="" src="${PICS[lookOf(id)]}">`;
   return k?`<button class="nkx evc${go?' go':''}" data-evo>${pic}<span>${go?`${a?c.alt.evo:'進化'}可能`:a&&!c.alt.lv?c.alt.evo:`レベル${L}で${a?c.alt.evo:'進化'}`}<small>${go?'押して確認':a&&!c.alt.lv?`${ITEMS[c.alt.item].name+'がいります'}`:(m=>`${d.lv<L?`あと${L-d.lv}レベル`:'レベルは届いています'}${d.ef&&!a?'':`<br>${MATS[m[0]].name} ${matOf(m[0])}/${m[1]}`}`)(a?altNeed(id):evoNeed(id))}</small></span></button>`:`<div class="nkx">${pic}<span>進化済み<small>いちばん強い姿</small></span></div>`}
 const evoTap=el=>el.querySelector('[data-evo]')?.addEventListener('click',()=>{se('tap');evoBox(curId())});
 function oneHome(same){const enter=mode!=='home'||$('home').className!=='one',id=curId(),c=CHARS[id],d=S.chars[id];if(enter){spin=0;zoom=1}$('home').className='one';$('nkside').hidden=dxAt>=0;show('home');bgm('home');
@@ -4327,7 +4327,7 @@ const swipeTo=(q,e)=>{if(!q||mode!=='home'||hv!=='one'||choosing===2)return fals
 const FG={el:[],r:[],fv:[],s:0,w:''},FD={el:[],r:[],own:[],s:0,w:''};let nhY={pick:0,dex:0},formAt=0;
 /* そのキャラの姿。[絵の名前, 名前, 集めたか, ひらき方] */
 /* 進化にいるもの。レベルと素材(前からのキャラで、素材がいらない時は、レベルだけ)。影冠の王は、素材の手に入れ方も書く */
-const evoHow=(id,a)=>{const c=CHARS[id],[m,n]=a?altNeed(id):evoNeed(id),free=!a&&S.chars[id]?.ef,get={mk:`${MATS.mk.name}は、ステージ4のボスに2回目から勝つと、${MJ.p*100}%で手に入ります。`,sk:`${MATS.sk.name}は、裏のステージ4に勝つと手に入ります。`}[m];return`レベル${a?c.alt.lv:c.evo.lv}${free?'':`と、${MATS[m].name}${n}個`}で${a?'覇王':''}進化${get?`<br>${get}`:''}`};
+const evoHow=(id,a)=>{const c=CHARS[id],[m,n]=a?altNeed(id):evoNeed(id),free=!a&&S.chars[id]?.ef,get={mk:`${MATS.mk.name}は、ステージ4のボスに2回目から勝つと、${MJ.p*100}%で手に入ります。`,sk:`${MATS.sk.name}は、裏のステージ4に勝つと手に入ります。`}[m];return`レベル${evoLv(id,a)}${free?'':`と、${MATS[m].name}${n}個`}で${a?'覇王':''}進化${get?`<br>${get}`:''}`};
 const formsOf=id=>{const c=CHARS[id],d=S.chars[id];return[[id,c.name,!!d,meetHow(id)],...(c.evo?[[id+'+',c.evo.name,!!d?.evo,evoHow(id)]]:[]),...(c.alt?[[c.alt.look,c.alt.name||c.alt.evo||'もう1つの姿',d?.dk!=null,c.alt.lv?evoHow(id,1):`${c.alt.evo}（${ITEMS[c.alt.item]?.name||'進化のアイテム'}を使う）`]]:[])]};
 const formSum=(s=S)=>{let a=0,n=0;for(const id of DEX){const c=CHARS[id],d=s.chars?.[id];n+=1+!!c.evo+!!c.alt;if(d)a+=1+!!(c.evo&&d.evo)+!!(c.alt&&d.dk!=null)}return[a,n]};
 const nameHit=(f,k)=>{const w=kana(f.w);return!w||S.chars[k]&&[nameOf(k),CHARS[k].name].some(n=>kana(n).includes(w))};
@@ -5096,8 +5096,8 @@ const matWhere=k=>k==='sk'?'イベント「亡国の騎士団」のステージ4
 const dropsTo=(d,lv)=>{if(d.lv>=lv)return 0;let x=xpLeft(d);for(let l=d.lv+1;l<lv;l++)x+=needXp(l)*xpMul(l);return Math.max(1,Math.ceil(x/GROW.drop.xp))};
 function evoBox(id){const k=canEvo(id)?'evo':itemEvo(id)?'alt':nextEvo(id);if(!k)return;const c=CHARS[id],d=S.chars[id],a=k==='alt',to=a?c.alt.look:id+'+',ready=a?canAlt(id):canEvo(id),now=mine(id),keep={...d};
   d.evo=1;if(a)d.dk=1;const nx=mine(id);S.chars[id]=Object.assign(d,keep);if(!('evo'in keep))delete d.evo;if(!('dk'in keep))delete d.dk;
-  const L=a?c.alt.lv||0:c.evo.lv,n=dropsTo(d,L),have=growOf('drop'),row=(ok,pic,t,v,sub)=>`<li class="${ok?'ok':'ng'}">${pic}<p><b>${t}</b>${sub?`<small>${sub}</small>`:''}</p><strong>${v}</strong></li>`,
-   rows=a&&!L?row(!!d.evo,avatar(d.evo?id+'+':id),d.evo?nameOf(id):'第二形態への進化',d.evo?'<em>進化済み</em>':`${d.lv}<i>/${c.evo.lv}</i>`,d.evo?'':'先に、第二形態へ進化させます')+row(!!S[c.alt.item],artOf(c.alt.item),ITEMS[c.alt.item].name,`${S[c.alt.item]?1:0}<i>/1</i>`,S[c.alt.item]?'使っても、なくなりません':'クリスマスのラスボスに2回目から勝つと、落ちることがある')
+  const L=a?evoLv(id,1)||0:evoLv(id),n=dropsTo(d,L),have=growOf('drop'),row=(ok,pic,t,v,sub)=>`<li class="${ok?'ok':'ng'}">${pic}<p><b>${t}</b>${sub?`<small>${sub}</small>`:''}</p><strong>${v}</strong></li>`,
+   rows=a&&!L?row(!!d.evo,avatar(d.evo?id+'+':id),d.evo?nameOf(id):'第二形態への進化',d.evo?'<em>進化済み</em>':`${d.lv}<i>/${evoLv(id)}</i>`,d.evo?'':'先に、第二形態へ進化させます')+row(!!S[c.alt.item],artOf(c.alt.item),ITEMS[c.alt.item].name,`${S[c.alt.item]?1:0}<i>/1</i>`,S[c.alt.item]?'使っても、なくなりません':'クリスマスのラスボスに2回目から勝つと、落ちることがある')
      :row(d.lv>=L,avatar(lookOf(id)),'レベル',`${d.lv}<i>/${L}</i>`,d.lv>=L?'':`対戦に勝つか、「育成」で上がります`)+(d.ef&&!a?row(true,artOf(evoNeed(id)[0]),'素材','いりません','素材ができる前に、レベルが届いていたため'):(([k,q])=>row(matOf(k)>=q,artOf(k),MATS[k].name,`${matOf(k)}<i>/${q}</i>`,matWhere(k)))(a?altNeed(id):evoNeed(id)))+(d.lv>=L?'':row(have>=n,artOf('drop'),GROW.drop.name,`${have}<i>/${n}</i>`,'レベルを上げるアイテム。対戦だけで上げれば、なくても進化できます')),
    st=[['体力','max'],['こうげき','atk'],['まもり','def'],['素早さ','spd']].filter(([,q])=>now[q]!=null&&(q!=='spd'||nx[q]!==now[q])).map(([t,q])=>{const f=q==='atk'||q==='def'?100:1,x=Math.round(now[q]*f),y=Math.round(nx[q]*f);return`<li><span>${t}</span><b>${x}</b><i>▶&#xFE0E;</i><b class="${y>x?'up':y<x?'dn':''}">${y}</b></li>`}).join('');
   const el=$('daily');el.setAttribute('aria-label',a?c.alt.evo:'進化');el.hidden=false;
@@ -5113,7 +5113,9 @@ const plate=(t,tone='plain',max=50,w=Math.min(innerWidth,520)-26)=>{const c=[...
 /* 凸の段階ごとのオーラの色。5段階めは虹色 */
 const AURA=['','#58c8ff','#58e07a','#ffd02e','#ff62c0','#ffffff'],auraName=['','みずいろ','みどり','きんいろ','ももいろ','虹色'];
 const altNow=id=>S.chars[id]?.dk===1&&S.chars[id].evo?CHARS[id].alt:null;
-const lookOf=id=>altNow(id)?.look||id+(S.chars[id]?.evo?'+':''),nameOf=id=>altNow(id)?.name||(S.chars[id]?.evo?CHARS[id].evo.name:CHARS[id].name),/* 追加の進化ができるか */canAlt=id=>{const c=S.chars[id],a=CHARS[id].alt;return!!(a&&c?.evo&&c.dk==null&&(a.lv?c.lv>=a.lv&&matOf(altNeed(id)[0])>=altNeed(id)[1]:S[a.item]))},/* 進化の素材が足りるか。ef=素材ができる前にレベルが届いていたキャラ */matOf=k=>S.mat?.[k]|0,matOk=id=>{const[k,n]=evoNeed(id);return!!S.chars[id]?.ef||matOf(k)>=n},canEvo=id=>{const c=S.chars[id];return!!c&&!c.evo&&c.lv>=CHARS[id].evo.lv&&matOk(id)},totsu=c=>Math.min(MAX_TOTSU,(c?.n||1)-1);
+/* 進化できるレベル。CHARS の evo.lv は引きつぎコードと敵の強さにも使うので変えず、育てる時だけここで上げる(はるさんの希望 12/26 2:41。少し上げて、極と幻は特に高く)。a=1 は覇王進化 */
+const evoLv=(id,a)=>{const c=CHARS[id],n=c.r===6?Math.max(40,c.evo.lv):c.t?Math.max(35,c.evo.lv):c.r===3?c.evo.lv+2:Math.round(c.evo.lv*1.2);return a?c.alt.lv&&Math.max(c.alt.lv,n):n};
+const lookOf=id=>altNow(id)?.look||id+(S.chars[id]?.evo?'+':''),nameOf=id=>altNow(id)?.name||(S.chars[id]?.evo?CHARS[id].evo.name:CHARS[id].name),/* 追加の進化ができるか */canAlt=id=>{const c=S.chars[id],a=CHARS[id].alt;return!!(a&&c?.evo&&c.dk==null&&(a.lv?c.lv>=evoLv(id,1)&&matOf(altNeed(id)[0])>=altNeed(id)[1]:S[a.item]))},/* 進化の素材が足りるか。ef=素材ができる前にレベルが届いていたキャラ */matOf=k=>S.mat?.[k]|0,matOk=id=>{const[k,n]=evoNeed(id);return!!S.chars[id]?.ef||matOf(k)>=n},canEvo=id=>{const c=S.chars[id];return!!c&&!c.evo&&c.lv>=evoLv(id)&&matOk(id)},totsu=c=>Math.min(MAX_TOTSU,(c?.n||1)-1);
 /* オーラを選ぶ: S.chars[id].au = 0(なし)〜5。選んでいない時は、いちばん新しい段階の色。見た目だけで、強さは変わらない */
 const auraN=c=>{const n=totsu(c),a=c?.au;return Number.isInteger(a)&&a>=0?Math.min(a,n):n};
 const auraCss=n=>n?n===5?'filter:drop-shadow(0 0 3px #ff62c0) drop-shadow(0 0 5px #58c8ff) drop-shadow(0 0 5px #ffd02e)':`filter:drop-shadow(0 0 3px ${AURA[n]}) drop-shadow(0 0 6px ${AURA[n]})`:'';
@@ -7255,6 +7257,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:93,d:'12/26',t:'進化のレベルと、対戦の強さを変えました',im:'news93',b:['進化が早すぎたため、進化に必要なレベルを上げました。★3は2つ、★4と★5は約1.2倍上がり、極は35、幻は40からです。レベルが必要な覇王進化も同じです。','もう進化しているキャラは、そのままです。まだ進化していないキャラは、進化できる表示が出ていた場合も、新しいレベルまで待つことになります。','友達との対戦で、ヴァルグが強すぎたため弱くしました。必殺技の「必ずかわす」は「50%でかわす」に変わり、冒険でも同じです。アマトキも、対戦だけ少し下げました。前の調整で下げすぎていたブランドルは、対戦の強さを元にもどしました。']},
   {n:92,d:'12/26',t:'キャラと装備の強さを調整しました',b:['幻のキャラと装備が強すぎたため、少し弱くしました。友達との対戦では、コクエンなどの幻と、シグレ、ブランドル、影冠の王、アカツキを下げています。冒険では、幻のキャラの体力とこうげきが10%、幻の装備の上がる能力が約4割下がります。','シグレの必殺技と「黒傘と妖刀」の「必ずかわす」は、「50%でかわす」に変わりました。','その分、ナイトのラスボスと裏のボスを弱くしました。極のキャラと装備でも、前より勝ちやすくなっています。']},
   {n:91,d:'12/26',t:'引きつぎコードを、また使えるようにしました',b:['コードを作ることも、入れることもできます。前に作ったコードも使えます。場所は、設定の「Googleアカウント」のいちばん下です。','受け取ったプレゼントは、前のコードを入れても、もう一度は受け取れません。まだ受け取っていないプレゼントは、今までどおり受け取れます。','データを合わせる時、両方で受け取った同じプレゼントは、1回分として数えるようにしました。合わせたあとのコインが、前より少なく出ることがあります。']},
   {n:90,d:'12/26',t:'引きつぎコードをなくしました',im:'news90',b:['データの引きつぎは、Googleログインにまとめました。引きつぎコードは、作ることも、前に作ったコードを入れることもできなくなりました。前に作ったコードを持っている方には、ご迷惑をおかけします。（そのあと、また使えるようにしました）','今遊んでいるデータは、そのまま残っています。設定の「Google」でログインしておくと、機種を変えても続きから遊べます。まだの方は、ログインをおすすめします。','コインの数が正しくならない不具合を直しました。']},
@@ -7411,7 +7414,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='d3bf34c4';
+const VER='f58419a5';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
