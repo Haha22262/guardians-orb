@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='5cb37ad3'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='5cb37ad3'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'5cb37ad3',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=5cb37ad3');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='96bc0cc0'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='96bc0cc0'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'96bc0cc0',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=96bc0cc0');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -3983,7 +3983,7 @@ const quitWhy=()=>onb?'この対戦は負けになります。':bout?.type==='sc
 const askQuit=on=>{$('omain').hidden=on;$('oask').hidden=!on;if(on){$('owhy').textContent=quitWhy();/* 続けて押したときに、うっかり出ないようにする */$('oquit').disabled=true;setTimeout(()=>$('oquit').disabled=false,700)}};
 $('ogive').addEventListener('click',()=>{se('tap');askQuit(true)});$('ogo').addEventListener('click',()=>{se('ok');$('opt').close()});
 $('oquit').addEventListener('click',()=>{$('opt').close();if(mode!=='fight')return;se('back');if(bout?.type==='score'&&bout.pal.mine==null){bout.pal.mine=bout.sum;save()}leave()});
-for(const i of['gear','gear2']){$(i).innerHTML=GEAR;;$(i).addEventListener('click',()=>{se('tap');sws();askQuit(false);$('ogive').hidden=mode!=='fight';$('ocarry').hidden=mode==='fight';for(const k of['ask','oagree'])if($(k))$(k).hidden=mode==='fight';$('oclose').hidden=mode!=='fight';$('oclose').textContent=mode==='fight'?'バトルにもどる':'とじる';$('opt').showModal()})}
+for(const i of['gear','gear2']){$(i).innerHTML=GEAR;;$(i).addEventListener('click',()=>{se('tap');sws();askQuit(false);$('ogive').hidden=$('oinfo').hidden=mode!=='fight';$('ocarry').hidden=mode==='fight';for(const k of['ask','oagree'])if($(k))$(k).hidden=mode==='fight';$('oclose').hidden=mode!=='fight';$('oclose').textContent=mode==='fight'?'バトルにもどる':'とじる';$('opt').showModal()})}
 const sws=()=>{$('sw-bgm').setAttribute('aria-checked',bgmOn);$('sw-se').setAttribute('aria-checked',seOn)};for(const k of['bgm','se'])$('sw-'+k).addEventListener('click',()=>{setSound(k,k==='se'?!seOn:!bgmOn);sws();se('ok')});$('oclose').addEventListener('click',()=>{se('back');$('opt').close()});$('opt').addEventListener('click',e=>{if(e.target===$('opt'))$('opt').close()});
 /* ---------- 育てたデータ（このスマホのブラウザに保存） ---------- */
 let S=newSave(),choosing=1,first=null;
@@ -4096,14 +4096,14 @@ function hallGate(el){const id=S.sel,[a,n]=formSum(),l=RK3.char.own().filter(k=>
   <button class="ngt dx" data-h="dex">${l.map((k,i)=>`<img class="d${i}" alt="" src="${PICS[lookOf(k)]}">`).join('')}<span><b>図鑑</b><small>集めたキャラと、<br>進化した姿を見る</small></span><em><s>集めた姿<u>${a} / ${n}</u></s><q><i style="width:${a/n*100}%"></i></q></em><i>›</i></button>`;
   el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{if(b.dataset.h==='go')viewId=S.sel;nhY={pick:0,dex:0};toHv(b.dataset.h)})}
 /* 出陣 */
-function hallGo(el,id){const c=CHARS[id],d=S.chars[id],v=statsAt(id),top=[1500,1500,900,260],on=id===S.sel,g=d.gear,q=g&&GEARS[g],ev=canEvo(id)||canAlt(id),many=RK3.char.own().length>1;
-  el.innerHTML=nhHead('出陣',`<button data-fv aria-pressed="${!!d.fv}">${STAR}お気に入り</button>`)+`<div class="ngp" style="--c:${TYPES[c.type].color}"><img alt="" src="${PICS[lookOf(id)]}" style="${auraCss(auraN(d))}">${many?'<button class="ar" data-s="-1" aria-label="前のキャラ">‹</button><button class="ar" data-s="1" aria-label="次のキャラ">›</button>':''}<div class="ngs"><p>レベル<b>${d.lv}</b></p>${STATS.map(([t],i)=>`<p><span>${t}</span><b>${v[i]}</b><i><s style="width:${Math.min(100,v[i]/top[i]*100)}%"></s></i></p>`).join('')}</div>
+function hallGo(el,id){const c=CHARS[id],d=S.chars[id],v=statsAt(id),top=[1500,1500,900,260],on=id===S.sel,g=d.gear,q=g&&GEARS[g],ev=canEvo(id)||canAlt(id);
+  el.innerHTML=nhHead('出陣',`<button data-fv aria-pressed="${!!d.fv}">${STAR}お気に入り</button>`)+`<div class="ngp" style="--c:${TYPES[c.type].color}"><img alt="" src="${PICS[lookOf(id)]}" style="${auraCss(auraN(d))}"><button class="ngt" data-c aria-label="キャラ変更"></button><div class="ngs"><p>レベル<b>${d.lv}</b></p>${STATS.map(([t],i)=>`<p><span>${t}</span><b>${v[i]}</b><i><s style="width:${Math.min(100,v[i]/top[i]*100)}%"></s></i></p>`).join('')}</div>
    <div class="ngn"><b>${nameOf(id)}</b><p>${tag(c.type)}<em data-r="${tierK(id)}">${RTIER(tierK(id))}</em>${totsu(d)?pips(totsu(d)):''}</p></div><button class="n3d" data-3d>くわしく、3Dで見る</button></div>
   <div class="ngb"><section><h3>技</h3><div class="ngm">${setOf().map((m,i)=>m?`<button data-m="${i}" class="${isUlt(m)?'ult':''}" style="--c:${TYPES[MOVES[m].type].color}"><img alt="" src="${iconOf(m)}"><b>${MOVES[m].name.replace('チャージ','<wbr>チャージ')}</b><small>${MOVES[m].pow?`威力${Math.round(basePow(m))}${MOVES[m].hits?`×${MOVES[m].hits}`:''}`:MOVES[m].cost?`消費${MOVES[m].cost}`:`+${MOVES[m].gain||0}`}</small></button>`:`<button data-m="${i}" class="emp"><i>＋</i><b>空き</b></button>`).join('')}</div></section><section><h3>装備</h3><button class="nge${q?'':' emp'}" data-g>${q?`<img alt="" src="${gearPic(g)}"><b>${GEARS[g].name}</b><small>Lv.${glOf(g)}</small>`:'<i>＋</i><b>なし</b>'}</button></section></div>
-  <footer>${ev?'<button class="nev" data-ev>進化できる！</button>':''}<div class="ngf"><button data-c>キャラをかえる</button><button class="main" data-ok ${on?'disabled':''}>${on?'出陣中':'このキャラに決定'}</button></div></footer>`;
+  <footer>${ev?'<button class="nev" data-ev>進化できる！</button>':''}<div class="ngf"><button data-c>キャラ変更</button><button class="main" data-ok ${on?'disabled':''}>${on?'出陣中':'このキャラに決定'}</button></div></footer>`;
   const Q=s=>el.querySelector(s);Q('[data-b]').onclick=()=>{viewId='';toHv('gate','back')};Q('[data-fv]').onclick=()=>{if(d.fv)delete d.fv;else d.fv=1;save();se(d.fv?'ok':'back');hall()};Q('[data-3d]').onclick=()=>{se('tap');spinView()};
-  el.querySelectorAll('.ar').forEach(b=>b.onclick=()=>{if(stepSel(+b.dataset.s)){se('tap');hall()}});el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{se('tap');openPick('move',+b.dataset.m)});Q('[data-g]').onclick=()=>{se('tap');openPick('gear')};
-  Q('[data-c]').onclick=()=>toHv('pick');Q('[data-ok]').onclick=()=>{S.sel=id;save();se('ok');hall()};if(ev)Q('[data-ev]').onclick=()=>{se('tap');evoBox(id)};swipeOn(Q('.ngp'),n=>{if(stepSel(n)){se('tap');hall()}})}
+  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{se('tap');openPick('move',+b.dataset.m)});Q('[data-g]').onclick=()=>{se('tap');openPick('gear')};
+  /* 大きい絵を押しても、「キャラ変更」と同じ(はるさんの希望、12/25) */el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>toHv('pick'));Q('[data-ok]').onclick=()=>{S.sel=id;save();se('ok');hall()};if(ev)Q('[data-ev]').onclick=()=>{se('tap');evoBox(id)}}
 /* 横にはらうと、前や次へ */
 const swipeOn=(p,go)=>{let d=null;p.onpointerdown=v=>{d=[v.clientX,v.clientY]};p.onpointerup=v=>{if(!d||v.target.closest('button'))return;const x=v.clientX-d[0],y=v.clientY-d[1];d=null;if(Math.abs(x)>50&&Math.abs(x)>Math.abs(y)*1.5)go(x<0?1:-1)}};
 const nhGrid=(el,l,card,tap,none)=>{el.insertAdjacentHTML('beforeend',`<div class="rl"><div class="rg">${l.map(card).join('')}</div>${l.length?'':`<p class="note">${none}</p>`}</div>`);const L=el.querySelector('.rl'),k=hv;L.scrollTop=nhY[k];rzShrink(el);L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{nhY[k]=L.scrollTop;tap(b.dataset.k)})};
@@ -4498,7 +4498,7 @@ async function intro(){const id=++run;$('bname').innerHTML=`<small>${worldOf(stN
   jobs.clear();for(const a of[me,foe])a.root.position.copy(a.home);arena.position.x=0;me.root.visible=true;tween(500,k=>close=1-k)}
 $('gocpu').addEventListener('click',()=>{se('ok');if(choosing===2){if(!first){first=S.sel;home();return}return go()}adventure()});
 $('gomap').addEventListener('click',()=>{if(walking||irisStop)return;se('ok');goStage(pick)});
-const leave=()=>{if(onb)return onb.quit();run++;gateOff();pair=null;mateReady();$('deal').hidden=$('scenebtn').hidden=$('five').hidden=true;$('get').hidden=true;$('ring').hidden=true;spin=0;zoom=1;close=0;arena.position.x=0;jobs.clear();aim();dim(0);$('cutin').hidden=true;const two=vs;$('gname').hidden=true;guest.clear();const m=bout;bout=null;ally=null;m?friendHub():two?duo():adventure()};
+const leave=()=>{dtShut?.();if(onb)return onb.quit();run++;gateOff();pair=null;mateReady();$('deal').hidden=$('scenebtn').hidden=$('five').hidden=true;$('get').hidden=true;$('ring').hidden=true;spin=0;zoom=1;close=0;arena.position.x=0;jobs.clear();aim();dim(0);$('cutin').hidden=true;const two=vs;$('gname').hidden=true;guest.clear();const m=bout;bout=null;ally=null;m?friendHub():two?duo():adventure()};
 $('back').addEventListener('click',()=>{se('tap');leave()});
 $('again').addEventListener('click',()=>{se('ok');if(bout)return matchNext();vs?go():goAgain?goStage(stNow):leave()});let goAgain=false;
 
@@ -4514,12 +4514,12 @@ const MXB='<b class="mxb">MAX</b>';
 /* 必殺技 = 専用の演出(epic.js epic2.js epic3.js)がある技。どのキャラがつけても演出が出る。演出を足したら、ここにも足す */
 const ULTS=['seikan','tenrin','tensho','kyokuya','shigure','mugenjin','agito','kaijin','yakumo','sekirai','genesis','daichi','meito','itsuya','eijin','nisshoku','shushoku','shugetsu','seisou','hoshiugachi','tokidachi','meio','shuen0'],isUlt=id=>ULTS.includes(id),ultB=id=>isUlt(id)?'<b class="ultb">必殺技</b>':'';
 /* 技が5つ以上の時の、小さいボタンに出す短い説明。1つだけ出す */const brief1=m=>(m.pow?`威力${Math.round(m.pow)}${m.hits?`×${m.hits}`:''}`:m.guard?`被ダメ${fxPct(GUARD-1)}`:m.gain>1?m.soft?'被ダメ-30%':m.nx?`次の攻撃${m.nx}倍`:m.fast?'次は必ず先攻':'チャージ':brief(m).split(/<|[\s\u3000・]/)[0])+gainTag(m);
-function ask(q,t){$('moves').className=q.moves.length>4?'two six':'two six c4';$('moves').replaceChildren(...q.moves.map(id=>{const m=MOVES[id],b=document.createElement('button');const top=q.skl[id]>=MAX_SKILL;b.className='move'+(top?' mx':'')+(isUlt(id)?' ult':'');b.id='mv-'+id;b.style.setProperty('--c',TYPES[m.type].color);b.innerHTML=`<i style="background-image:url(${iconOf(id)})"></i>${top?MXB:''}${ultB(id)}${costTag(m)}<span><u class="nm${[...m.name].length>6?' lg':''}">${m.name}</u><small>${q.rest&&holds(m)?'あと1回休み':brief1(m)}</small></span>${hint(m,q===P?F:P,q)}`;b.addEventListener('click',()=>choose(m));return b}));
+function ask(q,t){dtShut?.();$('moves').className=q.moves.length>4?'two six':'two six c4';$('moves').replaceChildren(...q.moves.map(id=>{const m=MOVES[id],b=document.createElement('button');const top=q.skl[id]>=MAX_SKILL;b.className='move'+(top?' mx':'')+(isUlt(id)?' ult':'');b.id='mv-'+id;b.style.setProperty('--c',TYPES[m.type].color);b.innerHTML=`<i style="background-image:url(${iconOf(id)})"></i>${top?MXB:''}${ultB(id)}${costTag(m)}<span><u class="nm${[...m.name].length>6?' lg':''}">${m.name}</u><small>${q.rest&&holds(m)?'あと1回休み':brief1(m)}</small></span>${hint(m,q===P?F:P,q)}`;b.addEventListener('click',()=>choose(m));return b}));
   /* 長い名前は、1行に入る大きさまで小さくする */$('moves').querySelectorAll('.nm').forEach(u=>{const r=document.createRange();r.selectNodeContents(u);const w=r.getBoundingClientRect().width,W=u.closest('button').clientWidth-14;if(W>0&&w>W)u.style.fontSize=parseFloat(getComputedStyle(u).fontSize)*W/w+'px'});
   /* 超必殺技: いつも技の上に出しておく。オーブが5個たまると金色に光って押せる。1回の戦いで1度だけ */if(q.sup){const m=MOVES[q.sup],b=document.createElement('button'),go=canUse(q,m),n=Math.min(q.en,MAX_EN);b.id='supb';b.className=q.supd?'done':go?'go':'wait';b.innerHTML=`<i style="background-image:url(${iconOf(m.id)})"></i><span><small>超必殺技</small><b>${m.name}</b></span><u aria-label="オーブ ${n}/${MAX_EN}">${q.supd?'<em>使用ずみ</em>':`<q>${Array.from({length:MAX_EN},(_,k)=>`<s${k<n?' class="on"':''}></s>`).join('')}</q><em>${go?'5個使う':n<MAX_EN?`オーブあと${MAX_EN-n}個`:'今は使えない'}</em>`}</u>`;b.addEventListener('click',()=>choose(m));$('moves').prepend(b)}
   if(ally&&bond>=BOND){const b=document.createElement('button');b.className='main big';b.id='combo';b.textContent=COMBO.name;b.addEventListener('click',()=>{bond=0;choose(COMBO)});$('moves').prepend(b)}hud();$('msg').textContent=t||`${q.name}の技を選んでください。`}
 /* 友達対戦では2人が順番に選んでから、いっしょに動く */
-function choose(m){if(busy)return;se('ok');if(onb)return onChoose(m);if(!vs)return turn(m,foeThink(F,P));if(!chosen){chosen=m;ask(F,`スマホを渡して、${F.name}の技を選んでください。`)}else{const a=chosen;chosen=null;turn(a,m)}}
+function choose(m){if(busy)return;dtShut?.();se('ok');if(onb)return onChoose(m);if(!vs)return turn(m,foeThink(F,P));if(!chosen){chosen=m;ask(F,`スマホを渡して、${F.name}の技を選んでください。`)}else{const a=chosen;chosen=null;turn(a,m)}}
 function battle(){loadCues(1);loadCut([P,F,pair&&pair].filter(Boolean).map(q=>q.look||q.id));run++;turns=0;busy=false;chosen=null;show('fight');bgm(F.boss?'boss':!vs&&!bout&&chOf(stNow)?'fight2':'fight');ask(P,F.boss?`${F.name}があらわれた！${kbOn(P,F)?`イベントバフで、攻撃が${KBUF.atk}倍、受けるダメージが${KBUF.def}倍！`:''}`:'')}
 /* ---------- 輪が重なる瞬間をねらう ----------
    結果は4つ。PERFECT=虹色 NICE=金 CLOSE=青 BAD=灰色。どれも、輪を止めて、文字と威力を短く見せる */
@@ -4541,6 +4541,34 @@ function judge(q,early,a){const el=$('ring'),j=$('judge'),just=q.k==='just',add=
     shake(.09);navigator.vibrate?.([20,30,50]);if(a)puff({at:mid(a),n:30,r:.4,tile:['star','spark'],col:RAINBOW,v:4.2,size:[.36,.04],life:.75,vr:5,add:.5})}
   const w=document.createElement('p');w.innerHTML=`<strong>${just?[...q.t].map((c,i)=>`<span style="color:${['#ff8fb4','#ffb27a','#ffe066','#a8f58a','#7af0d0','#8adcff','#c8a8ff','#ff9fe0'][i]}">${c}</span>`).join(''):q.t}</strong><small>${q.mul<1?(early?'EARLY　':'LATE　'):''}威力${q.mul}倍</small>`;j.append(w);
   w.animate(just?[{transform:'scale(2.4)',opacity:0},{transform:'scale(.92)',opacity:1,offset:.22},{transform:'scale(1.08)',offset:.36},{transform:'scale(1)',opacity:1}]:[{transform:'scale(.6)'},{transform:'scale(1.12)',offset:.3},{transform:'scale(1)'}],{duration:just?520:380,easing:'ease-out'})}
+/* ---------- 戦いの中で、技とキャラのくわしい説明を見る ----------
+   技のボタンを長押し=その技の説明。歯車の「キャラと技の詳細」=戦っているキャラと、ひかえのキャラ。見るだけで、戦いの計算には何もしない */
+const dtPow=(q,m)=>Math.round(m.pow*movePower(q,m)*10)/10,dtBig=(q,m)=>m.pow?`威力${Math.round(dtPow(q,m))}${m.hits?`×${m.hits}`:''}`:m.heal?'回復':'補助';
+const dtLv=(q,m)=>{const id=m.sup&&q.sig||m.id;return q.skl?.[id]||q.skl?.[m.as]||1};
+const dtR=m=>RTIER(RK3.move.r(m.id));
+/* 今使えない時の理由 */
+const dtNo=(q,m)=>m.sup&&q.supd?'この戦いでは、もう使いました。':q.en<m.cost?`エネルギーが、あと${m.cost-q.en}たりません。`:q.seal&&m.cost>=3&&!m.free?'封じられていて、エネルギー3以上の技は使えません。':q.rest&&holds(m)&&!m.free?'止める技、封じる技、かわす技は、つづけて使えません。':'';
+const dtMove=(q,m,t)=>{const k=t?hint(m,t,q):'',no=t?dtNo(q,m):'',cost=m.cost?`消費${m.cost}`:'';return`<div class="dtm" style="--c:${TYPES[m.type].color}"><img alt="" src="${iconOf(m.id)}"><div><b>${m.name}</b><p><strong>${dtBig(q,m)}</strong>${cost?`<span>${cost}</span>`:''}${m.gain?`<span class="dtw">エネルギー+${m.gain}</span>`:''}</p></div></div><p class="dtx">${m.sup?'<b class="ultb">超必殺技</b>':ultB(m.id)}${tag(m.type)}${m.sup?'':`<em>${dtR(m)}</em>`}<u>Lv.${dtLv(q,m)}</u>${k}</p><p class="dtx">${moveNote(m)||'追加の効果なし'}</p>${m.pow&&Math.round(dtPow(q,m))!==Math.round(m.pow)?`<p class="dty">技を育てた分で、威力${Math.round(m.pow)}→${Math.round(dtPow(q,m))}</p>`:''}${no?`<p class="dtn">${no}</p>`:''}`};
+let dtShut=null;
+function dtOpen(m){dtShut?.();const q=chosen?F:P,t=q===P?F:P,el=document.createElement('div');el.id='mvd';el.innerHTML=`<div role="dialog" aria-label="${m.name}の説明">${dtMove(q,m,t)}<button>とじる</button></div>`;document.body.append(el);
+  /* 技のボタンのすぐ上に出す。せまい時は、まん中 */const box=el.firstChild,top=$('moves').getBoundingClientRect().top,H=innerHeight;if(top>box.offsetHeight+20)box.style.bottom=H-top+10+'px';else{box.style.top='50%';box.style.transform='translateY(-50%)'}
+  let down=false;/* 長押しの指をはなしただけでは、とじない */el.addEventListener('pointerdown',()=>down=true);el.addEventListener('click',e=>{if(!down||e.target.closest('[role=dialog]')&&!e.target.closest('button'))return;se('back');dtShut?.()});
+  const key=e=>{if(e.key==='Escape')dtShut?.()};addEventListener('keydown',key);dtShut=()=>{dtShut=null;removeEventListener('keydown',key);el.remove()}}
+/* 長押し。使えない技(うすいボタン)も見られるように、押した場所からボタンをさがす。長押しした時は、指をはなしても技は出ない */
+{const M=$('moves');let T=0,at=null,held=false;const stop=()=>{clearTimeout(T);T=0};
+ M.addEventListener('pointerdown',e=>{held=false;stop();if(e.button)return;const b=[...M.querySelectorAll('.move,#supb')].find(b=>{const r=b.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});if(!b)return;at=[e.clientX,e.clientY];const r0=run,m=b.id==='supb'?MOVES[(chosen?F:P).sup]:MOVES[b.id.slice(3)];if(!m)return;
+  T=setTimeout(()=>{T=0;if(r0!==run||mode!=='fight'||!b.isConnected)return;held=true;se('tap');dtOpen(m)},380)});
+ M.addEventListener('pointermove',e=>{if(T&&at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>12)stop()});for(const k of['pointerup','pointercancel','pointerleave'])M.addEventListener(k,stop);
+ M.addEventListener('click',e=>{if(held){held=false;e.stopPropagation();e.preventDefault()}},true);M.addEventListener('contextmenu',e=>e.preventDefault())}
+/* 歯車から見る、キャラの説明 */
+let dtAt=0;
+const dtWho=()=>vs?[chosen?F:P]:[P,pair].filter(Boolean);
+function dtChar(){const l=dtWho(),q=l[dtAt]||l[0],c=CHARS[q.id]||{},v=statNum(q),fx=fxTags(q,q===P&&!vs&&kbOn(P,F)),g=q.gear&&GEARS[q.gear],el=$('oinf');
+  el.innerHTML=`<h2>キャラと技</h2>${l.length>1?`<div class="dtt" role="tablist">${l.map((o,i)=>`<button role="tab" data-i="${i}" aria-selected="${o===q}"><small>${i?'ひかえ':'戦っている'}</small>${o.name}</button>`).join('')}</div>`:''}<div class="dts"><div class="dtc" style="--c:${TYPES[q.type].color}"><img alt="" src="${PICS[q.look]||PICS[q.id]||''}"><div><b>${q.name}</b><p>${tag(q.type)}${c.r?`<em>${RTIER(tierK(q.id))}</em>`:''}<u>Lv.${q.lv}</u></p><dl><div><dt>体力</dt><dd>${q.hp}<i>/${q.max}</i></dd></div>${STATS.slice(1).map(([t],i)=>`<div><dt>${t}</dt><dd>${v[i+1]}</dd></div>`).join('')}<div><dt>エネルギー</dt><dd>${Math.min(q.en,MAX_EN)}<i>/${MAX_EN}</i></dd></div></dl></div></div>
+   ${fx?`<h3>今の効果</h3><p class="st dtf">${fx}</p>`:''}${g?`<h3>装備</h3><div class="dtg"><img alt="" src="${gearPic(q.gear)}"><p><b>${g.name}</b>${g.tr?`<br>特性「${g.tr.name}」${g.tr.note}`:''}</p></div>`:''}<h3>技</h3>${[...(q.sup?[q.sup]:[]),...q.moves].map(id=>`<section>${dtMove(q,MOVES[id])}</section>`).join('')}</div><button class="big" id="oinfb">もどる</button>`;
+  el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{se('tap');dtAt=+b.dataset.i;dtChar()});$('oinfb').onclick=()=>{se('back');dtPane(false)}}
+const dtPane=on=>{$('oinf').hidden=!on;$('omain').hidden=on;if(on){$('oask').hidden=true;dtChar();$('oinf').querySelector('.dts').scrollTop=0}else $('oinf').innerHTML=''};
+$('oinfo').addEventListener('click',()=>{se('tap');dtAt=0;dtPane(true)});$('opt').addEventListener('close',()=>dtPane(false));
 const line2=async(t,ms=750)=>{$('msg').textContent=t;await wait(ms)};
 async function perform(a,b,A,B,m,mul,id){if(!topSkill(A,m))return perform0(a,b,A,B,m,mul,id);mxOn=1;try{return await perform0(a,b,A,B,m,mul,id)}finally{mxOn=0}}
 async function perform0(a,b,A,B,m,mul,id){const live=()=>id===run,th={...THEME[m.type],k:m.type},big=m.cost>=3||m.r>=5||m.mega,melee=m.act==='lunge';if(mxOn)$('msg').innerHTML=`${A.name}の「<b class="mxn">${m.name}</b>」！`;else $('msg').textContent=`${A.name}の「${m.name}」！`;
@@ -4550,7 +4578,7 @@ async function perform0(a,b,A,B,m,mul,id){const live=()=>id===run,th={...THEME[m
   if(m.pow&&!calm)a.body.userData.blades?.go(mid(b).applyMatrix4(arena.matrixWorld));
   await(MOVEFX[m.id]||FX[m.act])(a,b,th,big);if(!live())return;
   if(pair&&!onb)pairUp(P,pair);const h0=B.hp,r=useMove(A,B,m,mul,field,rndNow),end=B.hp;
-  if(r.miss){puff({at:mid(b),n:6,tile:'smoke',col:['#fffdf4'],v:1.5,size:[.4,.8],life:.5});if(r.dodged||r.slip)ghost(b,'#ffffff');pop(b,r.dodged?'かわした':r.slip?'よけた':'はずれ');if(melee)await goHome(a);dim(0);aim();hud();await line2(r.dodged?`${B.name}は攻撃をかわした！`:r.slip?`${B.name}は素早くよけた！`:'技は外れてしまった。');return}
+  if(r.miss){puff({at:mid(b),n:6,tile:'smoke',col:['#fffdf4'],v:1.5,size:[.4,.8],life:.5});if(r.dodged||r.slip)ghost(b,'#ffffff');pop(b,r.dodged?'かわした':r.slip?'MISS':'はずれ');if(melee)await goHome(a);dim(0);aim();hud();await line2(r.dodged?`${B.name}は攻撃をかわした！`:r.slip?`${B.name}は素早くよけた！`:'技は外れてしまった。');return}
   if(r.hits.length){if(r.crit)critShow(b);B.hp=h0;for(const d of r.hits){B.hp=Math.max(end,B.hp-d);hud();pop(b,d,r.crit?'numc':mxOn?'numg':'');impact(b,th,big&&r.hits.length<3||m.mega,r.blocked);se(r.blocked?'guard':big&&r.hits.length<3?'big':'hit');if(r.hits.length>1)await wait(140);if(!live())return}
     B.hp=end;hud();if(big)navigator.vibrate?.(60);await Promise.all([hurt(b,big),melee&&goHome(a)]);dim(0);aim();if(!live())return;
     if(r.blocked)await line2(`${B.name}は攻撃をふせいだ！`,500);else if(r.t!==1)await line2(r.t>1?'相性がいい！大ダメージ！':'相性が悪い。ダメージがへった。',650);if(!live())return}
@@ -4746,7 +4774,7 @@ function chooseBox(msg=''){const el=$('rz'),C=CK[growTab],mv=growTab==='move',f=
   B('#mno',()=>{se('back');chPick=null;re()});B('#gogs',()=>{se('ok');kind='gear';openGacha()});
   B('#mgo',()=>{const n=[...set],k=chPick;undo=[...set];n[slot]=k;putSet(n);chPick=null;save();se('ok');re(`${MOVES[k].name}を入れました。`);if(!calm)$('rz').querySelector(`[data-i="${slot}"]`).animate([{transform:'scale(1.08)',filter:'brightness(2)'},{transform:'none'}],{duration:360})});
   B('#mout',()=>{const n=[...set];undo=[...set];n[slot]='';putSet(n);save();se('back');re('はずしました。')});B('#mundo',()=>{putSet(undo);undo=null;save();se('back');re('元にもどしました。')});
-  B('#gwear',()=>{const g=chPick;if(c.gear===g){wear(id,null);se('back');chPick=null;return re('装備をはずしました。')}wear(id,g);se('join');re(`${gearName(g)}をつけました。`)})}
+  B('#gwear',()=>{const g=chPick;if(c.gear===g){wear(id,null);se('back');chPick=null;return re('装備をはずしました。')}wear(id,g);se('join');/* 決めたら、出陣の画面にもどる(はるさんの希望、12/25) */growBack();const n=$('nh')?.querySelector('[data-g]');if(n&&!calm)n.animate([{transform:'scale(1.06)',filter:'brightness(2)'},{transform:'none'}],{duration:420})})}
 /* 一覧の札。技は威力と使うエネルギー、装備はいちばん上がる強さ */
 const chCard=(C,k,id,mv)=>{const on=C.on(k),w=mv?0:wearer(k),up=mv?0:STATS.map(([t,s])=>[t,GEARS[k][s]?gearUp(k,s,S.gear[k],glOf(k)):0]).sort((a,b)=>b[1]-a[1])[0];
   return qCard(C.K,k,k===chPick,mv?MOVES[k].name:GEARS[k].name,mv?`<small>${powT(k)}</small><small class="qen">${enT(k)}</small>`:`<small>${up[0].replace('こうげき','攻撃').replace('まもり','守り')}+${Math.round(up[1])}%</small>`).replace('<button ',`<button ${mv||canWear(k,id)?'':'data-ng '}`).replace('<img',`${on?`<strong class="qso">${mv?'セット中':'装備中'}</strong>`:w?`<strong class="qwr"><img alt="${nameOf(w)}が装備中" src="${PICS[lookOf(w)]}"></strong>`:''}<img`)};
@@ -6841,6 +6869,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:76,d:'12/25',t:'戦いの中で、技とキャラの詳細が見られます',im:'news76',b:['技のボタンを長押しすると、威力や効果がわかります。エネルギーがたりない技も見られます。長押しでは、技は出ません。','戦いの画面の歯車から「キャラと技の詳細」を押すと、戦っているキャラと、ひかえのキャラの強さ、技、装備を見られます。','相手の素早さで技がよけられた時の文字を「MISS」にしました。','「出陣」の画面: 大きいキャラを押すと、キャラを選べます。左右の矢印はなくしました。装備をつけると、自動で「出陣」にもどります。']},
   {n:75,d:'12/25',t:'読みこみを軽くしました',im:'news75',b:['キャラの見た目はそのままで、データを小さくしました。はじめて読みこむキャラの通信の量が、平均で約3割へります。','ゲームが新しくなった時に、毎回読み直していた絵を、変わったものだけ読むようにしました。','今までに読みこんだキャラは、そのまま使います。遊んだデータも変わりません。']},
   {n:74,d:'12/25',t:'ボスに出す2体の選び方を直しました',im:'news74',b:['「亡国の騎士団」のステージ3で、2体目が勝手に決まっていました。ほかのボスと同じように、2体とも選べるようにしました。ご不便をおかけしました。','これに合わせて、ステージ3の相手のレベルは、ステージ4と同じく、2体のうちレベルが高いほうに合わせるようにしました。前は1体目だけに合わせていたので、2体目のほうが高い時は、前より相手が強くなります。','ボスに出すキャラは、1体目を選ぶと、そのまま2体目を選べるようになりました。','今日の昼ごろから、イベントの地図の下の文字がボタンと重なっていたのを直しました。','ランキングとプロフィールの図鑑の数は、進化した姿も入れて数えるようになりました。','図鑑で、「影冠の王オルディオス」の仲間にする方法がまちがっていたのを直しました。次の姿には、進化に使う素材も出るようにしました。']},
   {n:73,d:'12/25',t:'技と装備の「えらぶ画面」が新しくなりました',im:'news73',b:['技と装備を、1列に4つの一覧から選べます。今の技や強さとの違いを見て、入れかえるか決められます。名前、属性、レア度でさがせます。','図鑑の姿を全部集めると、虹色の称号「コンプリート」が手に入ります。あとからキャラがふえても、手に入れた称号はなくなりません。','「まもる」のボタンに、受けるダメージが何%減るか(75%)を出すようにしました。効果の強さは前と同じです。']},
@@ -6980,7 +7009,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='7c5f68c6';
+const VER='69c612a2';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
