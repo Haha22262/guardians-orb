@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='1ce06872'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='1ce06872'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'1ce06872',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=1ce06872');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='9318e3ca'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='9318e3ca'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'9318e3ca',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=9318e3ca');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -106,7 +106,7 @@ const MOVES={
   ginga: {name:'銀狼双牙',       type:'water',r:4,boss:1,cost:3,pow:17.5,hits:2,drain:.2,act:'lunge',note:'ダメージの20%を回復'},
   akajuji:{name:'暁十文字',      type:'fire', r:5,boss:1,cost:4,pow:50,pierce:1,burn:2,act:'lunge',note:'「まもる」をつらぬき、2ターンやけどさせる'},
   soryu: {name:'蒼龍大太刀',     type:'water',r:5,boss:1,cost:4,pow:52,seal:1,act:'wave',note:'次のターン、エネルギー3以上の技を封じる'},
-  shigure:{name:'時雨・無明斬り',type:'plain',r:5,boss:1,cost:4,pow:62,pierce:1,evade:1,act:'lunge',note:'「まもる」をつらぬき、次の攻撃をかわす'},
+  shigure:{name:'時雨・無明斬り',type:'plain',r:5,boss:1,cost:4,pow:62,pierce:1,evade:.5,act:'lunge',note:'「まもる」をつらぬき、50%で次の攻撃をかわす'},
   mugenjin:{name:'夢幻千刃',     type:'plain',r:6,boss:1,cost:4,pow:80,pierce:1,wipe:1,halt:1,act:'rain',note:'強化を消し、「まもる」をつらぬき、次のターン相手を必ず止める'},
   /* クリスマスガシャのキャラのとくい技 */
   yukiku:{name:'雪塊くずし',    type:'water',r:3,boss:1,cost:3,pow:35,act:'quake',note:''},
@@ -242,7 +242,7 @@ const CHARS={
   deer:  {name:'モリオウ',  type:'leaf', r:5,sig:'world', evo:{lv:20,name:'シキモリオウ'},st:{hp:1.12,atk:1.1,def:1.16}},
   moon:  {name:'ツキミミ',  type:'plain',r:5,sig:'meteor',evo:{lv:21,name:'マンゲツミミ'},st:{hp:1.05,atk:1.22,def:1.1}},
   /* 幻のキャラ。en=最初のエネルギーのおまけ duel=友達対戦のときだけ使う強さ(星5と同じくらい) */
-  toki:  {name:'アマトキ',  type:'plain',r:6,sig:'genesis',en:2,evo:{lv:25,name:'アマノトキワ'},st:{hp:1.7,atk:1.75,def:1.5},duel:{hp:1.12,atk:.98,def:1.1}},
+  toki:  {name:'アマトキ',  type:'plain',r:6,sig:'genesis',en:2,evo:{lv:25,name:'アマノトキワ'},st:{hp:1.53,atk:1.58,def:1.5},duel:{hp:1.1,atk:0.9,def:1.1}},
   /* ここから下は冒険でだけ仲間になる限定キャラ。ガシャでは出ません */
   poco:  {name:'ポコガン',  type:'fire', r:5,lim:1,sig:'erupt',   evo:{lv:14,name:'ドカガン'},alt:{g:1,look:'golem',name:'ボルガン',evo:'覇王進化',lv:32,up:UP3},st:{hp:1.16,atk:1.12,def:1.1}},
   ruri:  {name:'ルリネ',    type:'water',r:5,lim:1,sig:'tentacle',evo:{lv:15,name:'ルリヒメ'},alt:{g:1,look:'jelly',name:'メデューラ',evo:'覇王進化',lv:34,up:UP3},st:{hp:1.1,atk:1.16,def:1.1}},
@@ -260,7 +260,7 @@ const CHARS={
   enja:  {name:'エンジャ',  type:'fire', r:5,gx:'rep',sig:'guren', evo:{lv:19,name:'グレンジャ'},st:{hp:1.08,atk:1.24,def:1.06}},
   kuro:  {name:'クロガネ',  type:'plain',r:5,gx:'rep',sig:'ikkaku',evo:{lv:20,name:'クロガネ将軍'},st:{hp:1.1,atk:1.12,def:1.18}},
   garu:  {name:'ガルゾード',type:'leaf', r:5,t:5.5,gx:'rep',sig:'agito',en:1,evo:{lv:23,name:'鎧王ガルゾード'},st:{hp:1.4,atk:1.42,def:1.32},duel:{hp:1.16,atk:1.02,def:1.12}},
-  yaku:  {name:'ヤクモ',    type:'fire', r:6,gx:'rep',sig:'yakumo',en:2,evo:{lv:26,name:'ヤクモオロチ'},st:{hp:1.72,atk:1.76,def:1.46},duel:{hp:1.12,atk:.98,def:1.08}},
+  yaku:  {name:'ヤクモ',    type:'fire', r:6,gx:'rep',sig:'yakumo',en:2,evo:{lv:26,name:'ヤクモオロチ'},st:{hp:1.55,atk:1.58,def:1.46},duel:{hp:1.06,atk:0.84,def:1.08}},
   /* 紫煙ガシャでだけ出るキャラ。hk=覇気(1=極 2=幻)。凸のオーラとは別に、いつもまとっている */
   haro:  {name:'ハイロウ',  type:'plain',r:3,gx:'smk',sig:'haikiba', evo:{lv:8,name:'カイジンロウ'},st:{hp:1,atk:1.1,def:.94}},
   sumi:  {name:'スミガラス',type:'fire', r:3,gx:'smk',sig:'kagaribi',evo:{lv:9,name:'カガリガラス'},st:{hp:.98,atk:1.2,def:.96}},
@@ -269,7 +269,7 @@ const CHARS={
   shien: {name:'シエン',    type:'leaf', r:5,gx:'smk',sig:'shienso', evo:{lv:20,name:'紫煙卿シエン'},st:{hp:1.04,atk:1.24,def:1.12}},
   okibi: {name:'オキビ',    type:'fire', r:5,gx:'smk',sig:'okibuki', evo:{lv:19,name:'熾竜オキビ'},st:{hp:1.14,atk:1.2,def:1.04}},
   kaio:  {name:'カイオウ',  type:'plain',r:5,t:5.5,hk:1,gx:'smk',sig:'kaijin',en:1,evo:{lv:23,name:'灰燼帝カイオウ'},st:{hp:1.38,atk:1.44,def:1.32},duel:{hp:1.02,atk:.96,def:1.04}},
-  koku:  {name:'コクエン',  type:'plain',r:6,hk:2,gx:'smk',sig:'sekirai',en:2,evo:{lv:26,name:'黒煙王コクエン'},st:{hp:1.7,atk:1.78,def:1.46},duel:{hp:1.05,atk:.96,def:1.03}},
+  koku:  {name:'コクエン',  type:'plain',r:6,hk:2,gx:'smk',sig:'sekirai',en:2,evo:{lv:26,name:'黒煙王コクエン'},st:{hp:1.53,atk:1.6,def:1.46},duel:{hp:0.96,atk:0.74,def:1.03}},
   hoku:  {name:'ホクチ',    type:'fire', r:5,lim:1,sig:'susu',    evo:{lv:25,name:'ホムラオウ'},alt:{g:1,look:'iburi',name:'イブリオス',evo:'覇王進化',lv:46,up:UP3},st:{hp:1.12,atk:1.24,def:1.12}},
   tomo:  {name:'トモリ',    type:'leaf', r:5,lim:1,sig:'hoshi',   evo:{lv:27,name:'ホタルギミ'},alt:{g:1,look:'myco',name:'マイセリア',evo:'覇王進化',lv:48,up:UP3},st:{hp:1.2,atk:1.18,def:1.14}},
   kirara:{name:'キララン',  type:'water',r:5,lim:1,sig:'shoran',  evo:{lv:28,name:'セイショウリュウ'},alt:{g:1,look:'crys',name:'クリスタロス',evo:'覇王進化',lv:50,up:UP3},st:{hp:1.12,atk:1.28,def:1.1}},
@@ -288,10 +288,10 @@ const CHARS={
   tsuba: {name:'ツバキ',    type:'plain',r:4,gx:'bus',sig:'tsubakio',evo:{lv:12,name:'百花のツバキ'},st:{hp:1.02,atk:1.14,def:.98}},
   tate:  {name:'タテワキ',  type:'leaf', r:4,gx:'bus',sig:'joheki',evo:{lv:13,name:'天守タテワキ'},st:{hp:1.14,atk:.98,def:1.14}},
   gin:   {name:'ギンロウ',  type:'water',r:4,gx:'bus',sig:'ginga',evo:{lv:12,name:'白銀ギンロウ'},st:{hp:1.04,atk:1.12,def:1}},
-  akat:  {name:'アカツキ',  type:'fire', r:5,gx:'bus',sig:'akajuji',evo:{lv:20,name:'鳳翼アカツキ'},st:{hp:1.1,atk:1.24,def:1.06}},
+  akat:  {name:'アカツキ',  type:'fire', r:5,gx:'bus',sig:'akajuji',evo:{lv:20,name:'鳳翼アカツキ'},st:{hp:1.1,atk:1.24,def:1.06},duel:{hp:1.02,atk:1.07,def:1.06}},
   ryuz:  {name:'リュウゼン',type:'water',r:5,gx:'bus',sig:'soryu',evo:{lv:21,name:'蒼龍リュウゼン'},st:{hp:1.12,atk:1.2,def:1.1}},
   sigu:  {name:'シグレ',    type:'plain',r:5,t:5.5,hk:3,gx:'bus',sig:'shigure',en:1,evo:{lv:24,name:'黒傘鬼将シグレ'},/* 覇王進化。素材は極みの宝珠1個 */alt:{g:2,look:'sigud',name:'覇王シグレ',evo:'覇王進化',lv:50,mat:'kg',hk:6,up:{hp:26,atk:29,def:20}},st:{hp:1.36,atk:1.46,def:1.32},duel:{hp:1,atk:.96,def:1.02}},
-  mugen: {name:'ムゲン',    type:'plain',r:6,hk:4,gx:'bus',sig:'mugenjin',en:2,evo:{lv:27,name:'千刃羅刹ムゲン'},st:{hp:1.7,atk:1.78,def:1.46},duel:{hp:1.07,atk:1.01,def:1.03}},
+  mugen: {name:'ムゲン',    type:'plain',r:6,hk:4,gx:'bus',sig:'mugenjin',en:2,evo:{lv:27,name:'千刃羅刹ムゲン'},st:{hp:1.53,atk:1.6,def:1.46},duel:{hp:1.07,atk:1.01,def:1.03}},
   yumo:{name:'ユキモリ',type:'water',r:3,gx:'xmc',sig:'yukiku',evo:{lv:9,name:'雪塊のユキモリ'},st:{hp:1.12,atk:1.02,def:1}},
   kurum:{name:'クルミル',type:'plain',r:3,gx:'xmc',sig:'kurumi',evo:{lv:8,name:'近衛隊長クルミル'},st:{hp:1.0,atk:1.1,def:1.02}},
   hiira:{name:'ヒイラギ',type:'leaf',r:3,gx:'xmc',sig:'syuri',evo:{lv:9,name:'紅実のヒイラギ'},st:{hp:0.92,atk:1.18,def:0.92}},
@@ -305,7 +305,7 @@ const CHARS={
   homu:{name:'ルミナス',type:'fire',r:5,gx:'xmc',sig:'seika',evo:{lv:20,name:'聖炎鳥ルミナス'},st:{hp:1.08,atk:1.26,def:1.04}},
   rein:{name:'レグナス',type:'water',r:5,gx:'xmc',t:5.5,hk:3,en:1,sig:'seikan',evo:{lv:24,name:'星環騎士レグナス'},st:{hp:1.36,atk:1.44,def:1.34},duel:{hp:1,atk:.96,def:1.02}},
   orfe:{name:'オルフェ',type:'plain',r:5,gx:'xmc',t:5.5,hk:3,en:1,sig:'tenrin',evo:{lv:24,name:'天輪皇オルフェ'},st:{hp:1.34,atk:1.48,def:1.32},duel:{hp:1,atk:.96,def:1.02}},
-  auro:{name:'アウロラ',type:'leaf',r:6,gx:'xmc',hk:4,en:2,sig:'kyokuya',evo:{lv:27,name:'極光天龍アウロラ'},st:{hp:1.7,atk:1.78,def:1.46},duel:{hp:1.07,atk:1.01,def:1.03}},
+  auro:{name:'アウロラ',type:'leaf',r:6,gx:'xmc',hk:4,en:2,sig:'kyokuya',evo:{lv:27,name:'極光天龍アウロラ'},st:{hp:1.53,atk:1.6,def:1.46},duel:{hp:1.04,atk:0.88,def:1.03}},
   /* 魔王祭ガシャ(ナイト)のキャラ */
   kens:{name:'ロディク',type:'fire',r:3,gx:'knc',sig:'chikai',evo:{lv:9,name:'誓剣のロディク'},st:{hp:1.02,atk:1.12,def:1.02}},
   ishi:{name:'ダグマ',type:'leaf',r:3,gx:'knc',sig:'sanren',evo:{lv:9,name:'千矢のダグマ'},st:{hp:0.98,atk:1.16,def:0.98}},
@@ -320,13 +320,13 @@ const CHARS={
   hata:{name:'スケルヴァ',type:'leaf',r:4,gx:'knc',sig:'gaiki',evo:{lv:13,name:'骸旗王スケルヴァ'},st:{hp:1.12,atk:1.08,def:1.08}},
   ryuk:{name:'ドラグラス',type:'fire',r:5,gx:'knc',sig:'ryuenso',evo:{lv:21,name:'炎竜将ドラグラス'},st:{hp:1.14,atk:1.26,def:1.08}},
   souk:{name:'グラシエル',type:'water',r:5,gx:'knc',sig:'hyosyo',evo:{lv:21,name:'氷晶皇グラシエル'},st:{hp:1.1,atk:1.28,def:1.1}},
-  borg:{name:'ブランドル',type:'fire',r:5,gx:'knc',t:5.5,hk:3,en:1,sig:'daichi',sup:'shugetsu',evo:{lv:25,name:'月斧王ブランドル'},st:{hp:1.46,atk:1.44,def:1.38},duel:{hp:1.01,atk:.97,def:1.02}},
+  borg:{name:'ブランドル',type:'fire',r:5,gx:'knc',t:5.5,hk:3,en:1,sig:'daichi',sup:'shugetsu',evo:{lv:25,name:'月斧王ブランドル'},st:{hp:1.39,atk:1.37,def:1.38},duel:{hp:0.96,atk:0.87,def:1.02}},
   mado:{name:'ネクロード',type:'water',r:5,gx:'knc',t:5.5,hk:3,en:1,sig:'meito',sup:'seisou',evo:{lv:25,name:'冥灯皇ネクロード'},st:{hp:1.36,atk:1.52,def:1.34},duel:{hp:1.01,atk:.97,def:1.02}},
   yumi:{name:'シルヴァレン',type:'leaf',r:5,gx:'knc',t:5.5,hk:3,en:1,sig:'itsuya',sup:'hoshiugachi',evo:{lv:25,name:'古森王シルヴァレン'},st:{hp:1.38,atk:1.5,def:1.34},duel:{hp:1.01,atk:.97,def:1.02}},
-  anko:{name:'ヴァルグ',type:'plain',r:5,gx:'knc',t:5.5,hk:3,en:1,sig:'eijin',sup:'tokidachi',evo:{lv:25,name:'影刃皇ヴァルグ'},st:{hp:1.34,atk:1.56,def:1.32},duel:{hp:1.01,atk:.97,def:1.02}},
-  vald:{name:'アルヴァディス',type:'plain',r:6,gx:'knc',hk:4,en:2,sig:'nisshoku',sup:'shushoku',evo:{lv:28,name:'日蝕王アルヴァディス'},st:{hp:1.74,atk:1.84,def:1.5},duel:{hp:1.08,atk:1.01,def:1.04}},
+  anko:{name:'ヴァルグ',type:'plain',r:5,gx:'knc',t:5.5,hk:3,en:1,sig:'eijin',sup:'tokidachi',evo:{lv:25,name:'影刃皇ヴァルグ'},st:{hp:1.3,atk:1.48,def:1.32},duel:{hp:1.01,atk:.97,def:1.02}},
+  vald:{name:'アルヴァディス',type:'plain',r:6,gx:'knc',hk:4,en:2,sig:'nisshoku',sup:'shushoku',evo:{lv:28,name:'日蝕王アルヴァディス'},st:{hp:1.57,atk:1.66,def:1.5},duel:{hp:1.08,atk:0.98,def:1.04}},
   /* 魔王祭のラスボス。仲間になるのはイベントだけ。evo.mat=第二形態にいる素材 alt=第三形態(完凸で) */
-  maou:{name:'影冠の王オルディオス',type:'plain',r:5,lim:1,ev:1,fes:'knc',t:5.5,hk:5,en:1,sig:'meio',evo:{lv:24,name:'黒翼の冥王オルディオス',mat:'mk',mn:3},alt:{look:'maouz',name:'白き終焉オルディオス',evo:'覇王進化',hk:5,g:3,lv:24,mat:'sk',sup:'shuen0',up:{hp:31,atk:33,def:24}},st:{hp:1.5,atk:1.5,def:1.42},duel:{hp:1.02,atk:.98,def:1.03}},
+  maou:{name:'影冠の王オルディオス',type:'plain',r:5,lim:1,ev:1,fes:'knc',t:5.5,hk:5,en:1,sig:'meio',evo:{lv:24,name:'黒翼の冥王オルディオス',mat:'mk',mn:3},alt:{look:'maouz',name:'白き終焉オルディオス',evo:'覇王進化',hk:5,g:3,lv:24,mat:'sk',sup:'shuen0',up:{hp:31,atk:33,def:24}},st:{hp:1.5,atk:1.5,def:1.42},duel:{hp:0.98,atk:0.92,def:1.03}},
   sera:{name:'セラフィ',type:'leaf',r:5,lim:1,ev:1,t:5.5,hk:3,en:1,sig:'tensho',evo:{lv:24,name:'極光天使セラフィ'},/* 追加の進化。up=進化で増える分(ふつうの EVO のかわり)。どれも EVO よりはっきり大きくする(第二形態より必ず強く)。レベルの進化をすませてから使える。姿は S.chars.sera.dk: なし=まだ 0=極光天使 1=堕天使 */alt:{look:'serad',name:'堕天使セラフィ',evo:'覇王進化',item:'kuro',up:{hp:27,atk:28,def:20}},st:{hp:1.38,atk:1.42,def:1.36},duel:{hp:1,atk:.96,def:1.02}}};
 /* ===== ボス =====  ワールドの最後に出ます */
 const BOSSES=[
@@ -448,7 +448,7 @@ const GEARS={
   fang5:  {name:'大蛇の牙剣',    r:5,gx:'gr2',el:'leaf',atk:15,hp:5,tr:{name:'丸のみ',note:'与えたダメージの15%だけ体力が回復',drain:.15}},
   pipe5:  {name:'紫煙の長煙管',  r:5,gx:'gr2',atk:9,def:9,tr:{name:'紫煙',note:'すべての技が6%強くなり、毎ターン体力が2%回復',bt:'all',bst:.06,regen:.02}},
   shell5: {name:'覇王の甲殻',    r:5,t:5.5,gx:'gr2',def:20,hp:14,tr:{name:'覇王の誇り',note:'1回だけ体力1でこらえ、最初の攻撃が1.3倍',endure:1,first:1.3}},
-  crown6: {name:'黒煙の冠',      r:6,gx:'gr2',hp:20,atk:34,def:20,tr:{name:'黒煙赤雷',note:'すべての技が20%強くなり、最初の攻撃が1.5倍で、1回だけ体力1でこらえる',bt:'all',bst:.2,first:1.5,endure:1}},
+  crown6: {name:'黒煙の冠',      r:6,gx:'gr2',hp:12,atk:20,def:12,tr:{name:'黒煙赤雷',note:'すべての技が12%強くなり、最初の攻撃が1.3倍で、1回だけ体力1でこらえる',bt:'all',bst:.12,first:1.3,endure:1}},
   /* 武将の装備ガシャ。evade=戦いのはじめに、最初の攻撃を1回かわす */
   kote3:  {name:'鉄の籠手',      r:3,gx:'gr3',atk:4,def:2},
   jin3:   {name:'陣羽織',        r:3,gx:'gr3',hp:5,def:2},
@@ -462,8 +462,8 @@ const GEARS={
   tachi5: {name:'暁の大太刀',    r:5,gx:'gr3',el:'fire',atk:16,hp:4,tr:{name:'日の出の一太刀',note:'火の技が12%強くなり、最初の攻撃が1.3倍',bt:'fire',bst:.12,first:1.3}},
   yoroi5: {name:'蒼龍の大鎧',    r:5,gx:'gr3',el:'water',def:12,hp:12,tr:{name:'龍のうろこ',note:'1回だけ体力1でこらえ、毎ターン体力が2%回復',endure:1,regen:.02}},
   yari5:  {name:'竹林の十文字槍',r:5,gx:'gr3',el:'leaf',atk:13,def:7,tr:{name:'千の竹',note:'自然の技が10%強くなり、与えたダメージの8%だけ回復',bt:'leaf',bst:.1,drain:.08}},
-  kasa5:  {name:'黒傘と妖刀',    r:5,t:5.5,gx:'gr3',atk:17,def:15,tr:{name:'時雨のかまえ',note:'相手の最初の攻撃をかわし、自分の最初の攻撃が1.3倍',evade:1,first:1.3}},
-  senjin6:{name:'天魔の千刃',    r:6,gx:'gr3',hp:18,atk:32,def:22,tr:{name:'千刃乱舞',note:'すべての技が18%強くなり、相手の最初の攻撃をかわし、1回だけ体力1でこらえる',bt:'all',bst:.18,evade:1,endure:1}},
+  kasa5:  {name:'黒傘と妖刀',    r:5,t:5.5,gx:'gr3',atk:17,def:15,tr:{name:'時雨のかまえ',note:'相手の最初の攻撃を50%でかわし、自分の最初の攻撃が1.3倍',evade:.5,first:1.3}},
+  senjin6:{name:'天魔の千刃',    r:6,gx:'gr3',hp:11,atk:19,def:13,tr:{name:'千刃乱舞',note:'すべての技が11%強くなり、相手の最初の攻撃をかわし、1回だけ体力1でこらえる',bt:'all',bst:.11,evade:1,endure:1}},
   /* クリスマスの装備ガシャ */
   tebuk3:{name:'雪よけの手袋',r:3,gx:'xmg',atk:3,def:4},
   eri3:{name:'白狐のえりまき',r:3,gx:'xmg',hp:5,def:2},
@@ -478,7 +478,7 @@ const GEARS={
   ken5:{name:'灯火の聖剣',r:5,gx:'xmg',el:'fire',atk:14,hp:6,tr:{name:'消えない灯',note:'火の技が10%強くなり、毎ターン体力が2%回復',bt:'fire',bst:.1,regen:.02}},
   koromo5:{name:'深緑の聖衣',r:5,gx:'xmg',el:'leaf',hp:13,def:11,tr:{name:'森の加護',note:'1回だけ体力1でこらえ、自然の技が8%強くなる',endure:1,bt:'leaf',bst:.08}},
   hosi5:{name:'聖夜の一番星',r:5,t:5.5,gx:'xmg',hp:8,atk:14,def:10,tr:{name:'みちびきの光',note:'すべての技が8%強くなり、最初のエネルギー+1',bt:'all',bst:.08,en:1}},
-  kan6:{name:'世界樹の星冠',r:6,gx:'xmg',hp:24,atk:28,def:22,tr:{name:'聖夜の奇跡',note:'倒れても1回だけ体力40%で復活し、すべての技が15%強くなる',revive:.4,bt:'all',bst:.15}},
+  kan6:{name:'世界樹の星冠',r:6,gx:'xmg',hp:14,atk:17,def:13,tr:{name:'聖夜の奇跡',note:'倒れても1回だけ体力30%で復活し、すべての技が9%強くなる',revive:.3,bt:'all',bst:.09}},
   /* 魔王祭の装備ガシャ。crit=クリティカルの起きやすさに足す(この祭りの装備から) */
   tan3:{name:'折れた守り刀',r:3,gx:'kng',atk:6,hp:2},
   kabu3:{name:'朽ちた兵のかぶと',r:3,gx:'kng',hp:2,def:6},
@@ -496,8 +496,8 @@ const GEARS={
   tuta5:{name:'古森の大弓',r:5,gx:'kng',el:'leaf',atk:13,hp:9,tr:{name:'森のささやき',note:'与えたダメージの10%だけ体力が回復し、クリティカルが8%出やすくなる',drain:.1,crit:.08}},
   kutu5:{name:'影走りの鉄靴',r:5,gx:'kng',atk:10,spd:24,tr:{name:'影走り',note:'クリティカルが8%出やすくなる',crit:.08}},
   ou5:{name:'王墓の大剣',r:5,t:5.5,gx:'kng',hp:6,atk:19,def:9,tr:{name:'王の遺志',note:'すべての技が8%強くなり、クリティカルが12%出やすくなる',bt:'all',bst:.08,crit:.12}},
-  sai6:{name:'日蝕の砕剣',r:6,gx:'kng',hp:24,atk:30,def:20,tr:{name:'日蝕の刻',note:'自分の攻撃が、どの属性の相手にも必ず有利になる。クリティカルが15%出やすくなる',win:1,crit:.15}},
-  orb6:   {name:'創世のオーブ',  r:6,hp:25,atk:25,def:25,tr:{name:'天地創世',note:'倒れても1回だけ体力半分で復活。すべての技が15%強くなる',revive:.5,bt:'all',bst:.15}}};
+  sai6:{name:'日蝕の砕剣',r:6,gx:'kng',hp:14,atk:18,def:12,tr:{name:'日蝕の刻',note:'自分の攻撃が、どの属性の相手にも必ず有利になる。クリティカルが9%出やすくなる',win:1,crit:.09}},
+  orb6:   {name:'創世のオーブ',  r:6,hp:15,atk:15,def:15,tr:{name:'天地創世',note:'倒れても1回だけ体力30%で復活。すべての技が9%強くなる',revive:.3,bt:'all',bst:.09}}};
 for(const k in GEARS)GEARS[k].type=GEARS[k].el||'plain';
 /* かぶって強化すると、上がる割合が1段階ごとに1割ずつ大きくなる */
 /* lv=かぶった数(1つで1割ずつ) gl=育てたレベル(1つで5%ずつ) */
@@ -616,8 +616,9 @@ function useMove(a,b,m,timing=1,field='open',rnd=Math.random){
   if(m.modo){if(a.wound)r.nomodo=true;else{r.heal=Math.min(Math.round(a.max*m.modo),a.max-a.hp);a.hp+=r.heal}}if(m.rev)a.rev=m.rev+1;
   if(!m.pow)return r;/* dive=砂の中。どんな攻撃も当たらない */if(b.dive){r.miss=r.dive=true;return r}const nx=a.nx||1;a.nx=0;
   if(m.wipe){r.wiped=b.upT||b.dfT||b.evade||b.nx;b.nx=0;b.up=b.df=1;b.upT=b.dfT=b.evade=0}
-  if(m.evade)a.evade=2;
+  /* evade が1より小さい時は、その確率でかわす */if(m.evade&&(m.evade>=1||rnd()<m.evade))a.evade=2;
   if(m.miss&&rnd()<m.miss){r.miss=true;return r}
+  /* 装備の特性も同じ。はずれたら、かわさずに終わり */if(b.evade>9&&b.tr?.evade<1&&rnd()>=b.tr.evade)b.evade=0;
   if(b.evade){/* 99=装備の「最初の攻撃をかわす」。守りがあっても、1回はかわせる */if(!a.ward||b.evade>9){b.evade=0;r.miss=r.dodged=true;guardUp(a,DODGE);return r}r.read=true;b.evade=0}
   {const q=slipOf(a,b,m);if(q&&rnd()<q){r.miss=r.slip=true;return r}}
   r.t=edge(a,m,b);r.blocked=b.guard&&!m.pierce;
@@ -944,7 +945,7 @@ const EV2={hp:1.4,hp1:.08,atk:1.25,atk1:.045,bh:3.4,ba:1.95,/* ラスボスは�
 function foeEv2(st){const n=nodeAt(st),L=Math.max(20,evLv(st)),W=EVENT.W2,g=1+Math.min(L,60)*.007+(isBoss(st)?Math.max(0,L-55)*EV2.top:0);if(isBoss(st)){const d=bossOf(W.boss);return newSide(d.id,{def:d,lv:L+8,hp:EV2.bh*g,atk:EV2.ba*g,boss:1,moves:d.moves})}
   const q=W.foes[n],c=CHARS[q.id];return newSide(q.id,{lv:L+1+n,evo:1,look:1,hp:(EV2.hp+EV2.hp1*n)*g,atk:(c.r===3?1.12:c.r===4?1.05:1)*(EV2.atk+EV2.atk1*n)*g*(noFree(q.moves)?n?.74:.58:1),moves:q.moves,wear:{id:q.gear[0],lv:q.gear[1]}})}
 /* 魔王祭。ステージ1と2は、決まったレベル(★3や★4を育てて勝つ)。3と4は、出す2体のレベルに合わせて強くなる(下は lv まで) */
-const EVM=[{lv:20,hp:1.57,atk:1.11},{lv:32,hp:1.79,atk:1.17},{lv:45,up:8,hp:2.46,atk:2.89,top:.012},/* sx,px=超必殺技と行動パターンを「まもる」で受けなかった時の倍率。勝率は taisaku.js */{lv:55,up:10,hp:2.86,atk:10.4,top:.014,sx:3,px:1.3},{lv:55,up:12,hp:3.74,atk:15.8,top:.014,sx:4,px:1.6,per:3,mix:1}];
+const EVM=[{lv:20,hp:1.57,atk:1.11},{lv:32,hp:1.79,atk:1.17},{lv:45,up:8,hp:2.46,atk:2.89,top:.012},/* sx,px=超必殺技と行動パターンを「まもる」で受けなかった時の倍率。勝率は taisaku.js */{lv:55,up:10,hp:2.35,atk:6.9,top:.014,sx:3,px:1.3},{lv:55,up:12,hp:2.85,atk:9.5,top:.014,sx:4,px:1.6,per:3,mix:1}];
 const formSide=(id,x)=>{const d=bossOf(id),m=d.fm||[1,1],f=newSide(d.id,{def:d,lv:x.lv,hp:x.hp*m[0],atk:x.atk*m[1],boss:1,moves:d.moves});f.fx=x;f.form=x.n||1;f.pat=d.pat&&x.mix?['meio','kagami','tamakui','mayu']:d.pat;f.next=d.next;let n=f.form;for(let k=d;k.next;k=bossOf(k.next))n++;f.forms=n;return f},nextForm=f=>formSide(f.next,{...f.fx,n:f.form+1});
 function foeM(st){const m=EVM[st-EM-1],L=m.up?Math.max(m.lv,evLv(st)):m.lv,g=m.up?1+Math.min(L,60)*.007+Math.max(0,L-55)*m.top:1;return formSide(stM(st).boss,{lv:L+(m.up||0),hp:m.hp*g,atk:m.atk*g,sx:m.sx,px:m.px,per:m.per,mix:m.mix})}
 function foeEv(st){if(isM(st))return foeM(st);if(needX(st))return foeEv2(st);const n=nodeAt(st),L=evLv(st),W=EVENT.W,g=1+Math.min(L,60)*.007;if(isBoss(st)){const d=bossOf(W.boss);return newSide(d.id,{def:d,lv:L+2,hp:2.35*g,atk:.76*g,boss:1,moves:d.moves})}
@@ -4843,7 +4844,7 @@ async function perform0(a,b,A,B,m,mul,id){const live=()=>id===run,th={...THEME[m
   if(r.saved&&!await saveShow(b,B,id))return;
   if(r.back){pop(a,r.back);hud();await hurt(a);await line2(`カウンター！${r.back}ダメージを返した！`);if(r.rose&&!await saveShow(a,A,id))return}
   if(r.heal){if(m.pow)se('heal');pop(a,'+'+r.heal);hud();await wait(450)}
-  if(!live())return;const t=[m.mate&&(r.mate?m.mate.up?`${r.mate.name}は、出てきた時に強くなる！`:r.mheal?`${r.mate.name}の体力が${r.mheal}回復した！`:`${r.mate.name}の体力はいっぱいだ。`:m.mate.up&&`${A.name}の攻撃と守りが上がった！`),m.soft&&`${A.name}は守りをかためて、エネルギーをためた！`,m.up&&`${A.name}のこうげきが上がった！`,m.nx&&`次の攻撃に、力をこめた！`,m.df&&`${A.name}のまもりが上がった！`,r.burn&&`${B.name}はやけどした！`,r.broke&&`攻撃で、影の繭がくだけた！`,r.wiped&&`${B.name}の強化が消えた！`,m.evade&&`${A.name}は次の攻撃をかわすかまえだ！`,r.stun&&`${B.name}は次のターン動けない！`,r.warded&&`${B.name}には、まだ止める技がきかない！`,r.seal&&`${B.name}の大技を封じた！`,r.wound&&`${B.name}は体力を回復できなくなった！`,r.stole&&`エネルギーを${r.stole}うばった！`,m.rev&&'潮がさかさになった！属性の有利と不利が、入れかわった！',m.modo&&(r.nomodo?`${A.name}は時を巻きもどせない！回復がふうじられている！`:`${A.name}は、時を巻きもどした！`)].filter(Boolean);hud();if(r.stun)zapHit(b,B);for(const x of t){await line2(x);if(!live())return}}
+  if(!live())return;const t=[m.mate&&(r.mate?m.mate.up?`${r.mate.name}は、出てきた時に強くなる！`:r.mheal?`${r.mate.name}の体力が${r.mheal}回復した！`:`${r.mate.name}の体力はいっぱいだ。`:m.mate.up&&`${A.name}の攻撃と守りが上がった！`),m.soft&&`${A.name}は守りをかためて、エネルギーをためた！`,m.up&&`${A.name}のこうげきが上がった！`,m.nx&&`次の攻撃に、力をこめた！`,m.df&&`${A.name}のまもりが上がった！`,r.burn&&`${B.name}はやけどした！`,r.broke&&`攻撃で、影の繭がくだけた！`,r.wiped&&`${B.name}の強化が消えた！`,m.evade&&A.evade&&`${A.name}は次の攻撃をかわすかまえだ！`,r.stun&&`${B.name}は次のターン動けない！`,r.warded&&`${B.name}には、まだ止める技がきかない！`,r.seal&&`${B.name}の大技を封じた！`,r.wound&&`${B.name}は体力を回復できなくなった！`,r.stole&&`エネルギーを${r.stole}うばった！`,m.rev&&'潮がさかさになった！属性の有利と不利が、入れかわった！',m.modo&&(r.nomodo?`${A.name}は時を巻きもどせない！回復がふうじられている！`:`${A.name}は、時を巻きもどした！`)].filter(Boolean);hud();if(r.stun)zapHit(b,B);for(const x of t){await line2(x);if(!live())return}}
 /* 装備の特性で、倒れずにこらえた */
 async function saveShow(a,A,id){if(id!==run)return false;se('charge');hud();circle(foot(a),'#ffcf3a',1.1,1100);pillar(foot(a),'#ffe9ad',.8,3.6,1100);pop(a,A.tr.name);await line2(A.tr.revive?`特性「${A.tr.name}」！ ${A.name}は光につつまれて復活した！`:`特性「${A.tr.name}」！ ${A.name}はこらえた！`,1200);return id===run}
 /* ボスは体力が半分になると怒る */
@@ -7254,6 +7255,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:92,d:'12/26',t:'キャラと装備の強さを調整しました',b:['幻のキャラと装備が強すぎたため、少し弱くしました。友達との対戦では、コクエンなどの幻と、シグレ、ブランドル、影冠の王、アカツキを下げています。冒険では、幻のキャラの体力とこうげきが10%、幻の装備の上がる能力が約4割下がります。','シグレの必殺技と「黒傘と妖刀」の「必ずかわす」は、「50%でかわす」に変わりました。','その分、ナイトのラスボスと裏のボスを弱くしました。極のキャラと装備でも、前より勝ちやすくなっています。']},
   {n:91,d:'12/26',t:'引きつぎコードを、また使えるようにしました',b:['コードを作ることも、入れることもできます。前に作ったコードも使えます。場所は、設定の「Googleアカウント」のいちばん下です。','受け取ったプレゼントは、前のコードを入れても、もう一度は受け取れません。まだ受け取っていないプレゼントは、今までどおり受け取れます。','データを合わせる時、両方で受け取った同じプレゼントは、1回分として数えるようにしました。合わせたあとのコインが、前より少なく出ることがあります。']},
   {n:90,d:'12/26',t:'引きつぎコードをなくしました',im:'news90',b:['データの引きつぎは、Googleログインにまとめました。引きつぎコードは、作ることも、前に作ったコードを入れることもできなくなりました。前に作ったコードを持っている方には、ご迷惑をおかけします。（そのあと、また使えるようにしました）','今遊んでいるデータは、そのまま残っています。設定の「Google」でログインしておくと、機種を変えても続きから遊べます。まだの方は、ログインをおすすめします。','コインの数が正しくならない不具合を直しました。']},
   {n:89,d:'12/26',t:'「まもる」を続けて使えなくしました',im:'news89',b:['「まもる」を使った次のターンは、「まもる」を使えません。守りながらエネルギーをためるのが強すぎたためです。その次のターンからは、また使えます。','冒険、ボス、友達との対戦、オンライン対戦の全部で同じです。敵も、続けて使えません。']},
@@ -7409,7 +7411,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='71caed9f';
+const VER='d3bf34c4';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
