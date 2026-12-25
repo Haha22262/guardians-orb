@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='96bc0cc0'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='96bc0cc0'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'96bc0cc0',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=96bc0cc0');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='e5bd5add'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='e5bd5add'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'e5bd5add',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=e5bd5add');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -4097,7 +4097,7 @@ function hallGate(el){const id=S.sel,[a,n]=formSum(),l=RK3.char.own().filter(k=>
   el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{if(b.dataset.h==='go')viewId=S.sel;nhY={pick:0,dex:0};toHv(b.dataset.h)})}
 /* 出陣 */
 function hallGo(el,id){const c=CHARS[id],d=S.chars[id],v=statsAt(id),top=[1500,1500,900,260],on=id===S.sel,g=d.gear,q=g&&GEARS[g],ev=canEvo(id)||canAlt(id);
-  el.innerHTML=nhHead('出陣',`<button data-fv aria-pressed="${!!d.fv}">${STAR}お気に入り</button>`)+`<div class="ngp" style="--c:${TYPES[c.type].color}"><img alt="" src="${PICS[lookOf(id)]}" style="${auraCss(auraN(d))}"><button class="ngt" data-c aria-label="キャラ変更"></button><div class="ngs"><p>レベル<b>${d.lv}</b></p>${STATS.map(([t],i)=>`<p><span>${t}</span><b>${v[i]}</b><i><s style="width:${Math.min(100,v[i]/top[i]*100)}%"></s></i></p>`).join('')}</div>
+  el.innerHTML=nhHead('出陣',`<button data-fv aria-pressed="${!!d.fv}">${STAR}お気に入り</button>`)+`<div class="ngp" style="--c:${TYPES[c.type].color}"><img alt="" src="${PICS[lookOf(id)]}" style="${auraCss(auraN(d))}"><button class="ngtap" data-c aria-label="キャラ変更"></button><div class="ngs"><p>レベル<b>${d.lv}</b></p>${STATS.map(([t],i)=>`<p><span>${t}</span><b>${v[i]}</b><i><s style="width:${Math.min(100,v[i]/top[i]*100)}%"></s></i></p>`).join('')}</div>
    <div class="ngn"><b>${nameOf(id)}</b><p>${tag(c.type)}<em data-r="${tierK(id)}">${RTIER(tierK(id))}</em>${totsu(d)?pips(totsu(d)):''}</p></div><button class="n3d" data-3d>くわしく、3Dで見る</button></div>
   <div class="ngb"><section><h3>技</h3><div class="ngm">${setOf().map((m,i)=>m?`<button data-m="${i}" class="${isUlt(m)?'ult':''}" style="--c:${TYPES[MOVES[m].type].color}"><img alt="" src="${iconOf(m)}"><b>${MOVES[m].name.replace('チャージ','<wbr>チャージ')}</b><small>${MOVES[m].pow?`威力${Math.round(basePow(m))}${MOVES[m].hits?`×${MOVES[m].hits}`:''}`:MOVES[m].cost?`消費${MOVES[m].cost}`:`+${MOVES[m].gain||0}`}</small></button>`:`<button data-m="${i}" class="emp"><i>＋</i><b>空き</b></button>`).join('')}</div></section><section><h3>装備</h3><button class="nge${q?'':' emp'}" data-g>${q?`<img alt="" src="${gearPic(g)}"><b>${GEARS[g].name}</b><small>Lv.${glOf(g)}</small>`:'<i>＋</i><b>なし</b>'}</button></section></div>
   <footer>${ev?'<button class="nev" data-ev>進化できる！</button>':''}<div class="ngf"><button data-c>キャラ変更</button><button class="main" data-ok ${on?'disabled':''}>${on?'出陣中':'このキャラに決定'}</button></div></footer>`;
@@ -6869,6 +6869,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:77,d:'12/25',t:'「なかま」の画面のくずれを直しました',im:'news72',b:['1つ前の更新で、「出陣」と「図鑑」のカードが重なって見えていました。元の形にもどしました。保存データに影響はありません。ご不便をおかけしました。']},
   {n:76,d:'12/25',t:'戦いの中で、技とキャラの詳細が見られます',im:'news76',b:['技のボタンを長押しすると、威力や効果がわかります。エネルギーがたりない技も見られます。長押しでは、技は出ません。','戦いの画面の歯車から「キャラと技の詳細」を押すと、戦っているキャラと、ひかえのキャラの強さ、技、装備を見られます。','相手の素早さで技がよけられた時の文字を「MISS」にしました。','「出陣」の画面: 大きいキャラを押すと、キャラを選べます。左右の矢印はなくしました。装備をつけると、自動で「出陣」にもどります。']},
   {n:75,d:'12/25',t:'読みこみを軽くしました',im:'news75',b:['キャラの見た目はそのままで、データを小さくしました。はじめて読みこむキャラの通信の量が、平均で約3割へります。','ゲームが新しくなった時に、毎回読み直していた絵を、変わったものだけ読むようにしました。','今までに読みこんだキャラは、そのまま使います。遊んだデータも変わりません。']},
   {n:74,d:'12/25',t:'ボスに出す2体の選び方を直しました',im:'news74',b:['「亡国の騎士団」のステージ3で、2体目が勝手に決まっていました。ほかのボスと同じように、2体とも選べるようにしました。ご不便をおかけしました。','これに合わせて、ステージ3の相手のレベルは、ステージ4と同じく、2体のうちレベルが高いほうに合わせるようにしました。前は1体目だけに合わせていたので、2体目のほうが高い時は、前より相手が強くなります。','ボスに出すキャラは、1体目を選ぶと、そのまま2体目を選べるようになりました。','今日の昼ごろから、イベントの地図の下の文字がボタンと重なっていたのを直しました。','ランキングとプロフィールの図鑑の数は、進化した姿も入れて数えるようになりました。','図鑑で、「影冠の王オルディオス」の仲間にする方法がまちがっていたのを直しました。次の姿には、進化に使う素材も出るようにしました。']},
@@ -7009,7 +7010,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='69c612a2';
+const VER='3c19daab';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
