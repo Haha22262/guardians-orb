@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='85fd4e64'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='85fd4e64'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'85fd4e64',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=85fd4e64');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='64856ba8'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='64856ba8'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'64856ba8',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=64856ba8');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -2927,7 +2927,8 @@ function actor(q,mine){const root=new T.Group(),body=new T.Group(),z=q.boss?BOSS
   return{id:q.id,look:q.look||q.id,color:TYPES[q.type].color,root,body,z,h:body.userData.top*z,flash:body.userData.flash,home:root.position.clone(),yaw:root.rotation.y,t:Math.random()*6,wink:1+Math.random()*3}}
 function cast(a,b){sweep();acts.forEach(x=>arena.remove(x.root));aim();dim(0);bits.length=0;me=actor(a,true);foe=actor(b,false);acts=[me,foe];mateReady(pair&&a===P);ringOn(true,STAGE_K);mapG.visible=false;showMachine()}
 /* 1体だけ立たせる(p=地図の上の場所) */
-function solo(id,p){sweep();acts.forEach(x=>arena.remove(x.root));aim();dim(0);bits.length=0;me=actor(mine(id),true);foe=null;acts=[me];me.root.position.set(0,0,0);me.yaw=-Math.PI/2+.25;if(p){me.root.position.copy(p).setY(.02);me.root.scale.setScalar(.5);me.yaw=VIEW}ringOn(!p);mapG.visible=!!p;showMachine()}
+/* at=図鑑から見る姿の番号(0〜2)。ない時は、今の姿 */
+function solo(id,p,at=-1){sweep();acts.forEach(x=>arena.remove(x.root));aim();dim(0);bits.length=0;me=actor(at<0?mine(id):newSide(id,{...S.chars[id],au:auraN(S.chars[id]),moves:kitOf(S.chars[id],id),evo:at?1:0,dk:at>1?1:0}),true);foe=null;acts=[me];me.root.position.set(0,0,0);me.yaw=-Math.PI/2+.25;if(p){me.root.position.copy(p).setY(.02);me.root.scale.setScalar(.5);me.yaw=VIEW}ringOn(!p);mapG.visible=!!p;showMachine()}
 /* 丸い舞台。戦いの時は k>1 で広げ、まわりの景色も少し大きくして、間を空ける */
 const STAGE_K=1.5,LAND_K=1.22,ringOn=(v,k=1)=>{stage.visible=v;stage.scale.set(k,1,k);shade.scale.setScalar(k);world3.scale.setScalar(k>1?LAND_K:1);rings.forEach(o=>{o.visible=v;o.scale.setScalar(k)})};
 /* 対戦する場所を決める */
@@ -4256,7 +4257,7 @@ const DEX=Object.keys(CHARS),noOf=k=>'No.'+String(DEX.indexOf(k)+1).padStart(2,'
 let dxType='',dxRare=0;
 /* まだ仲間でないキャラに会う方法 */
 const meetHow=k=>{const c=CHARS[k],w=PLACES.find(p=>p.W.join===k);return k==='maou'?`${MAOU.name}イベント（${MAOU.word}）のステージ4で、ボスにはじめて勝つと、必ず仲間になります。`:k==='sera'?`${EVENT.name}の追加ステージ「${EVENT.W2.name}」のボスに、2回目から勝つと、${SERA.p*100}%で仲間になります。2回目からの勝ちが${SERA.n}回になると、必ず仲間になります。`:w?.k>=90?`${EVENT.name}イベント（${EVENT.word}）で、ボスに勝つと仲間になります。`:w?`冒険の${w.k>9?`第${2+((w.k-10)/3|0)}章、ワールド${(w.k-10)%3+1}`:`ワールド${w.k+1}`}で、ボスに勝つと仲間になります。`:CHARS[k].gx?`${TITLE(CHARS[k].gx)}で出会えます。`:k==='popo'?'冒険で、さいごのボスに勝つと仲間になります。':(g=>g?`${GNAME[g]}ガシャで仲間になります。`:'イベントのボスです。')(KINDS.find(q=>POOLS[q].some(p=>p.k==='char'&&p.id===k)))};
-function shadow(k){const c=CHARS[k];if(c.r===6)return detail({k:'char',id:k});$('dbody').innerHTML=`<img class="shade" alt="" src="${PICS[k]}"><h2>？？？</h2><p>${noOf(k)} <span class="stars">${stars(c.r)}</span></p><p>${meetHow(k)}</p>`;$('det').showModal();$('det').scrollTop=0}
+function shadow(k,f){const c=CHARS[k];if(c.r===6)return detail({k:'char',id:k});$('dbody').innerHTML=`<img class="shade" alt="" src="${PICS[f?.[0]||k]}"><h2>？？？</h2><p>${noOf(k)} <span class="stars">${stars(c.r)}</span></p><p>${meetHow(k)}</p>${f&&f[0]!==k?`<p>仲間にしたあと、${f[3]}。</p>`:''}`;$('det').showModal();$('det').scrollTop=0}
 function filters(el,redraw){const chip=(v,t,on,c)=>`<button data-v="${v}" aria-pressed="${on}" ${c?`style="--c:${c}"`:''}>${t}</button>`,rs=[...new Set(DEX.map(k=>CHARS[k].r))].sort((a,b)=>b-a);
   el.innerHTML=`<div>${chip('','全部',!dxType)}${Object.keys(TYPES).map(k=>chip(k,TYPES[k].name,dxType===k,TYPES[k].color)).join('')}<button class="rr" aria-pressed="${!!dxRare}" aria-label="レア度でしぼる">${dxRare?dxRare===6?'幻':'★'+dxRare:'レア度'}</button></div>`;
   /* レア度は、押すたびに 幻→★5→★4→★3→全部 とかわる */
@@ -4274,7 +4275,7 @@ function home(fromTop){if(choosing!==2){if(hv==='one')return oneHome();if(hv==='
   if(enter){dex.scrollTop=0;const q=box.querySelector(':checked')?.parentNode;if(q){const a=q.getBoundingClientRect(),b=dex.getBoundingClientRect();if(a.bottom>b.bottom)dex.scrollTop=a.top-b.top-90}}else dex.scrollTop=y;
   $('gocpu').textContent=first?'対戦する':'決定';$('note').innerHTML='1台のスマホを交代で使います。レベル、アイテム、装備、進化や凸の強さは使いません（見た目は出ます）。幻は、星5と同じくらいの強さになります。';cast(mine(first||id),mine(id));setField('open');dexSoon()}
 /* 形がまだ読めていない時は、台を空にせず、前のキャラを立たせておき、読めたら入れかえる */
-function holdStage(id){const old=me;loadModel(lookOf(id)).then(()=>{if(mode==='home'&&choosing!==2&&hv==='one'&&curId()===id&&me===old)solo(id)})}
+function holdStage(id){const old=me,at=dxAt;loadModel(oneLook(id)).then(()=>{if(mode==='home'&&choosing!==2&&hv==='one'&&curId()===id&&dxAt===at&&me===old)solo(id,null,at)})}
 /* 見えているカードのキャラを、まん中に近いものから3体ずつ先に読んでおく。通信とメモリのため、先に読むのは24体まで(そのあとは、さわった時に読む) */
 let dexT=0,dexN=0,dexBusy=false;
 const dexSoon=()=>{clearTimeout(dexT);dexT=setTimeout(dexLoad,180)};
@@ -4296,19 +4297,24 @@ const kana=t=>String(t).normalize('NFKC').toLowerCase().replace(/[\s・]/g,'').r
 const hideMe=()=>{if(me)me.root.visible=false};
 
 /* ---------- キャラの画面 ---------- */
-const spinView=()=>{hv='one';choosing=1;first=null;spin=0;zoom=1;home()};
+/* 図鑑から3Dを開いた時は、dxAt=見ている姿の番号(0〜2)。出陣から開いた時は -1 で、今の姿。セーブの姿は変えない */
+let dxAt=-1;const oneLook=id=>dxAt<0?lookOf(id):formsOf(id)[dxAt][0];
+const spinView=(at=-1)=>{dxAt=at;hv='one';choosing=1;first=null;spin=0;zoom=1;home()};
 /* 次の進化までを1つのボタンにまとめたもの。「育成」でも使う */
 function evoCard(id){const k=canEvo(id)?'evo':nextEvo(id),c=CHARS[id],d=S.chars[id],a=k==='alt',go=canEvo(id)||canAlt(id),L=a?c.alt.lv:c.evo.lv,pic=k?`<img alt="" class="sh" src="${PICS[a?c.alt.look:id+'+']}">`:`<img alt="" src="${PICS[lookOf(id)]}">`;
   return k?`<button class="nkx evc${go?' go':''}" data-evo>${pic}<span>${go?`${a&&!c.alt.lv?c.alt.evo:'進化'}できる！`:a&&!c.alt.lv?c.alt.evo:`レベル${L}で進化`}<small>${go?'押して確認':a&&!c.alt.lv?`${ITEMS[c.alt.item].name+'がいります'}`:(m=>`${d.lv<L?`あと${L-d.lv}レベル`:'レベルは届いています'}${d.ef&&!a?'':`<br>${MATS[m[0]].name} ${matOf(m[0])}/${m[1]}`}`)(a?altNeed(id):evoNeed(id))}</small></span></button>`:`<div class="nkx">${pic}<span>進化ずみ<small>いちばん強い姿</small></span></div>`}
 const evoTap=el=>el.querySelector('[data-evo]')?.addEventListener('click',()=>{se('tap');evoBox(curId())});
-function oneHome(same){const enter=mode!=='home'||$('home').className!=='one',id=curId(),c=CHARS[id],d=S.chars[id];if(enter){spin=0;zoom=1}$('home').className='one';show('home');bgm('home');
-  $('nkname').innerHTML=`<b>${nameOf(id)}</b><p>${tag(c.type)}${tierK(id)===5.5?'<em>極</em>':c.r===6?'<em>幻</em>':''}</p><span class="stars">${stars(c.r)}</span>`;$('nkfav').setAttribute('aria-pressed',!!d.fv);
+function oneHome(same){const enter=mode!=='home'||$('home').className!=='one',id=curId(),c=CHARS[id],d=S.chars[id];if(enter){spin=0;zoom=1}$('home').className='one';$('nkside').hidden=dxAt>=0;show('home');bgm('home');
+  $('nkname').innerHTML=`<b>${dxAt<0?nameOf(id):formsOf(id)[dxAt][1]}</b><p>${tag(c.type)}${tierK(id)===5.5?'<em>極</em>':c.r===6?'<em>幻</em>':''}</p><span class="stars">${stars(c.r)}</span>`;$('nkfav').setAttribute('aria-pressed',!!d.fv);
   $('goaura').hidden=!totsu(d);$('goform').hidden=d.dk==null;$('goevo').hidden=!(canEvo(id)||itemEvo(id));$('goevo').classList.toggle('q',!canEvo(id)&&!canAlt(id));$('goevo').textContent=canEvo(id)?'進化':itemEvo(id)||'';$('nkprev').hidden=$('nknext').hidden=Object.keys(S.chars).length<2;
-  if(same!==1||enter||!me){if(!enter&&!made[lookOf(id)])holdStage(id);else solo(id)}setField('open');nearSoon()}
+  if(dxAt>=0){$('nkprev').hidden=$('nknext').hidden=dxNext().length<2}
+  if(same!==1||enter||!me){if(!enter&&!made[oneLook(id)])holdStage(id);else solo(id,null,dxAt)}setField('open');nearSoon()}
 /* となりのキャラの形を、先に読んでおく */
-let nearT=0;const nearSoon=()=>{clearTimeout(nearT);nearT=setTimeout(()=>{if(mode!=='home'||hv!=='one')return;const l=mineList(),i=l.indexOf(curId());if(l.length>1)for(const n of[1,l.length-1]){const k=lookOf(l[(i+n)%l.length]);if(!made[k]&&!wait4[k])loadModel(k)}},500)};
-const toNear=n=>{if(!stepSel(n))return;se('tap');spin=0;oneHome()};
-$('nkback').addEventListener('click',()=>toHv('go','back'));
+let nearT=0;const nearSoon=()=>{clearTimeout(nearT);nearT=setTimeout(()=>{if(mode!=='home'||hv!=='one')return;if(dxAt>=0){const l=dxNext(),i=dxWhere(l);if(l.length>1)for(const n of[1,l.length-1]){const k=l[(i+n)%l.length][2][0];if(!made[k]&&!wait4[k])loadModel(k)}return}const l=mineList(),i=l.indexOf(curId());if(l.length>1)for(const n of[1,l.length-1]){const k=lookOf(l[(i+n)%l.length]);if(!made[k]&&!wait4[k])loadModel(k)}},500)};
+/* 図鑑から見ている時の「となり」は、図鑑の並びの、集めた姿 */
+const dxNext=()=>dexCells().filter(c=>c[2][2]),dxWhere=l=>Math.max(0,l.findIndex(c=>c[0]===curId()&&c[1]===dxAt)),dxStep=n=>{const l=dxNext();if(l.length<2)return false;[viewId,dxAt]=l[(dxWhere(l)+n+l.length)%l.length];return true};
+const toNear=n=>{if(!(dxAt<0?stepSel(n):dxStep(n)))return;se('tap');spin=0;oneHome()};
+$('nkback').addEventListener('click',()=>{if(dxAt<0)return toHv('go','back');formAt=dxAt;toHv('form','back')});
 $('nkfav').addEventListener('click',()=>{const d=S.chars[curId()];if(d.fv)delete d.fv;else d.fv=1;save();se(d.fv?'ok':'back');$('nkfav').setAttribute('aria-pressed',!!d.fv)});
 $('nkprev').addEventListener('click',()=>toNear(-1));$('nknext').addEventListener('click',()=>toNear(1));
 $('goform').addEventListener('click',()=>swapForm(curId()));$('goaura').addEventListener('click',()=>{se('tap');auraBox(curId())});$('info').addEventListener('click',()=>{se('tap');detail({k:'char',id:curId()})});
@@ -4325,13 +4331,15 @@ const formsOf=id=>{const c=CHARS[id],d=S.chars[id];return[[id,c.name,!!d,meetHow
 const formSum=(s=S)=>{let a=0,n=0;for(const id of DEX){const c=CHARS[id],d=s.chars?.[id];n+=1+!!c.evo+!!c.alt;if(d)a+=1+!!(c.evo&&d.evo)+!!(c.alt&&d.dk!=null)}return[a,n]};
 const nameHit=(f,k)=>{const w=kana(f.w);return!w||S.chars[k]&&[nameOf(k),CHARS[k].name].some(n=>kana(n).includes(w))};
 const pickList=()=>{const f=FG,K=RK3.char,v=K.sort[f.s][1],l=K.own().filter(k=>inF(f.el,K.el(k))&&inF(f.r,K.r(k))&&(!f.fv.length||S.chars[k].fv)&&nameHit(f,k));return v?l.sort((a,b)=>v(b)-v(a)):l};
-const DXS=[['番号の順',null],['レア度の順',k=>tierK(k)*1e3-DEX.indexOf(k)]],dexList=()=>{const f=FD,v=DXS[f.s][1],l=DEX.filter(k=>inF(f.el,CHARS[k].type)&&inF(f.r,tierK(k))&&inF(f.own,S.chars[k]?1:0)&&nameHit(f,k));return v?l.sort((a,b)=>v(b)-v(a)):l};
+/* 図鑑は、姿ごとに1マス(はるさんの希望、12/25)。同じキャラの姿は、必ずとなりどうし。dexCells は [キャラ, 何番めの姿か, 姿] の一覧、dexList はその中のキャラだけ */
+const DXS=[['番号の順',null],['レア度の順',k=>tierK(k)*1e3-DEX.indexOf(k)]],DXN=['はじめの姿','進化後','もう1つの姿'],dexHit=(w,F)=>!w||F.some(f=>f[2]&&kana(f[1]).includes(w)),dexCells=()=>{const f=FD,v=DXS[f.s][1],w=kana(f.w),l=DEX.filter(k=>inF(f.el,CHARS[k].type)&&inF(f.r,tierK(k)));if(v)l.sort((a,b)=>v(b)-v(a));return l.flatMap(k=>{const F=formsOf(k);return dexHit(w,F)?F.map((x,i)=>[k,i,x]).filter(c=>inF(f.own,c[2][2]?1:0)):[]})},dexList=()=>[...new Set(dexCells().map(c=>c[0]))];
+/* 図鑑の1マス。絵は、見えるところまで来た時に読む */
+const dexCard=([k,i,f])=>qCard(RK3.char,k,false,f[2]?f[1]:'？？？',`<small class="qfm">${i?DXN[i]:noOf(k)}</small>`,1).replace('data-k',`data-i="${i}" data-k`).replace(/<img alt=""[^>]*>/,`<img alt="" loading="lazy" decoding="async" class="${f[2]?'':'shade'}" src="${PICS[f[0]]}">`);
 /* となりのキャラへ動く時の順。今のしぼりこみに、見ているキャラがいない時は全員 */
 const mineList=()=>{const l=pickList();return l.includes(curId())&&l.length>1?l:RK3.char.own()},stepSel=n=>{const l=mineList();if(l.length<2)return false;viewId=l[(l.indexOf(curId())+n+l.length)%l.length];return true};
 const oneView=()=>{hv='go';choosing=1;first=null;home()},toHv=(h,s='tap')=>{se(s);hv=h;home()};
 const nhHead=(t,r='')=>`<header><button data-b aria-label="もどる">${BKI}</button><h2>${t}</h2><p>${r}</p></header>`,nhBar=(on,sort,num)=>`<div class="rbar"><button data-f class="${on?'on':''}">${FUN}${on||'しぼる'}</button><button data-o>${sort}<i aria-hidden="true">▾</i></button><span>${num}</span></div>`;
 const tiersOf=l=>[...new Set(l.map(tierK))].sort((a,b)=>b-a).map(r=>[r,RTIER(r)]);
-const pipF=id=>`<span class="qpp" aria-label="集めた姿">${formsOf(id).map(f=>`<u class="${f[2]?'on':''}"></u>`).join('')}</span>`;
 function hall(){const el=$('nh'),fresh=mode!=='home'||$('home').className!=='hall';$('home').className='hall';if(fresh){show('home');bgm('home')}setField('open');if(!me)solo(S.sel);hideMe();$('wname').textContent='なかま';
   const id=curId(),n=$('nav').getBoundingClientRect(),h=$('home'),gate=hv==='gate';h.style.setProperty('--nb',Math.max(0,innerHeight-n.top+6)+'px');h.classList.toggle('gate',gate);el.className=hv==='pick'?'hpk':hv;
   ({gate:hallGate,go:hallGo,pick:hallPick,dex:hallDex,form:hallForm}[hv]||hallGate)(el,id)}
@@ -4352,7 +4360,7 @@ function hallGo(el,id){const c=CHARS[id],d=S.chars[id],v=statsAt(id),top=[1500,1
   /* 大きい絵を押しても、「キャラ変更」と同じ(はるさんの希望、12/25) */el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>toHv('pick'));Q('[data-ok]').onclick=()=>{S.sel=id;save();se('ok');hall()};if(ev)Q('[data-ev]').onclick=()=>{se('tap');evoBox(id)}}
 /* 横にはらうと、前や次へ */
 const swipeOn=(p,go)=>{let d=null;p.onpointerdown=v=>{d=[v.clientX,v.clientY]};p.onpointerup=v=>{if(!d||v.target.closest('button'))return;const x=v.clientX-d[0],y=v.clientY-d[1];d=null;if(Math.abs(x)>50&&Math.abs(x)>Math.abs(y)*1.5)go(x<0?1:-1)}};
-const nhGrid=(el,l,card,tap,none)=>{el.insertAdjacentHTML('beforeend',`<div class="rl"><div class="rg">${l.map(card).join('')}</div>${l.length?'':`<p class="note">${none}</p>`}</div>`);const L=el.querySelector('.rl'),k=hv;L.scrollTop=nhY[k];rzShrink(el);L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{nhY[k]=L.scrollTop;tap(b.dataset.k)})};
+const nhGrid=(el,l,card,tap,none)=>{el.insertAdjacentHTML('beforeend',`<div class="rl"><div class="rg">${l.map(card).join('')}</div>${l.length?'':`<p class="note">${none}</p>`}</div>`);const L=el.querySelector('.rl'),k=hv;L.scrollTop=nhY[k];rzShrink(el);L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{nhY[k]=L.scrollTop;tap(b.dataset.k,+b.dataset.i)})};
 /* 出陣のキャラをえらぶ */
 function hallPick(el,id){const f=FG,l=pickList(),all=RK3.char.own(),again=()=>{nhY.pick=0;hall()},on=[...(f.fv.length?['★']:[]),...f.el.map(ELN),...f.r.map(r=>RTIER(r)),...(f.w?[`「${esc(f.w)}」`]:[])].join(' ');
   el.innerHTML=nhHead('キャラをえらぶ')+nhBar(on,RK3.char.sort[f.s][0],`${on?`${l.length}/`:''}${all.length}体`);
@@ -4360,19 +4368,19 @@ function hallPick(el,id){const f=FG,l=pickList(),all=RK3.char.own(),again=()=>{n
   el.querySelector('[data-b]').onclick=()=>toHv('go','back');el.querySelector('[data-f]').onclick=()=>{se('tap');siftBox('しぼる',[elSift(f),{t:'レア度',many:f.r,o:tiersOf(all)},{t:'お気に入り',many:f.fv,o:[[1,'★だけ'],[0,'']].slice(0,1)}],()=>pickList().length+'体',again,{v:()=>f.w,set:v=>f.w=v})};
   el.querySelector('[data-o]').onclick=()=>{se('tap');siftBox('ならべる順',[{v:()=>f.s,o:RK3.char.sort.map(([t],i)=>[i,t]),set:v=>f.s=+v}],null,again)}}
 /* 図鑑 */
-function hallDex(el){tiCheck();const f=FD,l=dexList(),[a,n]=formSum(),own=DEX.filter(k=>S.chars[k]).length,again=()=>{nhY.dex=0;hall()},on=[...f.own.map(v=>v?'仲間':'まだ'),...f.el.map(ELN),...f.r.map(r=>RTIER(r)),...(f.w?[`「${esc(f.w)}」`]:[])].join(' ');
-  el.innerHTML=nhHead('図鑑','<button data-bag>持ち物</button>')+`<div class="nxs"><p><span>集めた姿</span><b>${a}</b> / ${n}</p><q><i style="width:${a/n*100}%"></i></q>${ONLIVE?tiHas('comp')?`<div class="nxt">${tiTag('comp')}</div>`:'<small>全部集めると、虹色の称号が手に入ります。</small>':''}</div>`+nhBar(on,DXS[f.s][0],on?`${l.length}体`:`仲間 ${own}/${DEX.length}`);
-  nhGrid(el,l,k=>{const o=!!S.chars[k];return qCard(RK3.char,k,false,o?nameOf(k):'？？？',pipF(k),!o)},k=>{se('tap');if(!S.chars[k])return shadow(k);viewId=k;formAt=-1;hv='form';home()},'あてはまるキャラがいません。「しぼる」を「すべて解除」にしてください。');
+function hallDex(el){tiCheck();const f=FD,l=dexCells(),[a,n]=formSum(),own=DEX.filter(k=>S.chars[k]).length,again=()=>{nhY.dex=0;hall()},on=[...f.own.map(v=>v?'集めた':'まだ'),...f.el.map(ELN),...f.r.map(r=>RTIER(r)),...(f.w?[`「${esc(f.w)}」`]:[])].join(' ');
+  el.innerHTML=nhHead('図鑑','<button data-bag>持ち物</button>')+`<div class="nxs"><p><span>集めた姿</span><b>${a}</b> / ${n}</p><q><i style="width:${a/n*100}%"></i></q>${ONLIVE?tiHas('comp')?`<div class="nxt">${tiTag('comp')}</div>`:'<small>全部集めると、虹色の称号が手に入ります。</small>':''}</div>`+nhBar(on,DXS[f.s][0],on?`${l.length}の姿`:`仲間 ${own}/${DEX.length}`);
+  nhGrid(el,l,dexCard,(k,i)=>{se('tap');if(!S.chars[k])return shadow(k,formsOf(k)[i]);viewId=k;formAt=i;hv='form';home()},'あてはまるキャラがいません。「しぼる」を「すべて解除」にしてください。');
   el.querySelector('[data-b]').onclick=()=>{viewId='';toHv('gate','back')};el.querySelector('[data-bag]').onclick=()=>{nhY.dex=el.querySelector('.rl').scrollTop;toHv('bag')};
-  el.querySelector('[data-f]').onclick=()=>{se('tap');siftBox('しぼる',[elSift(f),{t:'レア度',many:f.r,o:tiersOf(DEX)},{t:'集めたか',many:f.own,o:[[1,'仲間'],[0,'まだ']]}],()=>dexList().length+'体',again,{v:()=>f.w,set:v=>f.w=v})};
+  el.querySelector('[data-f]').onclick=()=>{se('tap');siftBox('しぼる',[elSift(f),{t:'レア度',many:f.r,o:tiersOf(DEX)},{t:'集めたか',many:f.own,o:[[1,'集めた'],[0,'まだ']]}],()=>dexCells().length+'の姿',again,{v:()=>f.w,set:v=>f.w=v})};
   el.querySelector('[data-o]').onclick=()=>{se('tap');siftBox('ならべる順',[{v:()=>f.s,o:DXS.map(([t],i)=>[i,t]),set:v=>f.s=+v}],null,again)}}
 /* 図鑑の1体。姿をならべ、押すと大きく見せる。まだの姿は黒い影 */
 function hallForm(el,id){const c=CHARS[id],F=formsOf(id),has=F.filter(f=>f[2]).length,l=dexList().filter(k=>S.chars[k]);if(formAt<0||formAt>=F.length)formAt=Math.max(0,F.findIndex(f=>f[0]===lookOf(id)));const f=F[formAt],next=F.find(x=>!x[2]);
-  el.innerHTML=nhHead('図鑑',`<span>${has} / ${F.length}の姿</span>`)+`<div class="qpic nfp" style="--c:${TYPES[c.type].color}"><p>${tag(c.type)}<em data-r="${tierK(id)}">${RTIER(tierK(id))}</em></p><img alt="" class="${f[2]?'':'shade'}" src="${PICS[f[0]]}">${l.length>1?'<button class="ar" data-s="-1" aria-label="前のキャラ">‹</button><button class="ar" data-s="1" aria-label="次のキャラ">›</button>':''}</div>
-  <h3 class="nfn">${f[2]?f[1]:'？？？'}</h3><div class="nff" style="--n:${F.length}">${F.map((x,i)=>`<button data-i="${i}" class="${i===formAt?'qon':''}"><img alt="" class="${x[2]?'':'shade'}" src="${PICS[x[0]]}"><b>${i?i===1&&c.evo?'進化後':'もう1つの姿':'はじめの姿'}</b><small>${x[2]?'集めた':'まだ'}</small></button>`).join('')}</div>
+  el.innerHTML=nhHead('図鑑',`<span>${has} / ${F.length}の姿</span>`)+`<div class="qpic nfp" style="--c:${TYPES[c.type].color}"><p>${tag(c.type)}<em data-r="${tierK(id)}">${RTIER(tierK(id))}</em></p><img alt="" class="${f[2]?'':'shade'}" src="${PICS[f[0]]}">${l.length>1?'<button class="ar" data-s="-1" aria-label="前のキャラ">‹</button><button class="ar" data-s="1" aria-label="次のキャラ">›</button>':''}${f[2]?'<button class="n3d" data-3d>3Dで見る</button>':''}</div>
+  <h3 class="nfn">${f[2]?f[1]:'？？？'}</h3><div class="nff" style="--n:${F.length}">${F.map((x,i)=>`<button data-i="${i}" class="${i===formAt?'qon':''}"><img alt="" class="${x[2]?'':'shade'}" src="${PICS[x[0]]}"><b>${DXN[i]}</b><small>${x[2]?'集めた':'まだ'}</small></button>`).join('')}</div>
   <div class="qbody"><div class="qinf nfi"><p><b>仲間にする方法</b>${meetHow(id)}</p>${next?`<p><b>次の姿</b>${next[3]}</p>`:'<p><b>全部の姿を集めました</b></p>'}</div></div><footer><div class="ngf"><button data-up>育成する</button><button class="main" data-go>出陣の画面へ</button></div></footer>`;
   el.querySelector('[data-b]').onclick=()=>toHv('dex','back');el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{se('tap');formAt=+b.dataset.i;hall()});const go=n=>{const i=l.indexOf(id);viewId=l[((i<0?0:i+n)+l.length)%l.length];formAt=-1;se('tap');hall()};el.querySelectorAll('.ar').forEach(b=>b.onclick=()=>go(+b.dataset.s));if(l.length>1)swipeOn(el.querySelector('.qpic'),go);
-  el.querySelector('[data-up]').onclick=()=>{se('tap');openGrow('char','',id)};el.querySelector('[data-go]').onclick=()=>toHv('go')}
+  if(f[2])el.querySelector('[data-3d]').onclick=()=>{se('tap');spinView(formAt)};el.querySelector('[data-up]').onclick=()=>{se('tap');openGrow('char','',id)};el.querySelector('[data-go]').onclick=()=>toHv('go')}
 /* ---------- 持ち物 ----------
    図鑑の上の「持ち物」から開く画面(hv='bag')。タブで分け、マスには絵と数だけ。押すと、下に説明と手に入れ方が出る */
 let bagTab='grow',bagSee='';const BTAB=[['grow','育成'],['evo','進化'],['etc','その他']];
@@ -7238,6 +7246,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:83,d:'12/25',t:'図鑑に、進化した姿も並びます',im:'news83',b:['「なかま」の図鑑で、進化後の姿も1マスずつ並ぶようになりました。まだ集めていない姿は、黒い影で出ます。「しぼる」で、集めた姿だけ、まだの姿だけを見られます。','図鑑のキャラの画面に「3Dで見る」ボタンができました。集めた姿なら、進化する前の姿も、回して見られます。']},
   {n:82,d:'12/25',t:'第4章「時のはざま」が始まります',im:'news82',b:['冒険に、第4章「時のはざま」ができました。「砂時計の砂漠」「さかさまの海」「止まった時計の城」の3つのワールド、全部で21ステージです。第3章をクリアすると進めます。','ボスは「サルガス」「ネレウス」「クロヴァルド」の3体。特別な行動の前に合図を出すので、合図を見て、まもるか攻めるかを選びましょう。はじめて勝つと、仲間になります(★5)。','ワールドごとに、冒険のあいだずっと効く宝物が1つ手に入ります。','今までの章より難しくなっています。レア度などの条件があるステージもあります。']},
   {n:81,d:'12/25',t:'読みこみ中に、アニメーションが出ます',im:'news81',b:['友達、グループ、ランキングなどで、「読みこんでいます」の文字だけだった所に、オーブがまわるアニメーションをつけました。止まっているのか、読んでいるのかが、見てわかります。']},
   {n:80,d:'12/25',t:'戦いのルールと、★の色が変わりました',im:'news80',b:['【必殺技】キャラが1つずつ持っている技に「必殺技」の印をつけました。どれか1つを使うと、次のターンは、ほかの必殺技も使えません。敵も同じです(ボスが予告して出す必殺技はのぞきます)。','【麻痺】先に動いて相手を止めると、相手のそのターンの行動も取り消せるようになりました。次のターンも動けません。続けては止められないのは、今までと同じです。','【フルチャージ】「次のターンは必ず先に動ける」をなくしました。エネルギーが3たまるのは同じです。魔王祭のステージ4と、その裏のボスは、勝ちやすさが変わらないように攻撃を少し上げました。','★4の色を、銀から紫に変えました。育成の一覧でも、キャラの★がわかります。','オンライン対戦の画面では、持っていない幻のキャラも、黒い影ではなくふつうの姿で出るようにしました。','同じ素早さのキャラがオンライン対戦で戦う時、「先攻」の印がまちがって出ることがありました。スタンプが押せないこととあわせて、直しました。']},
@@ -7384,7 +7393,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='c92b83d5';
+const VER='cb1c7ec2';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
