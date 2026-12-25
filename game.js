@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='f8889636'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='f8889636'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'f8889636',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=f8889636');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='9698c40e'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='9698c40e'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'9698c40e',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=9698c40e');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -7257,6 +7257,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:94,d:'12/26',t:'始める時に、Googleログインが必要になりました',im:'news94',b:['最初の画面で、Googleでログインしてから始める形に変わりました。データがアカウントに保存されるので、消えにくくなり、機種を変えても続きから遊べます。もうログインしている方は、今までどおりです。','ログインなしで遊んでいた方のデータは、消えません。このスマホでログインすると、そのまま続きから遊べます。','LINEなどの中では、ログインが使えません。先に引きつぎコードをコピーして、Safariなどのブラウザで開いてください。']},
   {n:93,d:'12/26',t:'進化のレベルと、対戦の強さを変えました',im:'news93',b:['進化が早すぎたため、進化に必要なレベルを上げました。★3は2つ、★4と★5は約1.2倍上がり、極は35、幻は40からです。レベルが必要な覇王進化も同じです。','もう進化しているキャラは、そのままです。まだ進化していないキャラは、進化できる表示が出ていた場合も、新しいレベルまで待つことになります。','友達との対戦で、ヴァルグが強すぎたため弱くしました。必殺技の「必ずかわす」は「50%でかわす」に変わり、冒険でも同じです。アマトキも、対戦だけ少し下げました。前の調整で下げすぎていたブランドルは、対戦の強さを元にもどしました。']},
   {n:92,d:'12/26',t:'キャラと装備の強さを調整しました',b:['幻のキャラと装備が強すぎたため、少し弱くしました。友達との対戦では、コクエンなどの幻と、シグレ、ブランドル、影冠の王、アカツキを下げています。冒険では、幻のキャラの体力とこうげきが10%、幻の装備の上がる能力が約4割下がります。','シグレの必殺技と「黒傘と妖刀」の「必ずかわす」は、「50%でかわす」に変わりました。','その分、ナイトのラスボスと裏のボスを弱くしました。極のキャラと装備でも、前より勝ちやすくなっています。']},
   {n:91,d:'12/26',t:'引きつぎコードを、また使えるようにしました',b:['コードを作ることも、入れることもできます。前に作ったコードも使えます。場所は、設定の「Googleアカウント」のいちばん下です。','受け取ったプレゼントは、前のコードを入れても、もう一度は受け取れません。まだ受け取っていないプレゼントは、今までどおり受け取れます。','データを合わせる時、両方で受け取った同じプレゼントは、1回分として数えるようにしました。合わせたあとのコインが、前より少なく出ることがあります。']},
@@ -7414,7 +7415,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='f58419a5';
+const VER='e14d10f1';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
@@ -7477,7 +7478,7 @@ return{eqv,mergeSave,richness}})();
 const clStart=(()=>{const{eqv,mergeSave,richness}=mergeAll,CL={"apiKey": "AIzaSyDTQyi8jBqsgMX86amuPsmNDXJScEJwMd0", "projectId": "guardians-orb", "clientId": "345770304128-9dcscovhi75q7e1penguv3m4fvfb5sbf.apps.googleusercontent.com", "db": "https://guardians-orb-default-rtdb.asia-southeast1.firebasedatabase.app", "chat": 1},HOME_URL=location.origin+location.pathname.replace(/[^/]*$/,''),SCOPE='openid';
 const jget=k=>{try{return JSON.parse(store.get(k)||'null')}catch{return null}},jset=(k,v)=>store.set(k,JSON.stringify(v)),jdel=k=>{try{localStorage.removeItem(k)}catch{}};
 let auth=jget('tenohira3_auth'),tok=null,clState='',clBusy=null,clRest=0,clLast=0,clAsk=false,clWait=false,clNew=false;
-const inApp=()=>/Line\/|FBAN|FBAV|Instagram|MicroMessenger|; wv\)/i.test(navigator.userAgent);
+const inApp=()=>/Line\/|FBAN|FBAV|Instagram|MicroMessenger|; wv\)|Twitter|TikTok|musical_ly|Bytedance|Snapchat|KAKAOTALK/i.test(navigator.userAgent);
 const rand=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('');
 const sha=async t=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t))),x=>x.toString(16).padStart(2,'0')).join('');
 class ClErr extends Error{constructor(code,st){super(code);this.code=code;this.st=st}}
@@ -7487,13 +7488,13 @@ const post=(u,b)=>call(u,{method:'POST',headers:{'Content-Type':'application/jso
 async function goLogin(){const state=rand(),nonce=rand();if(LAST!==null&&!save()||!jset('tenohira3_lg',{state,nonce,t:Date.now()}))return clSay('このブラウザはデータを保存できない設定なので、ログインできません。プライベートブラウズをやめてください。');
   location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:CL.clientId,redirect_uri:HOME_URL+'login.html',response_type:'id_token',scope:SCOPE,state,nonce:await sha(nonce),prompt:'select_account'})}
 async function backFromLogin(){const r=jget('tenohira3_lr'),g=jget('tenohira3_lg');if(!r)return;jdel('tenohira3_lr');jdel('tenohira3_lg');const q=new URLSearchParams(String(r.h||'').replace(/^#/,''));
-  if(Date.now()-r.t>6e5)return;clBox();if(q.get('error'))return clSay(q.get('error')==='access_denied'?'ログインをやめました。今までどおり遊べます。':'ログインできませんでした。もう一度ためしてください。');
+  if(Date.now()-r.t>6e5)return;clBox();if(q.get('error'))return clSay(q.get('error')==='access_denied'?'ログインをやめました。データはそのままです。':'ログインできませんでした。もう一度ためしてください。');
   if(!g||q.get('state')!==g.state||!q.get('id_token'))return clSay('ログインを確認できませんでした。もう一度ためしてください。');clSay('ログインしています…');
   try{const j=await post('https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key='+CL.apiKey,{requestUri:HOME_URL+'login.html',postBody:new URLSearchParams({id_token:q.get('id_token'),providerId:'google.com',nonce:g.nonce})+'',returnSecureToken:true,returnIdpCredential:false});
-    if(!j.localId||!j.refreshToken)throw new ClErr('EMPTY');auth={uid:j.localId,rt:j.refreshToken};tok={id:j.idToken,exp:Date.now()+(+j.expiresIn-120)*1000};jset('tenohira3_auth',auth);clNew=true;clBox();await clSync(true)}
+    if(!j.localId||!j.refreshToken)throw new ClErr('EMPTY');auth={uid:j.localId,rt:j.refreshToken};tok={id:j.idToken,exp:Date.now()+(+j.expiresIn-120)*1000};jset('tenohira3_auth',auth);jdel(RL);clNew=true;clBox();await clSync(true)}
   catch(e){clBox();clSay(e.code==='NET'?'電波がとどきませんでした。もう一度ためしてください。':'ログインできませんでした。もう一度ためしてください。（'+e.code.slice(0,40)+'）')}}
 async function idTok(){if(tok&&tok.exp>Date.now())return tok.id;const me=auth;try{const j=await call('https://securetoken.googleapis.com/v1/token?key='+CL.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:me.rt})+''});if(auth!==me)throw new ClErr('GONE');tok={id:j.id_token,exp:Date.now()+(+j.expires_in-120)*1000};if(j.refresh_token&&j.refresh_token!==me.rt){auth.rt=j.refresh_token;jset('tenohira3_auth',auth)}return tok.id}
-  catch(e){if(/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN/.test(e.code)){auth=null;tok=null;jdel('tenohira3_auth');throw new ClErr('RELOGIN')}throw e}}
+  catch(e){if(/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN/.test(e.code)){auth=null;tok=null;jdel('tenohira3_auth');/* 期限が切れただけの人は、しめ出さない(first.js) */if(/EXPIRED|INVALID_REFRESH/.test(e.code)){store.set(RL,'1');setTimeout(firstBox,50)}throw new ClErr('RELOGIN')}throw e}}
 /* アカウントの置き場所。1人に1つ */
 const docUrl=()=>`https://firestore.googleapis.com/v1/projects/${CL.projectId}/databases/(default)/documents/saves/${auth.uid}`;
 const head=async()=>({Authorization:'Bearer '+await idTok(),'Content-Type':'application/json'});
@@ -7561,7 +7562,7 @@ function outBox(){const el=$('daily');el.setAttribute('aria-label','ログアウ
   $('outno').onclick=()=>{se('back');clBox()};$('outgo').onclick=()=>{se('ok');leave()}}
 async function wipe(){const me=auth,m=jget('tenohira3_cl');clSay('削除しています…');try{await clBusy;if(jget('t3rk')||rkOn())await rkQuit().catch(e=>{if(e.st!==403)throw e});if(window.ntDrop)await ntDrop();await call(docUrl(),{method:'DELETE',headers:await head()}).catch(e=>{if(e.st!==404)throw e});const id=await idTok();let left=false;try{await post('https://identitytoolkit.googleapis.com/v1/accounts:delete?key='+CL.apiKey,{idToken:id})}catch(e){if(!/USER_NOT_FOUND/.test(e.code))left=true}
     if(left){if(m)jset('tenohira3_cl',{...m,up:''});logout();clBox();clSay('アカウントのゲームデータは削除しました。ログインの記録も消すには、もう一度ログインして、すぐに「削除」を押してください。');return}
-    logout();jdel('tenohira3_cl');delete S.rs;save();clBox();clSay('アカウントのデータを削除しました。このスマホのデータは残っているので、続きを遊べます。')}catch(e){if(auth!==me&&auth)return;clBox();clSay('削除できませんでした。電波を確認して、もう一度ためしてください。')}}
+    logout();jdel('tenohira3_cl');delete S.rs;save();clBox();clSay('アカウントのデータを削除しました。このスマホのデータは残っています。次に始める時は、もう一度ログインしてください。')}catch(e){if(auth!==me&&auth)return;clBox();clSay('削除できませんでした。電波を確認して、もう一度ためしてください。')}}
 /* ---------- 画面 ---------- */
 /* ログインが終わった時の画面。名前がまだなら、ここで決められる */
 function doneBox(){const el=$('daily');el.hidden=false;el.setAttribute('aria-label','ログイン完了');el.innerHTML=`<div class="panel grow carry" id="cldone"><div class="ck"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34"/><path d="M24 41l12 12 22-25"/></svg></div><h2>ログインが完了しました！</h2><p>このデータは、アカウントに保存されました。これからは自動で保存されます。</p><section>${sumUp(S)}</section><section><h3>ユーザーネーム</h3>${nickIn('nickin')}<small>${NICKNOTE}</small></section><button class="main wide" id="clok">続きを遊ぶ</button></div>`;se('join');$('clok').onclick=()=>{se('ok');if($('nickin').value.trim()!==(S.nick||''))setNick('nickin');acMark();el.hidden=true;el.innerHTML=''};acMark()}
@@ -7571,7 +7572,7 @@ const clSay=t=>{const e=$('clmsg')||$('fsm');waitSay(e,t)};
 const clWords=()=>({run:'アカウントと合わせています…',ok:'保存できています（'+new Date(clLast).toLocaleTimeString('ja-JP',{hour:'numeric',minute:'2-digit'})+'）',ask:'データを選んでください。',GONE:'アカウントのデータは削除されています。このスマホのデータは残っています。',RELOGIN:'ログインの期限が切れました。もう一度ログインしてください。',RESOURCE_EXHAUSTED:'今日はアカウントに保存できる量をこえました。このスマホの中には保存できています。',NET:'電波がとどいていません。このスマホの中には保存できています。',STORE:'このブラウザはデータを保存できない設定です。',UNREADABLE:'アカウントのデータを読めませんでした。上書きはしていません。このスマホの中には保存できています。'})[clState]||(clState?'アカウントに保存できませんでした。このスマホの中には保存できています。（'+String(clState).slice(0,30)+'）':'');
 const clDraw=()=>{const e=$('clst');waitSay(e,clWords()||(clWait?'区切りのいいところで合わせます。':''))};
 function clBox(){const el=$('daily');el.setAttribute('aria-label','Googleログイン');el.hidden=false;const out=!auth,app=out&&inApp();
-  el.innerHTML=`<div class="panel grow carry" id="clbox"><h2>${out?'Googleでログイン':'Googleアカウント'}</h2>${out?`<section><p>ログインすると、機種を変えても続きから遊べます。しなくても、今までどおり遊べます。今のデータは消えません。</p>${app?`<p><b>この画面の中では、Googleのログインが使えません。Safariで開いてください。</b>今のデータは、先に引きつぎコードをコピーしておくと移せます。</p><button class="wide" id="clcarry">引きつぎコードをコピーする</button><a class="gbtn" href="${HOME_URL}?openExternalBrowser=1">Safariで開く</a>`:`<button class="gbtn" id="clgo">${GLOGO}Google でログイン</button><ol class="stp"><li>上のボタンを押す</li><li>Googleのページで、使うアカウントを選ぶ</li><li>ゲームにもどって「ログインが完了しました」と出たら終わり</li></ol>`}</section>`
+  el.innerHTML=`<div class="panel grow carry" id="clbox"><h2>${out?'Googleでログイン':'Googleアカウント'}</h2>${out?`<section><p>ログインすると、機種を変えても続きから遊べます。今のデータは消えません。</p>${app?`<p><b>この画面の中では、Googleのログインが使えません。Safariで開いてください。</b>今のデータは、先に引きつぎコードをコピーしておくと移せます。</p><button class="wide" id="clcarry">引きつぎコードをコピーする</button><a class="gbtn" href="${HOME_URL}?openExternalBrowser=1">Safariで開く</a>`:`<button class="gbtn" id="clgo">${GLOGO}Google でログイン</button><ol class="stp"><li>上のボタンを押す</li><li>Googleのページで、使うアカウントを選ぶ</li><li>ゲームにもどって「ログインが完了しました」と出たら終わり</li></ol>`}</section>`
    :`<section><p class="lgin"><b>ログイン中</b>${S.nick?`<span>${esc(S.nick)}さん</span>`:''}</p><p id="clst" role="status"></p><p>ふだんは、遊んでいる間に自動で保存されます。機種を変える前など、すぐに保存したいときだけ押してください。</p><button class="wide" id="clnow">今すぐ保存する</button></section><section><p>2台で遊ぶときは、同じアカウントでログインすると、データが合わさります。</p><button class="wide" id="clout">ログアウト</button><button class="wide" id="cldel">アカウントのデータを削除</button></section>${rkSet()}`}
    <p class="fmsg" role="status" id="clmsg"></p><p><button class="wide" id="clpv">集める情報と、消し方</button></p><button class="clcd" id="clcd">ログインできない人向け（引きつぎコード）</button><button class="wide" id="clx">とじる</button></div>`;
   const on=(i,f)=>{if($(i))$(i).onclick=f};if(out)clSay(clWords());on('clx',()=>{se('back');el.hidden=true;el.innerHTML='';firstBox()});on('clgo',()=>{se('ok');clSay('Googleのページへ移ります…');goLogin()});on('clcarry',()=>{se('tap');carryBox()});on('clcd',()=>{se('tap');carryBox(mode==='title'&&!LAST)});on('clnow',()=>{se('tap');clRest=0;clSync(true)});on('clpv',()=>{se('tap');pvBox()});on('clout',()=>{se('tap');outBox()});
@@ -7862,17 +7863,29 @@ async function grMembers(g,v){let o,fr;try{[o,fr]=await Promise.all([nt('GET','g
   $('glv').onclick=async()=>{const b=$('glv');if(!sure(b,own?'本当になくす（全員のチャットも消えます）':'本当にぬける'))return;b.disabled=true;try{await grLeave(g,o);shut();hubDraw()}catch(e){b.disabled=false;say(ntErr(e))}}}
 /* 作った人がぬける時は、グループごと消す */
 async function grLeave(g,o){const u=auth.uid,d={[`my/${u}/${g}`]:null};if(o.o===u){d['grp/'+g]=null;for(const m of Object.values(o.m))d[`gseat/${g}/${m.k}`]=null;for(const k of Object.keys(await nt('GET','gch/'+g)||{}))d[`gch/${g}/${k}`]=null}else{d[`grp/${g}/m/${u}`]=null;d[`gseat/${g}/${o.m[u].k}`]=null}await nt('PATCH','',d)}
-/* ---------- はじめての人が、ログインかゲストかを選ぶ画面(GitHub版だけ。cloud.js の中に入る) ----------
-   出るのは、同意したあとで、このスマホにゲームのデータがまだない人(LAST が空)だけ。前から遊んでいる人には出ない。
-   選ぶまでデータは作らない。ゲストを選んだ印は t3go。ログインをやめてもどった人には、もう一度出る */
-function firstBox(){if(LAST||auth||store.get('t3go')||!store.get('t3ok')||store.get('tenohira3_lr')||mode!=='title'||document.querySelector('dialog[open]')||!$('daily').hidden)return;const app=inApp(),d=document.createElement('dialog');d.id='first';d.setAttribute('aria-labelledby','fsh');
-  d.innerHTML=`<h2 id="fsh" tabindex="-1" autofocus>はじめ方を選ぶ</h2><section>${app?'<p><b>この画面の中では、Googleのログインが使えません。</b>ログインする人は、Safariで開いてください。</p>':''}${app?`<a class="gbtn" href="${HOME_URL}?openExternalBrowser=1">Safariで開く</a>`:`<button class="gbtn" id="fslg">${GLOGO}Google でログイン</button>`}<p>データがアカウントにも保存されます。機種を変えても、続きから遊べます。前に遊んだことがある人も、こちらから続きを始められます。</p></section><section><button class="main wide" id="fsgo">ゲストではじめる</button><p>データは、このスマホの中だけに残ります。あとから設定でログインすると、続きのまま保存できます。</p></section><button class="clcd" id="fscd">引きつぎコードを持っている人</button><p class="fmsg" id="fsm" role="status"></p>`;
-  document.body.append(d);d.addEventListener('cancel',e=>e.preventDefault());d.addEventListener('close',()=>d.remove());d.showModal();
-  if($('fslg'))$('fslg').onclick=()=>{se('ok');$('fsm').textContent='Googleのページへ移ります…';goLogin()};
-  /* コードを入れるのをやめたら、もう一度出る */$('fscd').onclick=()=>{se('tap');d.close();carryBox(true);const m=new MutationObserver(()=>{if($('daily').hidden){m.disconnect();setTimeout(firstBox,60)}});m.observe($('daily'),{attributes:true,attributeFilter:['hidden']})};
-  $('fsgo').onclick=()=>{store.set('t3go','1');d.close();se('ok');$('title').click()}}
+/* ---------- タイトルのログイン(GitHub版だけ。cloud.js の中に入る) ----------
+   はるさんの決定(12/26 3:20): 最初の画面で、Googleログインをしないと始められない。ログインしている人には出さない。
+   前からログインなしで遊んでいた人のデータは、このスマホに置いたままにして、ログインした時に cloud.js がそのままアカウントへ入れる。ここではデータにさわらない。
+   通すのは auth(ログインの印)がある人。電波がなくても、印があれば始められる。
+   tenohira3_rl=ログインの期限が切れた印。この人は前にログインしているので、ログインし直さなくても遊べる(開くたびに1回だけ、すすめる) */
+const RL='tenohira3_rl',mine=()=>LAST!==null&&richness(S)>richness(newSave()),gated=()=>!auth&&mode==='title',andr=/Android/i.test(navigator.userAgent),BR=andr?'Chrome':'Safari';let rlOk=false,rlSay='';
+function firstBox(){if(!gated()||store.get(RL)&&rlOk||!store.get('t3ok')||store.get('tenohira3_lr')||document.querySelector('dialog[open]')||!$('daily').hidden)return;const app=inApp(),soft=!!store.get(RL),has=mine(),d=document.createElement('dialog');d.id='first';d.className='lgate';d.setAttribute('aria-labelledby','fsh');
+  const go=app?`<a class="gbtn" id="fsop" href="${HOME_URL}?openExternalBrowser=1">${has?'2. ':''}${BR}で開く</a>`:`<button class="gbtn" id="fslg">${GLOGO}Google でログイン</button>`,sv=has?`<section class="sv"><h3>このスマホのデータ</h3>${sumUp(S)}<p>${app?`${BR}には、そのままでは移りません。先にコードをコピーして、${BR}で「引きつぎコードを入力」に貼ってください。`:'このデータは消えません。ログインすると、続きから遊べます。'}</p>${app?'<button class="wide" id="fscp">1. 引きつぎコードをコピー</button>':''}</section>`:'';
+  d.innerHTML=`<h2 id="fsh" tabindex="-1" autofocus>${soft?'もう一度ログイン':app?BR+'で開いて開始':'ログインして開始'}</h2><p class="ld">${soft?'ログインの期限が切れました。ログインし直すと、またアカウントに保存されます。':app?`この画面の中では、Googleのログインが使えません。${BR}で開いてください。`:'データがアカウントに保存され、機種を変えても続きから遊べます。'}</p>${sv}${go}${soft?'<button class="wide" id="fsgo">ログインせずに続ける</button>':''}<p class="fmsg" id="fsm" role="status">${rlSay}</p><div class="lk"><button class="clcd" id="fscd">引きつぎコードを入力</button><button class="clcd" id="fshp">ログインできない時</button></div>`;
+  rlSay='';document.body.append(d);d.addEventListener('cancel',e=>e.preventDefault());d.addEventListener('close',()=>{d.remove();$('title').classList.remove('gt')});$('title').classList.add('gt');d.showModal();
+  if($('fslg'))$('fslg').onclick=()=>{se('ok');if(!navigator.onLine){$('fsm').textContent='電波がとどいていません。つながる所で、もう一度押してください。';return}$('fsm').textContent='Googleのページへ移ります…';goLogin()};
+  /* ほかの箱を開いて、とじたら、もう一度出る。コードを入れたあとは、始まる前のタイトルにもどす */const away=f=>{d.close();f();const m=new MutationObserver(()=>{if($('daily').hidden){m.disconnect();setTimeout(()=>{if(!auth&&mode!=='title')titleScreen();firstBox()},60)}});m.observe($('daily'),{attributes:true,attributeFilter:['hidden']})};
+  $('fscd').onclick=()=>{se('tap');away(()=>carryBox(true))};if($('fscp'))$('fscp').onclick=()=>{se('tap');away(()=>carryBox())};$('fshp').onclick=()=>{se('tap');away(helpBox)};
+  if($('fsgo'))$('fsgo').onclick=()=>{rlOk=true;d.close();se('ok');$('title').click()}}
+/* ログインできない時の助け。箱はとじるボタンだけ */
+function helpBox(){const el=$('daily'),li=(h,t)=>`<section><h3>${h}</h3><p>${t}</p></section>`;el.setAttribute('aria-label','ログインできない時');el.innerHTML=`<div class="panel grow carry"><h2>ログインできない時</h2>${li('LINEやSNSの中で開いている',`アプリの中の画面では、Googleのログインが使えません。メニューから「${BR}で開く」を選ぶか、下のアドレスを${BR}に入力してください。`)}<input id="hpurl" readonly value="${HOME_URL}" aria-label="ゲームのアドレス"><button class="wide" id="hpcp">アドレスをコピー</button>${li('Googleのページで止まる','学校や会社のアカウントでは、使えないことがあります。自分のGoogleアカウントを選んでください。')}${li('「保存できない設定」と出る','プライベートブラウズをやめて、開き直してください。')}${li('電波がとどかない','はじめてのログインだけは、通信が必要です。一度ログインすると、電波が悪い時も遊べます。')}${mine()?li('今までのデータは？','このスマホの中に残っています。ログインしなくても消えません。心配な時は、引きつぎコードをコピーしておくと安心です。')+'<button class="wide" id="hpca">引きつぎコードをコピー</button>':''}<p><button class="wide" id="hppv">集める情報と、消し方</button></p><p class="fmsg" role="status" id="hpm"></p><button class="main wide" id="hpx">閉じる</button></div>`;el.hidden=false;
+  $('hpx').onclick=()=>{se('back');el.hidden=true;el.innerHTML=''};$('hpcp').onclick=async()=>{const o=$('hpurl');let k=false;try{await navigator.clipboard.writeText(HOME_URL);k=true}catch{o.focus();o.setSelectionRange(0,999);try{k=document.execCommand('copy')}catch{}}se(k?'coin':'no');$('hpm').textContent=k?'コピーしました。':'コピーできませんでした。アドレスを長押しして、コピーしてください。'};if($('hpca'))$('hpca').onclick=()=>{se('tap');carryBox()};$('hppv').onclick=()=>{se('tap');clBox();pvBox()}}
+/* 箱が出る前にタイトルを押した時も、ログインしていなければ始めない */
+document.addEventListener('click',e=>{if(!e.target.closest?.('#title')||!gated()||store.get(RL)&&rlOk)return;e.stopPropagation();e.preventDefault();wake();if($('daily').hidden)firstBox()},true);
 addEventListener('t3ok',()=>setTimeout(firstBox,60));
-/*cl-test*/return()=>setTimeout(()=>{if(store.get('tenohira3_lr'))backFromLogin();else if(auth)clSync();else firstBox()},600);})();
+/* タイトルにもどった時(遊んでいる間にログアウトした、など)も出す */
+new MutationObserver(()=>{if(!$('title').hidden)setTimeout(firstBox,350)}).observe($('title'),{attributes:true,attributeFilter:['hidden']});
+/*cl-test*/return()=>setTimeout(()=>{if(store.get('tenohira3_lr'))backFromLogin();else if(auth)clSync();else firstBox()},150);})();
 const hot=window.claude?.hot;hot?.snapshot?.(()=>mode==='fight'&&!busy&&!vs&&!bout?{P,F,pair,mateId,field,st:stNow}:{});
 hot?.ready?hot.ready(start):start(hot?.data);clStart();/* ---------- 新しい版への自動更新(GitHub版だけ) ----------
    もどってきた時と、遊んでいる間の10分ごとに ver.json を見る。新しければ、マップなど、とちゅうでない場面で保存してから読みこみ直す。
