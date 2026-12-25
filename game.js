@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='c26c9ef8'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='c26c9ef8'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'c26c9ef8',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=c26c9ef8');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='2187eaaa'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='2187eaaa'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'2187eaaa',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=2187eaaa');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -3733,10 +3733,10 @@ function mapFit(W,H,tan,el){if(mapF)return mapF;const b=mapG.userData.boss;if(!b
 /* 横画面か。WIDE=0 にすると、いつも縦と同じ並べ方になる */
 const WIDE=1,LS=()=>WIDE&&innerWidth>innerHeight*1.4&&innerHeight<=500;/* 1.4: 縦のまま文字のキーボードが出た時に、横と間違えないため */
 /* 横画面で、キャラや地図を置く広さ: [左の端, 右の端, 上, 下] */
-function openArea(){const W=innerWidth,H=fullH(),r=q=>{const e=$(q);return e&&!e.hidden&&e.offsetWidth?e.getBoundingClientRect():null},n=r('nav'),h=$('head').getBoundingClientRect(),R=mode==='map'?r('map'):mode==='home'&&choosing===1?r('hp'):mode==='join'?r('join'):mode==='end'?r('end'):null,f=mode==='fight'?r('fight'):null;const c=mode==='home'&&choosing===1?r('card'):null;if(f)return[0,W,34,f.top];return[c?c.right-24:n?n.right:0,R?R.left:W,h.bottom-(c?40:0),f?f.top:H]}
+function openArea(){const W=innerWidth,H=fullH(),r=q=>{const e=$(q);return e&&!e.hidden&&e.offsetWidth?e.getBoundingClientRect():null},n=r('nav'),h=$('head').getBoundingClientRect(),R=mode==='map'?r('map'):mode==='home'&&choosing===2?r('hp'):mode==='join'?r('join'):mode==='end'?r('end'):null,f=mode==='fight'?r('fight'):null;const c=mode==='home'&&choosing===1?r('card'):null;if(f)return[0,W,34,f.top];return[c?c.right-24:n?n.right:0,R?R.left:W,h.bottom-(c?40:0),f?f.top:H]}
 /* キャラの画面で、名前の字の下のはし。キャラの頭は、ここより下に置く */
 const nameLow=()=>{const b=$('nkname').firstElementChild;return b?b.getBoundingClientRect().bottom-4:46};
-function frameArena(){if(FILM.cam)return filmCam();if(LS()&&['map','home','fight','end','join','intro'].includes(mode))return frameWide();const W=innerWidth,H=fullH(),top=(mode==='map'?52:mode==='home'&&$('home').className==='one'?nameLow():$('head').offsetHeight)+14,bot=(mode==='home'?H-$('hp').getBoundingClientRect().top:$('foot').offsetHeight)+14,free=Math.max(H*(mode==='home'?.2:.28),H-top-bot);
+function frameArena(){if(FILM.cam)return filmCam();if(LS()&&['map','home','fight','end','join','intro'].includes(mode))return frameWide();const W=innerWidth,H=fullH(),top=(mode==='map'?52:mode==='home'&&$('home').className==='one'?nameLow():$('head').offsetHeight)+14,bot=(mode==='home'?H-$($('home').className==='two'?'hp':'nav').getBoundingClientRect().top:$('foot').offsetHeight)+14,free=Math.max(H*(mode==='home'?.2:.28),H-top-bot);
   const tan=Math.tan(rad(cam.fov/2)),ga=mode==='gacha'||mode==='join',home=!['fight','end','intro'].includes(mode),hh=ga?2.3:foe?Math.max(me.h,foe.h):me?.h||1.8,big=foe?.z===BOSS_SIZE&&!ga;
   if(mode==='map'||mode==='talk'){const el=mode==='map'?.74:.2,mf=mode==='map'?mapFit(W,H,tan,el):null,d=mf?mf.d:9,L=mode==='map'?spot(0,-.05,.1):V3(0,1.6,0),a=VIEW+clamp(spin,-.45,.45);cam.position.set(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el)).multiplyScalar(d).add(L);cam.lookAt(L);cam.setViewOffset(W,H,0,mf?mf.y:0,W,H);return}
   let dist=(1-close*.38)*Math.max((home?hh*1.22+.35:hh*1.05+2.3)/(2*tan*free/H),(home?big?5.1:4.3:big?5.1:4.5)/(2*tan*cam.aspect))/zoom+.8;
@@ -3963,7 +3963,7 @@ const brief=m=>[m.pow&&`威力${Math.round(m.pow)}${m.hits?`×${m.hits}`:''}`,m.
 const mine=(id,duel,st)=>{const c=S.chars[id];return newSide(id,duel?{moves:kitOf(c,id),evo:c.evo,dk:c.dk,look:1,duel:1,au:auraN(c),totsu:totsu(c)}:{...c,au:auraN(c),bag:S.bag,moves:kitOf(c,id),mlv:S.moves,skl:S.skill,wear:c.gear&&S.gear[c.gear]?{id:c.gear,lv:S.gear[c.gear],gl:S.gl?.[c.gear]}:null})};
 /* x=合計 d=そのうち、装備と、ワールドのアイテムや宝物で増えた分。増えた分は緑で「+」、へった分は赤で「-」 */
 const bar=(n,v,x,d=0)=>{const w=clamp((v-.75)/.6),t=d?clamp(w*x/(x-d)):w,g=d>0?t*d/x:0,c=d>0?' up':d<0?' dn':'';return`<div><span class="sn${c}">${n}${x===undefined?'':`<b>${x}${d?`<small>${d>0?'+':'-'}${Math.abs(d)}</small>`:''}</b>`}</span><div class="bar"><i style="width:${Math.round((t-g)*100)}%"></i>${g?`<i class="pl" style="width:${Math.max(4,Math.round(g*100))}%"></i>`:''}</div></div>`};
-const team=()=>{hv='list';viewId='';choosing=1;first=null;spin=0;zoom=1;home()},duo=()=>{choosing=2;first=null;spin=0;zoom=1;home()};
+const team=()=>{hv='gate';viewId='';choosing=1;first=null;spin=0;zoom=1;home()},duo=()=>{choosing=2;first=null;spin=0;zoom=1;home()};
 /* ---------- なかま（図鑑） ----------
    CHARS に書いた順が図鑑の番号になる。キャラを足すときは、うしろに足す */
 const DEX=Object.keys(CHARS),noOf=k=>'No.'+String(DEX.indexOf(k)+1).padStart(2,'0');
@@ -3975,23 +3975,18 @@ function filters(el,redraw){const chip=(v,t,on,c)=>`<button data-v="${v}" aria-p
   el.innerHTML=`<div>${chip('','全部',!dxType)}${Object.keys(TYPES).map(k=>chip(k,TYPES[k].name,dxType===k,TYPES[k].color)).join('')}<button class="rr" aria-pressed="${!!dxRare}" aria-label="レア度でしぼる">${dxRare?dxRare===6?'幻':'★'+dxRare:'レア度'}</button></div>`;
   /* レア度は、押すたびに 幻→★5→★4→★3→全部 とかわる */
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{se('tap');if(b.className==='rr')dxRare=[...rs,0][(dxRare?rs.indexOf(dxRare):-1)+1];else dxType=b.dataset.v;redraw()})}
-/* 「なかま」は2つの画面: list=一覧(さがす、しぼりこむ) one=キャラの画面(nakama.js)。友達との対戦で選ぶ時(two)は、上に3D、下に一覧の前からの形 */
-let hv='list',listY=0,dxFav=false,dxWord='',dxSort=0;
-/* 1つの札。two=友達との対戦で選ぶ時 */
-function pickCard(k,two,on,tap){const q=CHARS[k],o=S.chars[k],l=document.createElement(o?'label':'button');l.className=`pick lc r${q.r}${o?q.t?' kw':'':' no'}`;
-  if(!o){l.innerHTML=`<img class="shade" alt="" src="${PICS[k]}"><b>？？？</b><small>${noOf(k)}</small>`;l.setAttribute('aria-label',`${noOf(k)} まだ仲間になっていません`);l.onclick=()=>{se('tap');shadow(k)};return l}
-  l.innerHTML=`<input type="radio" name="who" value="${k}"><img alt="" src="${PICS[lookOf(k)]}" style="${auraCss(auraN(o))}"><i class="ty" style="--c:${TYPES[q.type].color}">${TYPES[q.type].name}</i>${rTag(k)}${(canEvo(k)||canAlt(k))&&!two?'<i class="ev">進化</i>':evOnly(q)?`<i class="lim${evWord(q)==='魔王祭'?' mao">魔王祭':'">限定'}</i>`:''}${o.fv&&!two?`<i class="fv" aria-label="お気に入り">${STAR}</i>`:''}${k===S.sel&&!two?'<i class="so">出陣中</i>':''}<b>${nameOf(k)}</b><small>レベル${o.lv|0}</small>${totsu(o)?pips(totsu(o)):''}`;
+/* なかまの画面の種類(hall.js)。友達との対戦で選ぶ時(two)だけ、上に3D、下に一覧の、前からの形 */
+let hv='gate';
+/* 1つの札 */
+function pickCard(k,on,tap){const q=CHARS[k],o=S.chars[k],l=document.createElement('label');l.className=`pick lc r${q.r}${q.t?' kw':''}`;
+  l.innerHTML=`<input type="radio" name="who" value="${k}"><img alt="" src="${PICS[lookOf(k)]}" style="${auraCss(auraN(o))}"><i class="ty" style="--c:${TYPES[q.type].color}">${TYPES[q.type].name}</i>${rTag(k)}<b>${nameOf(k)}</b><small>レベル${o.lv|0}</small>${totsu(o)?pips(totsu(o)):''}`;
   const i=l.querySelector('input');i.checked=on;/* もう選んでいるキャラを押した時も開くように、change ではなく click で受ける */i.addEventListener('click',()=>{se('tap');tap(k)});return l}
-function home(fromTop){const two=choosing===2;if(!two&&hv==='one')return oneHome();if(!two&&hv==='bag')return bagHome();const was=$('home').className,enter=mode!=='home'||fromTop===true;$('home').className=two?'two':'list';show('home');bgm('home');const id=S.sel,box=$('picks'),dex=$('dex'),y=was==='one'||was==='bag'?listY:dex.scrollTop;if(two)$('wname').textContent='友達と対戦';
-  if(enter)dxType='',dxRare=0,dxFav=false,dxWord=$('dq').value='';
-  $('lead').innerHTML=`${first?'2人目':'1人目'}のキャラクターを選んでください`;$('lead').hidden=$('dfil').hidden=!two;$('dtop').hidden=two;
-  const see=two?DEX.filter(k=>S.chars[k]&&(!dxType||CHARS[k].type===dxType)&&(!dxRare||CHARS[k].r===dxRare)):seeList();if(two)filters($('dfil'),home);else drawTop(see);
-  box.replaceChildren(...see.map(k=>pickCard(k,two,k===id,k=>{if(!two){listY=dex.scrollTop;viewId=k;return oneView()}S.sel=k;save();home();$('picks').querySelector(':checked')?.focus({preventScroll:true})})));
-  if(!see.length)box.innerHTML=`<p class="note">${!two&&dxFav&&!DEX.some(k=>S.chars[k]?.fv)?'お気に入りは、まだいません。キャラの画面で「お気に入り」を押すと、ここに出ます。':'あてはまるキャラクターがいません。'}</p>`;
+function home(fromTop){if(choosing!==2){if(hv==='one')return oneHome();if(hv==='bag')return bagHome();return hall()}
+  const enter=mode!=='home'||fromTop===true,box=$('picks'),dex=$('dex'),y=dex.scrollTop,id=S.sel;$('home').className='two';show('home');bgm('home');$('wname').textContent='友達と対戦';if(enter)dxType='',dxRare=0;
+  $('lead').innerHTML=`${first?'2人目':'1人目'}のキャラクターを選んでください`;const see=DEX.filter(k=>S.chars[k]&&(!dxType||CHARS[k].type===dxType)&&(!dxRare||CHARS[k].r===dxRare));filters($('dfil'),home);
+  box.replaceChildren(...see.map(k=>pickCard(k,k===id,k=>{S.sel=k;save();home();$('picks').querySelector(':checked')?.focus({preventScroll:true})})));if(!see.length)box.innerHTML='<p class="note">あてはまるキャラクターがいません。</p>';
   if(enter){dex.scrollTop=0;const q=box.querySelector(':checked')?.parentNode;if(q){const a=q.getBoundingClientRect(),b=dex.getBoundingClientRect();if(a.bottom>b.bottom)dex.scrollTop=a.top-b.top-90}}else dex.scrollTop=y;
-  $('gocpu').textContent=first?'対戦する':'決定';
-  $('note').innerHTML=two?'1台のスマホを交代で使います。レベル、アイテム、装備、進化や凸の強さは使いません（見た目は出ます）。幻は、星5と同じくらいの強さになります。':'';$('note').hidden=!two;
-  if(two)cast(mine(first||id),mine(id));else{if(!me||enter||was!=='list')solo(id);hideMe()}setField('open');dexSoon()}
+  $('gocpu').textContent=first?'対戦する':'決定';$('note').innerHTML='1台のスマホを交代で使います。レベル、アイテム、装備、進化や凸の強さは使いません（見た目は出ます）。幻は、星5と同じくらいの強さになります。';cast(mine(first||id),mine(id));setField('open');dexSoon()}
 /* 形がまだ読めていない時は、台を空にせず、前のキャラを立たせておき、読めたら入れかえる */
 function holdStage(id){const old=me;loadModel(lookOf(id)).then(()=>{if(mode==='home'&&choosing!==2&&hv==='one'&&curId()===id&&me===old)solo(id)})}
 /* 見えているカードのキャラを、まん中に近いものから3体ずつ先に読んでおく。通信とメモリのため、先に読むのは24体まで(そのあとは、さわった時に読む) */
@@ -4004,30 +3999,18 @@ async function dexLoad(){if(dexBusy)return;dexBusy=true;
   try{await Promise.all([line(),line(),line()])}finally{dexBusy=false}}
 $('dex').addEventListener('scroll',dexSoon,{passive:true});
 $('picks').addEventListener('pointerdown',e=>{const i=e.target.closest('.pick')?.querySelector('input');if(i)loadModel(lookOf(i.value))},{passive:true});
-/* ---------- なかま: 一覧の上の部分と、キャラの画面 ----------
-   一覧のキャラを押すと、キャラの画面(#nk1 と #nkbody)を開く。技と装備は、そこから「えらぶ画面」(openPick)でかえる。育てるのは「育成」(grow.js) */
+/* ---------- なかま: 3Dで見る画面(#nk1)と、なかまの部品 ----------
+   入口、出陣、図鑑は hall.js。技と装備は、出陣から「えらぶ画面」(openPick)でかえる。育てるのは「育成」(raise.js) */
 const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg>';
-/* 段の名前。1%の「極」は、★5とは別にしぼりこめる */
-const tierK=k=>CHARS[k].r===6?6:CHARS[k].t===5.5?5.5:CHARS[k].r,TIERS=[[3,'★3'],[4,'★4'],[5,'★5'],[5.5,'極'],[6,'幻']];
+/* 段。1%の「極」は、★5とは別に分ける */
+const tierK=k=>CHARS[k].r===6?6:CHARS[k].t===5.5?5.5:CHARS[k].r;
 /* さがす時は、ひらがなとカタカナ、大文字と小文字のちがいを気にしない */
 const kana=t=>String(t).normalize('NFKC').toLowerCase().replace(/[\s・]/g,'').replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
-const DSORT=[['番号の順',null],['レア度の順',k=>tierK(k)*1e3+(S.chars[k]?.lv||0)],['レベルの順',k=>S.chars[k]?S.chars[k].lv*10+tierK(k):-1]];
-/* 今のしぼりこみに合うキャラ。名前でさがす時は、まだ仲間でないキャラを出さない(名前がわかってしまうため) */
-function seeList(){const w=kana(dxWord),hit=k=>!w||S.chars[k]&&[nameOf(k),CHARS[k].name].some(n=>kana(n).includes(w)),v=DSORT[dxSort][1],l=DEX.filter(k=>(!dxType||CHARS[k].type===dxType)&&(!dxRare||tierK(k)===dxRare)&&(!dxFav||S.chars[k]?.fv)&&hit(k));return v?l.sort((a,b)=>v(b)-v(a)):l}
-/* となりのキャラへ動く時の順。今のしぼりこみに、選んでいるキャラがいない時は全員 */
-const mineList=()=>{const l=seeList().filter(k=>S.chars[k]);return l.includes(curId())&&l.length>1?l:DEX.filter(k=>S.chars[k])},stepSel=n=>{const l=mineList();if(l.length<2)return false;viewId=l[(l.indexOf(curId())+n+l.length)%l.length];return true};
-function drawTop(see){const chip=(v,t,on,c)=>`<button data-v="${v}" aria-pressed="${on}" ${c?`style="--c:${c}"`:''}>${t}</button>`;$('dqf').setAttribute('aria-pressed',dxFav);
-  $('dchip').innerHTML=`<div>${chip('','全部',!dxType)}${Object.keys(TYPES).map(k=>chip(k,TYPES[k].name,dxType===k,TYPES[k].color)).join('')}</div><div>${chip(0,'全部',!dxRare)}${TIERS.map(([v,t])=>chip(v,t,dxRare===v)).join('')}</div>`;const[a,b]=$('dchip').children;
-  a.querySelectorAll('button').forEach(b=>b.onclick=()=>{se('tap');dxType=b.dataset.v;reList()});b.querySelectorAll('button').forEach(b=>b.onclick=()=>{se('tap');dxRare=+b.dataset.v;reList()});
-  const all=!dxType&&!dxRare&&!dxFav&&!dxWord,n=l=>l.filter(k=>S.chars[k]).length;$('dnum').textContent=all?`図鑑 ${n(DEX)}/${DEX.length}体`:`${n(see)}体`;$('dsort').innerHTML=`${DSORT[dxSort][0]} <i aria-hidden="true">▾</i>`}
-const reList=()=>{home();$('dex').scrollTop=0};
-$('dq').addEventListener('input',()=>{dxWord=$('dq').value;reList()});$('dq').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)$('dq').blur()});
-$('dqf').addEventListener('click',()=>{se('tap');dxFav=!dxFav;reList()});$('dsort').addEventListener('click',()=>{se('tap');dxSort=(dxSort+1)%DSORT.length;reList()});
 /* 一覧と育成では、うしろの3Dのキャラをかくす(上のボタンに重なるため) */
 const hideMe=()=>{if(me)me.root.visible=false};
 
 /* ---------- キャラの画面 ---------- */
-let oneTab='st';const oneView=()=>{hv='one';choosing=1;first=null;spin=0;zoom=1;home()};
+const spinView=()=>{hv='one';choosing=1;first=null;spin=0;zoom=1;home()};
 /* 次の進化までを1つのボタンにまとめたもの。「育成」でも使う */
 function evoCard(id){const k=canEvo(id)?'evo':nextEvo(id),c=CHARS[id],d=S.chars[id],a=k==='alt',go=canEvo(id)||canAlt(id),L=a?c.alt.lv:c.evo.lv,pic=k?`<img alt="" class="sh" src="${PICS[a?c.alt.look:id+'+']}">`:`<img alt="" src="${PICS[lookOf(id)]}">`;
   return k?`<button class="nkx evc${go?' go':''}" data-evo>${pic}<span>${go?`${a&&!c.alt.lv?c.alt.evo:'進化'}できる！`:a&&!c.alt.lv?c.alt.evo:`レベル${L}で進化`}<small>${go?'押して確認':a&&!c.alt.lv?`${ITEMS[c.alt.item].name+'がいります'}`:(m=>`${d.lv<L?`あと${L-d.lv}レベル`:'レベルは届いています'}${d.ef&&!a?'':`<br>${MATS[m[0]].name} ${matOf(m[0])}/${m[1]}`}`)(a?altNeed(id):evoNeed(id))}</small></span></button>`:`<div class="nkx">${pic}<span>進化ずみ<small>いちばん強い姿</small></span></div>`}
@@ -4036,26 +4019,75 @@ const gearNow=(id,off)=>{const g=S.chars[id].gear,q=g&&GEARS[g];return`<div clas
 function oneHome(same){const enter=mode!=='home'||$('home').className!=='one',id=curId(),c=CHARS[id],d=S.chars[id];if(enter){spin=0;zoom=1}$('home').className='one';show('home');bgm('home');
   $('nkname').innerHTML=`<b>${nameOf(id)}</b><p>${tag(c.type)}${tierK(id)===5.5?'<em>極</em>':c.r===6?'<em>幻</em>':''}</p><span class="stars">${stars(c.r)}</span>`;$('nkfav').setAttribute('aria-pressed',!!d.fv);
   $('goaura').hidden=!totsu(d);$('goform').hidden=d.dk==null;$('goevo').hidden=!(canEvo(id)||itemEvo(id));$('goevo').classList.toggle('q',!canEvo(id)&&!canAlt(id));$('goevo').textContent=canEvo(id)?'進化':itemEvo(id)||'';$('nkprev').hidden=$('nknext').hidden=Object.keys(S.chars).length<2;
-  for(const b of $('nktab').children)b.setAttribute('aria-selected',b.dataset.t===oneTab);
-  $('nkbody').innerHTML=oneTab==='st'?`<p class="cl">${xpBar(d)}${pips(totsu(d))}</p><div class="nst">${statBars(id)}</div><div class="nkxs">${evoCard(id)}<div class="nkx">${artOf('drop')}<span>${GROW.drop.name}<small>${growOf('drop')}個ある</small></span></div></div>`
-    :oneTab==='mv'?`<div class="nmv">${setOf().map((m,i)=>{if(!m)return`<button data-sl="${i}" class="emp"><i>＋</i><p><b>空いている枠</b><small>技を1つ入れられます</small></p></button>`;const v=MOVES[m],lv=skill(m);return`<button data-sl="${i}"${isUlt(m)?' class="ult"':''} style="--c:${TYPES[v.type].color}"><i style="background-image:url(${iconOf(m)})"></i><p>${ultB(m)}<b>${v.name}</b><small>${tag(v.type)}${v.pow||v.heal?`レベル${lv>=MAX_SKILL?`${lv} MAX`:lv}`:''}${v.pow?`　威力${Math.round(basePow(m))}${v.hits?`×${v.hits}`:''}`:''}</small></p></button>`}).join('')}</div>`:gearNow(id)+'<button class="wide" data-gp>装備をえらぶ</button>';if(oneTab==='mv')$('nkbody').insertAdjacentHTML('beforeend','<p class="nkh2">技を押すと、ほかの技にかえられます。</p>');$('nkbody').querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{se('tap');openPick('move',+b.dataset.sl)});const gp=$('nkbody').querySelector('[data-gp]');if(gp)gp.onclick=()=>{se('tap');openPick('gear')};
-  evoTap($('nkbody'));goMark();
   if(same!==1||enter||!me){if(!enter&&!made[lookOf(id)])holdStage(id);else solo(id)}setField('open');nearSoon()}
 /* となりのキャラの形を、先に読んでおく */
 let nearT=0;const nearSoon=()=>{clearTimeout(nearT);nearT=setTimeout(()=>{if(mode!=='home'||hv!=='one')return;const l=mineList(),i=l.indexOf(curId());if(l.length>1)for(const n of[1,l.length-1]){const k=lookOf(l[(i+n)%l.length]);if(!made[k]&&!wait4[k])loadModel(k)}},500)};
 const toNear=n=>{if(!stepSel(n))return;se('tap');spin=0;oneHome()};
-$('nkback').addEventListener('click',()=>{se('back');hv='list';const see=curId();viewId='';home();const q=$('picks').querySelector(`[value="${see}"]`)?.parentNode,b=$('dex').getBoundingClientRect(),a=q?.getBoundingClientRect();if(a&&(a.bottom>b.bottom||a.top<b.top))$('dex').scrollTop+=a.top-b.top-60});
+$('nkback').addEventListener('click',()=>toHv('go','back'));
 $('nkfav').addEventListener('click',()=>{const d=S.chars[curId()];if(d.fv)delete d.fv;else d.fv=1;save();se(d.fv?'ok':'back');$('nkfav').setAttribute('aria-pressed',!!d.fv)});
 $('nkprev').addEventListener('click',()=>toNear(-1));$('nknext').addEventListener('click',()=>toNear(1));
-for(const b of $('nktab').children)b.addEventListener('click',()=>{se('tap');oneTab=b.dataset.t;oneHome(1)});
-/* 「決定」で、見ているキャラを出陣するキャラにする */
-function goMark(){const on=curId()===S.sel;$('nkgo').disabled=on;$('nkgo').textContent=on?'出陣中':'決定'}
-$('nkgo').addEventListener('click',()=>{S.sel=curId();save();se('ok');goMark()});
 $('goform').addEventListener('click',()=>swapForm(curId()));$('goaura').addEventListener('click',()=>{se('tap');auraBox(curId())});$('info').addEventListener('click',()=>{se('tap');detail({k:'char',id:curId()})});
 /* 横にさっとはらうと、となりのキャラへ。ゆっくり動かすと、今まで通り回せる */
 const swipeTo=(q,e)=>{if(!q||mode!=='home'||hv!=='one'||choosing===2)return false;const x=e.clientX-q.x,y=e.clientY-q.y;if(e.timeStamp-q.t>320||Math.abs(x)<56||Math.abs(x)<Math.abs(y)*1.6)return false;toNear(x<0?1:-1);return true};
+/* ---------- なかま ----------
+   hv で画面を分ける: gate=入口(出陣と図鑑の2つ) go=出陣(1体の強さ、技、装備) pick=出陣のキャラをえらぶ一覧 dex=図鑑 form=図鑑の1体(姿をならべる) one=3Dで見る(nakama.js) bag=持ち物(bag.js)
+   見た目は育成(raise.js)と同じ形。どれも #nh の中を書きかえるだけ */
+const FG={el:[],r:[],fv:[],s:0,w:''},FD={el:[],r:[],own:[],s:0,w:''};let nhY={pick:0,dex:0},formAt=0;
+/* そのキャラの姿。[絵の名前, 名前, 集めたか, ひらき方] */
+const formsOf=id=>{const c=CHARS[id],d=S.chars[id];return[[id,c.name,!!d,meetHow(id)],...(c.evo?[[id+'+',c.evo.name,!!d?.evo,`レベル${c.evo.lv}で進化`]]:[]),...(c.alt?[[c.alt.look,c.alt.name||c.alt.evo||'もう1つの姿',d?.dk!=null,c.alt.lv?`レベル${c.alt.lv}で、もう一度進化`:`${c.alt.evo}（${ITEMS[c.alt.item]?.name||'進化のアイテム'}を使う）`]]:[])]};
+const formSum=(s=S)=>{let a=0,n=0;for(const id of DEX){const c=CHARS[id],d=s.chars?.[id];n+=1+!!c.evo+!!c.alt;if(d)a+=1+!!(c.evo&&d.evo)+!!(c.alt&&d.dk!=null)}return[a,n]};
+const nameHit=(f,k)=>{const w=kana(f.w);return!w||S.chars[k]&&[nameOf(k),CHARS[k].name].some(n=>kana(n).includes(w))};
+const pickList=()=>{const f=FG,K=RK3.char,v=K.sort[f.s][1],l=K.own().filter(k=>inF(f.el,K.el(k))&&inF(f.r,K.r(k))&&(!f.fv.length||S.chars[k].fv)&&nameHit(f,k));return v?l.sort((a,b)=>v(b)-v(a)):l};
+const DXS=[['番号の順',null],['レア度の順',k=>tierK(k)*1e3-DEX.indexOf(k)]],dexList=()=>{const f=FD,v=DXS[f.s][1],l=DEX.filter(k=>inF(f.el,CHARS[k].type)&&inF(f.r,tierK(k))&&inF(f.own,S.chars[k]?1:0)&&nameHit(f,k));return v?l.sort((a,b)=>v(b)-v(a)):l};
+/* となりのキャラへ動く時の順。今のしぼりこみに、見ているキャラがいない時は全員 */
+const mineList=()=>{const l=pickList();return l.includes(curId())&&l.length>1?l:RK3.char.own()},stepSel=n=>{const l=mineList();if(l.length<2)return false;viewId=l[(l.indexOf(curId())+n+l.length)%l.length];return true};
+const oneView=()=>{hv='go';choosing=1;first=null;home()},toHv=(h,s='tap')=>{se(s);hv=h;home()};
+const nhHead=(t,r='')=>`<header><button data-b aria-label="もどる">${BKI}</button><h2>${t}</h2><p>${r}</p></header>`,nhBar=(on,sort,num)=>`<div class="rbar"><button data-f class="${on?'on':''}">${FUN}${on||'しぼる'}</button><button data-o>${sort}<i aria-hidden="true">▾</i></button><span>${num}</span></div>`;
+const tiersOf=l=>[...new Set(l.map(tierK))].sort((a,b)=>b-a).map(r=>[r,RTIER(r)]);
+const pipF=id=>`<span class="qpp" aria-label="集めた姿">${formsOf(id).map(f=>`<u class="${f[2]?'on':''}"></u>`).join('')}</span>`;
+function hall(){const el=$('nh'),fresh=mode!=='home'||$('home').className!=='hall';$('home').className='hall';if(fresh){show('home');bgm('home')}setField('open');if(!me)solo(S.sel);hideMe();$('wname').textContent='なかま';
+  const id=curId(),n=$('nav').getBoundingClientRect(),h=$('home'),gate=hv==='gate';h.style.setProperty('--nb',Math.max(0,innerHeight-n.top+6)+'px');h.classList.toggle('gate',gate);el.className=hv==='pick'?'hpk':hv;
+  ({gate:hallGate,go:hallGo,pick:hallPick,dex:hallDex,form:hallForm}[hv]||hallGate)(el,id)}
+addEventListener('resize',()=>{if(mode==='home'&&$('home').classList.contains('hall'))hall()});
+/* 入口 */
+function hallGate(el){const id=S.sel,[a,n]=formSum(),l=RK3.char.own().filter(k=>k!==id).sort((x,y)=>tierK(y)-tierK(x)||S.chars[y].lv-S.chars[x].lv).slice(0,4);$('home').style.setProperty('--nt',Math.round($('hbar').getBoundingClientRect().bottom+10)+'px');
+  el.innerHTML=`<button class="ngt" data-h="go" style="--c:${TYPES[CHARS[id].type].color}"><img alt="" src="${PICS[lookOf(id)]}"><span><b>出陣</b><small>戦うキャラと、<br>技と装備をえらぶ</small></span><em>出陣中<b>${nameOf(id)}</b>Lv.${S.chars[id].lv}</em><i>›</i></button>
+  <button class="ngt dx" data-h="dex">${l.map((k,i)=>`<img class="d${i}" alt="" src="${PICS[lookOf(k)]}">`).join('')}<span><b>図鑑</b><small>集めたキャラと、<br>進化した姿を見る</small></span><em><s>集めた姿<u>${a} / ${n}</u></s><q><i style="width:${a/n*100}%"></i></q></em><i>›</i></button>`;
+  el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{if(b.dataset.h==='go')viewId=S.sel;nhY={pick:0,dex:0};toHv(b.dataset.h)})}
+/* 出陣 */
+function hallGo(el,id){const c=CHARS[id],d=S.chars[id],v=statsAt(id),top=[1500,1500,900,260],on=id===S.sel,g=d.gear,q=g&&GEARS[g],ev=canEvo(id)||canAlt(id),many=RK3.char.own().length>1;
+  el.innerHTML=nhHead('出陣',`<button data-fv aria-pressed="${!!d.fv}">${STAR}お気に入り</button>`)+`<div class="ngp" style="--c:${TYPES[c.type].color}"><img alt="" src="${PICS[lookOf(id)]}" style="${auraCss(auraN(d))}">${many?'<button class="ar" data-s="-1" aria-label="前のキャラ">‹</button><button class="ar" data-s="1" aria-label="次のキャラ">›</button>':''}<div class="ngs"><p>レベル<b>${d.lv}</b></p>${STATS.map(([t],i)=>`<p><span>${t}</span><b>${v[i]}</b><i><s style="width:${Math.min(100,v[i]/top[i]*100)}%"></s></i></p>`).join('')}</div>
+   <div class="ngn"><b>${nameOf(id)}</b><p>${tag(c.type)}<em data-r="${tierK(id)}">${RTIER(tierK(id))}</em>${totsu(d)?pips(totsu(d)):''}</p></div><button class="n3d" data-3d>くわしく、3Dで見る</button></div>
+  <div class="ngb"><section><h3>技</h3><div class="ngm">${setOf().map((m,i)=>m?`<button data-m="${i}" class="${isUlt(m)?'ult':''}" style="--c:${TYPES[MOVES[m].type].color}"><img alt="" src="${iconOf(m)}"><b>${MOVES[m].name.replace('チャージ','<wbr>チャージ')}</b><small>${MOVES[m].pow?`威力${Math.round(basePow(m))}${MOVES[m].hits?`×${MOVES[m].hits}`:''}`:MOVES[m].cost?`消費${MOVES[m].cost}`:`+${MOVES[m].gain||0}`}</small></button>`:`<button data-m="${i}" class="emp"><i>＋</i><b>空き</b></button>`).join('')}</div></section><section><h3>装備</h3><button class="nge${q?'':' emp'}" data-g>${q?`<img alt="" src="${gearPic(g)}"><b>${GEARS[g].name}</b><small>Lv.${glOf(g)}</small>`:'<i>＋</i><b>なし</b>'}</button></section></div>
+  <footer>${ev?'<button class="nev" data-ev>進化できる！</button>':''}<div class="ngf"><button data-c>キャラをかえる</button><button class="main" data-ok ${on?'disabled':''}>${on?'出陣中':'このキャラに決定'}</button></div></footer>`;
+  const Q=s=>el.querySelector(s);Q('[data-b]').onclick=()=>{viewId='';toHv('gate','back')};Q('[data-fv]').onclick=()=>{if(d.fv)delete d.fv;else d.fv=1;save();se(d.fv?'ok':'back');hall()};Q('[data-3d]').onclick=()=>{se('tap');spinView()};
+  el.querySelectorAll('.ar').forEach(b=>b.onclick=()=>{if(stepSel(+b.dataset.s)){se('tap');hall()}});el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{se('tap');openPick('move',+b.dataset.m)});Q('[data-g]').onclick=()=>{se('tap');openPick('gear')};
+  Q('[data-c]').onclick=()=>toHv('pick');Q('[data-ok]').onclick=()=>{S.sel=id;save();se('ok');hall()};if(ev)Q('[data-ev]').onclick=()=>{se('tap');evoBox(id)};swipeOn(Q('.ngp'),n=>{if(stepSel(n)){se('tap');hall()}})}
+/* 横にはらうと、前や次へ */
+const swipeOn=(p,go)=>{let d=null;p.onpointerdown=v=>{d=[v.clientX,v.clientY]};p.onpointerup=v=>{if(!d||v.target.closest('button'))return;const x=v.clientX-d[0],y=v.clientY-d[1];d=null;if(Math.abs(x)>50&&Math.abs(x)>Math.abs(y)*1.5)go(x<0?1:-1)}};
+const nhGrid=(el,l,card,tap,none)=>{el.insertAdjacentHTML('beforeend',`<div class="rl"><div class="rg">${l.map(card).join('')}</div>${l.length?'':`<p class="note">${none}</p>`}</div>`);const L=el.querySelector('.rl'),k=hv;L.scrollTop=nhY[k];rzShrink(el);L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{nhY[k]=L.scrollTop;tap(b.dataset.k)})};
+/* 出陣のキャラをえらぶ */
+function hallPick(el,id){const f=FG,l=pickList(),all=RK3.char.own(),again=()=>{nhY.pick=0;hall()},on=[...(f.fv.length?['★']:[]),...f.el.map(ELN),...f.r.map(r=>RTIER(r)),...(f.w?[`「${esc(f.w)}」`]:[])].join(' ');
+  el.innerHTML=nhHead('キャラをえらぶ')+nhBar(on,RK3.char.sort[f.s][0],`${on?`${l.length}/`:''}${all.length}体`);
+  nhGrid(el,l,k=>qCard(RK3.char,k,k===id,nameOf(k)).replace('<img',`${k===S.sel?'<strong class="qso">出陣中</strong>':canEvo(k)||canAlt(k)?'<strong class="qso ev">進化</strong>':''}<img`),k=>{viewId=k;toHv('go')},'あてはまるキャラがいません。「しぼる」を「すべて解除」にしてください。');
+  el.querySelector('[data-b]').onclick=()=>toHv('go','back');el.querySelector('[data-f]').onclick=()=>{se('tap');siftBox('しぼる',[elSift(f),{t:'レア度',many:f.r,o:tiersOf(all)},{t:'お気に入り',many:f.fv,o:[[1,'★だけ'],[0,'']].slice(0,1)}],()=>pickList().length+'体',again,{v:()=>f.w,set:v=>f.w=v})};
+  el.querySelector('[data-o]').onclick=()=>{se('tap');siftBox('ならべる順',[{v:()=>f.s,o:RK3.char.sort.map(([t],i)=>[i,t]),set:v=>f.s=+v}],null,again)}}
+/* 図鑑 */
+function hallDex(el){const f=FD,l=dexList(),[a,n]=formSum(),own=DEX.filter(k=>S.chars[k]).length,again=()=>{nhY.dex=0;hall()},on=[...f.own.map(v=>v?'仲間':'まだ'),...f.el.map(ELN),...f.r.map(r=>RTIER(r)),...(f.w?[`「${esc(f.w)}」`]:[])].join(' ');
+  el.innerHTML=nhHead('図鑑','<button data-bag>持ち物</button>')+`<div class="nxs"><p><span>集めた姿</span><b>${a}</b> / ${n}</p><q><i style="width:${a/n*100}%"></i></q></div>`+nhBar(on,DXS[f.s][0],on?`${l.length}体`:`仲間 ${own}/${DEX.length}`);
+  nhGrid(el,l,k=>{const o=!!S.chars[k];return qCard(RK3.char,k,false,o?nameOf(k):'？？？',pipF(k),!o)},k=>{se('tap');if(!S.chars[k])return shadow(k);viewId=k;formAt=-1;hv='form';home()},'あてはまるキャラがいません。「しぼる」を「すべて解除」にしてください。');
+  el.querySelector('[data-b]').onclick=()=>{viewId='';toHv('gate','back')};el.querySelector('[data-bag]').onclick=()=>{nhY.dex=el.querySelector('.rl').scrollTop;toHv('bag')};
+  el.querySelector('[data-f]').onclick=()=>{se('tap');siftBox('しぼる',[elSift(f),{t:'レア度',many:f.r,o:tiersOf(DEX)},{t:'集めたか',many:f.own,o:[[1,'仲間'],[0,'まだ']]}],()=>dexList().length+'体',again,{v:()=>f.w,set:v=>f.w=v})};
+  el.querySelector('[data-o]').onclick=()=>{se('tap');siftBox('ならべる順',[{v:()=>f.s,o:DXS.map(([t],i)=>[i,t]),set:v=>f.s=+v}],null,again)}}
+/* 図鑑の1体。姿をならべ、押すと大きく見せる。まだの姿は黒い影 */
+function hallForm(el,id){const c=CHARS[id],F=formsOf(id),has=F.filter(f=>f[2]).length,l=dexList().filter(k=>S.chars[k]);if(formAt<0||formAt>=F.length)formAt=Math.max(0,F.findIndex(f=>f[0]===lookOf(id)));const f=F[formAt],next=F.find(x=>!x[2]);
+  el.innerHTML=nhHead('図鑑',`<span>${has} / ${F.length}の姿</span>`)+`<div class="qpic nfp" style="--c:${TYPES[c.type].color}"><p>${tag(c.type)}<em data-r="${tierK(id)}">${RTIER(tierK(id))}</em></p><img alt="" class="${f[2]?'':'shade'}" src="${PICS[f[0]]}">${l.length>1?'<button class="ar" data-s="-1" aria-label="前のキャラ">‹</button><button class="ar" data-s="1" aria-label="次のキャラ">›</button>':''}</div>
+  <h3 class="nfn">${f[2]?f[1]:'？？？'}</h3><div class="nff" style="--n:${F.length}">${F.map((x,i)=>`<button data-i="${i}" class="${i===formAt?'qon':''}"><img alt="" class="${x[2]?'':'shade'}" src="${PICS[x[0]]}"><b>${i?i===1&&c.evo?'進化後':'もう1つの姿':'はじめの姿'}</b><small>${x[2]?'集めた':'まだ'}</small></button>`).join('')}</div>
+  <div class="qbody"><div class="qinf nfi"><p><b>仲間にする方法</b>${meetHow(id)}</p>${next?`<p><b>次の姿</b>${next[3]}</p>`:'<p><b>全部の姿を集めました</b></p>'}</div></div><footer><div class="ngf"><button data-up>育成する</button><button class="main" data-go>出陣の画面へ</button></div></footer>`;
+  el.querySelector('[data-b]').onclick=()=>toHv('dex','back');el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{se('tap');formAt=+b.dataset.i;hall()});const go=n=>{const i=l.indexOf(id);viewId=l[((i<0?0:i+n)+l.length)%l.length];formAt=-1;se('tap');hall()};el.querySelectorAll('.ar').forEach(b=>b.onclick=()=>go(+b.dataset.s));if(l.length>1)swipeOn(el.querySelector('.qpic'),go);
+  el.querySelector('[data-up]').onclick=()=>{se('tap');openGrow('char','',id)};el.querySelector('[data-go]').onclick=()=>toHv('go')}
 /* ---------- 持ち物 ----------
-   なかまの一覧の上の「持ち物」から開く画面(hv='bag')。タブで分け、マスには絵と数だけ。押すと、下に説明と手に入れ方が出る */
+   図鑑の上の「持ち物」から開く画面(hv='bag')。タブで分け、マスには絵と数だけ。押すと、下に説明と手に入れ方が出る */
 let bagTab='grow',bagSee='';const BTAB=[['grow','育成'],['evo','進化'],['etc','その他']];
 const BWHERE={drop:'対戦に勝つと、もらえることがある。ボスにはじめて勝つと3個',scroll:'対戦に勝つと、もらえることがある。ボスにはじめて勝つと2個',ore:'対戦に勝つと、もらえることがある。ボスにはじめて勝つと3個'};
 /* タブの中身。[見出し,[[絵の番号,数,名前,できること,手に入れ方]…]] */
@@ -4071,9 +4103,8 @@ function bagHome(){const enter=mode!=='home'||$('home').className!=='bag';$('hom
   box.innerHTML=`<div class="gwt"><button data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>もどる</button><b class="gwh">持ち物</b></div><div class="bgt" role="tablist">${BTAB.map(([k,t])=>`<button role="tab" data-t="${k}" aria-selected="${k===bagTab}">${t}</button>`).join('')}</div>
    <div class="bgs">${L.map(([h,l])=>`${h?`<h3>${h}</h3>`:''}<div class="bgg">${l.map(q=>`<button data-k="${q[0]}" class="${q[1]||bagTab==='etc'?'':'zero'}" aria-pressed="${q[0]===bagSee}" aria-label="${q[2]}${q[1]?` ${q[1]}個`:''}">${art(q[0])}${q[1]||bagTab!=='etc'?`<b>${q[1]}</b>`:''}</button>`).join('')}</div>`).join('')||'<p class="note">まだありません。冒険で、宝箱をあけたり、ステージに勝ったりすると手に入ります。</p>'}</div>
    ${s?`<div class="bgd">${art(s[0])}<div><p class="bgn"><b>${s[2]}</b>${s[1]||bagTab!=='etc'?`<span>${s[1]}個</span>`:''}</p><p>${s[3]}</p>${s[4]?`<p class="bgw"><i>手に入れ方</i>${s[4]}</p>`:''}</div></div>`:''}`;
-  box.querySelector('.bgs').scrollTop=y;box.querySelector('[data-back]').onclick=()=>{se('back');hv='list';home()};
+  box.querySelector('.bgs').scrollTop=y;box.querySelector('[data-back]').onclick=()=>{toHv('dex','back')};
   box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{se('tap');bagTab=b.dataset.t;bagSee='';bagHome();box.querySelector('.bgs').scrollTop=0});box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{se('tap');bagSee=b.dataset.k;bagHome()})}
-$('dqb').addEventListener('click',()=>{se('tap');listY=$('dex').scrollTop;hv='bag';bagHome()});
 
 /* 技のアイコン。大きい絵と小さい絵の組み合わせ */
 const ICON={yukiku:'star glow',kurumi:'star glow',syuri:'star glow',tomosi:'star glow',okuri:'star glow',siraha:'star glow',oogane:'star glow',gouka:'star glow',hosie:'star glow',hyobaku:'star glow',seika:'star glow',seikan:'star glow',tenrin:'star glow',kyokuya:'star glow',tensho:'star glow',yukida:'star glow',hibana:'star glow',hiragi:'star glow',suzune:'star glow',sori:'star glow',turara:'star glow',danro:'star glow',yadori:'star glow',hosino:'star glow',daifub:'star glow',seiza:'star glow',taiju:'star glow',hakugin:'star glow',kiseki:'star glow',seiya:'snow star',hoshi:'petal glow',shoran:'snow streak',kaimon:'star bolt',tackle:'slash',guard:'bubble spark',rest:'plus star',spark:'spark flame',dash:'flame streak',cheer:'flame plus',bubble:'bubble bubble',wave:'drop drop',salt:'plus drop',seed:'leaf spark',storm:'leaf leaf',pollen:'petal smoke',star:'star streak',jab:'slash slash',focus:'bolt spark',magma:'rock flame',volcano:'flame rock',mist:'smoke drop',whirl:'ring drop',drain:'leaf plus',thorn:'petal leaf',breaker:'rock bolt',counter:'ring slash',rage:'bolt flame',thief:'smoke star',flare:'spark flame',castle:'snow spark',world:'petal plus',meteor:'star flame',hero:'star bolt',gamble:'spark bolt',erupt:'flame flame',tentacle:'slash drop',judge:'leaf bolt',hole:'ring star',genesis:'spark star',hinoto:'slash flame',doku:'bubble bolt',taiga:'drop ring',kakure:'slash leaf',guren:'ring flame',ikkaku:'streak rock',agito:'rock leaf',yakumo:'ring star',haikiba:'slash rock',kagaribi:'flame leaf',oborobi:'smoke drop',raika:'flame spark',shienso:'slash smoke',okibuki:'flame smoke',kaijin:'star flame',sekirai:'bolt smoke',shed:'leaf ring',sting:'streak leaf',rinka:'flame star',kemuri:'smoke smoke',dokuga:'slash drop',kokaku:'rock ring',enmaku:'smoke ring',kagura:'petal flame',chugun:'rock leaf',suiryu:'drop slash',okibaku:'flame rock',enryu:'smoke bolt',kokuen:'flame bolt',takeyari:'slash leaf',sazanami:'slash drop',taikobi:'flame spark',kagenui:'slash smoke',yamakudaki:'rock leaf',onibi:'flame smoke',tsubakio:'petal slash',joheki:'rock ring',ginga:'slash slash',akajuji:'slash flame',soryu:'slash drop',shigure:'slash bolt',mugenjin:'slash ring',ittosen:'slash streak',tsubute:'rock rock',hiya:'streak flame',mizukiri:'drop streak',tokkoe:'bolt plus',kama:'slash leaf',takiotoshi:'drop bolt',hinawa:'flame bolt',bunshin:'smoke star',fuurin:'leaf plus',suiro:'bubble ring',homura:'ring flame',fudo:'ring bolt',tenrai:'bolt bolt',zenith:'star streak'},icons={};
@@ -4616,7 +4647,7 @@ let using=false,growSee=null,growTab='char',growFrom='map';
 function openPick(tab,i=0){using=true;growTab=tab;growFrom='one';resetSet();slot=i;gearReset();growBox()}
 /* see=すぐに育てる画面を開くキャラ */
 function openGrow(tab,msg='',see=null){growSee=see;using=false;growTab=tab||growTab;rzN=1;rzY={char:0,move:0,gear:0};growBox(msg)}
-const growBack=()=>{oneTab={char:'st',move:'mv',gear:'ge'}[growTab];return oneView()};
+const growBack=()=>oneView();
 function growBox(msg=''){const enter=mode!=='grow';if(enter){show('grow');bgm('home');setField('open');choosing=1;first=null;solo(curId());hideMe()}
   $('grow').className=using?'panel use':'ras';drawNav();$('rz').hidden=using;for(const i of['gwho','set','gwg'])$(i).hidden=!using;if(!using)return raiseBox(msg);$('rz').innerHTML='';
   const id=curId(),c=CHARS[id],d=S.chars[id],many=Object.keys(S.chars).length>1;
@@ -4645,29 +4676,36 @@ const RK3={
     rows:(k,n)=>{const v=(s,l)=>`+${Math.round(gearUp(k,s,S.gear[k],l)*10)/10}%`,l=glOf(k);return STATS.filter(([,s])=>GEARS[k][s]).map(([t,s])=>[t,v(s,l),v(s,l+n)])},
     more:k=>GEARS[k].tr?`特性「${GEARS[k].tr.name}」${GEARS[k].tr.note}`:''}};
 /* しぼりこみと並び順。タブごとに覚える(保存はしない) */
-const RF={char:{el:'',r:0,s:0},move:{el:'',r:0,s:0},gear:{el:'',r:0,s:0}};
+const RF={char:{el:[],r:[],s:0},move:{el:[],r:[],s:0},gear:{el:[],r:[],s:0}};
 let rzL=[],rzN=1,rzY={char:0,move:0,gear:0};
-const rzList=()=>{const K=RK3[growTab],f=RF[growTab],v=K.sort[f.s][1],l=K.own().filter(k=>(!f.el||K.el(k)===f.el)&&(!f.r||K.r(k)===f.r));return v?l.sort((a,b)=>K.on(b)-K.on(a)||v(b)-v(a)||K.r(b)-K.r(a)):l};
+const inF=(l,v)=>!l.length||l.includes(v);
+const rzList=()=>{const K=RK3[growTab],f=RF[growTab],v=K.sort[f.s][1],l=K.own().filter(k=>inF(f.el,K.el(k))&&inF(f.r,K.r(k)));return v?l.sort((a,b)=>K.on(b)-K.on(a)||v(b)-v(a)||K.r(b)-K.r(a)):l};
 const ELN=e=>e==='any'?'共通':TYPES[e].name,BKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',FUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.500V20l-4-2v-4.500z"/></svg>';
 /* 下のナビの上までを、画面いっぱいに使う */
 const rzFit=()=>{const n=$('nav').getBoundingClientRect();$('grow').style.setProperty('--nb',Math.max(0,innerHeight-n.top+6)+'px')};addEventListener('resize',()=>{if(mode==='grow'&&!using)rzFit()});
 function raiseBox(msg=''){const el=$('rz'),K=RK3[growTab],own=growSee&&K.own().includes(growSee);rzFit();if(!own){growSee=null;viewId='';return raiseList(el,K)}if(growTab==='char')viewId=growSee;raiseOne(el,K,growSee,msg)}
-function raiseList(el,K){const f=RF[growTab],l=rzL=rzList(),all=K.own().length,on=[f.el&&ELN(f.el),f.r&&RTIER(f.r)].filter(Boolean).join(' '),tab=Object.entries({char:'キャラ',move:'技',gear:'装備'});
+/* 一覧の札。sub=下の段(ないと レベル)、no=まだ持っていない(黒い影) */
+const qCard=(K,k,on,name,sub,no)=>{const r=K.r(k),e=K.el(k),t=K===RK3.char,mx=!sub&&K.lv(k)>=K.max();return`<button data-k="${k}" class="q${String(r).replace('.','')}${on?' qon':''}${K===RK3.move?' qmv':''}" ${e!=='any'?`style="--c:${TYPES[e].color}"`:''}>${e!=='any'?`<i>${ELN(e)}</i>`:''}${t?'':`<em>${RTIER(r)}</em>`}<img alt="" ${no?`class="shade" src="${PICS[k]}"`:`src="${K.pic(k)}"`}><b>${name}</b>${sub||`<small${mx?' class="qmx"':''}>Lv.<strong>${K.lv(k)}</strong></small>`}</button>`};
+function raiseList(el,K){const f=RF[growTab],l=rzL=rzList(),all=K.own().length,on=[...f.el.map(ELN),...f.r.map(RTIER)].join(' '),tab=Object.entries({char:'キャラ',move:'技',gear:'装備'});
   el.className='li';el.innerHTML=`<header><h2>育成</h2><p>${['drop','scroll','ore'].map(k=>`<span aria-label="${GROW[k].name} ${growOf(k)}個">${artOf(k)}${growOf(k)}</span>`).join('')}</p></header>
   <div class="rtab" role="tablist">${tab.map(([k,t])=>`<button role="tab" data-t="${k}" aria-selected="${k===growTab}">${t}</button>`).join('')}</div>
   <div class="rbar"><button id="rzf" class="${on?'on':''}">${FUN}${on||'しぼる'}</button><button id="rzs">${K.sort[f.s][0]}<i aria-hidden="true">▾</i></button><span>${on?`${l.length}/${all}`:all}${growTab==='char'?'体':'個'}</span></div>
-  <div class="rl"><div class="rg">${l.map(k=>{const r=K.r(k),e=K.el(k),mx=K.lv(k)>=K.max();return`<button data-k="${k}" class="q${String(r).replace('.','')}${K.on(k)?' qon':''}${growTab==='move'?' qmv':''}" ${e!=='any'?`style="--c:${TYPES[e].color}"`:''}>${e!=='any'?`<i>${ELN(e)}</i>`:''}${growTab==='char'?'':`<em>${RTIER(r)}</em>`}<img alt="" src="${K.pic(k)}"><b>${growTab==='gear'?GEARS[k].name:K.name(k)}</b><small${mx?' class="qmx"':''}>Lv.<strong>${K.lv(k)}</strong></small></button>`}).join('')}</div>${l.length?'':`<p class="note">${all?'ここに出せるものがありません。しぼりこみを「全部」にもどしてください。':`まだ${K.t}がありません。ガシャで手に入ります。`}</p>`}</div>`;
+  <div class="rl"><div class="rg">${l.map(k=>qCard(K,k,K.on(k),growTab==='gear'?GEARS[k].name:K.name(k))).join('')}</div>${l.length?'':`<p class="note">${all?'ここに出せるものがありません。しぼりこみを「全部」にもどしてください。':`まだ${K.t}がありません。ガシャで手に入ります。`}</p>`}</div>`;
   const L=el.querySelector('.rl');L.scrollTop=rzY[growTab];rzShrink(el);
   el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{se('tap');rzY[growTab]=L.scrollTop;growTab=b.dataset.t;raiseBox()});
   L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{se('tap');rzY[growTab]=L.scrollTop;growSee=b.dataset.k;rzN=1;raiseBox()});
   const again=()=>{rzY[growTab]=0;raiseBox()},els=[...Object.keys(TYPES),...(growTab==='gear'?['any']:[])],rs=[...new Set(K.own().map(K.r))].sort((a,b)=>b-a);
-  $('rzf').onclick=()=>{se('tap');siftBox('しぼる',[{t:'属性',v:()=>f.el,o:[['','全部'],...els.map(e=>[e,ELN(e),TYPES[e]?.color])],set:v=>f.el=v},{t:'レア度',v:()=>f.r,o:[[0,'全部'],...rs.map(r=>[r,RTIER(r)])],set:v=>f.r=+v}],()=>rzList().length+(growTab==='char'?'体':'個'),again)};
+  $('rzf').onclick=()=>{se('tap');siftBox('しぼる',[elSift(f,els),{t:'レア度',many:f.r,o:rs.map(r=>[r,RTIER(r)])}],()=>rzList().length+(growTab==='char'?'体':'個'),again)};
   $('rzs').onclick=()=>{se('tap');siftBox('ならべる順',[{t:'',v:()=>f.s,o:K.sort.map(([t],i)=>[i,t]),set:v=>f.s=+v,one:1}],null,again)}}
 /* 長い名前は、2行にするか、字を少し小さくして、最後まで読めるように */
 const rzShrink=el=>{const l=[...el.querySelectorAll('.rg b')].filter(b=>b.scrollWidth>b.clientWidth+1);for(const b of l)b.className='lo'};
-/* しぼりこみの窓。gs=[{t:見出し, o:[[値,文字,色]], v:今の値, set}]。one=押したらすぐ閉じる。育成となかまで使う */
-function siftBox(ttl,gs,num,done){const d=$('sift'),draw=()=>{d.innerHTML=`<h2>${ttl}</h2>${gs.map((g,i)=>`${g.t?`<h3>${g.t}</h3>`:''}<div class="${g.one?'one':''}">${g.o.map(([v,t,c],j)=>`<button data-g="${i}" data-o="${j}" aria-pressed="${g.v()===v}" ${c?`style="--c:${c}"`:''}>${t}</button>`).join('')}</div>`).join('')}${num?`<div class="two"><button data-x="0">元にもどす</button><button data-x="1" class="main">${num()}を見る</button></div>`:''}`;
-    d.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=gs[b.dataset.g];se('tap');g.set(g.o[b.dataset.o][0]);if(g.one)d.close();else draw()});d.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(b.dataset.x==='1'){se('ok');return d.close()}se('back');gs.forEach(g=>g.set(g.o[0][0]));draw()})};draw();d.onclose=()=>done();d.onclick=e=>{if(e.target===d)d.close()};d.showModal()}
+/* しぼりこみの窓。下から出る。gs=[{t:見出し, o:[[値,文字,色]], many:選んだ値の配列(いくつでも選べる)} か {o, v, set}(1つだけ、押すと閉じる)]。word=名前でさがす{v,set}。育成となかまで使う */
+const elSift=(f,els=Object.keys(TYPES))=>({t:'属性',many:f.el,o:els.map(e=>[e,ELN(e),TYPES[e]?.color])});
+function siftBox(ttl,gs,num,done,word){const d=$('sift'),one=!num,on=(g,v)=>g.many?g.many.includes(v):g.v()===v,mark=()=>{d.querySelectorAll('[data-g]').forEach(b=>{const g=gs[b.dataset.g];b.setAttribute('aria-pressed',b.dataset.o===''?!g.many.length:on(g,g.o[b.dataset.o][0]))});if(num)d.querySelector('[data-x="1"]').textContent=num()+'を見る'};
+  d.innerHTML=`<h2>${ttl}</h2>${word?`<label class="sfw"><input type="search" maxlength="20" placeholder="名前でさがす" aria-label="名前でさがす" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label>`:''}${gs.map((g,i)=>`${g.t?`<h3>${g.t}</h3>`:''}<div class="${one?'one':''}">${g.many?`<button data-g="${i}" data-o="">全部</button>`:''}${g.o.map(([v,t,c],j)=>`<button data-g="${i}" data-o="${j}" ${c?`style="--c:${c}"`:''}>${t}</button>`).join('')}</div>`).join('')}${num?'<div class="two"><button data-x="0">すべて解除</button><button data-x="1" class="main"></button></div>':''}`;
+  const w=d.querySelector('input');if(w){w.value=word.v();w.oninput=()=>{word.set(w.value);mark()};w.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();w.blur()}}}
+  d.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=gs[b.dataset.g];se('tap');if(!g.many){g.set(g.o[b.dataset.o][0]);return d.close()}if(b.dataset.o==='')g.many.length=0;else{const v=g.o[b.dataset.o][0],i=g.many.indexOf(v);i<0?g.many.push(v):g.many.splice(i,1);if(g.many.length===g.o.length)g.many.length=0}mark()});
+  d.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(b.dataset.x==='1'){se('ok');return d.close()}se('back');gs.forEach(g=>{if(g.many)g.many.length=0});if(w){w.value='';word.set('')}mark()});mark();d.onclose=()=>done();d.onclick=e=>{if(e.target===d)d.close()};d.showModal();if(w)w.blur()}
 function raiseOne(el,K,id,msg){const lv=K.lv(id),max=K.max(),mx=lv>=max,have=growOf(K.ic),r=K.r(id),e=K.el(id),l=rzL.includes(id)&&rzL.length>1?rzL:K.own(),many=l.length>1,char=growTab==='char',c=char&&S.chars[id];
   let top=0;while(!mx&&top<max-lv&&K.cost(id,top+1)<=have)top++;rzN=clamp(rzN,1,Math.max(1,top));
   /* 1レベル分に足りなくても、キャラには、持っている分だけ経験値として使える */const some=char&&!mx&&!top&&have>0;
@@ -6437,9 +6475,13 @@ const EVP=EV/NODES,MVP=EM/NODES;/* 0=冒険 1=クリスマス 2=魔王祭 */let 
 /* 地図の右上のイベントのボタン。いま開いているイベントだけをならべ、2つあれば、指で横に動かして切りかえる */
 const EVS=[{k:2,name:MAOU.name,fe:'kn',pic:'ev-maou',on:()=>festOn(MAF),p:MVP,isNew:()=>!S.mm},{k:1,name:EVENT.name+'イベント',fe:'xm',pic:'#bell4',on:eventOn,p:EVP,isNew:()=>!S.xm||W2ON&&S.xm===LONG+1&&!S.seen.open91}],evsOn=()=>EVS.filter(e=>e.on()),evLive=k=>!!EVS.find(e=>e.k===k)?.on();let evAt=0;
 function goEvent(k=1){if(!evLive(k))return mapHome();evOn=k;const f=k===2?'mm':'xm';if(!S[f]){S[f]=1;save()}se('ok');adventure()}
-$('rkb').addEventListener('click',()=>{if(mode!=='map'||walking)return;se('tap');window.rankBox?.(page>=EVP?'w':'q')});$('evb').addEventListener('click',()=>{if(mode!=='map'||walking||evDrag>8)return;if(page>=EVP){evOn=0;se('back');mapHome()}else goEvent(evsOn()[evAt]?.k)});
-let evDrag=0;{let x0=null;const b=$('evb'),box=()=>b.querySelector('.evt');b.addEventListener('pointerdown',e=>{x0=e.clientX;evDrag=0;if(evsOn().length>1&&page<EVP)try{b.setPointerCapture(e.pointerId)}catch{}});b.addEventListener('pointermove',e=>{if(x0==null)return;const d=e.clientX-x0;evDrag=Math.max(evDrag,Math.abs(d));if(box()&&page<EVP)box().style.transform=`translateX(calc(${-evAt*100}% + ${d*.9}px))`});
-  const end=e=>{if(x0==null)return;const d=(e.clientX||x0)-x0,n=evsOn().length;x0=null;if(page>=EVP||n<2)return;const a=evAt;if(Math.abs(d)>26)evAt=clamp(evAt-Math.sign(d),0,n-1);if(a!==evAt)se('tap');evDraw()};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end)}
+$('rkb').addEventListener('click',()=>{if(mode!=='map'||walking)return;se('tap');window.rankBox?.(page>=EVP?'w':'q')});$('evb').addEventListener('click',()=>{if(mode!=='map'||walking||evDrag>8)return;if(page>=EVP){evOn=0;se('back');mapHome()}else goEvent(evsOn()[evAimed()]?.k)});
+/* イベントが2つ以上の時は、4秒ごとに自動で横へ切りかえる(はしまで行ったら折り返す)。さわっている間と、さわったあとの6秒は止める。
+   切りかわった直後に押した時は、押そうとしていた前のほうを開く */
+let evDrag=0,evHeld=false,evNext=0,evDir=1,evSlid={t:0,from:0};const evAimed=()=>performance.now()-evSlid.t<450?evSlid.from:evAt;
+setInterval(()=>{const now=performance.now(),n=evsOn().length;if(mode!=='map'||page>=EVP||walking||evHeld||n<2||document.hidden||$('evb').hidden||document.querySelector('dialog[open]')){evNext=now+4000;return}if(now<evNext)return;if(evAt+evDir<0||evAt+evDir>=n)evDir=-evDir;evSlid={t:now,from:evAt};evAt+=evDir;evNext=now+4000;$('evb').querySelector('.evt').style.transitionDuration='.55s';evDraw()},250);
+{let x0=null;const b=$('evb'),box=()=>b.querySelector('.evt');b.addEventListener('pointerdown',e=>{x0=e.clientX;evDrag=0;evHeld=true;if(box())box().style.transitionDuration='';if(evsOn().length>1&&page<EVP)try{b.setPointerCapture(e.pointerId)}catch{}});b.addEventListener('pointermove',e=>{if(x0==null)return;const d=e.clientX-x0;evDrag=Math.max(evDrag,Math.abs(d));if(box()&&page<EVP)box().style.transform=`translateX(calc(${-evAt*100}% + ${d*.9}px))`});
+  const end=e=>{evHeld=false;evNext=performance.now()+6000;if(x0==null)return;const d=(e.clientX||x0)-x0,n=evsOn().length;x0=null;if(page>=EVP||n<2)return;const a=evAt;if(Math.abs(d)>26)evAt=clamp(evAt-Math.sign(d),0,n-1);if(a!==evAt)se('tap');evDraw()};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end)}
 function evDraw(){const l=evsOn(),b=$('evb');evAt=clamp(evAt,0,Math.max(0,l.length-1));const e=l[evAt];if(!e)return;b.className=(e.isNew()?'new ':'')+e.fe;const t=b.querySelector('.evt');t.style.transform=`translateX(${-evAt*100}%)`;b.querySelectorAll('.evd2 i').forEach((x,i)=>x.className=i===evAt?'on':'');b.setAttribute('aria-label',`${e.name}に挑戦する${l.length>1?`。${l.length}つのうち${evAt+1}つめ。横に動かすと切りかわります`:''}`)}
 const evBtn=()=>{const l=evsOn();return`<span class="evw"><span class="evt">${l.map(e=>{const f=festOf(e.fe);return`<span class="evc1 ${e.fe}"><img alt="" src="${PICS[e.pic]||PICS['#bell4']}" draggable="false"><span><b>${e.name}</b><small>${e.k===2?'期間イベント':'期間限定'}　<i class="lmt" data-e="${e.fe}">${limLeft(f)}</i></small></span><u>挑戦する</u></span>`}).join('')}</span></span>${l.length>1?`<span class="evd2">${l.map(()=>'<i></i>').join('')}</span>`:''}`};
 /* 足場と点線の道を作りなおす */
@@ -6763,6 +6805,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:72,d:'12/25',t:'なかまの画面が、「出陣」と「図鑑」に分かれました',im:'news72',b:['出陣: 強さ、技、装備を1つの画面で見て、戦うキャラを決められます。ほかのキャラは「キャラをかえる」から、名前、属性、レア度でさがせます。','図鑑: 進化した姿も、1つずつ集めて見られるようになりました。どの姿をまだ集めていないかと、集め方もわかります。','「持ち物」は、図鑑の右上に移りました。','地図のイベントのボタンが、時間がたつと自動で切りかわるようになりました。今までどおり、指でも動かせます。']},
   {n:71,d:'12/25',t:'育成の画面が、選びやすくなりました',im:'news71',b:['キャラ、技、装備が、1列に4つの一覧で見渡せるようになりました。押すと、育てる画面に移ります。もどると、一覧の同じ場所にもどります。','レベルを、何レベルでもまとめて上げられるようになりました。＋と−で数を選ぶか、「最大」を押してください。上がったあとの強さと、いる数が先に見えます。','「しぼる」で属性とレア度を選べます。ならべる順も変えられます。金色のふちは、今使っているものです。']},
   {n:70,d:'12/25',t:'エネルギーをためる技と、味方を助ける技がふえました',im:'news70',b:['「オーブチャージ」を使ったターンは、受けるダメージが30%へるようになりました。','新しい技「フルチャージ」は、エネルギーが3たまり、次のターンは必ず先に動けます。守りはありません。「気合いため」は、エネルギーが3たまり、次の攻撃が1.2倍になります。それぞれに専用の演出がつきました。','ひかえの味方を助ける技が2つ入りました。「仲間への号令」は、出てきてから3ターン、攻撃と守りが50%上がります。「いやしの祈り」は、体力を25%回復します。どちらも1人の時は、自分に半分の効果です。','新しい技は、だれでも最初から使えます。なかまの画面で、技の枠に入れてください。','技が強くなった分、「亡国の騎士団」のラスボスと裏ステージの敵を、攻撃1.12倍、体力1.1倍に強くしました。難しさは、前とほぼ同じです。']},
   {n:69,d:'12/25',t:'戦いの画面が、わかりやすくなりました',im:'news69',b:['体力の下のタグに、かかっている効果の大きさと、残りのターンが出ます。「攻撃+50% あと2」のように、何がどれだけ変わるかがわかります。★はイベントバフです。','技のボタンは、右上が「消費」(使うエネルギー)、下が「エネルギー+1」(たまるエネルギー)になりました。ボタンも大きくしました。','6つめの技の枠に、最初から技が入るようになりました。火、水、自然のキャラは自分の属性の体当たり、無のキャラは「力をこめる」です。自分で選んだ技は、そのままです。','「オーブチャージ」に、専用の演出がつきました。']},
@@ -6898,7 +6941,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='ba184ab6';
+const VER='fcfdc08e';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
