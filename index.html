@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><script>window.GV='6dc06c99'</script><meta charset="utf-8">
+<html lang="ja"><head><script>window.GV='c7ee2351'</script><meta charset="utf-8">
 <title>ガーディアンズ・オーブ</title>
 <link rel="manifest" href="app.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><script>if(Date.now()<Date.UTC(2027,0,7,15))document.querySelector("link[rel=icon]").href="icon-xmas.png"</script><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ガーディアンズ"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0a1026">
@@ -986,6 +986,16 @@ button.ult{border:2px solid #f0c25a!important;background:linear-gradient(100deg,
 
 /* イベント情報: 挑戦に必要なキャラ */
 .ineed{margin:12px 0;padding:12px 14px;border:1px solid #c9a55a;background:#0a1034cc;text-align:left}.ineed>b{display:block;color:#ffe9ad;margin-bottom:4px}.ineed dl{margin:0}.ineed dl>div{padding:7px 0;border-top:1px solid #ffffff1f}.ineed dt{color:#9fd0ff;font-size:13px}.ineed dd{margin:2px 0 0;font-size:15px;line-height:1.5}.ineed small{display:block;margin-top:6px;padding-top:8px;border-top:1px solid #ffffff1f;color:#c4cce8;line-height:1.5}
+
+/* 育成の進化。rvc=1体の画面 rvs=一覧の上の帯 rvb=一覧の札のしるし */
+.rvc{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:6px 10px 6px 8px;border:1.5px solid #8a93c4;border-radius:6px;background:linear-gradient(#18224a,#0b1130);box-shadow:none;color:#fff;text-align:left}.rvc>img{flex:none;width:50px;height:50px;object-fit:contain}.rvc>img.sh{filter:brightness(0) drop-shadow(0 0 1px #a9c4ff) drop-shadow(0 0 5px #7aa0ff)}.rvc>span{flex:1;min-width:0;display:grid;gap:5px}.rvc strong{font:800 17px/1.15 var(--head);color:#ffefb8;letter-spacing:.03em}.rvc em{display:flex;flex-wrap:wrap;gap:4px 12px;font-style:normal}.rvc i{display:inline-flex;align-items:center;gap:4px;font:700 14px/1.2 var(--text);font-variant-numeric:tabular-nums;color:#d5daf2;white-space:nowrap}.rvc i>:is(img,svg,.art){width:20px!important;height:20px!important}.rvc i b{font-size:14px;color:#ff9d9d}.rvc i.ok b{color:#8af0a8}.rvc>u{flex:none;display:grid;place-items:center;min-width:64px;min-height:44px;box-sizing:border-box;padding:0 10px;border:1.5px solid #e7c46a;border-radius:5px;background:linear-gradient(#2a3a70,#18224a);font:800 15px/1 var(--text);text-decoration:none;color:#fff}
+.rvc.go{border-color:#ffe08a;background:linear-gradient(100deg,#6a4a08,#2c1e08 70%);box-shadow:0 0 14px #ffcf5a66}.rvc.go strong{color:#fff3c4}.rvc.go>u{background:linear-gradient(#e0483c,#a01c1c);border-color:#ffe08a;font-size:17px}
+.rvs{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 14px 8px;min-height:46px;padding:4px 8px 4px 14px;box-sizing:border-box;border:1.5px solid #ffe08a;border-radius:6px;background:linear-gradient(100deg,#6a4a08,#2c1e08 75%);box-shadow:none;color:#fff3c4;font:800 15px/1.2 var(--text)}.rvs b{font-size:18px;color:#ffe27a}.rvs u{padding:9px 12px;border-radius:4px;background:linear-gradient(#ffe9ad,#d9a93f);color:#2a1a04;font:800 14px/1 var(--text);text-decoration:none}
+.rg .rvb{position:absolute;left:0;right:0;top:64px;z-index:2;padding:3px 0;background:linear-gradient(90deg,#c22a3000,#c22a30 18%,#c22a30 82%,#c22a3000);color:#fff;font:800 12px/1.2 var(--text);text-align:center;text-shadow:0 1px 2px #400}
+@media(max-height:700px){.rvc{min-height:54px;padding:4px 8px}.rvc>img{width:40px;height:40px}.rvc>u{min-height:42px}.rvs{min-height:44px;margin-bottom:4px}}
+.ls #rz.li:has(.rvs){grid-template-rows:auto auto minmax(0,1fr)}.ls .rvs{grid-area:2/1/3/4;margin:4px 0 0;min-height:44px}.ls #rz.li:has(.rvs) .rl{grid-row:3}
+/* 低い画面では、ステータスの下にかくれないように、進化を上に出す */
+@media(max-height:700px){.qbody:has(>.rvc){display:flex;flex-direction:column;gap:8px}.qbody>.rvc{order:-1;flex:none;margin:0}.qbody:has(>.rvc)>.qinf{flex:none;margin:0}}
 /* オンライン対戦、フレンド、階級 */
 .nt{display:grid;grid-template-columns:repeat(3,1fr);margin:-2px 0 12px!important}.nt button{margin:0}.nt [aria-selected=true]{background:linear-gradient(#0000,#f3d68c40);color:#ffe9ad;box-shadow:inset 0 -3px #ffd45e}
 .kc{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;padding:12px;border:1px solid #c9a55a88;border-radius:4px;background:linear-gradient(120deg,#5a3d1055,#0c1433 60%)}.kc .kai{width:104px;height:108px;filter:drop-shadow(0 4px 12px #0009)}.kc small{font-size:13px;color:#d9d2bf}.kc h3{margin:0!important;padding:0!important;border:0!important;font:800 26px/1.2 var(--head)!important;color:#ffe9ad}.kc p{margin:6px 0 0;font-size:14px}.kb{height:9px;margin:8px 0 3px;border-radius:5px;background:#060a1c;border:1px solid #c9a55a88;overflow:hidden}.kb i{display:block;height:100%;background:linear-gradient(90deg,#c98a1e,#ffe69a)}
@@ -1238,7 +1248,7 @@ html.ls{--L:max(10px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset
    先にこの画面だけを出して、絵(pics.json, orbs.json)、3Dの部品、ゲーム本体(game.js)を読む。
    20秒進まないか失敗したら「もう一度」を出す。読めたものは残して、残りだけ読み直す */
 window.PACK={};
-{const $=i=>document.getElementById(i),SIZE={"pics": 87847, "orbs": 246577, "game": 1776257, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
+{const $=i=>document.getElementById(i),SIZE={"pics": 87847, "orbs": 246577, "game": 1777520, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
  const total=Object.values(SIZE).reduce((a,b)=>a+b),mark=()=>{last=Date.now();goal=Object.keys(SIZE).reduce((a,k)=>a+(done[k]?SIZE[k]:Math.min(got[k]||0,SIZE[k]*.98)),0)/total*96};
  const draw=()=>{if(fin&&shown>=100||!$('ld'))return;shown+=Math.max(0,(goal-shown)*.12);if(goal-shown<.3)shown=Math.max(shown,goal);$('ldo').style.setProperty('--p',shown/100);$('ldb').firstElementChild.style.transform=`scaleX(${shown/100})`;$('ldn').textContent=Math.floor(shown)+'%';$('ldb').setAttribute('aria-valuenow',Math.floor(shown));requestAnimationFrame(draw)};
  const read=async(k,url,json)=>{if(done[k])return;const me=round,r=await fetch(url,{cache:'no-cache',signal:quiet.signal});if(!r.ok)throw Error(k);let t;
@@ -1249,8 +1259,8 @@ window.PACK={};
  const fail=()=>{if(fin||dead)return;dead=true;round++;quiet.abort();$('ld').classList.add('bad');$('ldt').textContent='読みこめませんでした。電波のよい所で、もう一度ためしてください。';$('ldr').hidden=false};
  window.LOADED=()=>{if(fin)return;fin=true;goal=100;const e=$('ld');setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),650)},260)};
  async function go(){dead=false;quiet=new AbortController();last=Date.now();$('ld').classList.remove('bad');$('ldr').hidden=true;$('ldt').innerHTML='読みこみ中<span>・・・</span>';const me=round;
-   try{await Promise.all([read('pics','pics.json?v=6dc06c99',1),read('orbs','orbs.json?v=6dc06c99',1),read('game','game.js?v=6dc06c99'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
-     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=6dc06c99');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
+   try{await Promise.all([read('pics','pics.json?v=c7ee2351',1),read('orbs','orbs.json?v=c7ee2351',1),read('game','game.js?v=c7ee2351'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
+     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=c7ee2351');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
  $('ldr').onclick=()=>{if(window.GAME_ON)location.reload();else go()};setInterval(()=>{if(!fin&&!dead&&Date.now()-last>20000)fail()},1000);
  requestAnimationFrame(draw);go()}
 </script>
