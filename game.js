@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='64856ba8'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='64856ba8'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'64856ba8',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=64856ba8');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='7b39910d'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='7b39910d'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'7b39910d',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=7b39910d');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -226,7 +226,7 @@ const MOVES={
   genesis:{name:'はじまりの刻',type:'plain',r:6,boss:1,cost:4,pow:84,pierce:1,halt:1,act:'rain',note:'「まもる」をつらぬき、次のターン相手を必ず止める'}};
 for(const k in MOVES)MOVES[k].id=k;
 /* ===== キャラクター =====  sig=とくい技(仲間になると一緒にもらえる) evo=進化に必要なレベルと、進化後の名前 */
-/* 守護進化(仲間になったボスの3段階め): 戦った時のボスの姿にもどる。lv=必要なレベル(素材と数は mats.js の altNeed)。UP3=進化で増える割合(%)。EVO より大きい */
+/* 覇王進化(仲間になったボスの3段階め): 戦った時のボスの姿にもどる。lv=必要なレベル(素材と数は mats.js の altNeed)。UP3=進化で増える割合(%)。EVO より大きい */
 const UP3={hp:25,atk:22,def:18};
 const CHARS={
   cat:   {name:'ヒノコネ',  type:'fire', r:3,sig:'dash',  evo:{lv:6,name:'カグラネ'},st:{hp:.95,atk:1.1,def:.95}},
@@ -244,14 +244,14 @@ const CHARS={
   /* 幻のキャラ。en=最初のエネルギーのおまけ duel=友達対戦のときだけ使う強さ(星5と同じくらい) */
   toki:  {name:'アマトキ',  type:'plain',r:6,sig:'genesis',en:2,evo:{lv:25,name:'アマノトキワ'},st:{hp:1.7,atk:1.75,def:1.5},duel:{hp:1.12,atk:.98,def:1.1}},
   /* ここから下は冒険でだけ仲間になる限定キャラ。ガシャでは出ません */
-  poco:  {name:'ポコガン',  type:'fire', r:5,lim:1,sig:'erupt',   evo:{lv:14,name:'ドカガン'},alt:{g:1,look:'golem',name:'ボルガン',evo:'守護進化',lv:32,up:UP3},st:{hp:1.16,atk:1.12,def:1.1}},
-  ruri:  {name:'ルリネ',    type:'water',r:5,lim:1,sig:'tentacle',evo:{lv:15,name:'ルリヒメ'},alt:{g:1,look:'jelly',name:'メデューラ',evo:'守護進化',lv:34,up:UP3},st:{hp:1.1,atk:1.16,def:1.1}},
-  koda:  {name:'コダモ',    type:'leaf', r:5,lim:1,sig:'judge',   evo:{lv:16,name:'コダイジュ'},alt:{g:1,look:'tree',name:'ジュモン',evo:'守護進化',lv:36,up:UP3},st:{hp:1.2,atk:1.06,def:1.12}},
-  yoru:  {name:'ヨルノ',    type:'plain',r:5,lim:1,sig:'hole',    evo:{lv:17,name:'ヨルオウジ'},alt:{g:1,look:'dark',name:'ノクス',evo:'守護進化',lv:38,up:UP3},st:{hp:1.06,atk:1.24,def:1.08}},
+  poco:  {name:'ポコガン',  type:'fire', r:5,lim:1,sig:'erupt',   evo:{lv:14,name:'ドカガン'},alt:{g:1,look:'golem',name:'ボルガン',evo:'覇王進化',lv:32,up:UP3},st:{hp:1.16,atk:1.12,def:1.1}},
+  ruri:  {name:'ルリネ',    type:'water',r:5,lim:1,sig:'tentacle',evo:{lv:15,name:'ルリヒメ'},alt:{g:1,look:'jelly',name:'メデューラ',evo:'覇王進化',lv:34,up:UP3},st:{hp:1.1,atk:1.16,def:1.1}},
+  koda:  {name:'コダモ',    type:'leaf', r:5,lim:1,sig:'judge',   evo:{lv:16,name:'コダイジュ'},alt:{g:1,look:'tree',name:'ジュモン',evo:'覇王進化',lv:36,up:UP3},st:{hp:1.2,atk:1.06,def:1.12}},
+  yoru:  {name:'ヨルノ',    type:'plain',r:5,lim:1,sig:'hole',    evo:{lv:17,name:'ヨルオウジ'},alt:{g:1,look:'dark',name:'ノクス',evo:'覇王進化',lv:38,up:UP3},st:{hp:1.06,atk:1.24,def:1.08}},
   popo:  {name:'ポポロン',  type:'leaf', r:5,lim:1,sig:'breeze',  evo:{lv:22,name:'ポポロンド'},st:{hp:1.14,atk:1.1,def:1.16}},
   /* 第2章で仲間になる限定キャラ */
-  yuki:  {name:'ユキガル',  type:'water',r:5,lim:1,sig:'blizzard',evo:{lv:23,name:'ヒョウロウガ'},alt:{g:1,look:'frost',name:'ヒョウガ',evo:'守護進化',lv:42,up:UP3},st:{hp:1.1,atk:1.24,def:1.08}},
-  sora:  {name:'グリノ',    type:'plain',r:5,lim:1,sig:'skyfall', evo:{lv:24,name:'グリフォード'},alt:{g:1,look:'griff',name:'グリフォス',evo:'守護進化',lv:44,up:UP3},st:{hp:1.14,atk:1.18,def:1.18}},
+  yuki:  {name:'ユキガル',  type:'water',r:5,lim:1,sig:'blizzard',evo:{lv:23,name:'ヒョウロウガ'},alt:{g:1,look:'frost',name:'ヒョウガ',evo:'覇王進化',lv:42,up:UP3},st:{hp:1.1,atk:1.24,def:1.08}},
+  sora:  {name:'グリノ',    type:'plain',r:5,lim:1,sig:'skyfall', evo:{lv:24,name:'グリフォード'},alt:{g:1,look:'griff',name:'グリフォス',evo:'覇王進化',lv:44,up:UP3},st:{hp:1.14,atk:1.18,def:1.18}},
   /* 爬虫類ガシャでだけ出るキャラ。gx=出るガシャ  t=5.5 は1%で出る「極」(星5と幻のあいだ) */
   hino:  {name:'ヒノツルギ',type:'fire', r:3,gx:'rep',sig:'hinoto',evo:{lv:8,name:'エンジンロウ'},st:{hp:.98,atk:1.12,def:.92}},
   aoga:  {name:'アオガシラ',type:'water',r:3,gx:'rep',sig:'doku',  evo:{lv:9,name:'ドクガシラ'},st:{hp:1.04,atk:.98,def:1}},
@@ -270,11 +270,11 @@ const CHARS={
   okibi: {name:'オキビ',    type:'fire', r:5,gx:'smk',sig:'okibuki', evo:{lv:19,name:'熾竜オキビ'},st:{hp:1.14,atk:1.2,def:1.04}},
   kaio:  {name:'カイオウ',  type:'plain',r:5,t:5.5,hk:1,gx:'smk',sig:'kaijin',en:1,evo:{lv:23,name:'灰燼帝カイオウ'},st:{hp:1.38,atk:1.44,def:1.32},duel:{hp:1.02,atk:.96,def:1.04}},
   koku:  {name:'コクエン',  type:'plain',r:6,hk:2,gx:'smk',sig:'sekirai',en:2,evo:{lv:26,name:'黒煙王コクエン'},st:{hp:1.7,atk:1.78,def:1.46},duel:{hp:1.05,atk:.96,def:1.03}},
-  hoku:  {name:'ホクチ',    type:'fire', r:5,lim:1,sig:'susu',    evo:{lv:25,name:'ホムラオウ'},alt:{g:1,look:'iburi',name:'イブリオス',evo:'守護進化',lv:46,up:UP3},st:{hp:1.12,atk:1.24,def:1.12}},
-  tomo:  {name:'トモリ',    type:'leaf', r:5,lim:1,sig:'hoshi',   evo:{lv:27,name:'ホタルギミ'},alt:{g:1,look:'myco',name:'マイセリア',evo:'守護進化',lv:48,up:UP3},st:{hp:1.2,atk:1.18,def:1.14}},
-  kirara:{name:'キララン',  type:'water',r:5,lim:1,sig:'shoran',  evo:{lv:28,name:'セイショウリュウ'},alt:{g:1,look:'crys',name:'クリスタロス',evo:'守護進化',lv:50,up:UP3},st:{hp:1.12,atk:1.28,def:1.1}},
-  neji:  {name:'ネジマル',  type:'plain',r:5,lim:1,sig:'kaimon',  evo:{lv:30,name:'ネジカイザー'},alt:{g:1,look:'kishin',name:'ガルドギア',evo:'守護進化',lv:54,up:UP3},st:{hp:1.18,atk:1.2,def:1.2}},
-  noel:  {name:'ノエルン',  type:'water',r:5,lim:1,ev:1,sig:'seiya',   evo:{lv:25,name:'セイヤノエル'},alt:{g:1,look:'norg',name:'ノルグレイド',evo:'守護進化',lv:45,up:UP3},st:{hp:1.16,atk:1.24,def:1.14}},
+  hoku:  {name:'ホクチ',    type:'fire', r:5,lim:1,sig:'susu',    evo:{lv:25,name:'ホムラオウ'},alt:{g:1,look:'iburi',name:'イブリオス',evo:'覇王進化',lv:46,up:UP3},st:{hp:1.12,atk:1.24,def:1.12}},
+  tomo:  {name:'トモリ',    type:'leaf', r:5,lim:1,sig:'hoshi',   evo:{lv:27,name:'ホタルギミ'},alt:{g:1,look:'myco',name:'マイセリア',evo:'覇王進化',lv:48,up:UP3},st:{hp:1.2,atk:1.18,def:1.14}},
+  kirara:{name:'キララン',  type:'water',r:5,lim:1,sig:'shoran',  evo:{lv:28,name:'セイショウリュウ'},alt:{g:1,look:'crys',name:'クリスタロス',evo:'覇王進化',lv:50,up:UP3},st:{hp:1.12,atk:1.28,def:1.1}},
+  neji:  {name:'ネジマル',  type:'plain',r:5,lim:1,sig:'kaimon',  evo:{lv:30,name:'ネジカイザー'},alt:{g:1,look:'kishin',name:'ガルドギア',evo:'覇王進化',lv:54,up:UP3},st:{hp:1.18,atk:1.2,def:1.2}},
+  noel:  {name:'ノエルン',  type:'water',r:5,lim:1,ev:1,sig:'seiya',   evo:{lv:25,name:'セイヤノエル'},alt:{g:1,look:'norg',name:'ノルグレイド',evo:'覇王進化',lv:45,up:UP3},st:{hp:1.16,atk:1.24,def:1.14}},
   sarg:  {name:'サルガス',  type:'fire', r:5,lim:1,sig:'sasou',   evo:{lv:32,name:'時砂帝サルガス'},st:{hp:1.2,atk:1.26,def:1.2}},
   nere:  {name:'ネレウス',  type:'water',r:5,lim:1,sig:'kaisho',  evo:{lv:34,name:'星海竜ネレウス'},st:{hp:1.26,atk:1.22,def:1.2}},
   krov:  {name:'クロヴァルド',type:'plain',r:5,lim:1,sig:'kokudan',evo:{lv:36,name:'刻喰らいのクロヴァルド'},st:{hp:1.2,atk:1.3,def:1.22}},
@@ -326,8 +326,8 @@ const CHARS={
   anko:{name:'ヴァルグ',type:'plain',r:5,gx:'knc',t:5.5,hk:3,en:1,sig:'eijin',sup:'tokidachi',evo:{lv:25,name:'影刃皇ヴァルグ'},st:{hp:1.34,atk:1.56,def:1.32},duel:{hp:1.01,atk:.97,def:1.02}},
   vald:{name:'アルヴァディス',type:'plain',r:6,gx:'knc',hk:4,en:2,sig:'nisshoku',sup:'shushoku',evo:{lv:28,name:'日蝕王アルヴァディス'},st:{hp:1.74,atk:1.84,def:1.5},duel:{hp:1.08,atk:1.01,def:1.04}},
   /* 魔王祭のラスボス。仲間になるのはイベントだけ。evo.mat=第二形態にいる素材 alt=第三形態(完凸で) */
-  maou:{name:'影冠の王オルディオス',type:'plain',r:5,lim:1,ev:1,fes:'knc',t:5.5,hk:5,en:1,sig:'meio',evo:{lv:24,name:'黒翼の冥王オルディオス',mat:'mk',mn:3},alt:{look:'maouz',name:'白き終焉オルディオス',evo:'終焉進化',hk:5,g:3,lv:24,mat:'sk',sup:'shuen0',up:{hp:31,atk:33,def:24}},st:{hp:1.5,atk:1.5,def:1.42},duel:{hp:1.02,atk:.98,def:1.03}},
-  sera:{name:'セラフィ',type:'leaf',r:5,lim:1,ev:1,t:5.5,hk:3,en:1,sig:'tensho',evo:{lv:24,name:'極光天使セラフィ'},/* 追加の進化。up=進化で増える分(ふつうの EVO のかわり)。どれも EVO よりはっきり大きくする(第二形態より必ず強く)。レベルの進化をすませてから使える。姿は S.chars.sera.dk: なし=まだ 0=極光天使 1=堕天使 */alt:{look:'serad',name:'堕天使セラフィ',evo:'堕天進化',item:'kuro',up:{hp:27,atk:28,def:20}},st:{hp:1.38,atk:1.42,def:1.36},duel:{hp:1,atk:.96,def:1.02}}};
+  maou:{name:'影冠の王オルディオス',type:'plain',r:5,lim:1,ev:1,fes:'knc',t:5.5,hk:5,en:1,sig:'meio',evo:{lv:24,name:'黒翼の冥王オルディオス',mat:'mk',mn:3},alt:{look:'maouz',name:'白き終焉オルディオス',evo:'覇王進化',hk:5,g:3,lv:24,mat:'sk',sup:'shuen0',up:{hp:31,atk:33,def:24}},st:{hp:1.5,atk:1.5,def:1.42},duel:{hp:1.02,atk:.98,def:1.03}},
+  sera:{name:'セラフィ',type:'leaf',r:5,lim:1,ev:1,t:5.5,hk:3,en:1,sig:'tensho',evo:{lv:24,name:'極光天使セラフィ'},/* 追加の進化。up=進化で増える分(ふつうの EVO のかわり)。どれも EVO よりはっきり大きくする(第二形態より必ず強く)。レベルの進化をすませてから使える。姿は S.chars.sera.dk: なし=まだ 0=極光天使 1=堕天使 */alt:{look:'serad',name:'堕天使セラフィ',evo:'覇王進化',item:'kuro',up:{hp:27,atk:28,def:20}},st:{hp:1.38,atk:1.42,def:1.36},duel:{hp:1,atk:.96,def:1.02}}};
 /* ===== ボス =====  ワールドの最後に出ます */
 const BOSSES=[
   {id:'golem',name:'マグマ大王ボルガン',type:'fire', sig:'erupt',   moves:['tackle','spark','guard','volcano'],st:{hp:1,atk:1,def:1.05}},
@@ -403,7 +403,7 @@ const ITEMS={
   suzu:  {name:'聖夜の鈴',note:'体力+8%',gift:1},
   hane:  {name:'大天使の羽根',note:'こうげき+8%',gift:1},
   /* 数は S.kuro(1つだけ。使ってもなくならない)。S.bag には入れない */
-  kuro:  {name:'堕天の黒羽',note:'セラフィの堕天進化に使う',gift:1}};
+  kuro:  {name:'堕天の黒羽',note:'セラフィの覇王進化に使う',gift:1}};
 /* 育てるアイテム。成長のしずくはキャラ用、技の巻物は技用 */
 const GROW={drop:{name:'成長のしずく',xp:50,note:'キャラの経験値+50'},scroll:{name:'技の巻物',note:'技のレベルを上げる。1レベルで威力や回復+3%'},ore:{name:'鍛錬石',note:'装備のレベルを上げる。1レベルで、上がる強さが5%ふえる'}},MAX_SKILL=20,
   /* レベルを1つ上げるのに使う数。1〜10は合計25、10から先は急に増える(合計146) */
@@ -4302,7 +4302,7 @@ let dxAt=-1;const oneLook=id=>dxAt<0?lookOf(id):formsOf(id)[dxAt][0];
 const spinView=(at=-1)=>{dxAt=at;hv='one';choosing=1;first=null;spin=0;zoom=1;home()};
 /* 次の進化までを1つのボタンにまとめたもの。「育成」でも使う */
 function evoCard(id){const k=canEvo(id)?'evo':nextEvo(id),c=CHARS[id],d=S.chars[id],a=k==='alt',go=canEvo(id)||canAlt(id),L=a?c.alt.lv:c.evo.lv,pic=k?`<img alt="" class="sh" src="${PICS[a?c.alt.look:id+'+']}">`:`<img alt="" src="${PICS[lookOf(id)]}">`;
-  return k?`<button class="nkx evc${go?' go':''}" data-evo>${pic}<span>${go?`${a&&!c.alt.lv?c.alt.evo:'進化'}できる！`:a&&!c.alt.lv?c.alt.evo:`レベル${L}で進化`}<small>${go?'押して確認':a&&!c.alt.lv?`${ITEMS[c.alt.item].name+'がいります'}`:(m=>`${d.lv<L?`あと${L-d.lv}レベル`:'レベルは届いています'}${d.ef&&!a?'':`<br>${MATS[m[0]].name} ${matOf(m[0])}/${m[1]}`}`)(a?altNeed(id):evoNeed(id))}</small></span></button>`:`<div class="nkx">${pic}<span>進化ずみ<small>いちばん強い姿</small></span></div>`}
+  return k?`<button class="nkx evc${go?' go':''}" data-evo>${pic}<span>${go?`${a?c.alt.evo:'進化'}できる！`:a&&!c.alt.lv?c.alt.evo:`レベル${L}で${a?c.alt.evo:'進化'}`}<small>${go?'押して確認':a&&!c.alt.lv?`${ITEMS[c.alt.item].name+'がいります'}`:(m=>`${d.lv<L?`あと${L-d.lv}レベル`:'レベルは届いています'}${d.ef&&!a?'':`<br>${MATS[m[0]].name} ${matOf(m[0])}/${m[1]}`}`)(a?altNeed(id):evoNeed(id))}</small></span></button>`:`<div class="nkx">${pic}<span>進化ずみ<small>いちばん強い姿</small></span></div>`}
 const evoTap=el=>el.querySelector('[data-evo]')?.addEventListener('click',()=>{se('tap');evoBox(curId())});
 function oneHome(same){const enter=mode!=='home'||$('home').className!=='one',id=curId(),c=CHARS[id],d=S.chars[id];if(enter){spin=0;zoom=1}$('home').className='one';$('nkside').hidden=dxAt>=0;show('home');bgm('home');
   $('nkname').innerHTML=`<b>${dxAt<0?nameOf(id):formsOf(id)[dxAt][1]}</b><p>${tag(c.type)}${tierK(id)===5.5?'<em>極</em>':c.r===6?'<em>幻</em>':''}</p><span class="stars">${stars(c.r)}</span>`;$('nkfav').setAttribute('aria-pressed',!!d.fv);
@@ -4326,13 +4326,13 @@ const swipeTo=(q,e)=>{if(!q||mode!=='home'||hv!=='one'||choosing===2)return fals
 const FG={el:[],r:[],fv:[],s:0,w:''},FD={el:[],r:[],own:[],s:0,w:''};let nhY={pick:0,dex:0},formAt=0;
 /* そのキャラの姿。[絵の名前, 名前, 集めたか, ひらき方] */
 /* 進化にいるもの。レベルと素材(前からのキャラで、素材がいらない時は、レベルだけ)。影冠の王は、素材の手に入れ方も書く */
-const evoHow=(id,a)=>{const c=CHARS[id],[m,n]=a?altNeed(id):evoNeed(id),free=!a&&S.chars[id]?.ef,get={mk:`${MATS.mk.name}は、ステージ4のボスに2回目から勝つと、${MJ.p*100}%で手に入ります。`,sk:`${MATS.sk.name}は、裏のステージ4に勝つと手に入ります。`}[m];return`レベル${a?c.alt.lv:c.evo.lv}${free?'':`と、${MATS[m].name}${n}個`}で${a?'、もう一度':''}進化${get?`<br>${get}`:''}`};
+const evoHow=(id,a)=>{const c=CHARS[id],[m,n]=a?altNeed(id):evoNeed(id),free=!a&&S.chars[id]?.ef,get={mk:`${MATS.mk.name}は、ステージ4のボスに2回目から勝つと、${MJ.p*100}%で手に入ります。`,sk:`${MATS.sk.name}は、裏のステージ4に勝つと手に入ります。`}[m];return`レベル${a?c.alt.lv:c.evo.lv}${free?'':`と、${MATS[m].name}${n}個`}で${a?'覇王':''}進化${get?`<br>${get}`:''}`};
 const formsOf=id=>{const c=CHARS[id],d=S.chars[id];return[[id,c.name,!!d,meetHow(id)],...(c.evo?[[id+'+',c.evo.name,!!d?.evo,evoHow(id)]]:[]),...(c.alt?[[c.alt.look,c.alt.name||c.alt.evo||'もう1つの姿',d?.dk!=null,c.alt.lv?evoHow(id,1):`${c.alt.evo}（${ITEMS[c.alt.item]?.name||'進化のアイテム'}を使う）`]]:[])]};
 const formSum=(s=S)=>{let a=0,n=0;for(const id of DEX){const c=CHARS[id],d=s.chars?.[id];n+=1+!!c.evo+!!c.alt;if(d)a+=1+!!(c.evo&&d.evo)+!!(c.alt&&d.dk!=null)}return[a,n]};
 const nameHit=(f,k)=>{const w=kana(f.w);return!w||S.chars[k]&&[nameOf(k),CHARS[k].name].some(n=>kana(n).includes(w))};
 const pickList=()=>{const f=FG,K=RK3.char,v=K.sort[f.s][1],l=K.own().filter(k=>inF(f.el,K.el(k))&&inF(f.r,K.r(k))&&(!f.fv.length||S.chars[k].fv)&&nameHit(f,k));return v?l.sort((a,b)=>v(b)-v(a)):l};
 /* 図鑑は、姿ごとに1マス(はるさんの希望、12/25)。同じキャラの姿は、必ずとなりどうし。dexCells は [キャラ, 何番めの姿か, 姿] の一覧、dexList はその中のキャラだけ */
-const DXS=[['番号の順',null],['レア度の順',k=>tierK(k)*1e3-DEX.indexOf(k)]],DXN=['はじめの姿','進化後','もう1つの姿'],dexHit=(w,F)=>!w||F.some(f=>f[2]&&kana(f[1]).includes(w)),dexCells=()=>{const f=FD,v=DXS[f.s][1],w=kana(f.w),l=DEX.filter(k=>inF(f.el,CHARS[k].type)&&inF(f.r,tierK(k)));if(v)l.sort((a,b)=>v(b)-v(a));return l.flatMap(k=>{const F=formsOf(k);return dexHit(w,F)?F.map((x,i)=>[k,i,x]).filter(c=>inF(f.own,c[2][2]?1:0)):[]})},dexList=()=>[...new Set(dexCells().map(c=>c[0]))];
+const DXS=[['番号の順',null],['レア度の順',k=>tierK(k)*1e3-DEX.indexOf(k)]],DXN=['はじめの姿','進化後','覇王進化'],dexHit=(w,F)=>!w||F.some(f=>f[2]&&kana(f[1]).includes(w)),dexCells=()=>{const f=FD,v=DXS[f.s][1],w=kana(f.w),l=DEX.filter(k=>inF(f.el,CHARS[k].type)&&inF(f.r,tierK(k)));if(v)l.sort((a,b)=>v(b)-v(a));return l.flatMap(k=>{const F=formsOf(k);return dexHit(w,F)?F.map((x,i)=>[k,i,x]).filter(c=>inF(f.own,c[2][2]?1:0)):[]})},dexList=()=>[...new Set(dexCells().map(c=>c[0]))];
 /* 図鑑の1マス。絵は、見えるところまで来た時に読む */
 const dexCard=([k,i,f])=>qCard(RK3.char,k,false,f[2]?f[1]:'？？？',`<small class="qfm">${i?DXN[i]:noOf(k)}</small>`,1).replace('data-k',`data-i="${i}" data-k`).replace(/<img alt=""[^>]*>/,`<img alt="" loading="lazy" decoding="async" class="${f[2]?'':'shade'}" src="${PICS[f[0]]}">`);
 /* となりのキャラへ動く時の順。今のしぼりこみに、見ているキャラがいない時は全員 */
@@ -5087,7 +5087,7 @@ function rankUpSe(a,b){const p=rankAt(a).r,q=rankAt(b).r;if(q<=p)return 0;const 
 /* ---------- 進化の前の確認 ----------  いるものと、持っている数を見てから進化する。足りない時は、手に入れ方を出す */
 /* 次の進化。k: evo=レベルの進化 alt=アイテムの追加の進化 なし=もう進化しない */
 const nextEvo=id=>{const c=CHARS[id],d=S.chars[id];return!d?null:c.evo&&!d.evo?'evo':c.alt&&d.evo&&d.dk==null?'alt':null};
-/* アイテムがないとできない進化の名前(堕天進化など)。CHARS の alt.evo に書く。ないキャラは空 */
+/* アイテムがないとできない進化の名前(覇王進化など)。CHARS の alt.evo に書く。ないキャラは空 */
 const itemEvo=id=>{const a=CHARS[id].alt,d=S.chars[id];return a&&d&&d.dk==null&&(a.item||d.evo)?a.evo:''};
 /* そのレベルまでに、成長のしずくがあと何個いるか */
 /* 素材の手に入れ方 */
@@ -7062,7 +7062,7 @@ function reader(s){let n=0n;for(let i=s.length-1;i>=0;i--)n=n<<6n|BigInt(ABC.ind
 function extend(io){io.b=v=>io.r(v?1:0,2);io.n=v=>{v=Number(v)||0;const k=io.r(v>=0?Math.floor(Math.log2(v+1)):-1,31);return io.r(v+1-2**k,2**k)+2**k-1};
   io.set=(o,tab,cnt,f)=>{const q={};if(!io.b(o&&tab.some(k=>o[k])))return q;for(let i=0;i<cnt;i++){const k=tab[i],has=io.b(o&&o[k]);if(has)q[k]=f(o?.[k])}return q};
   io.text=t=>{const u=[...new TextEncoder().encode(t||'')],n=io.n(u.length),a=[];for(let i=0;i<n;i++)a.push(io.r(u[i],256));return new TextDecoder().decode(new Uint8Array(a))};return io}
-/* 追加の進化(dk)が、その版のコードに入っているか。al=その版までに追加の進化ができたキャラの組(CHARS の alt.g。1=守護進化)。それより前は、セラフィだけ。進化を足す時は g を1つ増やし、VERS と SPELLS に al の大きい行を足す */
+/* 追加の進化(dk)が、その版のコードに入っているか。al=その版までに追加の進化ができたキャラの組(CHARS の alt.g。1=ボス11体の覇王進化)。それより前は、セラフィだけ。進化を足す時は g を1つ増やし、VERS と SPELLS に al の大きい行を足す */
 /* その版のコードに入っている素材 */
 const matIn=N=>T_MAT.filter(k=>(k!=='kg'||N.al>=2)&&(k!=='mk'&&k!=='sk'||N.sx));
 const altIn=(N,k)=>N.dk&&CHARS[k].alt&&(k==='sera'||CHARS[k].alt.g<=N.al);
@@ -7246,6 +7246,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:84,d:'12/25',t:'進化の名前を「覇王進化」にそろえました',im:'news84',b:['「守護進化」「堕天進化」「終焉進化」の名前を、全部「覇王進化」に変えました。変わったのは名前だけで、姿、強さ、必要な素材は同じです。進化ずみのキャラも、そのままです。']},
   {n:83,d:'12/25',t:'図鑑に、進化した姿も並びます',im:'news83',b:['「なかま」の図鑑で、進化後の姿も1マスずつ並ぶようになりました。まだ集めていない姿は、黒い影で出ます。「しぼる」で、集めた姿だけ、まだの姿だけを見られます。','図鑑のキャラの画面に「3Dで見る」ボタンができました。集めた姿なら、進化する前の姿も、回して見られます。']},
   {n:82,d:'12/25',t:'第4章「時のはざま」が始まります',im:'news82',b:['冒険に、第4章「時のはざま」ができました。「砂時計の砂漠」「さかさまの海」「止まった時計の城」の3つのワールド、全部で21ステージです。第3章をクリアすると進めます。','ボスは「サルガス」「ネレウス」「クロヴァルド」の3体。特別な行動の前に合図を出すので、合図を見て、まもるか攻めるかを選びましょう。はじめて勝つと、仲間になります(★5)。','ワールドごとに、冒険のあいだずっと効く宝物が1つ手に入ります。','今までの章より難しくなっています。レア度などの条件があるステージもあります。']},
   {n:81,d:'12/25',t:'読みこみ中に、アニメーションが出ます',im:'news81',b:['友達、グループ、ランキングなどで、「読みこんでいます」の文字だけだった所に、オーブがまわるアニメーションをつけました。止まっているのか、読んでいるのかが、見てわかります。']},
@@ -7267,7 +7268,7 @@ const NEWS_ALL=[
   {n:65,d:'12/24',t:'「そろえる」の対戦は、装備なしになりました',im:'news65',b:['オンライン対戦でレベルを「そろえる」を選ぶと、おたがいに装備をつけていない状態で戦います。装備の強さと特性は入りません。','「そろえない」の対戦では、今までどおり装備も使えます。']},
   {n:64,d:'12/24',t:'ほかの人のプロフィールの「？」をなくしました',b:['ランキングやフレンドのプロフィールで、まだ持っていない幻のキャラが「？」になっていました。ガシャと同じ黒い影の姿で出るようにしました。']},
   {n:63,d:'12/24',t:'シグレに「覇王進化」を追加しました',b:['シグレが、宙に浮く6本の刀をあやつる新しい姿に進化できます。攻撃では刀が敵に飛び、必殺技の演出も変わります。','必要なのは、レベル50と、新しい素材「極みの宝珠」1個です。','極みの宝珠は、完凸した極のキャラがガシャでもう一度出た時に手に入ります。ガシャのポイント200と交換もできます(極のキャラを完凸したあと)。最難関のステージのボスも、低い確率で落とします。','進化したあとも「姿をかえる」で、前の姿にもどせます。']},
-  {n:62,d:'12/24',t:'仲間になったボスが、もとの大きな姿に進化できるようになりました',b:['冒険とイベントで仲間になったボス11体に、3段階めの「守護進化」を足しました。進化すると、戦った時のボスの姿になって、強くなります。','必要なのは、レベル(32〜54。キャラごとにちがいます)と、同じ属性の結晶6個です。今の進化をすませてから使えます。','進化したあとも「姿をかえる」で、前の姿にもどせます。']},
+  {n:62,d:'12/24',t:'仲間になったボスが、もとの大きな姿に進化できるようになりました',b:['冒険とイベントで仲間になったボス11体に、3段階めの「覇王進化」を足しました。進化すると、戦った時のボスの姿になって、強くなります。','必要なのは、レベル(32〜54。キャラごとにちがいます)と、同じ属性の結晶6個です。今の進化をすませてから使えます。','進化したあとも「姿をかえる」で、前の姿にもどせます。']},
   {n:61,d:'12/24',t:'技と装備のレベルの上限が20になりました',b:['レベル10から先も上げられます。必要なアイテムは、上がるほど多くなります。レベル10の時に出ていた「MAX」は、20になった時に出ます。','育成で、選んだ技と装備の、次のレベルの強さと効果が見られます。','称号に、それぞれの絵がつきました。難しい称号ほど豪華です。','フレンドのプロフィールが見やすくなりました。グループのチャットに、まだ読んでいない件数が出ます。','地図の「ランキング」のボタンが、ほかのボタンと重ならないようにしました。']},
   {n:60,d:'12/24',t:'グループの説明をわかりやすくしました',b:['7日たつと消えるのは、チャットのメッセージだけです。グループとメンバーは、そのまま残ります。']},
   {n:59,d:'12/24',t:'グループのチャットで、文字を打てるようになりました',b:['50文字まで、自由に打って送れます。スタンプも今までどおり使えます。前からあった「決まった言葉」は、なくなりました。','送った文とスタンプは、7日たつと消えます。','いやな文を見たら、「通報」を押してください。電話番号やリンク、よくない言葉は送れません。']},
@@ -7302,7 +7303,7 @@ const NEWS_ALL=[
   {n:30,d:'12/24',t:'ガシャに「確定演出」がつきました',b:['極か幻が出る時だけに流れる、特別な演出です。流れたら、かならず極か幻が出ます。極と幻で、中身がちがいます。出る確率は、前と同じです。','クリスマスのガシャには、年内だけの専用の演出があります。はじめに流れ星が通ることもあります。','演出は、画面をタップすると飛ばせます。','バトルに入る時の黒い画面が長い時に、「LOADING」と出るようになりました。']},
   {n:29,d:'12/24',t:'相手がずっと動けなくなる不具合を直しました',b:['クリスマスのシロフクロなど、第2章からとイベントの一部の相手が、エネルギーがなくなると最後まで何もしなくなっていました。ごめんなさい。全部のステージで、動けるように直しました。','直した相手は、前より手ごわくなります。そのかわり、攻撃の強さを下げました。','「出すキャラを選ぶ」と「出す2体を選ぶ」で、レア度、属性、有利と不利、相手がわかるようになりました。','クリスマスのガシャを引く場所が、雪の夜の大聖堂になりました。']},
   {n:28,d:'12/24',t:'「暗夜の大聖堂」で、キャラを変えやすく',until:EVENT.until,b:['聖夜の力があるキャラで挑める時も、「キャラ変更」のボタンから、出すキャラを変えられます。','属性の名前を「草」から「自然」に変えました。相性や強さは同じです。']},
-  {n:27,d:'12/24',t:'進化の画面を直しました',b:['新しい版が出たすぐあとに開くと、進化の画面の絵が大きくはみ出すことがありました。ごめんなさい。同じことが起きないようにして、画面も一目で全部見えるようにしました。','アイテムで進化するセラフィには、「堕天進化」のボタンがつきました。第二形態の極光天使に進化してから使えます。','堕天使セラフィの体力、攻撃、まもりを上げました。極光天使より、どれも高くなります。もう進化させた人の分も上がります。','ホーム画面やブラウザで遊んでいる時は、新しい版が出ると、データを保存してから自動で新しくなります。戦いやガシャのとちゅうでは切りかわりません。']},
+  {n:27,d:'12/24',t:'進化の画面を直しました',b:['新しい版が出たすぐあとに開くと、進化の画面の絵が大きくはみ出すことがありました。ごめんなさい。同じことが起きないようにして、画面も一目で全部見えるようにしました。','アイテムで進化するセラフィには、「覇王進化」のボタンがつきました。第二形態の極光天使に進化してから使えます。','堕天使セラフィの体力、攻撃、まもりを上げました。極光天使より、どれも高くなります。もう進化させた人の分も上がります。','ホーム画面やブラウザで遊んでいる時は、新しい版が出ると、データを保存してから自動で新しくなります。戦いやガシャのとちゅうでは切りかわりません。']},
   {n:26,d:'12/24',t:'名前の書体をかっこよく',b:['進化、ガシャの登場、ボスの登場、必殺技で大きく出る名前と技名が、鋭い書体になりました。属性ごとに色が変わります。']},
   {n:25,d:'12/24',t:'進化の前に、必要なものがわかるように',b:['進化の前に、必要なレベルやアイテムと、今持っている数、進化で上がる強さが見られます。']},
   {n:24,d:'12/24',t:'セラフィの追加の進化「堕天使」',b:['クリスマスのラスボスが、2回目からの勝ちで、10%の確率で「堕天の黒羽」を落とします。10回勝てば、必ず手に入ります。','極光天使セラフィに使うと、堕天使セラフィに進化します。「なかま」の画面の「姿をかえる」で、いつでも元の姿にもどせます。','地図の「クリスマスイベント」のボタンを、見つけやすくしました。']},
@@ -7393,7 +7394,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='cb1c7ec2';
+const VER='1a15a647';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
