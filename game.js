@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='3a99b644'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='3a99b644'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'3a99b644',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=3a99b644');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='c26c9ef8'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='c26c9ef8'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'c26c9ef8',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=c26c9ef8');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -4610,37 +4610,84 @@ const growOf=k=>S.grow?.[k]|0,skill=id=>S.skill?.[MOVES[id].as||id]||1;
 const addGrow=(d,s,o=0)=>{S.grow||={drop:0,scroll:0};S.grow.drop+=d;S.grow.scroll+=s;if(o)S.grow.ore=(S.grow.ore|0)+o};
 const growChips=(d,s,o)=>[['drop',d],['scroll',s],['ore',o]].filter(q=>q[1]).map(([k,n])=>[k,`${GROW[k].name}×${n}`]);
 /* 「育成」の画面。キャラ、技、装備を、タブで切りかえて育てる。growFrom=来た画面。「もどる」で、そこへもどる */
-/* growSee=「キャラ」の一覧から選んで、育てているキャラ。nullなら一覧を出す */
+/* growSee=一覧から選んで、育てているもの(キャラ、技、装備の id)。nullなら一覧を出す。中身は raise.js */
 /* using=なかまから開いた「えらぶ画面」。技と装備をかえるだけで、育てるボタンは出さない。「育成」では反対に、育てるだけ */
-let using=false,growSee=null,growTab='char',growFrom='map',growSay='';const GTAB={gtc:'char',gtm:'move',gtg:'gear'};
+let using=false,growSee=null,growTab='char',growFrom='map';
 function openPick(tab,i=0){using=true;growTab=tab;growFrom='one';resetSet();slot=i;gearReset();growBox()}
 /* see=すぐに育てる画面を開くキャラ */
-function openGrow(tab,msg='',see=null){growSee=see;using=false;growTab=tab||growTab;resetSet();gearReset();growBox(msg)}
-const growBack=()=>{if(using){oneTab={char:'st',move:'mv',gear:'ge'}[growTab];return oneView()}growSee=null;growBox();const l=$('gwc');l.scrollTop=whoY};let whoY=0;
+function openGrow(tab,msg='',see=null){growSee=see;using=false;growTab=tab||growTab;rzN=1;rzY={char:0,move:0,gear:0};growBox(msg)}
+const growBack=()=>{oneTab={char:'st',move:'mv',gear:'ge'}[growTab];return oneView()};
 function growBox(msg=''){const enter=mode!=='grow';if(enter){show('grow');bgm('home');setField('open');choosing=1;first=null;solo(curId());hideMe()}
-  $('grow').classList.toggle('use',using);document.querySelector('#grow>.pgt').textContent=using?'なかま':'育成';drawNav();
-  const list=!using&&growTab==='char'&&!S.chars[growSee],one=using||growTab==='char'&&!list;$('gwho').hidden=!one;$('grow').classList.toggle('list',list);$('grow').classList.toggle('see',one&&!using);if(!using&&!list&&growTab==='char')viewId=growSee;
+  $('grow').className=using?'panel use':'ras';drawNav();$('rz').hidden=using;for(const i of['gwho','set','gwg'])$(i).hidden=!using;if(!using)return raiseBox(msg);$('rz').innerHTML='';
   const id=curId(),c=CHARS[id],d=S.chars[id],many=Object.keys(S.chars).length>1;
-  $('gwho').innerHTML=`<div class="gwt"><button id="gwb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>もどる</button>${using?`<b class="gwh">${growTab==='move'?'技':'装備'}をえらぶ</b>`:'<b class="gwh">キャラを育てる</b>'}</div><div class="gwr">${using?`<button id="gwp" aria-label="前のキャラ" ${many?'':'disabled'}>‹</button>`:''}<img alt="" src="${PICS[lookOf(id)]}" style="${auraCss(auraN(d))}"><p><b>${nameOf(id)}</b><span>${tag(c.type)}${tierK(id)===5.5?'<em>極</em>':c.r===6?'<em>幻</em>':''}<small>レベル${d.lv}</small></span><i class="stars">${stars(c.r)}</i></p>${using?`<button id="gwn" aria-label="次のキャラ" ${many?'':'disabled'}>›</button>`:''}</div>`;
-  const step=n=>()=>{if(stepSel(n)){se('tap');resetSet();gearReset();growBox()}};if(using){$('gwp').onclick=step(-1);$('gwn').onclick=step(1)}$('gwb').onclick=()=>{se('back');growBack()};
-  for(const k in GTAB)$(k).setAttribute('aria-selected',GTAB[k]===growTab);$('gwc').hidden=growTab!=='char';$('set').hidden=growTab!=='move';$('gwg').hidden=growTab!=='gear';
-  if(list)growList();else if(growTab==='char')growChar(msg);else if(growTab==='move')drawSet(msg);else gearBox(msg,1)}
-for(const k in GTAB)$(k).addEventListener('click',()=>{se('tap');growTab=GTAB[k];growSee=null;resetSet();gearReset();growBox()});
-/* 持っているキャラ全員の一覧。押したキャラを、そのまま育てる。お気に入りとレベルの高い順。wType=属性のしぼりこみ */
-let wType='';function growList(){const el=$('gwc'),v=k=>(S.chars[k].fv|0)*1e6+S.chars[k].lv*10+tierK(k),l=DEX.filter(k=>S.chars[k]&&(!wType||CHARS[k].type===wType)).sort((a,b)=>v(b)-v(a)),chip=(v,t,c)=>`<button data-v="${v}" aria-pressed="${wType===v}" ${c?`style="--c:${c}"`:''}>${t}</button>`;
-  el.innerHTML=`<div class="gwl"><p>${artOf('drop')}<span>${GROW.drop.name} <b>${growOf('drop')}個</b></span></p><div class="gfil"><div>${chip('','全部')}${Object.keys(TYPES).map(k=>chip(k,TYPES[k].name,TYPES[k].color)).join('')}</div></div></div><div class="whob"><div class="picks"></div></div>${l.length?'':'<p class="note">この属性のキャラは、まだいません。</p>'}`;
-  el.querySelector('.picks').append(...l.map(k=>pickCard(k,false,false,k=>{se('tap');whoY=el.scrollTop;growSee=k;growBox();$('gwc').scrollTop=0})));el.querySelectorAll('.gfil button').forEach(b=>b.onclick=()=>{se('tap');wType=b.dataset.v;growBox();el.scrollTop=0})}
-function growChar(msg){const el=$('gwc'),id=curId(),c=S.chars[id],need=xpShow(c.lv,needXp(c.lv)),toNext=Math.max(1,Math.ceil(xpLeft(c)/GROW.drop.xp)),have=growOf('drop'),y=el.scrollTop;
-  el.innerHTML=`<p class="lvl">${xpBar(c)}${isMax(c.lv)?'':`<small>${xpShow(c.lv,c.xp)}/${need}</small>`}</p><div class="nst">${statBars(id)}</div>
-   <section class="gc"><div class="gh">${artOf('drop')}<p><b>${GROW.drop.name} ${have}個</b><small>${GROW.drop.note}</small></p></div>${isMax(c.lv)?'<p class="note">最大レベルです。しずくは、ほかのキャラに使えます。</p>':`<div class="two"><button id="gd1" ${have?'':'disabled'}>1個使う</button><button id="gdn" class="main" ${have>=toNext?'':'disabled'}>レベル${c.lv+1}まで<small>${toNext}個</small></button></div>`}${have||isMax(c.lv)?'':'<p class="note">対戦に勝つと、もらえます。</p>'}</section>
-   <p class="fmsg" role="status">${msg}</p>${evoCard(id)}`;el.scrollTop=y;evoTap(el);
-  const use=async n=>{const a={lv:c.lv,xp:c.xp};S.grow.drop-=n;const up=gainXp(c,n*GROW.drop.xp),b={lv:c.lv,xp:c.xp};save();el.querySelectorAll('button').forEach(b=>b.disabled=true);if(up)await charLevel(id,a,b);else await runGauge(el,xpSpan(a,b));if(mode!=='grow'||growTab!=='char'||curId()!==id)return;growBox(up?`レベル${c.lv}になった！${isMax(c.lv)?'これで最大です！':''}`:`経験値+${n*GROW.drop.xp}`)};
-  if($('gd1')){$('gd1').onclick=()=>use(1);$('gdn').onclick=()=>use(toNext)}}
-/* 技のレベルを1つ上げる */
-async function skillUp(m){const a=skill(m),id=curId();if(a>=MAX_SKILL||growOf('scroll')<scrollCost(a))return;S.grow.scroll-=scrollCost(a);(S.skill||={})[m]=a+1;save();document.querySelectorAll('#set button').forEach(b=>b.disabled=true);await moveLevel(m,a,a+1);if(mode==='grow'&&growTab==='move'&&curId()===id)growBox(`${MOVES[m].name}がレベル${skill(m)}になった！`)}
-/* 装備のレベルを1つ上げる。いるものは鍛錬石。かぶった時の「+1」とは別に、上がる強さが5%ずつふえる */
+  $('gwho').innerHTML=`<div class="gwt"><button id="gwb">${BKI}もどる</button><b class="gwh">${growTab==='move'?'技':'装備'}をえらぶ</b></div><div class="gwr"><button id="gwp" aria-label="前のキャラ" ${many?'':'disabled'}>‹</button><img alt="" src="${PICS[lookOf(id)]}" style="${auraCss(auraN(d))}"><p><b>${nameOf(id)}</b><span>${tag(c.type)}${tierK(id)===5.5?'<em>極</em>':c.r===6?'<em>幻</em>':''}<small>レベル${d.lv}</small></span><i class="stars">${stars(c.r)}</i></p><button id="gwn" aria-label="次のキャラ" ${many?'':'disabled'}>›</button></div>`;
+  const step=n=>()=>{if(stepSel(n)){se('tap');resetSet();gearReset();growBox()}};$('gwp').onclick=step(-1);$('gwn').onclick=step(1);$('gwb').onclick=()=>{se('back');growBack()};
+  $('set').hidden=growTab!=='move';$('gwg').hidden=growTab!=='gear';if(growTab==='move')drawSet(msg);else gearBox(msg,1)}
+/* 装備のレベル */
 const glOf=g=>S.gl?.[g]||1;
-async function gearLevelUp(g){const a=glOf(g),id=curId();if(!S.gear?.[g]||a>=MAX_GEAR||growOf('ore')<scrollCost(a))return;S.grow.ore-=scrollCost(a);(S.gl||={})[g]=a+1;save();document.querySelectorAll('#gwg button').forEach(b=>b.disabled=true);await gearLevel(g,a,a+1);if(mode==='grow'&&growTab==='gear'&&curId()===id)growBox(`${GEARS[g].name}がレベル${glOf(g)}になった！`)}
+/* ---------- 育成 ----------
+   選ぶ画面(1列に4つの一覧)と、育てる画面(1つを大きく)に分けている。一覧を押すと育てる画面へ、もどると一覧の同じ場所へ。
+   キャラ、技、装備の3つとも同じ形。RK3 に、それぞれのちがう所だけを書く */
+const RTIER=r=>r===6?'幻':r===5.5?'極':'★'+r,rtSum=(id,l,n)=>{let s=0;for(let i=0;i<n;i++)s+=scrollCost(l(id)+i);return s};
+/* キャラを n レベル上げるのに、しずくが何個いるか。本番と同じ gainXp で数えるので、ずれない */
+const dropsFor=(id,n)=>{const c=S.chars[id],goal=Math.min(MAX_LV,c.lv+n);let x=xpLeft(c);for(let l=c.lv+1;l<goal;l++)x+=needXp(l)*xpMul(l);let k=Math.max(1,Math.floor(x/GROW.drop.xp));for(;;k++){const q={lv:c.lv,xp:c.xp};gainXp(q,k*GROW.drop.xp);if(q.lv>=goal)return k}};
+const RK3={
+  char:{t:'キャラ',ic:'drop',max:()=>MAX_LV,own:()=>DEX.filter(k=>S.chars[k]),el:k=>CHARS[k].type,r:k=>tierK(k),lv:k=>S.chars[k].lv,pic:k=>PICS[lookOf(k)],name:k=>nameOf(k),on:k=>k===S.sel||k===mateId,cost:dropsFor,
+    sort:[['レベルの順',k=>S.chars[k].lv*10+tierK(k)],['レア度の順',k=>tierK(k)*1e3+S.chars[k].lv],['お気に入りが先',k=>(S.chars[k].fv|0)*1e6+S.chars[k].lv*10+tierK(k)],['番号の順',null]],
+    rows:(k,n)=>{const a=statsAt(k,S.chars[k].lv),b=n?statsAt(k,S.chars[k].lv+n):a;return STATS.map(([t],i)=>[t,a[i],b[i]])},
+    more:()=>''},
+  move:{t:'技',ic:'scroll',max:()=>MAX_SKILL,own:()=>Object.keys(MOVES).filter(id=>S.moves[id]&&(MOVES[id].pow||MOVES[id].heal)),el:k=>MOVES[k].type,r:k=>MOVES[k].t===5.5?5.5:MOVES[k].r,lv:skill,pic:iconOf,name:k=>MOVES[k].name,on:k=>S.chars[S.sel].set.includes(k)||sxOf(S.chars[S.sel],S.sel).includes(k),cost:(k,n)=>rtSum(k,skill,n),
+    sort:[['レア度の順',k=>MOVES[k].r*100+skill(k)],['レベルの順',k=>skill(k)*10+MOVES[k].r],['威力の順',k=>MOVES[k].pow?basePow(k)*(MOVES[k].hits||1):0]],
+    rows:(k,n)=>{const m=MOVES[k],at=l=>{const v=(m.pow||m.heal)*movePower({mlv:S.moves,skl:{[k]:l}},m);return m.pow?Math.round(v*10)/10+(m.hits?`×${m.hits}`:''):Math.round(v*100)+'%'},l=skill(k);return[[m.pow?'威力':'回復',at(l),at(l+n)],['エネルギー',m.cost?`${m.cost}を使う`:`${m.gain||0}たまる`]]},
+    more:k=>[moveNote(MOVES[k]),S.moves[k]>1?`かぶった分で${S.moves[k]-1}回強化ずみ`:''].filter(Boolean).join('。')},
+  gear:{t:'装備',ic:'ore',max:()=>MAX_GEAR,own:()=>Object.keys(S.gear||{}).filter(g=>GEARS[g]),el:k=>GEARS[k].el||'any',r:k=>GEARS[k].t===5.5?5.5:GEARS[k].r,lv:k=>glOf(k),pic:k=>gearPic(k),name:k=>gearName(k),on:k=>S.chars[S.sel].gear===k,cost:(k,n)=>rtSum(k,glOf,n),
+    sort:[['レア度の順',k=>GEARS[k].r*100+glOf(k)],['レベルの順',k=>glOf(k)*10+GEARS[k].r],...STATS.slice(0,3).map(([t,s])=>[t+'の順',k=>gearUp(k,s,S.gear[k],glOf(k))])],
+    rows:(k,n)=>{const v=(s,l)=>`+${Math.round(gearUp(k,s,S.gear[k],l)*10)/10}%`,l=glOf(k);return STATS.filter(([,s])=>GEARS[k][s]).map(([t,s])=>[t,v(s,l),v(s,l+n)])},
+    more:k=>GEARS[k].tr?`特性「${GEARS[k].tr.name}」${GEARS[k].tr.note}`:''}};
+/* しぼりこみと並び順。タブごとに覚える(保存はしない) */
+const RF={char:{el:'',r:0,s:0},move:{el:'',r:0,s:0},gear:{el:'',r:0,s:0}};
+let rzL=[],rzN=1,rzY={char:0,move:0,gear:0};
+const rzList=()=>{const K=RK3[growTab],f=RF[growTab],v=K.sort[f.s][1],l=K.own().filter(k=>(!f.el||K.el(k)===f.el)&&(!f.r||K.r(k)===f.r));return v?l.sort((a,b)=>K.on(b)-K.on(a)||v(b)-v(a)||K.r(b)-K.r(a)):l};
+const ELN=e=>e==='any'?'共通':TYPES[e].name,BKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',FUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.500V20l-4-2v-4.500z"/></svg>';
+/* 下のナビの上までを、画面いっぱいに使う */
+const rzFit=()=>{const n=$('nav').getBoundingClientRect();$('grow').style.setProperty('--nb',Math.max(0,innerHeight-n.top+6)+'px')};addEventListener('resize',()=>{if(mode==='grow'&&!using)rzFit()});
+function raiseBox(msg=''){const el=$('rz'),K=RK3[growTab],own=growSee&&K.own().includes(growSee);rzFit();if(!own){growSee=null;viewId='';return raiseList(el,K)}if(growTab==='char')viewId=growSee;raiseOne(el,K,growSee,msg)}
+function raiseList(el,K){const f=RF[growTab],l=rzL=rzList(),all=K.own().length,on=[f.el&&ELN(f.el),f.r&&RTIER(f.r)].filter(Boolean).join(' '),tab=Object.entries({char:'キャラ',move:'技',gear:'装備'});
+  el.className='li';el.innerHTML=`<header><h2>育成</h2><p>${['drop','scroll','ore'].map(k=>`<span aria-label="${GROW[k].name} ${growOf(k)}個">${artOf(k)}${growOf(k)}</span>`).join('')}</p></header>
+  <div class="rtab" role="tablist">${tab.map(([k,t])=>`<button role="tab" data-t="${k}" aria-selected="${k===growTab}">${t}</button>`).join('')}</div>
+  <div class="rbar"><button id="rzf" class="${on?'on':''}">${FUN}${on||'しぼる'}</button><button id="rzs">${K.sort[f.s][0]}<i aria-hidden="true">▾</i></button><span>${on?`${l.length}/${all}`:all}${growTab==='char'?'体':'個'}</span></div>
+  <div class="rl"><div class="rg">${l.map(k=>{const r=K.r(k),e=K.el(k),mx=K.lv(k)>=K.max();return`<button data-k="${k}" class="q${String(r).replace('.','')}${K.on(k)?' qon':''}${growTab==='move'?' qmv':''}" ${e!=='any'?`style="--c:${TYPES[e].color}"`:''}>${e!=='any'?`<i>${ELN(e)}</i>`:''}${growTab==='char'?'':`<em>${RTIER(r)}</em>`}<img alt="" src="${K.pic(k)}"><b>${growTab==='gear'?GEARS[k].name:K.name(k)}</b><small${mx?' class="qmx"':''}>Lv.<strong>${K.lv(k)}</strong></small></button>`}).join('')}</div>${l.length?'':`<p class="note">${all?'ここに出せるものがありません。しぼりこみを「全部」にもどしてください。':`まだ${K.t}がありません。ガシャで手に入ります。`}</p>`}</div>`;
+  const L=el.querySelector('.rl');L.scrollTop=rzY[growTab];rzShrink(el);
+  el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{se('tap');rzY[growTab]=L.scrollTop;growTab=b.dataset.t;raiseBox()});
+  L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{se('tap');rzY[growTab]=L.scrollTop;growSee=b.dataset.k;rzN=1;raiseBox()});
+  const again=()=>{rzY[growTab]=0;raiseBox()},els=[...Object.keys(TYPES),...(growTab==='gear'?['any']:[])],rs=[...new Set(K.own().map(K.r))].sort((a,b)=>b-a);
+  $('rzf').onclick=()=>{se('tap');siftBox('しぼる',[{t:'属性',v:()=>f.el,o:[['','全部'],...els.map(e=>[e,ELN(e),TYPES[e]?.color])],set:v=>f.el=v},{t:'レア度',v:()=>f.r,o:[[0,'全部'],...rs.map(r=>[r,RTIER(r)])],set:v=>f.r=+v}],()=>rzList().length+(growTab==='char'?'体':'個'),again)};
+  $('rzs').onclick=()=>{se('tap');siftBox('ならべる順',[{t:'',v:()=>f.s,o:K.sort.map(([t],i)=>[i,t]),set:v=>f.s=+v,one:1}],null,again)}}
+/* 長い名前は、2行にするか、字を少し小さくして、最後まで読めるように */
+const rzShrink=el=>{const l=[...el.querySelectorAll('.rg b')].filter(b=>b.scrollWidth>b.clientWidth+1);for(const b of l)b.className='lo'};
+/* しぼりこみの窓。gs=[{t:見出し, o:[[値,文字,色]], v:今の値, set}]。one=押したらすぐ閉じる。育成となかまで使う */
+function siftBox(ttl,gs,num,done){const d=$('sift'),draw=()=>{d.innerHTML=`<h2>${ttl}</h2>${gs.map((g,i)=>`${g.t?`<h3>${g.t}</h3>`:''}<div class="${g.one?'one':''}">${g.o.map(([v,t,c],j)=>`<button data-g="${i}" data-o="${j}" aria-pressed="${g.v()===v}" ${c?`style="--c:${c}"`:''}>${t}</button>`).join('')}</div>`).join('')}${num?`<div class="two"><button data-x="0">元にもどす</button><button data-x="1" class="main">${num()}を見る</button></div>`:''}`;
+    d.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=gs[b.dataset.g];se('tap');g.set(g.o[b.dataset.o][0]);if(g.one)d.close();else draw()});d.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(b.dataset.x==='1'){se('ok');return d.close()}se('back');gs.forEach(g=>g.set(g.o[0][0]));draw()})};draw();d.onclose=()=>done();d.onclick=e=>{if(e.target===d)d.close()};d.showModal()}
+function raiseOne(el,K,id,msg){const lv=K.lv(id),max=K.max(),mx=lv>=max,have=growOf(K.ic),r=K.r(id),e=K.el(id),l=rzL.includes(id)&&rzL.length>1?rzL:K.own(),many=l.length>1,char=growTab==='char',c=char&&S.chars[id];
+  let top=0;while(!mx&&top<max-lv&&K.cost(id,top+1)<=have)top++;rzN=clamp(rzN,1,Math.max(1,top));
+  /* 1レベル分に足りなくても、キャラには、持っている分だけ経験値として使える */const some=char&&!mx&&!top&&have>0;
+  el.className='on1';el.innerHTML=`<header><button id="rzb" aria-label="一覧にもどる">${BKI}</button><h2>${K.t}の育成</h2></header>
+  <div class="qpic p-${growTab}" ${e!=='any'?`style="--c:${TYPES[e].color}"`:''}><p>${e==='any'?'':tag(e)}<em>${RTIER(r)}</em></p><img alt="" src="${K.pic(id)}">${many?'<button class="ar" data-s="-1" aria-label="前へ">‹</button><button class="ar" data-s="1" aria-label="次へ">›</button>':''}</div>
+  <div class="qbody"><div class="qinf"><h3>${K.name(id)}</h3><dl></dl>${K.more(id)?`<p>${K.more(id)}</p>`:''}</div>${char&&(canEvo(id)||nextEvo(id))?evoCard(id).replace('<br>','　'):''}</div>
+  <footer>${mx?'<p class="rmax"><b>MAX</b>いちばん高いレベルです</p>':`<div class="qstp"><button data-n="-1" aria-label="上げる数をへらす">−</button><output></output><button data-n="1" aria-label="上げる数をふやす">＋</button><button data-n="99">最大</button></div><p class="need"></p><button class="main" id="rzgo"></button>`}<p class="fmsg" role="status">${msg}</p></footer>`;
+  const q=s=>el.querySelector(s),fresh=()=>{const n=mx?0:rzN,row=(t,a,b)=>`<div><dt>${t}</dt><dd>${b==null||a===b?`<b>${a}</b>`:`${a}<i>▶</i><b class="up">${b}</b>`}</dd></div>`;q('dl').innerHTML=row('レベル',mx?`${lv} MAX`:lv,n?lv+n:null)+K.rows(id,n).map(x=>row(...x)).join('');if(mx)return;const need=K.cost(id,n),ok=need<=have;
+      q('output').textContent=`${n}レベル上げる`;q('.need').innerHTML=some?`${artOf(K.ic)}レベル${lv+1}まで <b>${need}個</b><em>(持っている数 ${have}個)</em>`:`${artOf(K.ic)}${GROW[K.ic].name} <b class="${ok?'':'no'}">${need}個</b><em>(持っている数 ${have}個)</em>`;
+      $('rzgo').textContent=some?`${have}個を全部使う`:ok?'レベルを上げる':`あと${need-have}個たりません`;$('rzgo').disabled=!ok&&!some;q('[data-n="-1"]').disabled=n<=1;q('[data-n="1"]').disabled=q('[data-n="99"]').disabled=n>=Math.max(1,top)};
+  fresh();evoTap(el);$('rzb').onclick=()=>{se('back');growSee=null;raiseBox()};
+  const go=s=>{growSee=l[(l.indexOf(id)+s+l.length)%l.length];rzN=1;se('tap');raiseBox()};if(many){el.querySelectorAll('.ar').forEach(b=>b.onclick=()=>go(+b.dataset.s));const p=q('.qpic');let d=null;p.onpointerdown=v=>{d=[v.clientX,v.clientY]};p.onpointerup=v=>{if(!d||v.target.closest('button'))return;const x=v.clientX-d[0],y=v.clientY-d[1];d=null;if(Math.abs(x)>50&&Math.abs(x)>Math.abs(y)*1.5)go(x<0?1:-1)}}
+  if(mx)return;
+  /* 押したままにすると、続けて変わる */
+  el.querySelectorAll('.qstp button').forEach(b=>{const add=()=>{const o=rzN;rzN=clamp(rzN+ +b.dataset.n,1,Math.max(1,top));if(rzN!==o){se('tap');fresh()}};let t=0,h=0;const off=()=>{clearTimeout(t);clearInterval(h)};b.onclick=()=>{if(h){h=0;return}add()};b.onpointerdown=()=>{h=0;t=setTimeout(()=>{h=setInterval(()=>{if(b.isConnected&&!b.disabled)add();else clearInterval(h)},90)},420)};b.onpointerup=b.onpointerleave=b.onpointercancel=off});
+  $('rzgo').onclick=async()=>{const n=rzN,tab=growTab,pay=some?have:K.cost(id,n);if(pay>growOf(K.ic))return;el.querySelectorAll('button').forEach(b=>b.disabled=true);S.grow[K.ic]-=pay;let say;
+    if(char){const a={lv:c.lv,xp:c.xp},up=gainXp(c,pay*GROW.drop.xp),b={lv:c.lv,xp:c.xp};save();if(up)await charLevel(id,a,b);say=up?`レベル${b.lv}になった！`:`経験値+${pay*GROW.drop.xp}`}
+    else if(tab==='move'){(S.skill||={})[id]=lv+n;save();await moveLevel(id,lv,lv+n);say=`レベル${lv+n}になった！`}
+    else{(S.gl||={})[id]=lv+n;save();await gearLevel(id,lv,lv+n);say=`レベル${lv+n}になった！`}
+    rzN=1;if(mode==='grow'&&!using&&growTab===tab&&growSee===id)raiseBox(say)}}
 /* ---------- レベルアップ ----------
    ゲージがのびて、いっぱいになると光って次のレベルへ進む。タップで最後まで飛ばせる */
 const isMax=lv=>lv>=MAX_LV,xpChip=(a,n)=>isMax(a.lv)?[]:[['exp','経験値 +'+n]];
@@ -6716,6 +6763,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:71,d:'12/25',t:'育成の画面が、選びやすくなりました',im:'news71',b:['キャラ、技、装備が、1列に4つの一覧で見渡せるようになりました。押すと、育てる画面に移ります。もどると、一覧の同じ場所にもどります。','レベルを、何レベルでもまとめて上げられるようになりました。＋と−で数を選ぶか、「最大」を押してください。上がったあとの強さと、いる数が先に見えます。','「しぼる」で属性とレア度を選べます。ならべる順も変えられます。金色のふちは、今使っているものです。']},
   {n:70,d:'12/25',t:'エネルギーをためる技と、味方を助ける技がふえました',im:'news70',b:['「オーブチャージ」を使ったターンは、受けるダメージが30%へるようになりました。','新しい技「フルチャージ」は、エネルギーが3たまり、次のターンは必ず先に動けます。守りはありません。「気合いため」は、エネルギーが3たまり、次の攻撃が1.2倍になります。それぞれに専用の演出がつきました。','ひかえの味方を助ける技が2つ入りました。「仲間への号令」は、出てきてから3ターン、攻撃と守りが50%上がります。「いやしの祈り」は、体力を25%回復します。どちらも1人の時は、自分に半分の効果です。','新しい技は、だれでも最初から使えます。なかまの画面で、技の枠に入れてください。','技が強くなった分、「亡国の騎士団」のラスボスと裏ステージの敵を、攻撃1.12倍、体力1.1倍に強くしました。難しさは、前とほぼ同じです。']},
   {n:69,d:'12/25',t:'戦いの画面が、わかりやすくなりました',im:'news69',b:['体力の下のタグに、かかっている効果の大きさと、残りのターンが出ます。「攻撃+50% あと2」のように、何がどれだけ変わるかがわかります。★はイベントバフです。','技のボタンは、右上が「消費」(使うエネルギー)、下が「エネルギー+1」(たまるエネルギー)になりました。ボタンも大きくしました。','6つめの技の枠に、最初から技が入るようになりました。火、水、自然のキャラは自分の属性の体当たり、無のキャラは「力をこめる」です。自分で選んだ技は、そのままです。','「オーブチャージ」に、専用の演出がつきました。']},
   {n:68,d:'12/25',t:'魔王祭と「亡国の騎士団」が始まりました',im:'info-kn',until:MAOU.until,b:['闇の騎士たちの、キャラ、技、装備のガシャが始まりました。装備には、素早さが上がるものが3つあります。初めての10連は、それぞれ無料です。1/7の23:59まで。','地図のイベントのボタンを横に動かすと、クリスマスと「亡国の騎士団」を切りかえられます。ナイトのボスと戦う、4つのステージです。魔王祭のキャラは、イベントバフで強くなります。最後のボスは、はじめて勝つと仲間になります。勝った先には、ほとんどの人が勝てない「裏」が待っています。7日分のログインボーナスでは、騎士が2体仲間になります。','持っていける技が、4個から6個になりました。エネルギーをためる技「オーブチャージ」「力をこめる」「息をととのえる」と、火、水、自然の体当たりは、最初から使えます。','魔王祭の極と幻は、エネルギー5で「超必殺技」を使えます。1回の戦いで、1体につき1度だけです。','プレゼントボックスで、コインと、キャラ、技、装備のレベルを上げるアイテムを配っています。「すべて受けとる」で、まとめて受けとれます。']},
@@ -6850,7 +6898,7 @@ $('tcarry').addEventListener('click',()=>{wake();se('tap');carryBox(true)});
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='7ffd78fb';
+const VER='ba184ab6';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
