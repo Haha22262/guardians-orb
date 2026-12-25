@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='74c4be59'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='74c4be59'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'74c4be59',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=74c4be59');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='55515c07'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='55515c07'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'55515c07',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=55515c07');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -338,9 +338,9 @@ const CHARS={
   anko:{name:'ヴァルグ',type:'plain',r:5,gx:'knc',t:5.5,hk:3,en:1,sig:'eijin',sup:'tokidachi',evo:{lv:25,name:'影刃皇ヴァルグ'},st:{hp:1.3,atk:1.48,def:1.32},duel:{hp:.92,atk:.8,def:1.02}},
   vald:{name:'アルヴァディス',type:'plain',r:6,gx:'knc',hk:4,en:2,sig:'nisshoku',sup:'shushoku',evo:{lv:28,name:'日蝕王アルヴァディス'},st:{hp:1.57,atk:1.66,def:1.5},duel:{hp:1.08,atk:0.98,def:1.04}},
   /* 魔王祭のラスボス。仲間になるのはイベントだけ。evo.mat=第二形態にいる素材 alt=第三形態(完凸で) */
-  maou:{name:'影冠の王オルディオス',type:'plain',r:5,lim:1,ev:1,fes:'knc',t:5.5,hk:5,en:1,sig:'meio',evo:{lv:24,name:'黒翼の冥王オルディオス',mat:'mk',mn:3},alt:{look:'maouz',name:'白き終焉オルディオス',evo:'覇王進化',hk:5,g:3,lv:24,mat:'sk',sup:'shuen0',up:{hp:31,atk:33,def:24}},st:{hp:1.5,atk:1.5,def:1.42},duel:{hp:0.98,atk:0.92,def:1.03}},
+  maou:{name:'影冠の王オルディオス',type:'plain',r:5,lim:1,ev:1,fes:'knc',t:5.5,hk:5,en:1,sig:'meio',evo:{lv:24,name:'黒翼の冥王オルディオス',mat:'mk',mn:3},alt:{look:'maouz',name:'白き終焉オルディオス',evo:'覇王進化',hk:5,g:3,lv:24,mat:'sk',sup:'shuen0',up:{hp:42,atk:43,def:34},upd:{hp:60,atk:64,def:52}},tt:.065,st:{hp:1.5,atk:1.5,def:1.42},duel:{hp:0.98,atk:0.92,def:1.03}},
   /* 封印のボスは、下の BOSS にも同じ姿がある。serx は進化(evo)が覇王進化なので、上がり方(up)と超必殺技(sup)を evo に書く */
-  sera:{name:'セラフィ',type:'leaf',r:5,lim:1,ev:1,t:5.5,hk:3,en:1,sig:'tensho',evo:{lv:24,name:'極光天使セラフィ'},/* 追加の進化。up=進化で増える分(ふつうの EVO のかわり)。どれも EVO よりはっきり大きくする(第二形態より必ず強く)。レベルの進化をすませてから使える。姿は S.chars.sera.dk: なし=まだ 0=極光天使 1=堕天使 */alt:{look:'serad',name:'堕天使セラフィ',evo:'覇王進化',item:'kuro',up:{hp:27,atk:28,def:20}},st:{hp:1.38,atk:1.42,def:1.36},duel:{hp:1,atk:.96,def:1.02}}};
+  sera:{name:'セラフィ',type:'leaf',r:5,lim:1,ev:1,t:5.5,hk:3,en:1,sig:'tensho',evo:{lv:24,name:'極光天使セラフィ'},/* 追加の進化。up=進化で増える分(ふつうの EVO のかわり)。どれも EVO よりはっきり大きくする(第二形態より必ず強く)。レベルの進化をすませてから使える。姿は S.chars.sera.dk: なし=まだ 0=極光天使 1=堕天使 */alt:{look:'serad',name:'堕天使セラフィ',evo:'覇王進化',item:'kuro',up:{hp:39,atk:39,def:30},upd:{hp:40,atk:40,def:31}},tt:.055,st:{hp:1.38,atk:1.42,def:1.36},duel:{hp:1,atk:.96,def:1.02}}};
 /* ===== ボス =====  ワールドの最後に出ます */
 const BOSSES=[
   {id:'golem',name:'マグマ大王ボルガン',type:'fire', sig:'erupt',   moves:['tackle','spark','guard','volcano'],st:{hp:1,atk:1,def:1.05}},
@@ -568,6 +568,8 @@ const RKG=Array.from({length:RANKMAX/50},(_,i)=>(i+1)*50),RKGIFTS=RKG.map(r=>({i
 /* 6=幻。どのガシャにも、0.1%で出ます */
 const RATE={char:{6:.1,5:6,4:24,3:69.9},move:{6:.1,5:6,4:24,3:69.9},gear:{6:.1,5:6,4:24,3:69.9},rep:{6:.1,5.5:1,5:5,4:24,3:69.9},smk:{6:.1,5.5:1,5:5,4:24,3:69.9},mv2:{6:.1,5.5:1,5:5,4:24,3:69.9},gr2:{6:.1,5.5:1,5:5,4:24,3:69.9},bus:{6:.1,5.5:1,5:5,4:24,3:69.9},mv3:{6:.1,5.5:1,5:5,4:24,3:69.9},gr3:{6:.1,5.5:1,5:5,4:24,3:69.9},xmc:{6:.1,5.5:1,5:5,4:24,3:69.9},xmm:{6:.1,5.5:1,5:5,4:24,3:69.9},xmg:{6:.1,5.5:1,5:5,4:24,3:69.9},/* 魔王祭: 星5だけ出やすい。極と幻はいつもと同じ */knc:{6:.1,5.5:1,5:9,4:28,3:61.9},knm:{6:.1,5.5:1,5:9,4:28,3:61.9},kng:{6:.1,5.5:1,5:9,4:28,3:61.9}},COST1=100,COST10=1000,PITY=50,MAX_DUP=5;
 /* 凸: 同じキャラがかぶるたびに1段階。1段階ごとに TOTSU ぶん強くなる  EVO=進化したときに上がる割合(%) */
+/* 【大事な方針 12/26 3:54 はるさん】いちばん強いのは、イベントのラスボスを仲間にして、覇王進化と完凸まで育てた姿。ガシャの幻より上にする。むずかしいイベントほど強い。
+   alt.up=冒険で上がる割合 alt.upd=友達との対戦で上がる割合 tt=凸1段階で上がる分(ないキャラは TOTSU)。確かめる道具は sim/strong-duel.js と strong-adv.js */
 const MAX_TOTSU=5,TOTSU=.04,EVO={hp:15,atk:12,def:10};
 /* 「限定」と出すのは、クリスマスなど期間限定のものだけ(gx が xm〜 のガシャと、ev:1 のキャラ)。lim は「ガシャから出さない」の印で、物語で仲間になるキャラにもついている */
 const evOnly=c=>!!c&&(!!c.ev||/^(xm|kn)/.test(c.gx||'')),evWord=c=>/^kn/.test(c?.gx||c?.fes||'')?'魔王祭':'期間限定',evTag=c=>evOnly(c)?` <span class="lim${evWord(c)==='魔王祭'?' mao':''}">${evWord(c)}</span>`:'';
@@ -612,7 +614,7 @@ const MAX_LV=99,needXp=lv=>30+lv*15;
 /* 高いレベルほど、上がるのに経験値が多くいる(レベル10までは同じ、99までの合計で約1.3倍)。needXp は引きつぎコードが使うので変えず、入る量のほうを小さくする。画面に出す数は、いる量のほうを大きくして見せる */
 const xpMul=lv=>1+.42*clamp((lv-10)/70),xpShow=(lv,x)=>Math.round(x*xpMul(lv)),xpLeft=c=>Math.ceil((needXp(c.lv)-c.xp)*xpMul(c.lv)-1e-6);
 function gainXp(c,n){let up=0;while(n>0&&c.lv<MAX_LV){const q=xpLeft(c);if(n>=q){n-=q;c.xp=0;c.lv++;up++}else{c.xp=Math.min(needXp(c.lv)-1,c.xp+Math.max(1,Math.round(n/xpMul(c.lv))));n=0}}if(c.lv>=MAX_LV)c.xp=0;return up}
-function newSide(id,o={}){const c=o.def||CHARS[id],st=o.duel&&c.duel||c.st,lv=o.lv||1,up=1+.06*(lv-1),bag=o.bag||{},n=k=>bag[k]||0,wn=k=>o.wb?.[k]||0,dup=1+TOTSU*((o.n||1)-1),dk=o.dk===1&&o.evo&&c.alt||null,ev=k=>(o.evo&&!o.look?1+(dk?.up||c.evo?.up||EVO)[k]/100:1)*(1+gearUp(w?.id,k,w?.lv,w?.gl)/100),w=o.wear,tr=GEARS[w?.id]?.tr,
+function newSide(id,o={}){const c=o.def||CHARS[id],st=o.duel&&c.duel||c.st,lv=o.lv||1,up=1+.06*(lv-1),bag=o.bag||{},n=k=>bag[k]||0,wn=k=>o.wb?.[k]||0,dup=1+(c.tt||TOTSU)*((o.n||1)-1),dk=o.dk===1&&o.evo&&c.alt||null,ev=k=>(o.evo&&!o.look?1+(o.duel&&(dk||c.evo)?.upd||dk?.up||c.evo?.up||EVO)[k]/100:1)*(1+gearUp(w?.id,k,w?.lv,w?.gl)/100),w=o.wear,tr=GEARS[w?.id]?.tr,
   hp=Math.round(100*ev('hp')*st.hp*up*dup*(1+.04*n('berry')+.1*wn('berry')+.08*n('pot')+.08*n('cinder')+.08*n('suzu')+.08*n('spring'))*(o.hp||1));
   return{id,look:dk?.look||c.look||id+(o.evo?'+':''),au:o.au,totsu:o.totsu??(o.n?Math.min(MAX_TOTSU,o.n-1):0),type:c.type,name:dk?.name||(o.evo&&c.evo?c.evo.name:c.name),lv,max:hp,hp,atk:ev('atk')*st.atk*up*dup*(1+.03*n('fang')+.08*wn('fang')+.08*n('acorn')+.08*n('wind')+.08*n('geoheart')+.08*n('tsuna')+.08*n('hari'))*(o.atk||1),mag:ev('atk')*(st.mag??st.atk)*up*dup*(1+.03*n('fang')+.08*wn('fang')+.08*n('acorn')+.08*n('wind')+.08*n('geoheart')+.08*n('tsuna')+.08*n('hari'))*(o.atk||1),def:ev('def')*st.def*(1+.03*(lv-1))*dup*(1+.03*n('stone')+.08*wn('stone')+.08*n('pearl')+.08*n('frostgem')+.08*n('shroom')+.08*n('gyaku')),spd:(c.st.spd||1)*(1+.006*(lv-1))*(1+gearUp(w?.id,'spd',w?.lv,w?.gl)/100),gear:w?.id,tr,saved:0,struck:0,en:Math.min(MAX_EN,1+(tr?.en||0)+Math.min(2,n('cell')+wn('cell'))+n('lamp')+(!o.duel&&c.en||0)),
     moves:o.moves,mlv:o.mlv||{},skl:o.skl||{},guard:false,counter:0,burn:0,up:1,upT:0,nx:0,df:1,dfT:0,stun:false,evade:tr?.evade?99:0,seal:0,wound:0,ward:0,rest:0,srest:0,grest:0,slp:0,boss:!!o.boss,duel:!!o.duel,hz:o.duel||o.nohz?null:HAOU[dk?.look||c.look||id+(o.evo?'+':'')]||null,sig:c.sig,sup:dk?.sup||(o.evo&&c.evo?.sup)||c.sup,kui:c.kui,eye:c.eye,angry:false,turn:0}}
@@ -7747,6 +7749,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:97,d:'12/26',t:'育て切ったイベントのラスボスが、一番強くなりました',b:['イベントのラスボスを仲間にして、覇王進化と完凸まで育てると、ガシャのキャラより強くなるようにしました。むずかしいイベントのボスほど強くなります。','今回上がったのは、クリスマスと亡国の騎士団のラスボスです。覇王進化で上がる能力と、凸1段階で上がる能力が増えました。もう育てている方のキャラも、そのまま強くなっています。','仲間にしたばかりの強さは、今までと同じです。']},
   {n:96,d:'12/26',t:'引きつぎコードをなくしました',im:'news90',b:['同じプレゼントを何度も受け取れてしまうことがあったため、引きつぎコードを完全になくしました。前に作ったコードも使えません。ご迷惑をおかけします。','今遊んでいるデータは、そのまま残っています。機種を変える時は、同じGoogleアカウントでログインすると、続きから遊べます。','LINEなどのアプリの中だけで遊んでいたデータは、Safariなどのブラウザには移せません。']},
   {n:95,d:'12/26',t:'戦いのルールと、技ガシャの映像を新しくしました',im:'news95',b:['能力に「魔力」が増えました。ビームや空からふる技は魔力、体当たりや斬る技はこうげきで強くなります。キャラと同じ属性の技は1.25倍、苦手な属性の技は0.75倍になります。技を選ぶ時に、しるしで確かめられます。','必殺技を使ったあとの休みが、1ターンから3ターンに伸びました。超必殺技も同じです。残りのターンは、戦いのボタンに出ます。次のターンに必ず相手を止める技は、70%の確率に変わりました。','相手を眠らせる技ができました。「うとうと花粉」と「夢見の胞子嵐」です。','技ガシャの極と幻の必殺技9つに、専用の映像がつきました。レベルが最大の技と装備は「MAX」と出ます。']},
   {n:94,d:'12/26',t:'始める時に、Googleログインが必要になりました',im:'news94',b:['最初の画面で、Googleでログインしてから始める形に変わりました。データがアカウントに保存されるので、消えにくくなり、機種を変えても続きから遊べます。もうログインしている方は、今までどおりです。','ログインなしで遊んでいた方のデータは、消えません。このスマホでログインすると、そのまま続きから遊べます。','LINEなどの中では、ログインが使えません。Safariなどのブラウザで開いてください。']},
@@ -7907,7 +7910,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='4bea60cb';
+const VER='3970f881';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
