@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><script>window.GV='20dd0d9a'</script><meta charset="utf-8">
+<html lang="ja"><head><script>window.GV='1ce06872'</script><meta charset="utf-8">
 <title>ガーディアンズ・オーブ</title>
 <link rel="manifest" href="app.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><script>if(Date.now()<Date.UTC(2026,11,31,15))document.querySelector("link[rel=icon]").href="icon-xmas.png"</script><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ガーディアンズ"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0a1026">
@@ -1197,7 +1197,7 @@ html.ls{--L:max(10px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset
    先にこの画面だけを出して、絵(pics.json, orbs.json)、3Dの部品、ゲーム本体(game.js)を読む。
    20秒進まないか失敗したら「もう一度」を出す。読めたものは残して、残りだけ読み直す */
 window.PACK={};
-{const $=i=>document.getElementById(i),SIZE={"pics": 87847, "orbs": 246577, "game": 1652251, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
+{const $=i=>document.getElementById(i),SIZE={"pics": 87847, "orbs": 246577, "game": 1659989, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
  const total=Object.values(SIZE).reduce((a,b)=>a+b),mark=()=>{last=Date.now();goal=Object.keys(SIZE).reduce((a,k)=>a+(done[k]?SIZE[k]:Math.min(got[k]||0,SIZE[k]*.98)),0)/total*96};
  const draw=()=>{if(fin&&shown>=100||!$('ld'))return;shown+=Math.max(0,(goal-shown)*.12);if(goal-shown<.3)shown=Math.max(shown,goal);$('ldo').style.setProperty('--p',shown/100);$('ldb').firstElementChild.style.transform=`scaleX(${shown/100})`;$('ldn').textContent=Math.floor(shown)+'%';$('ldb').setAttribute('aria-valuenow',Math.floor(shown));requestAnimationFrame(draw)};
  const read=async(k,url,json)=>{if(done[k])return;const me=round,r=await fetch(url,{cache:'no-cache',signal:quiet.signal});if(!r.ok)throw Error(k);let t;
@@ -1208,8 +1208,8 @@ window.PACK={};
  const fail=()=>{if(fin||dead)return;dead=true;round++;quiet.abort();$('ld').classList.add('bad');$('ldt').textContent='読みこめませんでした。電波のよい所で、もう一度ためしてください。';$('ldr').hidden=false};
  window.LOADED=()=>{if(fin)return;fin=true;goal=100;const e=$('ld');setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),650)},260)};
  async function go(){dead=false;quiet=new AbortController();last=Date.now();$('ld').classList.remove('bad');$('ldr').hidden=true;$('ldt').innerHTML='読みこみ中<span>・・・</span>';const me=round;
-   try{await Promise.all([read('pics','pics.json?v=20dd0d9a',1),read('orbs','orbs.json?v=20dd0d9a',1),read('game','game.js?v=20dd0d9a'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
-     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=20dd0d9a');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
+   try{await Promise.all([read('pics','pics.json?v=1ce06872',1),read('orbs','orbs.json?v=1ce06872',1),read('game','game.js?v=1ce06872'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
+     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=1ce06872');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
  $('ldr').onclick=()=>{if(window.GAME_ON)location.reload();else go()};setInterval(()=>{if(!fin&&!dead&&Date.now()-last>20000)fail()},1000);
  requestAnimationFrame(draw);go()}
 </script>
@@ -1245,7 +1245,7 @@ window.PACK={};
     <nav id="nav" hidden aria-label="メニュー"></nav>
   </div>
 </div>
-<button id="title" aria-label="ガーディアンズ・オーブ タップしてはじめる"><span id="tart" aria-hidden="true"></span><span id="logo"><b>ガーディアンズ</b><b>オーブ</b></span><span id="tapstart">タップしてはじめる</span></button><button id="tcarry" hidden>ログインして続きから</button>
+<button id="title" aria-label="ガーディアンズ・オーブ タップしてはじめる"><span id="tart" aria-hidden="true"></span><span id="logo"><b>ガーディアンズ</b><b>オーブ</b></span><span id="tapstart">タップしてはじめる</span></button><button id="tcarry" hidden>引きつぎコードで続きから</button>
 <div id="talk" hidden><button id="tskip">スキップ</button><img id="tface" alt=""><div id="tbox"><b id="tname"></b><p id="ttext" aria-live="polite"></p><i id="tmore" hidden></i></div></div>
 <dialog id="opt"><div id="omain"><h2>設定</h2><details id="cred"><summary>音楽について</summary><p>"Ascending the Vale", "Crusade", "Enchanted Valley", "Five Armies", "Frost Waltz", "Heroic Age", "Magic Forest"<br>Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>)<br>Licensed under Creative Commons: By Attribution 3.0<br><a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">creativecommons.org/licenses/by/3.0</a><br>一部を切り出し、くり返して流れるように編集しています。</p><p>負けた時の曲は、このゲームのために作ったものです。楽器の音: <a href="https://github.com/nbrosowsky/tonejs-instruments" target="_blank" rel="noopener">tonejs-instruments</a> (CC BY 3.0)</p><p>Font: Reggae One, The Reggae Project Authors, SIL Open Font License 1.1 (openfontlicense.org)</p></details><button class="sw" id="sw-bgm" role="switch">音楽<i></i></button><button class="sw" id="sw-se" role="switch">効果音<i></i></button><p class="note">音が出ないときは、iPhoneの消音モードと音量も確認してください。</p><a class="wide" id="ask" href="https://forms.gle/sHBNqGXqxMYLJSix8" target="_blank" rel="noopener">お問い合わせ</a><button class="big wide" id="ocarry">引きつぎコード</button><button class="big wide" id="oinfo">キャラと技の詳細</button><button class="big wide" id="ogive">棄権</button><button class="big" id="oclose">閉じる</button></div><div id="oinf" hidden></div><div id="oask" hidden><h2>バトルをあきらめますか？</h2><p id="owhy"></p><button class="main big" id="ogo">バトルに戻る</button><button class="big wide" id="oquit">棄権して退出</button></div></dialog>
 <p id="gname" hidden></p>
@@ -1268,7 +1268,7 @@ window.PACK={};
 <button id="a2btn" hidden>全画面で遊ぶ方法</button><div id="a2hs" hidden><p><b>全画面で遊ぶには</b><span></span></p><button aria-label="とじる">×</button></div>
 <style>#a2btn{position:fixed;z-index:9;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);min-height:40px;padding:4px 18px;font-size:14px;border-radius:20px}#a2btn[hidden]{display:none}#a2hs{position:fixed;z-index:9;left:12px;right:12px;top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;align-items:center;padding:10px 8px 10px 14px;border:1.5px solid #d9a94a;border-radius:10px;background:#0c1230f2;color:#fff;font:500 14px/1.5 sans-serif}#a2hs[hidden]{display:none}#a2hs p{margin:0;flex:1}#a2hs b{display:block;color:#ffe9ad}#a2hs button{flex:none;width:44px;min-height:44px;padding:0;font-size:20px;color:#fff;background:none;border:0}</style>
 <script>(()=>{const e=document.getElementById('a2hs'),u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1;if(!ios||navigator.standalone||matchMedia('(display-mode:standalone)').matches)return;
-e.querySelector('span').textContent=/Line\//.test(u)?'右下の「︙」から「Safariで開く」を選び、共有ボタンの「ホーム画面に追加」を押してください。':'共有ボタン（□に↑）から「ホーム画面に追加」を選んでください。今のデータを移すには、先に設定の「Google」でログインしてください。';const b=document.getElementById('a2btn');b.hidden=false;b.onclick=()=>{b.hidden=true;e.hidden=false};const off=()=>{e.hidden=b.hidden=true};e.querySelector('button').onclick=()=>{e.hidden=true;b.hidden=false};
+e.querySelector('span').textContent=/Line\//.test(u)?'右下の「︙」から「Safariで開く」を選び、共有ボタンの「ホーム画面に追加」を押してください。':'共有ボタン（□に↑）から「ホーム画面に追加」を選んでください。今のデータは、引きつぎコードで移せます。';const b=document.getElementById('a2btn');b.hidden=false;b.onclick=()=>{b.hidden=true;e.hidden=false};const off=()=>{e.hidden=b.hidden=true};e.querySelector('button').onclick=()=>{e.hidden=true;b.hidden=false};
 /* タイトルを押して遊びはじめたら、じゃまにならないように消す */
 document.addEventListener('click',v=>{if(v.target.closest('#title'))off()},true)})()</script>
 <script>{const ok=f=>{let k;try{k=localStorage.t3ok}catch{}k?f():addEventListener('t3ok',f,{once:true})};addEventListener('load',()=>setTimeout(()=>ok(()=>{try{if(location.hostname!=='haha22262.github.io')return;let r='';try{r=document.referrer?new URL(document.referrer).origin:'';if(r===location.origin)r=''}catch{}
