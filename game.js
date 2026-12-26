@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='5bce8e6e'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='5bce8e6e'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'5bce8e6e',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=5bce8e6e');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='8950dfb6'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='8950dfb6'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'8950dfb6',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=8950dfb6');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -8025,6 +8025,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:129,d:'12/26',t:'技を選ぶ画面の一覧を見やすく',b:['選んでいる技の詳細を小さくして、一覧が広く見えるようにしました。出る内容は同じです。']},
   {n:128,d:'12/26',t:'技を「種類」で絞り込めるようになりました',b:['育成の「技」と、技を選ぶ画面の「絞り込み」に「種類」を足しました。必殺技、攻撃、チャージ、回復、バフ、デバフ・状態異常、守りから選べます。','技の育成でキャラを選ぶと、セット中の技が6つとも出るようになりました。レベルがない技は暗く出て、押すと効果が見られます。']},
   {n:127,d:'12/26',t:'補助の技が、かぶった分だけ強くなるようになりました',b:['「もえるエール」や「ヒーロータイム」などの補助の技は、ガシャでかぶっても効果が上がっていませんでした。かぶるたびに、少しずつ強くなります。今までにかぶった分も入ります。','最大まで強化すると、「もえるエール」はこうげき1.3倍→1.4倍、「ヒーロータイム」は1.6倍→1.79倍です。','オンライン対戦の「そろえる」では、今までと同じ強さです。']},
   {n:126,d:'12/26',t:'進化の画面の「閉じる」が押せない不具合を直しました',b:['進化に必要なものを見る画面で、「閉じる」がまん中に出て、押せなくなっていました。もとの場所にもどしました。ご迷惑をおかけしました。']},
@@ -8217,7 +8218,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='8e11d05b';
+const VER='210544f6';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
