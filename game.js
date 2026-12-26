@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='42cb01a8'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='42cb01a8'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'42cb01a8',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=42cb01a8');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='88c3f14e'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='88c3f14e'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'88c3f14e',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=88c3f14e');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -4228,6 +4228,9 @@ const setRatio=r=>{ratio=r;R.setPixelRatio(r);size()};
 /* ---------- なめらかに動かす ----------
    一度作ったシェーダー(光の計算の部品)を捨てずに取っておき、技を出すたびに作り直さないようにする。
    はじめの画面の間に、よく使うものを先に作っておく */
+/* 自分で書いたシェーダーは、材質を全部捨てると、部品も捨てられて、次の技でまた作り直しになる(1こま止まる)。
+   同じ中身の材質の、はじめの1つ(もう描いた物)だけは捨てずに持っておく。絵や形は、ここでは持たない */
+const heldSh=new Set,mDrop=T.ShaderMaterial.prototype.dispose;T.ShaderMaterial.prototype.dispose=function(){const k=this.vertexShader+'\0'+this.fragmentShader;if(!heldSh.has(k)&&R.properties.get(this).currentProgram){heldSh.add(k);return}mDrop.call(this)};
 function keepShaders(){for(const p of R.info.programs)if(!p.kept){p.kept=1;p.usedTimes++}}
 function warmUp(){const g=new T.Group(),q=new T.PlaneGeometry(1,1),tx=circleTex,B=o=>new T.MeshBasicMaterial({transparent:true,depthWrite:false,...o});
   const cr=new T.BufferGeometry();for(const[n,s]of[['position',3],['normal',3],['color',3],['fx',2]])cr.setAttribute(n,new T.Float32BufferAttribute(new Float32Array(3*s),s));
@@ -4244,6 +4247,11 @@ function ease(ms){if(ms>400||ms<=0)return;times.push(ms);if(times.length<60)retu
   /* いつも遅い: 細かさを下げてみて、速くならなければ元にもどす(制限が理由のとき) */
   if(trial){if(mid>trial.mid*.86&&bad>=trial.bad*.7){capR=trial.cap;trial.off=1}const o=trial.off;trial=0;if(o){late=-99;return}}
   const slow=mid>base*1.35||mid>26&&late>-50||bad>10;if(slow&&capR>1.75&&++late>0){trial={mid,bad,cap:capR};capR=Math.max(1.75,Math.min(capR,2.5)-.5);late=0}}
+
+/* 大技でよく使うシェーダーを、地図にいる間に少しずつ作っておく(1回に1つ。はじめての大技で画面が止まらないように) */
+let warmQ=null,warmN=0;const warm3=f=>()=>{const g=new T.Group();g.add(f());g.traverse(o=>o.frustumCulled=false);scene.add(g);try{R.compile(scene,cam)}catch{}scene.remove(g)},warmI=(geo,m)=>new T.InstancedMesh(geo,m,1);
+function warmStep(){if(warmN<0||mode!=='map'||walking||++warmN%20)return;warmQ??=[...[0,1,2,3].map(i=>()=>post.warm(i)),()=>0,warm3(()=>warmI(cryGeo,cryMat('#fff','#fff'))),warm3(()=>warmI(chipGeo,chunkMat('#fff','#fff'))),warm3(()=>warmI(cryGeo,iceMat('#fff','#fff'))),warm3(()=>new T.Mesh(plane2,sigilMat('#fff'))),warm3(()=>new T.Mesh(plane2,beamMat('#fff','#fff'))),warm3(()=>new T.Mesh(plane2,domeMat)),warm3(()=>new T.Mesh(plane2,hzFloorMat()))];
+  const f=warmQ.shift();if(!f){warmN=-1;return}try{f()}catch{}}
 /* ---------- 体の動き ----------
    体はばねでつながっているように動く。走れば前にかがみ、止まれば行きすぎてからもどり、着地すればしずむ。
    技の側からは nudge(だれ, {前かがみ,ひねり,のびちぢみ}, 時間) で、ためや打ち出しの姿勢を足す */
@@ -4392,7 +4400,7 @@ function tick(now){if(rest3D()){last=now;requestAnimationFrame(tick);return}ease
     if(!calm)for(const o of a.root.children)if(o.userData.float)o.position.y=o.userData.float+Math.sin(clock*1.9+a.t)*.07;
     a.flash.value*=Math.exp(-real*11);
     a.root.rotation.y=a.yaw+(foe&&mode==='home'?a===me?.8:-.8:0)}
-  if(!vsOver(now))R.render(scene,cam);vsDraw();if(FILM.on){post.run();brk.run()}keepShaders();requestAnimationFrame(tick)}
+  warmStep();if(!vsOver(now))R.render(scene,cam);vsDraw();if(FILM.on){post.run();brk.run()}keepShaders();requestAnimationFrame(tick)}
 /* 指でドラッグ=回す、2本指=大きさ */
 const pts=new Map();let gap=0;
 $('cv').addEventListener('pointerdown',e=>{pts.set(e.pointerId,e);gap=0;tapAt=pts.size===1?{x:e.clientX,y:e.clientY,t:e.timeStamp}:null;$('cv').setPointerCapture(e.pointerId)});
@@ -5618,7 +5626,8 @@ const post=(()=>{let W=0,H=0,A=null,L=[],ok=true;const sc=new T.Scene(),oc=new T
       cut.uniforms.A.value=A;cut.uniforms.px.value.set(1/W,1/H);pass(cut,a);px(blur,a,1,0);pass(blur,b);px(blur,b,0,1);pass(blur,a);px(blur,a,1.4,0);pass(blur,d);px(blur,d,0,1);pass(blur,c);px(blur,c,1.5,0);pass(blur,d);px(blur,d,0,1.5);pass(blur,c);
       const C=at(FILM.c);if(FILM.rays>0){ray.uniforms.A.value=a.texture;ray.uniforms.c.value.copy(C);pass(ray,e)}
       const u=mix_.uniforms;u.A.value=A;u.B.value=a.texture;u.D.value=c.texture;u.E.value=e.texture;u.c.value.copy(C);u.r.value=W/H;u.tc.value.set(...FILM.tint);u.k.value.set(FILM.bloom,FILM.rad,FILM.ab,FILM.rays);u.g.value.set(FILM.vig,FILM.neg,FILM.sat,0);if(SHK.t<1){const p=at(SHK.p);u.s.value.set(p.x,p.y,SHK.t*SHK.z,SHK.a*(1-SHK.t))}else u.s.value.w=0;
-      pass(mix_,null);R.autoClear=ac}catch(x){ok=false;R.setRenderTarget(null);R.autoClear=true;window.__post=String(x?.message||x)}},ok:()=>ok}})();
+      pass(mix_,null);R.autoClear=ac}catch(x){ok=false;R.setRenderTarget(null);R.autoClear=true;window.__post=String(x?.message||x)}},ok:()=>ok,
+    /* 大技で使う画面の加工を、先に1つずつ作っておく(warmStep)。すぐあとに、いつもの絵で上書きされる */warm(i){if(!ok||FILM.lite||calm)return;const ac=R.autoClear;R.autoClear=false;try{make();[()=>pass(cut,L[0]),()=>pass(blur,L[1]),()=>pass(ray,L[4]),()=>pass(mix_,null)][i]()}catch{}R.setRenderTarget(null);R.autoClear=ac}}})();
 const shock=(p,a=1,z=1.5)=>{SHK.t=0;SHK.p.copy(p);SHK.a=a;SHK.z=z},punch=(n=1,ms=70)=>{if(calm)return;FILM.neg=n;FILM.negT=ms/1000};
 /* ---- まわりを包む空間と、その床 ---- */
 const sigilTex=(()=>{const n=1024,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,n,n);x.translate(n/2,n/2);x.strokeStyle=x.fillStyle='#fff';x.lineCap='round';const r=seedRnd(29),ring=(a,w)=>{x.lineWidth=w;x.beginPath();x.arc(0,0,a,0,7);x.stroke()};
@@ -8004,6 +8013,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:124,d:'12/26',t:'大技の時のカクつきをへらしました',b:['必殺技や超必殺技を出すたびに、光の部品を作り直していたのを直しました。見た目は変わりません。']},
   {n:123,d:'12/26',t:'技の育成で、キャラから選べるようになりました',im:'newsrcv',b:['育成の「技」で「専用技をキャラから選択」を押すと、そのキャラの専用技と、セット中の技だけを見られます。']},
   {n:122,d:'12/26',t:'絞り込みに「イベント」を足しました',im:'newsfev',b:['育成、キャラ選択、図鑑、技と装備を選ぶ画面で、「魔王祭」と「クリスマス」だけを見られます。','キャラ選択の「お気に入り」の絞り込みが効かなかったのを直しました。']},
   {n:121,d:'12/26',t:'EXイベントの条件と、イベントの行き来',im:'newsevx',b:['EXイベント「封印」は、そのイベントのラスボスを倒してから挑めるようになりました。「極」をそろえる条件は、今までと同じです。','もうEXのボスに勝った方、仲間にした方は、そのまま挑めます。','クリスマスと亡国の騎士団の地図を、上のボタンで行き来できるようになりました。']},
@@ -8191,7 +8201,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='838885bf';
+const VER='1954e0b8';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
