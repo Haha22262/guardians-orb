@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='a97244ff'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='a97244ff'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'a97244ff',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=a97244ff');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='c6cf9493'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='c6cf9493'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'c6cf9493',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=c6cf9493');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -4983,9 +4983,12 @@ const formSeen=(k,put)=>{try{const o=JSON.parse(store.get('t3form')||'{}');if(pu
 const FORMT={bkama2:{c:['#e8d8ff','#9a5aff','#2a1050'],d:'#0a0416',a:['……鎧が、くだけたか。','ならば、見せよう。雷と、ひとつになった姿を！'],l:'ザルガンドが、真の姿をあらわした！'},
  bmaou2:{c:['#e0e8ff','#6a5aff','#1a1040'],d:'#04040e',a:['フ……フハハ！影よ、我が背に来たれ！','この翼が、おまえたちの空を閉ざす！'],l:'影の翼が、空をおおう！'},
  bmaou3:{c:['#ffffff','#e8d8b0','#141018'],d:'#020204',a:['光も、影も、いらぬ。','すべてを白く塗りつぶし、終わりとしよう。'],l:'日蝕が、完全になった！'}};
+/* 【決まりごと 12/26 18:21 はるさん】新しい形態に変わるアニメーションは、形態ごとに、初めて見る1回だけスキップできない。
+   もうそのステージに勝った人は「見た」あつかい(新しいスマホで t3form がない時も、スキップできる)。セーブデータには何も書かない */
+const formOld=()=>{try{const f=frontOf(S,stNow);return !(stNow>=f)}catch{return true}};
 async function formUp(live){const nk=F.next,C=FORMT[nk],n=nextForm(F),old=foe,long=!formSeen(nk)&&!calm,M=()=>mid(foe),col=C.c;busy=true;acts.forEach(a=>{if(a.sh)a.root.remove(a.sh);a.sh=null});
   await preload([n.look||n.id]);if(!live())return false;if(FORMLAND[nk])landWarm(FORMLAND[nk]);
-  if(!calm){bgm(null);if(FORMF[nk]?.crest)await Promise.race([preload([n.look||n.id]),wait(400)]);await formFilm(nk,n,C,long);if(!live())return false;mood('boss');hud();aim(mid(foe),.7);bgm('boss');formSeen(nk,1);await line2(C.l,900);if(!live())return false;await landTell(nk);if(!live())return false;$('msg').textContent=F.name;dim(0);aim();return live()}
+  if(!calm){bgm(null);if(FORMF[nk]?.crest)await Promise.race([preload([n.look||n.id]),wait(400)]);FILM.nosk=long&&!formOld();try{await formFilm(nk,n,C,long)}finally{FILM.nosk=0}if(!live())return false;mood('boss');hud();aim(mid(foe),.7);bgm('boss');formSeen(nk,1);await line2(C.l,900);if(!live())return false;await landTell(nk);if(!live())return false;$('msg').textContent=F.name;dim(0);aim();return live()}
   /* 画面の動きを少なくしている人には、短い形 */
   /* 1. ひざをつき、音が消える */bgm(null);se('ehush');dim(.9,C.d);aim(M(),.7);const z0=old.z,y0=old.root.position.y;
   await tween(calm?1:long?1100:420,k=>{old.body.rotation.x=.16*eout(k);old.root.position.y=y0-.10*eout(k);old.flash.value=Math.max(0,Math.sin(k*30))*.35;if(Math.random()<.5)puff({at:foot(old).add(V3(rnd(.5),.1+Math.random()*1.4,rnd(.5))),n:1,tile:'smoke',col:[col[2],'#08060c'],v:1.2,dir:[0,1,0],spread:.5,size:[.3,1],life:.9,a:.6})});if(!live())return false;
@@ -6354,12 +6357,12 @@ let filmT=[],kiHid=[];
 function filmTick(dt){if(!FILM.on)return;if(mode!=='fight'&&!window.FILMTEST)return filmEnd();FILM.shk*=Math.exp(-dt*6);fxLight.intensity=Math.min(fxLight.intensity,3.4);if(FILM.negT>0&&(FILM.negT-=dt)<=0)FILM.neg=0;SHK.t+=dt*1.7;
   /* 1秒に22コマを切るスマホでは、画面の加工を休む */filmT.push(dt);if(filmT.length>14){filmT.sort((a,b)=>a-b);if(filmT[7]>.045)FILM.lite=1;filmT=[]}}
 function filmEnd(){if(!FILM.on)return;duck(0);cloud.material.uniforms.fm.value=0;for(const a of acts)if(a.wink>4)a.wink=1;Object.assign(FILM,{on:0,cam:null,bloom:0,rad:0,ab:0,rays:0,vig:0,neg:0,sat:1,shk:0,fast:0,skip:0,cut:null});$('skip').hidden=true;SHK.t=9;fdome.visible=false;world3.visible=true;ringOn(true,STAGE_K);cam.fov=45;cam.updateProjectionMatrix();for(const o of kiHid)o.visible=true;kiHid=[];document.documentElement.classList.remove('film');shade.visible=true}
-async function film(a,b,[c0,c1,c2],body,tint=[1,1,1]){if(calm)return body();loadCues(1);duck(1);FILM.tint=tint;FILM.on=1;filmT=[];FILM.fast=FILM.skip=0;$('skip').hidden=false;FILM.bloom=.85;FILM.vig=.75;FILM.ab=.002;cloud.material.uniforms.fm.value=1;dim(0);world3.visible=false;ringOn(false);fdome.visible=true;domeMat.uniforms.a.value.set(...hex(c0));domeMat.uniforms.b.value.set(...hex(c1));domeMat.uniforms.c.value.set(...hex(c2));domeMat.uniforms.k.value.set(1,0,0,0);
+async function film(a,b,[c0,c1,c2],body,tint=[1,1,1]){if(calm)return body();loadCues(1);duck(1);FILM.tint=tint;FILM.on=1;filmT=[];FILM.fast=FILM.skip=0;$('skip').hidden=!!FILM.nosk;FILM.bloom=.85;FILM.vig=.75;FILM.ab=.002;cloud.material.uniforms.fm.value=1;dim(0);world3.visible=false;ringOn(false);fdome.visible=true;domeMat.uniforms.a.value.set(...hex(c0));domeMat.uniforms.b.value.set(...hex(c1));domeMat.uniforms.c.value.set(...hex(c2));domeMat.uniforms.k.value.set(1,0,0,0);
   for(const x of[a,b])x.body.traverse(o=>{if((o.userData.ki||o.geometry?.attributes?.sd)&&o.visible){o.visible=false;kiHid.push(o)}});document.documentElement.classList.add('film');try{await body()}finally{globalThis.noAmb=false;filmEnd()}}
 addEventListener('pointerdown',()=>{if(FILM.on)FILM.fast=1},{passive:true});
 /* 演出のスキップ: 演出を途中で捨てずに、画面に出さないまま最後まで一気に進める。後片づけも、いつもと同じ所を通るので、絵や状態が残らない。
    鳴っている音は、効果音の出口ごと消して、新しい出口につけかえる */
-async function filmSkip(){if(!FILM.on||FILM.skip)return;FILM.skip=1;$('skip').hidden=true;
+async function filmSkip(){if(!FILM.on||FILM.skip||FILM.nosk)return;FILM.skip=1;$('skip').hidden=true;
   if(ac&&seG){const o=seG,t=ac.currentTime,v=o.gain.value;seG=ac.createGain();seG.gain.value=v;seG.connect(seOut);o.gain.setValueAtTime(v,t);o.gain.linearRampToValueAtTime(0,t+.06);setTimeout(()=>o.disconnect(),120)}
   bits.length=0;/* 映像の中に、本物の時間を待つ所(次の1コマなど)があっても、あきらめずに最後まで進める */
   const me=run,t0=performance.now();while(FILM.on&&run===me&&performance.now()-t0<4000){for(let i=0;i<400&&FILM.on&&jobs.size;i++){stepJobs(.08);for(let j=0;j<16;j++)await null}if(FILM.on)await new Promise(r=>setTimeout(r,0))}
@@ -7270,7 +7273,7 @@ SUP('maouz','shuen0',{noStar:1,back({G,keep,C}){const o=keep(crestAt('maou',G.a(
   }finally{back();ar.visible=true;fl.visible=true}});
 /* ===== 魔王祭: ボスの形態が変わる時の映画 =====
    負けて、ひざをつき、くずれおちる → 床の上の手がうごく → 目がひらく → 立ちあがって覚醒 → 体が変わる → 新しい姿の名のり(12/25 6:32 はるさん)。
-   初めて見る時は長く、2回目からは後ろ半分だけを短く。いつでもSKIPできる。体力が半分の時の「激怒」は、前のまま(はるさんの決定、12/25) */
+   初めて見る時は長く、2回目からは後ろ半分だけを短く。初めての1回はSKIPできない(maoufx.js の formUp、12/26)。体力が半分の時の「激怒」は、前のまま(はるさんの決定、12/25) */
 const fsEl=(()=>{const o=document.createElement('div');o.id='fsub';o.hidden=true;o.setAttribute('role','status');document.body.append(o);return o})();
 const fsub=t=>{fsEl.className='';fsEl.textContent=t||'';fsEl.hidden=!t},ftitle=(k,n)=>{fsEl.className='ti';fsEl.innerHTML=`<small>${k}</small><b>${n}</b>`;fsEl.hidden=false};
 const FORMF={
@@ -8949,6 +8952,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:150,d:'12/26',t:'ボスの新しい形態は、初めての1回は最後まで見られます',b:['ボスが新しい形態に変わる時のアニメーションは、形態ごとに、初めて見る1回だけ「SKIP」が出ません。2回目からは、今までどおり飛ばせます。もうそのステージに勝った人は、1回目から飛ばせます。']},
   {n:149,d:'12/26',t:'技の場所の入れ替え方が変わりました',im:'news149',b:['「技を選択」で枠を選んで「場所を入れ替え」を押し、もう1つの枠を押すと、2つの場所が入れ替わります。一覧の「セット中」の技を押すと、前と同じように、その技の詳細が出ます。','攻撃が当たらない時の「かわした」や「はずれ」の文字を、全部「MISS」にそろえました。当たりやすさは変わりません。']},
   {n:148,d:'12/26',t:'「育成」でも名前で検索できるようになりました',im:'news148',b:['「育成」の「絞り込み」に、「なかま」と同じ検索の欄がつきました。キャラ、技、装備のどれでも使えます。ひらがなでも、カタカナの名前が見つかります。']},
   {n:147,d:'12/26',t:'第4章と第5章のボスに「覇王進化」が登場',big:1,im:'news147',b:['サルガス、ネレウス、クロヴァルド、ケトゥス、ガレオス、アステリアが、覇王進化できるようになりました。体力とこうげきが+9%、まもりが+7%になり、覇気もつきます。','進化には、それぞれの専用アイテムが3個いります。そのキャラのボスに勝つと、40%で手に入ります。もうクリアした人も、次に勝った時は必ず1個手に入ります。','進化は「育成」からできます。ステージの敵の強さは変わりません。']},
@@ -9162,7 +9166,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='78beb6c5';
+const VER='27caf9fd';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
