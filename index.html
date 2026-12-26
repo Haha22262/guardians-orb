@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><script>window.GV='63c4c047'</script><meta charset="utf-8">
+<html lang="ja"><head><script>window.GV='07f8ece4'</script><meta charset="utf-8">
 <title>ガーディアンズ・オーブ</title>
 <link rel="manifest" href="app.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><script>if(Date.now()<Date.UTC(2027,0,7,15))document.querySelector("link[rel=icon]").href="icon-xmas.png"</script><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ガーディアンズ"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0a1026">
@@ -1302,6 +1302,11 @@ html:not(.ls) .six .gn{top:var(--pt);font-size:15px}
 .ls #moves.six{--pt:9px;--ic:30px;margin-top:7px}.ls .six .move,.ls .six .move.ult{min-height:70px!important;padding:var(--pt) 6px 3px!important;grid-template:var(--ic) auto/var(--ic) minmax(0,1fr)!important;align-content:start!important;gap:1px 4px}.ls .six .move i{width:var(--ic)!important;height:var(--ic)!important}.ls .six .ec{align-self:start;font-size:15px}.ls .six .move .mxb{top:calc(var(--pt) + 17px);line-height:13px;font-size:10px}
 
 /* 封印の画面: ラスボスを倒したかの1行 */.slb{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 0 8px;font-size:13.5px;line-height:1.3}.slb img{width:30px;height:30px;border:1px solid #59617c;border-radius:50%;background:#1b2550;object-fit:cover}.slb.o img{border-color:#ff6a4a}.slb em{font-style:normal;font-weight:700;color:#a9b2cc}.slb.o em{color:#ffb08a}@media(max-height:640px){.slb{margin-bottom:4px}.slb img{width:22px;height:22px}}
+/* 覇気のしるし: そのキャラの覇気の色。押せる所は、見た目より広くする */
+.hc .st .hztg,.dtf .hztg{position:relative;pointer-events:auto;cursor:pointer;color:#fff;background:linear-gradient(90deg,color-mix(in srgb,var(--k) 62%,#0a0710),color-mix(in srgb,var(--k) 26%,#0a0710));box-shadow:0 0 0 1.5px var(--k),0 0 9px color-mix(in srgb,var(--k) 70%,transparent);text-shadow:0 1px 2px #000,0 0 3px #000}
+.hc .st .hztg:after{content:'';position:absolute;inset:-9px -5px -15px}.hc .st .hztg kbd{display:inline;border:0;box-shadow:none;margin-left:5px;padding:1px 3px 0;border-radius:2px;background:#fff;color:#150d1c;font:800 9.5px/1.2 var(--text);letter-spacing:0;text-shadow:none}.dtf .hztg{cursor:auto}.dtf .hztg kbd{display:inline;border:0;box-shadow:none;display:none}
+.hc .st .hztg.off,.dtf .hztg.off{background:#3a3d49f2;box-shadow:0 0 0 1px #9aa0b4;color:#d6d9e6}
+.hzdt{display:grid;gap:4px;text-align:left}.hzdt>b{font:800 22px/1.3 var(--head);color:#fff;letter-spacing:.04em;text-shadow:0 0 8px var(--k),0 0 18px var(--k)}.hzdt small{font-size:13px;color:#b9c3e6}.hzdt ul{list-style:none;margin:6px 0 2px;padding:0;display:grid;gap:6px}.hzdt li{padding:8px 11px;border-left:4px solid var(--k);border-radius:3px;background:#0a1028b0;font-size:16px;font-weight:700;line-height:1.45}.hzdt p{margin:4px 0 0;font-size:14px;line-height:1.55;color:#d9def0}
 /* ---------- 横画面(iPhoneを横にした時) ----------  見た目は縦と同じで、並べ方だけを変える。html に ls がついた時だけ効く */
 html.ls{--L:max(10px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset-right));--N:calc(var(--L) + 74px);--T:max(8px,env(safe-area-inset-top));--B:max(10px,env(safe-area-inset-bottom))}
 .ls #ui{padding:0}.ls #ui>*{max-width:none;margin:0}.ls #footline{display:none!important}
@@ -1382,7 +1387,7 @@ html.ls{--L:max(10px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset
    先にこの画面だけを出して、絵(pics.json, orbs.json)、3Dの部品、ゲーム本体(game.js)を読む。
    20秒進まないか失敗したら「もう一度」を出す。読めたものは残して、残りだけ読み直す */
 window.PACK={};
-{const $=i=>document.getElementById(i),SIZE={"pics": 144838, "orbs": 246577, "game": 2047250, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
+{const $=i=>document.getElementById(i),SIZE={"pics": 144838, "orbs": 246577, "game": 2053773, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
  const total=Object.values(SIZE).reduce((a,b)=>a+b),mark=()=>{last=Date.now();goal=Object.keys(SIZE).reduce((a,k)=>a+(done[k]?SIZE[k]:Math.min(got[k]||0,SIZE[k]*.98)),0)/total*96};
  const draw=()=>{if(fin&&shown>=100||!$('ld'))return;shown+=Math.max(0,(goal-shown)*.12);if(goal-shown<.3)shown=Math.max(shown,goal);$('ldo').style.setProperty('--p',shown/100);$('ldb').firstElementChild.style.transform=`scaleX(${shown/100})`;$('ldn').textContent=Math.floor(shown)+'%';$('ldb').setAttribute('aria-valuenow',Math.floor(shown));requestAnimationFrame(draw)};
  const read=async(k,url,json)=>{if(done[k])return;const me=round,r=await fetch(url,{cache:'no-cache',signal:quiet.signal});if(!r.ok)throw Error(k);let t;
@@ -1393,8 +1398,8 @@ window.PACK={};
  const fail=()=>{if(fin||dead)return;dead=true;round++;quiet.abort();$('ld').classList.add('bad');$('ldt').textContent='読みこめませんでした。電波のよい所で、もう一度ためしてください。';$('ldr').hidden=false};
  window.LOADED=()=>{if(fin)return;fin=true;goal=100;const e=$('ld');setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),650)},260)};
  async function go(){dead=false;quiet=new AbortController();last=Date.now();$('ld').classList.remove('bad');$('ldr').hidden=true;$('ldt').innerHTML='読みこみ中<span>・・・</span>';const me=round;
-   try{await Promise.all([read('pics','pics.json?v=63c4c047',1),read('orbs','orbs.json?v=63c4c047',1),read('game','game.js?v=63c4c047'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
-     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=63c4c047');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
+   try{await Promise.all([read('pics','pics.json?v=07f8ece4',1),read('orbs','orbs.json?v=07f8ece4',1),read('game','game.js?v=07f8ece4'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
+     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=07f8ece4');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
  $('ldr').onclick=()=>{if(window.GAME_ON)location.reload();else go()};setInterval(()=>{if(!fin&&!dead&&Date.now()-last>20000)fail()},1000);
  requestAnimationFrame(draw);go()}
 </script>

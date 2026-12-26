@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='63c4c047'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='63c4c047'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'63c4c047',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=63c4c047');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='07f8ece4'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='07f8ece4'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'07f8ece4',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=07f8ece4');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -16,7 +16,7 @@ const MOVES={
   rest:  {name:'ひとやすみ',    type:'plain',r:3,cost:2,heal:.26,act:'aura',note:'体力を26%回復'},
   spark: {name:'パチパチ火花',  type:'fire', r:3,cost:1,pow:19,act:'shots',note:''},
   dash:  {name:'かえんダッシュ',type:'fire', r:3,cost:3,pow:36,act:'lunge',note:''},
-  cheer: {name:'もえるエール',  type:'fire', r:3,cost:1,up:1.3,act:'aura',note:'3ターン、こうげき1.3倍'},
+  cheer: {name:'もえるエール',  type:'fire', r:3,cost:1,up:1.3,act:'aura',note:'3ターン、こうげき+30%'},
   bubble:{name:'あわマシンガン',type:'water',r:3,cost:1,pow:6.5,hits:3,act:'shots',note:''},
   wave:  {name:'おおなみ',      type:'water',r:3,cost:3,pow:36,act:'wave',note:''},
   salt:  {name:'しおかぜ回復',  type:'water',r:3,cost:1,heal:.16,act:'aura',note:'体力を16%回復'},
@@ -35,24 +35,24 @@ const MOVES={
   /* mate=ひかえの味方にかかる技。ひかえがいない時は、自分に半分の効果 */
   gorei: {name:'仲間への号令',  type:'plain',r:3,cost:1,mate:{up:.5},act:'aura',note:'ひかえの味方が出てきてから3ターン、攻撃と守りが50%上がる。ひかえがいない時は、自分に25%'},
   inori: {name:'いやしの祈り',  type:'plain',r:3,cost:2,mate:{heal:.25},act:'aura',note:'ひかえの味方の体力を25%回復。ひかえがいない時は、自分を12%回復'},
-  kome:  {name:'力をこめる',    type:'plain',r:3,cost:0,gain:1,nx:1.3,act:'aura',note:'次の攻撃が1.3倍。エネルギーが1たまる'},
+  kome:  {name:'力をこめる',    type:'plain',r:3,cost:0,gain:1,nx:1.5,act:'aura',note:'次の攻撃+50%。エネルギーが1たまる'},
   iki:   {name:'息をととのえる',type:'plain',r:3,cost:0,gain:1,heal:.08,act:'aura',note:'体力を8%回復。エネルギーが1たまる'},
-  focus: {name:'気合いため',    type:'plain',r:3,cost:0,gain:3,nx:1.2,act:'aura',note:'次の攻撃が1.2倍。エネルギーが3たまる'},
+  focus: {name:'気合いため',    type:'plain',r:3,cost:0,gain:3,nx:1.2,act:'aura',note:'次の攻撃+20%。エネルギーが3たまる'},
   magma: {name:'マグマボール',  type:'fire', r:4,cost:3,pow:32,burn:3,act:'shots',note:'3ターンやけどさせる'},
   volcano:{name:'火山キック',   type:'fire', r:4,cost:2,pow:27,act:'quake',note:''},
-  mist:  {name:'きりのころも',  type:'water',r:4,cost:2,df:1.5,act:'aura',note:'3ターン、まもり1.5倍'},
+  mist:  {name:'きりのころも',  type:'water',r:4,cost:2,df:1.5,act:'aura',note:'3ターン、まもり+50%'},
   whirl: {name:'うずしおドリル',type:'water',r:4,cost:2,pow:25,pierce:1,act:'beam',note:'「まもる」をつらぬく'},
   drain: {name:'養分ドレイン',  type:'leaf', r:4,cost:3,pow:30,drain:.5,act:'beam',note:'ダメージの半分を回復'},
   thorn: {name:'トゲトゲの庭',  type:'leaf', r:4,cost:2,pow:9.5,hits:3,act:'quake',note:''},
   breaker:{name:'ガードくずし', type:'plain',r:4,cost:2,pow:26,pierce:1,act:'lunge',note:'「まもる」をつらぬく'},
   counter:{name:'カウンター',   type:'plain',r:4,cost:1,guard:1,counter:.8,act:'guard',note:'受けるダメージを75%へらし、受けるはずだったダメージの80%を返す'},
-  rage:  {name:'ピンチパンチ',  type:'plain',r:4,cost:2,pow:20,low:1,act:'lunge',note:'体力が少ないほど強い（最大2倍）'},
+  rage:  {name:'ピンチパンチ',  type:'plain',r:4,cost:2,pow:20,low:1,act:'lunge',note:'体力が少ないほど強い（最大+100%）'},
   thief: {name:'ちからドロボウ',type:'plain',r:4,cost:1,pow:12,steal:2,act:'lunge',note:'相手のエネルギーを2うばう'},
   flare: {name:'太陽フレア',    type:'fire', r:5,cost:5,pow:68,burn:3,act:'beam',note:'3ターンやけどさせる'},
   castle:{name:'こおりの城',    type:'water',r:5,cost:4,pow:46,stun:.6,act:'quake',note:'60%で相手が1回休み'},
-  world: {name:'世界樹のいのり',type:'leaf', r:5,cost:3,heal:.5,df:1.3,act:'aura',note:'体力を50%回復。3ターン、まもり1.3倍'},
+  world: {name:'世界樹のいのり',type:'leaf', r:5,cost:3,heal:.5,df:1.3,act:'aura',note:'体力を50%回復。3ターン、まもり+30%'},
   meteor:{name:'流星群',        type:'plain',r:5,cost:5,pow:15,hits:5,act:'rain',note:''},
-  hero:  {name:'ヒーロータイム',type:'plain',r:5,cost:2,up:1.6,act:'aura',note:'3ターン、こうげき1.6倍'},
+  hero:  {name:'ヒーロータイム',type:'plain',r:5,cost:2,up:1.6,act:'aura',note:'3ターン、こうげき+60%'},
   gamble:{name:'いちかばちか',  type:'plain',r:5,cost:2,pow:62,miss:.4,act:'lunge',note:'40%で外れる'},
   /* ここから下はボスを倒すと手に入る技。ガシャでは出ません */
   erupt: {name:'大噴火',        type:'fire', r:5,boss:1,cost:4,pow:52,burn:3,act:'quake',note:'3ターンやけどさせる'},
@@ -81,13 +81,13 @@ const MOVES={
   kaijin:{name:'灰燼帝の裁き',   type:'plain',r:5,boss:1,cost:4,pow:16.5,hits:4,burn:3,act:'rain',note:'3ターンやけどさせる'},
   sekirai:{name:'黒煙赤雷',      type:'plain',r:6,boss:1,cost:4,pow:84,burn:3,pierce:1,seal:2,act:'rain',note:'「まもる」をつらぬき、3ターンやけどさせ、2ターン大技を封じる'},
   /* 技ガシャ第二弾。gx=出るガシャ t=5.5 は1%で出る「極」 */
-  shed:  {name:'脱皮',           type:'leaf', r:3,gx:'mv2',cost:2,heal:.2,df:1.2,act:'aura',note:'体力を20%回復。3ターン、まもり1.2倍'},
+  shed:  {name:'脱皮',           type:'leaf', r:3,gx:'mv2',cost:2,heal:.2,df:1.2,act:'aura',note:'体力を20%回復。3ターン、まもり+20%'},
   sting: {name:'毒針しぐれ',     type:'leaf', r:3,gx:'mv2',cost:1,pow:6.5,hits:3,act:'shots',note:''},
   rinka: {name:'燐火',           type:'fire', r:3,gx:'mv2',cost:1,pow:15,burn:2,act:'shots',note:'2ターンやけどさせる'},
   kemuri:{name:'けむり玉',       type:'plain',r:3,gx:'mv2',cost:1,pow:15,stun:.25,act:'shots',note:'25%で相手が1回休み'},
   dokuga:{name:'蛇王の毒牙',     type:'leaf', r:4,gx:'mv2',cost:3,pow:31,drain:.5,act:'lunge',note:'ダメージの半分を回復'},
-  kokaku:{name:'甲殻の構え',     type:'plain',r:4,gx:'mv2',cost:1,df:1.4,act:'aura',note:'3ターン、まもり1.4倍'},
-  enmaku:{name:'紫の煙幕',       type:'water',r:4,gx:'mv2',cost:2,up:1.25,df:1.25,act:'aura',note:'3ターン、こうげきとまもり1.25倍'},
+  kokaku:{name:'甲殻の構え',     type:'plain',r:4,gx:'mv2',cost:1,df:1.4,act:'aura',note:'3ターン、まもり+40%'},
+  enmaku:{name:'紫の煙幕',       type:'water',r:4,gx:'mv2',cost:2,up:1.25,df:1.25,act:'aura',note:'3ターン、こうげきとまもり+25%'},
   kagura:{name:'灰神楽',         type:'fire', r:4,gx:'mv2',cost:3,pow:11.5,hits:3,burn:2,act:'rain',note:'2ターンやけどさせる'},
   chugun:{name:'甲虫大進軍',     type:'leaf', r:5,gx:'mv2',cost:4,pow:11,hits:5,act:'shots',note:''},
   suiryu:{name:'水龍の大顎',     type:'water',r:5,gx:'mv2',cost:4,pow:48,drain:.3,act:'wave',note:'ダメージの30%を回復'},
@@ -103,7 +103,7 @@ const MOVES={
   yamakudaki:{name:'山くだき',   type:'leaf', r:3,boss:1,cost:3,pow:35,act:'quake',note:''},
   onibi: {name:'鬼火大筒',       type:'fire', r:4,boss:1,cost:3,pow:36,wipe:1,act:'beam',note:'相手の強化を消してから攻撃'},
   tsubakio:{name:'椿落とし',     type:'plain',r:4,boss:1,cost:2,pow:23,pierce:1,act:'shots',note:'「まもる」をつらぬく'},
-  joheki:{name:'城壁くずし',     type:'leaf', r:4,boss:1,cost:2,pow:21,df:1.25,act:'lunge',note:'3ターン、まもり1.25倍'},
+  joheki:{name:'城壁くずし',     type:'leaf', r:4,boss:1,cost:2,pow:21,df:1.25,act:'lunge',note:'3ターン、まもり+25%'},
   ginga: {name:'銀狼双牙',       type:'water',r:4,boss:1,cost:3,pow:17.5,hits:2,drain:.2,act:'lunge',note:'ダメージの20%を回復'},
   akajuji:{name:'暁十文字',      type:'fire', r:5,boss:1,cost:4,pow:50,pierce:1,burn:2,act:'lunge',note:'「まもる」をつらぬき、2ターンやけどさせる'},
   soryu: {name:'蒼龍大太刀',     type:'water',r:5,boss:1,cost:4,pow:52,seal:1,act:'wave',note:'次のターン、エネルギー3以上の技を封じる'},
@@ -118,7 +118,7 @@ const MOVES={
   siraha:{name:'白羽の吹雪',    type:'water',r:4,boss:1,cost:3,pow:17.5,hits:2,drain:.2,act:'shots',note:'ダメージの20%を回復'},
   oogane:{name:'大鐘の響き',    type:'plain',r:4,boss:1,cost:3,pow:34,stun:.25,act:'quake',note:'25%で相手が1回休み'},
   gouka: {name:'業火の鎖',      type:'fire', r:4,boss:1,cost:3,pow:35,burn:2,act:'lunge',note:'2ターンやけどさせる'},
-  hosie: {name:'千灯の大枝',    type:'leaf', r:4,boss:1,cost:2,pow:21,df:1.25,act:'lunge',note:'3ターン、まもり1.25倍'},
+  hosie: {name:'千灯の大枝',    type:'leaf', r:4,boss:1,cost:2,pow:21,df:1.25,act:'lunge',note:'3ターン、まもり+25%'},
   hyobaku:{name:'氷瀑の咆哮',   type:'water',r:5,boss:1,cost:4,pow:52,seal:1,act:'beam',note:'次のターン、エネルギー3以上の技を封じる'},
   seika: {name:'聖火の羽ばたき',type:'fire', r:5,boss:1,cost:4,pow:49,burn:2,drain:.2,act:'rain',note:'2ターンやけどさせ、ダメージの20%を回復'},
   seikan:{name:'星環の大吹雪',  type:'water',r:5,boss:1,cost:4,pow:60,pierce:1,seal:1,act:'beam',note:'「まもる」をつらぬき、次のターン、エネルギー3以上の技を封じる'},
@@ -129,15 +129,15 @@ const MOVES={
   yukida:{name:'雪つぶて',      type:'water',r:3,gx:'xmm',cost:1,pow:8.5,hits:2,act:'shots',note:''},
   hibana:{name:'灯の火花',      type:'fire', r:3,gx:'xmm',cost:2,pow:23,burn:2,act:'rain',note:'2ターンやけどさせる'},
   hiragi:{name:'柊の矢',        type:'leaf', r:3,gx:'xmm',cost:1,pow:17,act:'shots',note:''},
-  suzune:{name:'澄んだ鈴の音',  type:'plain',r:3,gx:'xmm',cost:1,heal:.12,df:1.15,act:'aura',note:'体力を12%回復し、3ターン、まもり1.15倍'},
+  suzune:{name:'澄んだ鈴の音',  type:'plain',r:3,gx:'xmm',cost:1,heal:.12,df:1.15,act:'aura',note:'体力を12%回復し、3ターン、まもり+15%'},
   sori:  {name:'そりの突進',    type:'plain',r:3,gx:'xmm',cost:3,pow:35,act:'lunge',note:''},
   turara:{name:'つららの雨',    type:'water',r:4,gx:'xmm',cost:2,pow:9,hits:3,act:'rain',note:''},
-  danro: {name:'暖炉の炎',      type:'fire', r:4,gx:'xmm',cost:2,heal:.16,up:1.2,act:'aura',note:'体力を16%回復し、3ターン、こうげき1.2倍'},
+  danro: {name:'暖炉の炎',      type:'fire', r:4,gx:'xmm',cost:2,heal:.16,up:1.2,act:'aura',note:'体力を16%回復し、3ターン、こうげき+20%'},
   yadori:{name:'宿り木の檻',    type:'leaf', r:4,gx:'xmm',cost:3,pow:32,stun:.25,act:'quake',note:'25%で相手が1回休み'},
-  hosino:{name:'星の道しるべ',  type:'plain',r:4,gx:'xmm',cost:2,up:1.25,evade:1,act:'aura',note:'次の攻撃をかわし、3ターン、こうげき1.25倍'},
+  hosino:{name:'星の道しるべ',  type:'plain',r:4,gx:'xmm',cost:2,up:1.25,evade:1,act:'aura',note:'次の攻撃をかわし、3ターン、こうげき+25%'},
   daifub:{name:'聖夜の大吹雪',  type:'water',r:5,gx:'xmm',cost:4,pow:10.5,hits:5,seal:1,act:'rain',note:'次のターン、エネルギー3以上の技を封じる'},
   seiza: {name:'聖火の行進',    type:'fire', r:5,gx:'xmm',cost:4,pow:50,burn:3,act:'beam',note:'3ターンやけどさせる'},
-  taiju: {name:'大樹の祝福',    type:'leaf', r:5,gx:'xmm',cost:3,heal:.22,up:1.25,df:1.3,act:'aura',note:'体力を22%回復し、3ターン、こうげき1.25倍とまもり1.3倍'},
+  taiju: {name:'大樹の祝福',    type:'leaf', r:5,gx:'xmm',cost:3,heal:.22,up:1.25,df:1.3,act:'aura',note:'体力を22%回復し、3ターン、こうげき+25%とまもり+30%'},
   hakugin:{name:'白銀の誓い',   type:'water',r:5,t:5.5,gx:'xmm',cost:5,pow:74,pierce:1,evade:1,act:'lunge',note:'「まもる」をつらぬき、次の攻撃をかわす'},
   kiseki:{name:'星降る奇跡',    type:'plain',r:6,gx:'xmm',cost:5,pow:98,pierce:1,halt:HALT,drain:.35,act:'rain',note:'「まもる」をつらぬき、70%の確率で次のターン相手を止め、ダメージの35%を回復'},
   /* 魔王祭(ナイト)のキャラのとくい技 */
@@ -145,13 +145,13 @@ const MOVES={
   sanren:{name:'巻き上げ三連射',type:'leaf', r:3,boss:1,cost:3,pow:12.8,hits:3,act:'shots',note:''},
   nagare:{name:'流水の突き',    type:'water',r:3,boss:1,cost:2,pow:21.5,pierce:1,act:'lunge',note:'「まもる」をつらぬく'},
   yakiba:{name:'焼けた牙',      type:'fire', r:3,boss:1,cost:2,pow:18.5,burn:2,act:'lunge',note:'2ターンやけどさせる'},
-  ganpeki:{name:'石翼の拳',     type:'plain',r:3,boss:1,cost:2,pow:19,df:1.2,act:'quake',note:'3ターン、まもり1.2倍'},
+  ganpeki:{name:'石翼の拳',     type:'plain',r:3,boss:1,cost:2,pow:19,df:1.2,act:'quake',note:'3ターン、まもり+20%'},
   mayoibi:{name:'迷い灯',       type:'water',r:3,boss:1,cost:2,pow:19.5,drain:.3,act:'rain',note:'ダメージの30%を回復'},
-  morikabe:{name:'大盾の森壁',  type:'leaf', r:4,boss:1,cost:3,pow:31,df:1.3,act:'quake',note:'3ターン、まもり1.3倍'},
+  morikabe:{name:'大盾の森壁',  type:'leaf', r:4,boss:1,cost:3,pow:31,df:1.3,act:'quake',note:'3ターン、まもり+30%'},
   hyokaku:{name:'氷角の突進',   type:'water',r:4,boss:1,cost:3,pow:35,stun:.25,act:'lunge',note:'25%で相手が1回休み'},
   kubikari:{name:'首なしの一閃',type:'plain',r:4,boss:1,cost:3,pow:36,pierce:1,act:'lunge',note:'「まもる」をつらぬく'},
   gokusa:{name:'獄炎の鉄球',    type:'fire', r:4,boss:1,cost:3,pow:36,burn:2,act:'quake',note:'2ターンやけどさせる'},
-  gaiki: {name:'骸旗の進軍',    type:'leaf', r:4,boss:1,cost:3,pow:30,up:1.25,act:'rain',note:'3ターン、こうげき1.25倍'},
+  gaiki: {name:'骸旗の進軍',    type:'leaf', r:4,boss:1,cost:3,pow:30,up:1.25,act:'rain',note:'3ターン、こうげき+25%'},
   ryuenso:{name:'竜炎の大槍',   type:'fire', r:5,boss:1,cost:4,pow:53,pierce:1,burn:2,act:'lunge',note:'「まもる」をつらぬき、2ターンやけどさせる'},
   hyosyo:{name:'氷晶乱舞',      type:'water',r:5,boss:1,cost:4,pow:18,hits:3,seal:1,act:'lunge',note:'次のターン、エネルギー3以上の技を封じる'},
   daichi:{name:'三日月・大地割り',type:'fire',r:5,boss:1,cost:4,pow:62,pierce:1,burn:3,act:'quake',note:'「まもる」をつらぬき、3ターンやけどさせる'},
@@ -191,15 +191,15 @@ const MOVES={
   sabiuchi:{name:'錆剣の一打',  type:'plain',r:3,gx:'knm',cost:1,pow:17.5,act:'lunge',note:''},
   kagaya:{name:'篝火の矢',      type:'fire', r:3,gx:'knm',cost:2,pow:23.5,burn:2,act:'shots',note:'2ターンやけどさせる'},
   horimizu:{name:'堀の水音',    type:'water',r:3,gx:'knm',cost:1,pow:14.5,drain:.25,act:'wave',note:'ダメージの25%を回復'},
-  kokedate:{name:'苔むす構え',  type:'leaf', r:3,gx:'knm',cost:1,heal:.08,df:1.25,act:'aura',note:'体力を8%回復し、3ターン、まもり1.25倍'},
+  kokedate:{name:'苔むす構え',  type:'leaf', r:3,gx:'knm',cost:1,heal:.08,df:1.25,act:'aura',note:'体力を8%回復し、3ターン、まもり+25%'},
   jokamon:{name:'城門破り',     type:'plain',r:3,gx:'knm',cost:3,pow:36,act:'quake',note:''},
   tessa: {name:'鉄鎖縛り',      type:'plain',r:4,gx:'knm',cost:3,pow:32.5,stun:.25,act:'shots',note:'25%で相手が1回休み'},
   hikari:{name:'光茸の胞子',    type:'leaf', r:4,gx:'knm',cost:2,pow:20,wound:2,act:'rain',note:'2ターン回復させない'},
   shikabi:{name:'屍火の行列',   type:'fire', r:4,gx:'knm',cost:3,pow:12.8,hits:3,act:'rain',note:''},
-  hyojo: {name:'氷の城壁',      type:'water',r:4,gx:'knm',cost:2,df:1.25,evade:1,act:'aura',note:'次の攻撃をかわし、3ターン、まもり1.25倍'},
+  hyojo: {name:'氷の城壁',      type:'water',r:4,gx:'knm',cost:2,df:1.25,evade:1,act:'aura',note:'次の攻撃をかわし、3ターン、まもり+25%'},
   ryukoku:{name:'竜哭の炎',     type:'fire', r:5,gx:'knm',cost:4,pow:51,burn:3,act:'beam',note:'3ターンやけどさせる'},
   hyotei:{name:'氷帝の円陣',    type:'water',r:5,gx:'knm',cost:4,pow:48,seal:2,act:'quake',note:'2ターン、エネルギー3以上の技を封じる'},
-  morikyu:{name:'古森の息吹',   type:'leaf', r:5,gx:'knm',cost:3,heal:.23,up:1.25,df:1.3,act:'aura',note:'体力を23%回復し、3ターン、こうげき1.25倍とまもり1.3倍'},
+  morikyu:{name:'古森の息吹',   type:'leaf', r:5,gx:'knm',cost:3,heal:.23,up:1.25,df:1.3,act:'aura',note:'体力を23%回復し、3ターン、こうげき+25%とまもり+30%'},
   meimon:{name:'冥府の開門',    type:'plain',r:5,t:5.5,gx:'knm',cost:5,pow:76,pierce:1,wipe:1,act:'beam',note:'相手の強化を消し、「まもる」をつらぬく'},
   shuen: {name:'終焉の日蝕',    type:'plain',r:6,gx:'knm',cost:5,pow:100,pierce:1,halt:HALT,drain:.35,act:'rain',note:'「まもる」をつらぬき、70%の確率で次のターン相手を止め、ダメージの35%を回復'},
   /* 武将の技ガシャ */
@@ -207,12 +207,12 @@ const MOVES={
   tsubute:{name:'石つぶて',      type:'leaf', r:3,gx:'mv3',cost:1,pow:8.5,hits:2,act:'shots',note:''},
   hiya:  {name:'火矢',           type:'fire', r:3,gx:'mv3',cost:2,pow:23,burn:2,act:'shots',note:'2ターンやけどさせる'},
   mizukiri:{name:'水切り',       type:'water',r:3,gx:'mv3',cost:1,pow:14,drain:.25,act:'shots',note:'ダメージの25%を回復'},
-  tokkoe:{name:'鬨の声',         type:'plain',r:3,gx:'mv3',cost:1,up:1.3,act:'aura',note:'3ターン、こうげき1.3倍'},
+  tokkoe:{name:'鬨の声',         type:'plain',r:3,gx:'mv3',cost:1,up:1.3,act:'aura',note:'3ターン、こうげき+30%'},
   kama:  {name:'鎌いたち',       type:'leaf', r:4,gx:'mv3',cost:2,pow:9,hits:3,act:'shots',note:''},
   takiotoshi:{name:'滝落とし',   type:'water',r:4,gx:'mv3',cost:3,pow:34,stun:.25,act:'wave',note:'25%で相手が1回休み'},
   hinawa:{name:'火縄三段撃ち',   type:'fire', r:4,gx:'mv3',cost:3,pow:12.5,hits:3,act:'shots',note:''},
-  bunshin:{name:'影分け',        type:'plain',r:4,gx:'mv3',cost:2,up:1.2,evade:1,act:'aura',note:'次の攻撃をかわし、3ターン、こうげき1.2倍'},
-  fuurin:{name:'風林の陣',       type:'leaf', r:5,gx:'mv3',cost:3,heal:.2,up:1.3,df:1.3,act:'aura',note:'体力を20%回復し、3ターン、こうげきとまもり1.3倍'},
+  bunshin:{name:'影分け',        type:'plain',r:4,gx:'mv3',cost:2,up:1.2,evade:1,act:'aura',note:'次の攻撃をかわし、3ターン、こうげき+20%'},
+  fuurin:{name:'風林の陣',       type:'leaf', r:5,gx:'mv3',cost:3,heal:.2,up:1.3,df:1.3,act:'aura',note:'体力を20%回復し、3ターン、こうげきとまもり+30%'},
   suiro: {name:'水牢封じ',       type:'water',r:5,gx:'mv3',cost:4,pow:47,seal:2,act:'wave',note:'2ターン、エネルギー3以上の技を封じる'},
   homura:{name:'焔車',           type:'fire', r:5,gx:'mv3',cost:4,pow:10.5,hits:5,wound:2,act:'rain',note:'2ターン、相手は体力を回復できない'},
   fudo:  {name:'不動の刻',       type:'plain',r:5,t:5.5,gx:'mv3',cost:5,pow:72,pierce:1,halt:HALT,act:'lunge',note:'「まもる」をつらぬき、70%の確率で次のターン相手を止める'},
@@ -543,7 +543,7 @@ const GEARS={
   drop4:  {name:'水鏡の首飾り',  r:4,el:'water',def:10,tr:{name:'水のいぶき',  note:'水の技が8%強くなる',bt:'water',bst:.08}},
   crown4: {name:'若葉の冠',      r:4,el:'leaf', hp:12, tr:{name:'自然のいぶき',  note:'自然の技が8%強くなる',bt:'leaf',bst:.08}},
   mask4:  {name:'月影の仮面',    r:4,el:'plain',atk:6,def:5,tr:{name:'無のいぶき',note:'無の技が8%強くなる',bt:'plain',bst:.08}},
-  sword4: {name:'騎士の剣',      r:4,atk:9,def:3,tr:{name:'先手',  note:'最初の攻撃が1.2倍',first:1.2}},
+  sword4: {name:'騎士の剣',      r:4,atk:9,def:3,tr:{name:'先手',  note:'最初の攻撃+20%',first:1.2}},
   shield4:{name:'騎士の盾',      r:4,def:12,tr:{name:'耐火',  note:'やけどしない',cool:1}},
   bell4:  {name:'守りの鈴',      r:4,hp:12,tr:{name:'いやしの音',note:'毎ターン体力が2%回復',regen:.02}},
   blade5: {name:'紅蓮の大剣',    r:5,el:'fire', atk:18,tr:{name:'紅蓮',    note:'火の技が20%強くなり、やけどしない',bt:'fire',bst:.2,cool:1}},
@@ -551,18 +551,18 @@ const GEARS={
   bow5:   {name:'世界樹の弓',    r:5,el:'leaf', atk:12,hp:8, tr:{name:'大樹のめぐみ',note:'与えたダメージの15%だけ体力が回復',drain:.15}},
   crown5: {name:'月光の王冠',    r:5,el:'plain',atk:10,def:10,tr:{name:'月の導き',note:'無の技が10%強くなり、最初のエネルギー+1',bt:'plain',bst:.1,en:1}},
   shield5:{name:'竜王の盾',      r:5,def:18,tr:{name:'不屈',    note:'倒れる攻撃を受けても、1回だけ体力1でこらえる',endure:1}},
-  boots5: {name:'疾風の靴',      r:5,atk:8,def:8,spd:20,tr:{name:'電光石火',note:'最初の攻撃が1.5倍で、最初のエネルギー+1',first:1.5,en:1}},
+  boots5: {name:'疾風の靴',      r:5,atk:8,def:8,spd:20,tr:{name:'電光石火',note:'最初の攻撃+50%、最初のエネルギー+1',first:1.5,en:1}},
   /* 装備ガシャ第二弾 */
   scale3: {name:'うろこの小手',  r:3,gx:'gr2',atk:2,def:4},
   scarf3: {name:'灰の首巻き',    r:3,gx:'gr2',hp:6,def:1},
   match3: {name:'火打ちの小箱',  r:3,gx:'gr2',atk:5,hp:2},
-  horn4:  {name:'甲虫の角兜',    r:4,gx:'gr2',atk:7,def:5,tr:{name:'一番角',  note:'最初の攻撃が1.2倍',first:1.2}},
+  horn4:  {name:'甲虫の角兜',    r:4,gx:'gr2',atk:7,def:5,tr:{name:'一番角',  note:'最初の攻撃+20%',first:1.2}},
   lamp4:  {name:'残り火の灯籠',  r:4,gx:'gr2',hp:10,atk:2,tr:{name:'消えない火',note:'やけどせず、毎ターン体力が1%回復',regen:.01,cool:1}},
   fan4:   {name:'煙龍の扇',      r:4,gx:'gr2',atk:5,def:4,tr:{name:'煙まとい',note:'最初のエネルギー+1',en:1}},
   fang5:  {name:'大蛇の牙剣',    r:5,gx:'gr2',el:'leaf',atk:15,hp:5,tr:{name:'丸のみ',note:'与えたダメージの15%だけ体力が回復',drain:.15}},
   pipe5:  {name:'紫煙の長煙管',  r:5,gx:'gr2',atk:9,def:9,tr:{name:'紫煙',note:'すべての技が6%強くなり、毎ターン体力が2%回復',bt:'all',bst:.06,regen:.02}},
-  shell5: {name:'覇王の甲殻',    r:5,t:5.5,gx:'gr2',def:20,hp:14,tr:{name:'覇王の誇り',note:'1回だけ体力1でこらえ、最初の攻撃が1.3倍',endure:1,first:1.3}},
-  crown6: {name:'黒煙の冠',      r:6,gx:'gr2',hp:12,atk:20,def:12,tr:{name:'黒煙赤雷',note:'すべての技が12%強くなり、最初の攻撃が1.3倍で、1回だけ体力1でこらえる',bt:'all',bst:.12,first:1.3,endure:1}},
+  shell5: {name:'覇王の甲殻',    r:5,t:5.5,gx:'gr2',def:20,hp:14,tr:{name:'覇王の誇り',note:'1回だけ体力1でこらえ、最初の攻撃+30%',endure:1,first:1.3}},
+  crown6: {name:'黒煙の冠',      r:6,gx:'gr2',hp:12,atk:20,def:12,tr:{name:'黒煙赤雷',note:'すべての技が12%強くなり、最初の攻撃+30%、1回だけ体力1でこらえる',bt:'all',bst:.12,first:1.3,endure:1}},
   /* 武将の装備ガシャ。evade=戦いのはじめに、最初の攻撃を1回かわす */
   kote3:  {name:'鉄の籠手',      r:3,gx:'gr3',atk:4,def:2},
   jin3:   {name:'陣羽織',        r:3,gx:'gr3',hp:5,def:2},
@@ -570,13 +570,13 @@ const GEARS={
   waraji3:{name:'早足のわらじ',  r:3,gx:'gr3',atk:6,hp:1,spd:8},
   omamori3:{name:'武運のお守り', r:3,gx:'gr3',hp:4,atk:2,def:1},
   horagai4:{name:'出陣のほら貝', r:4,gx:'gr3',atk:6,hp:4,tr:{name:'出陣の合図',note:'最初のエネルギー+1',en:1}},
-  menpo4: {name:'赤鬼の面',      r:4,gx:'gr3',atk:8,def:4,tr:{name:'鬼の気迫',note:'最初の攻撃が1.25倍',first:1.25}},
+  menpo4: {name:'赤鬼の面',      r:4,gx:'gr3',atk:8,def:4,tr:{name:'鬼の気迫',note:'最初の攻撃+25%',first:1.25}},
   hata4:  {name:'本陣の旗',      r:4,gx:'gr3',hp:8,def:4,tr:{name:'本陣の守り',note:'毎ターン体力が1.5%回復',regen:.015}},
   yumi4:  {name:'白羽の弓',      r:4,gx:'gr3',el:'plain',atk:10,def:1,tr:{name:'必中のかまえ',note:'無の技が8%強くなる',bt:'plain',bst:.08}},
-  tachi5: {name:'暁の大太刀',    r:5,gx:'gr3',el:'fire',atk:16,hp:4,tr:{name:'日の出の一太刀',note:'火の技が12%強くなり、最初の攻撃が1.3倍',bt:'fire',bst:.12,first:1.3}},
+  tachi5: {name:'暁の大太刀',    r:5,gx:'gr3',el:'fire',atk:16,hp:4,tr:{name:'日の出の一太刀',note:'火の技が12%強くなり、最初の攻撃+30%',bt:'fire',bst:.12,first:1.3}},
   yoroi5: {name:'蒼龍の大鎧',    r:5,gx:'gr3',el:'water',def:12,hp:12,tr:{name:'龍のうろこ',note:'1回だけ体力1でこらえ、毎ターン体力が2%回復',endure:1,regen:.02}},
   yari5:  {name:'竹林の十文字槍',r:5,gx:'gr3',el:'leaf',atk:13,def:7,tr:{name:'千の竹',note:'自然の技が10%強くなり、与えたダメージの8%だけ回復',bt:'leaf',bst:.1,drain:.08}},
-  kasa5:  {name:'黒傘と妖刀',    r:5,t:5.5,gx:'gr3',atk:17,def:15,tr:{name:'時雨のかまえ',note:'相手の最初の攻撃を50%でかわし、自分の最初の攻撃が1.3倍',evade:.5,first:1.3}},
+  kasa5:  {name:'黒傘と妖刀',    r:5,t:5.5,gx:'gr3',atk:17,def:15,tr:{name:'時雨のかまえ',note:'相手の最初の攻撃を50%でかわし、自分の最初の攻撃+30%',evade:.5,first:1.3}},
   senjin6:{name:'天魔の千刃',    r:6,gx:'gr3',hp:11,atk:19,def:13,tr:{name:'千刃乱舞',note:'すべての技が11%強くなり、相手の最初の攻撃をかわし、1回だけ体力1でこらえる',bt:'all',bst:.11,evade:1,endure:1}},
   /* クリスマスの装備ガシャ */
   tebuk3:{name:'雪よけの手袋',r:3,gx:'xmg',atk:3,def:4},
@@ -586,9 +586,9 @@ const GEARS={
   suzu3:{name:'銀の足鈴',r:3,gx:'xmg',hp:3,def:1,spd:8},
   rease4:{name:'柊の輪飾り',r:4,gx:'xmg',hp:9,def:3,tr:{name:'常緑の守り',note:'毎ターン体力が1.5%回復',regen:.015}},
   fukuro4:{name:'贈り物の大袋',r:4,gx:'xmg',hp:4,atk:6,tr:{name:'とっておき',note:'最初のエネルギー+1',en:1}},
-  tuno4:{name:'雪鹿の角飾り',r:4,gx:'xmg',atk:9,def:3,tr:{name:'雪原のひと駆け',note:'最初の攻撃が1.25倍',first:1.25}},
+  tuno4:{name:'雪鹿の角飾り',r:4,gx:'xmg',atk:9,def:3,tr:{name:'雪原のひと駆け',note:'最初の攻撃+25%',first:1.25}},
   turara4:{name:'氷柱の杖',r:4,gx:'xmg',el:'water',atk:10,hp:2,tr:{name:'冬の声',note:'水の技が8%強くなる',bt:'water',bst:.08}},
-  ono5:{name:'霜巨人の大斧',r:5,gx:'xmg',el:'water',atk:16,def:4,tr:{name:'霜の一撃',note:'水の技が12%強くなり、最初の攻撃が1.3倍',bt:'water',bst:.12,first:1.3}},
+  ono5:{name:'霜巨人の大斧',r:5,gx:'xmg',el:'water',atk:16,def:4,tr:{name:'霜の一撃',note:'水の技が12%強くなり、最初の攻撃+30%',bt:'water',bst:.12,first:1.3}},
   ken5:{name:'灯火の聖剣',r:5,gx:'xmg',el:'fire',atk:14,hp:6,tr:{name:'消えない灯',note:'火の技が10%強くなり、毎ターン体力が2%回復',bt:'fire',bst:.1,regen:.02}},
   koromo5:{name:'深緑の聖衣',r:5,gx:'xmg',el:'leaf',hp:13,def:11,tr:{name:'森の加護',note:'1回だけ体力1でこらえ、自然の技が8%強くなる',endure:1,bt:'leaf',bst:.08}},
   hosi5:{name:'聖夜の一番星',r:5,t:5.5,gx:'xmg',hp:8,atk:14,def:10,tr:{name:'みちびきの光',note:'すべての技が8%強くなり、最初のエネルギー+1',bt:'all',bst:.08,en:1}},
@@ -604,7 +604,7 @@ const GEARS={
   tate4:{name:'苔むした大盾',r:4,gx:'kng',el:'leaf',def:11,hp:3,tr:{name:'根づく守り',note:'毎ターン体力が2%回復',regen:.02}},
   do4:{name:'城壁の石弓',r:4,gx:'kng',atk:9,def:3,tr:{name:'急所ねらい',note:'クリティカルが8%出やすくなる',crit:.08}},
   kino4:{name:'光茸の杯',r:4,gx:'kng',hp:9,atk:3,tr:{name:'ひかる一口',note:'最初のエネルギー+1',en:1}},
-  haku4:{name:'夜駆けの拍車',r:4,gx:'kng',atk:4,spd:15,tr:{name:'夜駆け',note:'最初の攻撃が1.2倍',first:1.2}},
+  haku4:{name:'夜駆けの拍車',r:4,gx:'kng',atk:4,spd:15,tr:{name:'夜駆け',note:'最初の攻撃+20%',first:1.2}},
   ryu5:{name:'竜騎士の炎槍',r:5,gx:'kng',el:'fire',atk:17,hp:5,tr:{name:'竜の逆鱗',note:'火の技が12%強くなり、クリティカルが8%出やすくなる',bt:'fire',bst:.12,crit:.08}},
   hyo5:{name:'氷晶の双剣',r:5,gx:'kng',el:'water',atk:15,def:7,tr:{name:'二の太刀',note:'水の技が8%強くなり、クリティカルが12%出やすくなる',bt:'water',bst:.08,crit:.12}},
   tuta5:{name:'古森の大弓',r:5,gx:'kng',el:'leaf',atk:13,hp:9,tr:{name:'森のささやき',note:'与えたダメージの10%だけ体力が回復し、クリティカルが8%出やすくなる',drain:.1,crit:.08}},
@@ -738,7 +738,7 @@ const SUPMIN=1.3,supK=(a,b,m,f)=>m.sup&&a.own?Math.max(1,SUPMIN*Math.max(0,...a.
 /* 画面に出す威力(相性と地形をぬいた時)。超必殺技は、上の「必ず強い」も入れる */
 const NOFOE={type:'plain',en:0},powShow=(q,m)=>m.pow*movePower(q,m)*(m.sup?supK(q,NOFOE,m,FIELDS.open):1);
 /* 技を1つ使う。使った結果を返す */
-/* 補助の技(攻撃も回復もしない技): かぶって強化した分だけ、上がる効果が増える。1つで0.08倍ぶん、最大で1.32倍(こうげき1.3倍→1.4倍)。v=もとの倍率 b=増えない所(倍率は1、カウンターは0)。カウンターは強くなりすぎるので、増え方を小さくする(80%→90%) */
+/* 補助の技(攻撃も回復もしない技): かぶって強化した分だけ、上がる効果が増える。1つで0.08倍ぶん、最大で1.32倍(こうげき+30%→1.4倍)。v=もとの倍率 b=増えない所(倍率は1、カウンターは0)。カウンターは強くなりすぎるので、増え方を小さくする(80%→90%) */
 const aidK=(s,m)=>m.pow||m.heal?1:1+(m.counter?.03:.08)*((s.mlv?.[m.id]||1)-1),aidV=(v,k,b=1)=>k===1?v:Math.round((b+(v-b)*k)*100)/100;
 function useMove(a,b,m,timing=1,field='open',rnd=Math.random){
   const f=FIELDS[field],r={hits:[],t:1};/* kin=同じ技を続けて使えない間に、くらべるための「前に使った技」 */a.lastm=m.id;/* 黒い星: 予告のあとに体力を crk の割合だけけずられていると、弱くなる */if(m.crk&&(a.bs??a.hp)-a.hp>=a.max*m.crk){r.crk=true;m={...m,pow:m.pow*.35}}/* 覇皇の号令: むれがいる相手には強い */if(m.swk&&b.swm){r.swk=true;m={...m,pow:m.pow*m.swk}}if(m.sup)a.supd=1;if(holds(m))a.rest=2;if(isSig(m)&&!m.free)a.srest=REST+1;a.en=clamp(a.en-(m.free?0:m.cost)+(m.gain||0),0,MAX_EN);
@@ -814,7 +814,7 @@ const PATC={kagami:{...CHARGE,name:'鏡のかまえ',say:'が、剣をさかさ�
  zanei:{...CHARGE,name:'影をわける',say:'の姿が、いくつにもぶれていく…！',tip:'次に「黒影の残像」がくる！そのあとの攻撃は、1回かわされる。弱い技で残像を消してから、大技を打とう！',col:['#06180f','#6affa8']},
  rojo:{...CHARGE,name:'門をとざす',say:'の城の門が、とじていく…！',tip:'次に「鉄殻の籠城」がくる！3ターン、守りがとても固くなる。今のうちに攻撃しよう！',col:['#08182a','#7ad0ff']},
  mure:{...CHARGE,name:'手下をよぶ',say:'の足音に、暗がりがざわめく…！',tip:'次に「黒いむれ」がくる！まとわりついたむれは、「まもる」を使うと追いはらえる！',col:['#120a08','#ffb84a']},
- haorei:{...CHARGE,name:'王の手をあげる',say:'が、ゆっくりと手をあげた…！',tip:'次に「覇皇の号令」がくる！むれがいると、威力が1.8倍になる。「まもる」でそなえよう！',col:['#1a0408','#ff6a4a']}};
+ haorei:{...CHARGE,name:'王の手をあげる',say:'が、ゆっくりと手をあげた…！',tip:'次に「覇皇の号令」がくる！むれがいると、威力+80%になる。「まもる」でそなえよう！',col:['#1a0408','#ff6a4a']}};
 /* 特別な行動を順番にえらぶ。巻きもどしは、体力が半分を切ってから1回だけ */
 const badOn=q=>!!(q.burn||q.swm||q.wound||q.seal||q.rev||q.kin);
 const patNext=(f,pt)=>{if(pt.includes('mukou')||pt.includes('kaijo')){/* 封印のボス: 順番に1つずつ。消す状態異常がない時の「解除」と、前と同じ行動はとばす */for(let i=0;i<pt.length;i++){f.pi=((f.pi??-1)+1)%pt.length;const q=pt[f.pi];if(q==='kaijo'&&!badOn(f)||q===f.ptL&&pt.length>2)continue;return f.ptL=q}return f.ptL=pt[0]}if(pt.includes('modosi')){if(!f.modd&&f.hp<=f.max*.5){f.modd=1;return'modosi'}pt=pt.filter(i=>i!=='modosi')}return pt[(f.turn/perOf(f)|0)%pt.length]};
@@ -4866,9 +4866,11 @@ const HUD_TAG=i=>vs?['1人目','2人目'][i]:i?(F.who?'相手':F.boss?'ボス':'
 const hudFace=k=>{const n=PICS[k]?k:k.replace('+',''),[x,y,g]=FACE[k]||FACE[n]||[50,42,20],z=clamp(46/g,1.3,3.6);return`<span class="av"><img alt="" src="${PICS[n]||''}" style="width:${z*100}%;left:${clamp(50-x*z,100-100*z,0)}%;top:${clamp(52-y*z,100-100*z,0)}%"></span>`};
 /* 今かかっている効果のタグ。何がどれだけ変わるかと、残りのターンを出す。k: up=自分に良い dn=自分に悪い ev=イベント */
 const fxPct=v=>(v<0?'-':'+')+Math.round(Math.abs(v)*100)+'%',fxTag=(k,t,n)=>`<s class="${k}">${t}${n?`<i>あと${n}</i>`:''}</s>`;
+/* 覇気のしるし。そのキャラの覇気の色で、押すと効果の詳細が開く(detail.js) */
+const hzTag=q=>`<s class="hztg${q.hzx?' off':''}" role="button" tabindex="0" style="--k:${HK[q.look]?.c||'#ffcf7a'}">${q.hzx?`覇気無効<i>あと${q.hzx}</i>`:q.hz.n}<kbd>詳細</kbd></s>`;
 function fxTags(q,ev){const T=[];
   if(ev)T.push(fxTag('ev',`★攻撃${fxPct(KBUF.atk-1)}`),fxTag('ev',`被ダメ${fxPct(KBUF.def-1)}`));
-  if(q.hz&&!q.duel)T.push(q.hzx?fxTag('dn','<u>覇気</u>無効',q.hzx):fxTag('up',q.hz.n));
+  if(q.hz&&!q.duel)T.push(hzTag(q));
   if(q.nul)T.push(fxTag('up','状態異常・覇気無効',q.nul));if(q.refl)T.push(fxTag('up','状態異常反射',1));if(q.kn)T.push(fxTag('up',`<u>杭</u>攻撃+${Math.round((1.06**q.kn-1)*100)}%`));if(q.eye)T.push(fxTag(q.shut?'up':'dn',q.shut?'目がとじている 被ダメ-50%':'目がひらいている'));
   if(q.angry)T.push(fxTag('up','<u>怒り</u>攻撃+15%'));
   if(q.upT)T.push(fxTag('up',`攻撃${fxPct(q.up-1)}`,q.upT));
@@ -4930,7 +4932,7 @@ function tick(now){if(rest3D()){last=now;requestAnimationFrame(tick);return}ease
   runZap(dt);runBits(dt);c4Run(dt);runLand(dt);runAltar(dt);if(guest.children[0])guest.children[0].position.y=Math.abs(Math.sin(clock*2.2))*.06;
   frameArena();
   cam.updateMatrixWorld();if(mode==='map'){placeNodes();const b=mapG.userData.boss;if(b&&!calm)b.scale.y=b.scale.x*(1+Math.sin(clock*2.2)*.035)}
-  for(const a of acts)if(a.root.visible){runAura(a.root,a.body.userData.aura,a.root.scale.x);runHaki(a.root,a.body.userData.haki,a.root.scale.x,dt)}
+  for(const a of acts)if(a.root.visible){runAura(a.root,a.body.userData.aura,a.root.scale.x);runHaki(a.root,a.body.userData.haki,a.root.scale.x,dt)}runHaze(dt);
   if(!calm)for(const o of guest.children)if(o.userData.pose){posture(o.userData.act??={root:guest,body:o,t:1},dt);runRig(o.userData.act,dt)}
   if(mode==='join')for(const o of guest.children)if(o.visible)runAura(guest,o.userData.aura);for(const o of guest.children)if(o.visible)runHaki(guest,o.userData.haki,1,dt);
   for(const a of acts){if(!calm){posture(a,dt);runRig(a,dt)}if(!a.down&&!calm){a.body.position.y=Math.max(0,Math.sin(clock*2.6+a.t*2))**2*.035;a.wink-=real;if(a.wink<0){a.body.userData.blink(a.wink>-.13);if(a.wink<-.13)a.wink=1.5+Math.random()*3.5}}
@@ -4979,7 +4981,7 @@ const say=m=>[m.pow?`威力${Math.round(m.pow)}${m.hits?`×${m.hits}`:''}`:'',m.
 /* 技のボタン: 使うエネルギーは「消費 3」、たまるエネルギーは「エネルギー+1」と分けて出す(はるさんの希望、12/25) */
 const costTag=m=>`<b class="ec${m.cost?'':' z'}"><small>消費</small>${m.cost}</b>`,gainTag=m=>m.gain?`<u class="gn"><span class="gl">エネルギー</span>+${m.gain}</u>`:'';
 /* 対戦のボタンに出す短い説明 */
-const brief=(m,k=1)=>[m.pow&&`威力${Math.round(m.pow)}${m.hits?`×${m.hits}`:''}`,m.mate&&(m.mate.up?'味方を強化':'味方を回復'),m.guard&&`被ダメ${fxPct(GUARD-1)}`,m.counter&&'はね返す',m.heal&&`体力+${Math.round(m.heal*100)}%`,m.up&&`攻撃${aidV(m.up,k)}倍`,m.nx&&`次の攻撃${aidV(m.nx,k)}倍`,m.df&&`守り${aidV(m.df,k)}倍`,m.pierce&&'守りをつらぬく',m.burn&&'やけど',m.halt&&(m.halt<1?'高確率で麻痺':'必ず止める'),m.evade&&(m.evade<1?`${m.evade*100}%で次をかわす`:'次をかわす'),m.seal&&'大技を封じる',m.wound&&'回復させない',m.wipe&&'強化を消す',m.stun&&'相手が休むかも',m.sleep&&'眠らせる',m.drain&&'体力をすう',m.steal&&'エネルギーをうばう',m.low&&'ピンチで強い',m.miss&&'外れるかも'].filter(Boolean).slice(0,2).join(' ')+`${gainTag(m)}`;
+const brief=(m,k=1)=>[m.pow&&`威力${Math.round(m.pow)}${m.hits?`×${m.hits}`:''}`,m.mate&&(m.mate.up?'味方を強化':'味方を回復'),m.guard&&`被ダメ${fxPct(GUARD-1)}`,m.counter&&'はね返す',m.heal&&`体力+${Math.round(m.heal*100)}%`,m.up&&`攻撃${fxPct(aidV(m.up,k)-1)}`,m.nx&&`次の攻撃${fxPct(aidV(m.nx,k)-1)}`,m.df&&`守り${fxPct(aidV(m.df,k)-1)}`,m.pierce&&'守りをつらぬく',m.burn&&'やけど',m.halt&&(m.halt<1?'高確率で麻痺':'必ず止める'),m.evade&&(m.evade<1?`${m.evade*100}%で次をかわす`:'次をかわす'),m.seal&&'大技を封じる',m.wound&&'回復させない',m.wipe&&'強化を消す',m.stun&&'相手が休むかも',m.sleep&&'眠らせる',m.drain&&'体力をすう',m.steal&&'エネルギーをうばう',m.low&&'ピンチで強い',m.miss&&'外れるかも'].filter(Boolean).slice(0,2).join(' ')+`${gainTag(m)}`;
 const mine=(id,duel,st)=>{const c=S.chars[id];return newSide(id,duel?{moves:kitOf(c,id),evo:c.evo,dk:c.dk,look:1,duel:1,own:1,au:auraN(c),totsu:totsu(c)}:{...c,own:1,au:auraN(c),bag:S.bag,moves:kitOf(c,id),mlv:S.moves,skl:S.skill,wear:c.gear&&S.gear[c.gear]?{id:c.gear,lv:S.gear[c.gear],gl:S.gl?.[c.gear]}:null})};
 /* x=合計 d=そのうち、装備と、ワールドのアイテムや宝物で増えた分。増えた分は緑で「+」、へった分は赤で「-」 */
 const bar=(n,v,x,d=0)=>{const w=clamp((v-.75)/.6),t=d?clamp(w*x/(x-d)):w,g=d>0?t*d/x:0,c=d>0?' up':d<0?' dn':'';return`<div><span class="sn${c}">${n}${x===undefined?'':`<b>${x}${d?`<small>${d>0?'+':'-'}${Math.abs(d)}</small>`:''}</b>`}</span><div class="bar"><i style="width:${Math.round((t-g)*100)}%"></i>${g?`<i class="pl" style="width:${Math.max(4,Math.round(g*100))}%"></i>`:''}</div></div>`};
@@ -5229,10 +5231,10 @@ const setOf=()=>{const c=S.chars[curId()];return[...c.set,...sxOf(c,curId())]},p
 /* 回復する技の%は、技レベルとかぶりで上がった分も入れる。k=movePower の値。説明の文の中の数字も、これに合わせる */
 const healPct=(m,k=1)=>Math.round(m.heal*k*100)+'%',healK=(id,who)=>movePower({mlv:S.moves,skl:S.skill,own:who?1:0,id:who},MOVES[id]);
 /* 補助の技は、かぶった分で上がった倍率にする。k=aidK の値 */
-const aidNote=(m,k)=>(m.note||'').replace(/(\d\.\d+)倍/g,(_,v)=>aidV(+v,k)+'倍').replace(/80%を返す/,()=>Math.round(aidV(m.counter,k,0)*100)+'%を返す'),noteK=(id,who)=>MOVES[id].heal?healK(id,who):aidK({mlv:S.moves},MOVES[id]);
+const aidNote=(m,k)=>(m.note||'').replace(/\+(\d+)%/g,(_,v)=>fxPct(aidV(1+v/100,k)-1)).replace(/80%を返す/,()=>Math.round(aidV(m.counter,k,0)*100)+'%を返す'),noteK=(id,who)=>MOVES[id].heal?healK(id,who):aidK({mlv:S.moves},MOVES[id]);
 const moveNote=(m,k=1)=>(m.heal?(m.note||'').replace(/体力を\d+%回復/,`体力を${healPct(m,k)}回復`):m.pow||k===1?m.note||'':aidNote(m,k)).split('。').filter(t=>t&&!/^エネルギーが\dたまる$/.test(t)).join('。')||(m.pow?'追加の効果なし':'');
 /* 技のしるし。mkB=魔力とこうげきのどちらで強くなるか、afB=キャラと技の属性の合い方(同じ=1.25倍、苦手=0.75倍) */
-const mkB=m=>m.pow?`<span class="mkb${isMag(m)?' mg':''}">${isMag(m)?'魔力':'攻撃'}</span>`:'',afB=(ty,m)=>{const k=m.pow?affin(ty,m):1;return k>1?`<span class="mkb up">属性一致 ${SAMEK}倍</span>`:k<1?`<span class="mkb dn">苦手属性 ${OPPK}倍</span>`:''};
+const mkB=m=>m.pow?`<span class="mkb${isMag(m)?' mg':''}">${isMag(m)?'魔力':'攻撃'}</span>`:'',afB=(ty,m)=>{const k=m.pow?affin(ty,m):1;return k>1?`<span class="mkb up">属性一致 ${fxPct(SAMEK-1)}</span>`:k<1?`<span class="mkb dn">苦手属性 ${fxPct(OPPK-1)}</span>`:''};
 /* この枠に入れてよいか。だめなら理由 */
 function whyNot(id){if(slot>3)return'';if(BASIC.includes(id))return`「${MOVES[id].name}」は、5つめと6つめの枠に入れられます。`;const n=setOf().slice(0,4);n[slot]=id;if(setOk(n))return'';return n.some(i=>!MOVES[i].cost)?'攻撃する技が1つもなくなるので、この枠には入れられません。':'エネルギーを使わない技が1つもなくなるので、この枠には入れられません。'}
 /* ---------- 装備の絵 ----------
@@ -5508,14 +5510,14 @@ const hint=(m,t,q)=>{const k=m.pow?q?edge(q,m,t):match(m.type,t.type):1;return k
 const MXB='<b class="mxb">MAX</b>';
 /* 必殺技 = 専用の演出(epic.js epic2.js epic3.js)がある技。どのキャラがつけても演出が出る。演出を足したら、ここにも足す */
 const ULTS=['seikan','tenrin','tensho','kyokuya','shigure','mugenjin','agito','kaijin','yakumo','sekirai','genesis','daichi','meito','itsuya','eijin','nisshoku','shushoku','shugetsu','seisou','hoshiugachi','tokidachi','meio','shuen0','naraku','kaigan','hyokan','shuten'],/* キャラが1つずつ持つ技は、どれも必殺技と出す(はるさん、12/25) */isUlt=id=>isSig(MOVES[id]),ultB=id=>isUlt(id)?'<b class="ultb">必殺技</b>':'';
-/* 技が5つ以上の時の、小さいボタンに出す短い説明。1つだけ出す。威力は、技レベルとかぶりで上がった分も入れる(dtPow。そろえる対戦では、そろえた後のレベル) */const brief1=(m,q)=>(m.pow?`威力${Math.round(q?dtPow(q,m):m.pow)}${m.hits?`×${m.hits}`:''}${m.evade<1?` <span style="white-space:nowrap">回避${m.evade*100}%</span>`:''}`:m.guard?`被ダメ${fxPct(GUARD-1)}`:m.gain>1?m.soft?'被ダメ-30%':m.nx?`次の攻撃${aidV(m.nx,q?aidK(q,m):1)}倍`:'チャージ':m.heal&&q?`体力+${healPct(m,movePower(q,m))}`:brief(m,q?aidK(q,m):1).split(/<|[\s\u3000・]/)[0])+gainTag(m);
+/* 技が5つ以上の時の、小さいボタンに出す短い説明。1つだけ出す。威力は、技レベルとかぶりで上がった分も入れる(dtPow。そろえる対戦では、そろえた後のレベル) */const brief1=(m,q)=>(m.pow?`威力${Math.round(q?dtPow(q,m):m.pow)}${m.hits?`×${m.hits}`:''}${m.evade<1?` <span style="white-space:nowrap">回避${m.evade*100}%</span>`:''}`:m.guard?`被ダメ${fxPct(GUARD-1)}`:m.gain>1?m.soft?'被ダメ-30%':m.nx?`次の攻撃${fxPct(aidV(m.nx,q?aidK(q,m):1)-1)}`:'チャージ':m.heal&&q?`体力+${healPct(m,movePower(q,m))}`:brief(m,q?aidK(q,m):1).split(/<|[\s\u3000・]/)[0])+gainTag(m);
 function ask(q,t){dtShut?.();$('moves').className=q.moves.length>4?'two six':'two six c4';$('moves').replaceChildren(...q.moves.map(id=>{const m=MOVES[id],b=document.createElement('button');const top=q.skl[id]>=MAX_SKILL;b.className='move'+(top?' mx':'')+(isUlt(id)?' ult':'');b.id='mv-'+id;b.style.setProperty('--c',TYPES[m.type].color);b.innerHTML=`<i style="background-image:url(${iconOf(id)})"></i>${top?MXB:''}${ultB(id)}${costTag(m)}<span><u class="nm${[...m.name].length>6?' lg':''}">${m.name}</u><small>${q.srest&&isSig(m)?`あと${q.srest}ターン休み`:(q.grest&&id==='guard'||q.kin&&id===q.lastm)&&!canUse(q,m)?'連続使用不可':q.rest&&holds(m)?'あと1回休み':brief1(m,q)}</small></span>${hint(m,q===P?F:P,q)}`;b.addEventListener('click',()=>choose(m));return b}));
   /* 長い名前は、1行に入る大きさまで小さくする */$('moves').querySelectorAll('.nm').forEach(u=>{const r=document.createRange();r.selectNodeContents(u);const w=r.getBoundingClientRect().width,W=u.closest('button').clientWidth-14;if(W>0&&w>W)u.style.fontSize=parseFloat(getComputedStyle(u).fontSize)*W/w+'px'});
   /* 超必殺技: いつも技の上に出しておく。オーブが5個たまると金色に光って押せる。1回の戦いで1度だけ */if(q.sup){const m=MOVES[q.sup],b=document.createElement('button'),go=canUse(q,m),n=Math.min(q.en,MAX_EN);b.id='supb';b.className=q.supd?'done':go?'go':'wait';b.innerHTML=`<i style="background-image:url(${iconOf(m.id)})"></i><span><small>超必殺技</small><b>${m.name}</b></span><u aria-label="オーブ ${n}/${MAX_EN}">${q.supd?'<em>使用済み</em>':`<q>${Array.from({length:MAX_EN},(_,k)=>`<s${k<n?' class="on"':''}></s>`).join('')}</q><em>${go?'5個使用':n<MAX_EN?`オーブあと${MAX_EN-n}個`:q.srest?`あと${q.srest}ターン休み`:'使用不可'}</em>`}</u>`;b.addEventListener('click',()=>choose(m));$('moves').prepend(b)}
   if(ally&&bond>=BOND){const b=document.createElement('button');b.className='main big';b.id='combo';b.textContent=COMBO.name;b.addEventListener('click',()=>{bond=0;choose(COMBO)});$('moves').prepend(b)}hud();$('msg').textContent=t||`${q.name}の技を選んでください。`}
 /* 友達対戦では2人が順番に選んでから、いっしょに動く */
 function choose(m){if(busy)return;dtShut?.();se('ok');if(onb)return onChoose(m);if(!vs)return turn(m,foeThink(F,P));if(!chosen){chosen=m;ask(F,`スマホを渡して、${F.name}の技を選んでください。`)}else{const a=chosen;chosen=null;turn(a,m)}}
-function battle(){loadCues(1);loadCut([P,F,pair&&pair].filter(Boolean).map(q=>q.look||q.id));run++;turns=0;busy=false;chosen=null;show('fight');bgm(F.boss?'boss':!vs&&!bout&&chOf(stNow)?'fight2':'fight');const say=F.boss?`${F.name}があらわれた！${kbOn(P,F)?`イベントバフで、攻撃が${KBUF.atk}倍、受けるダメージが${KBUF.def}倍！`:''}`:'',id=run;if(!P.hz&&!F.hz)return ask(P,say);busy=true;hud();$('moves').replaceChildren();$('msg').textContent=say;hzShow([[foe,F],[me,P]],id).then(()=>{if(id!==run)return;busy=false;ask(P,hzGreet()||say)})}
+function battle(){loadCues(1);loadCut([P,F,pair&&pair].filter(Boolean).map(q=>q.look||q.id));run++;turns=0;busy=false;chosen=null;show('fight');bgm(F.boss?'boss':!vs&&!bout&&chOf(stNow)?'fight2':'fight');const say=F.boss?`${F.name}があらわれた！${kbOn(P,F)?`イベントバフで、攻撃${fxPct(KBUF.atk-1)}、被ダメ${fxPct(KBUF.def-1)}！`:''}`:'',id=run;if(!P.hz&&!F.hz)return ask(P,say);busy=true;hud();$('moves').replaceChildren();$('msg').textContent=say;hzShow([[foe,F],[me,P]],id).then(()=>{if(id!==run)return;busy=false;ask(P,hzGreet()||say)})}
 /* ---------- 輪が重なる瞬間をねらう ----------
    結果は4つ。PERFECT=虹色 NICE=金 CLOSE=青 BAD=灰色。どれも、輪を止めて、文字と威力を短く見せる */
 const JUDGE=[{d:.055,mul:1.3,k:'just',t:'PERFECT!',ms:760},{d:.14,mul:1.1,k:'good',t:'NICE!',ms:460},{d:.28,mul:.8,k:'near',t:'CLOSE',ms:460},{d:9,mul:.8,k:'off',t:'BAD',ms:460}];
@@ -5534,7 +5536,7 @@ function judge(q,early,a){const el=$('ring'),j=$('judge'),just=q.k==='just',add=
   if(just){add('edge').animate([{opacity:0},{opacity:1,offset:.15},{opacity:0}],{duration:740,fill:'both'});
     for(let i=0;i<18;i++){const t=i/18*6.283,R=105+Math.random()*95;add('st',`background:${RAINBOW[i%6]}`).animate([{transform:'scale(.4)',opacity:1},{transform:`translate(${Math.cos(t)*R}px,${Math.sin(t)*R}px) rotate(${200+i*20}deg) scale(1.1)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(t)*R*1.15}px,${Math.sin(t)*R*1.15+16}px) rotate(420deg) scale(0)`,opacity:0}],{duration:700,easing:'cubic-bezier(.1,.8,.3,1)',fill:'both'})}
     shake(.09);navigator.vibrate?.([20,30,50]);if(a)puff({at:mid(a),n:30,r:.4,tile:['star','spark'],col:RAINBOW,v:4.2,size:[.36,.04],life:.75,vr:5,add:.5})}
-  const w=document.createElement('p');w.innerHTML=`<strong>${just?[...q.t].map((c,i)=>`<span style="color:${['#ff8fb4','#ffb27a','#ffe066','#a8f58a','#7af0d0','#8adcff','#c8a8ff','#ff9fe0'][i]}">${c}</span>`).join(''):q.t}</strong><small>${q.mul<1?(early?'EARLY　':'LATE　'):''}威力${q.mul}倍</small>`;j.append(w);
+  const w=document.createElement('p');w.innerHTML=`<strong>${just?[...q.t].map((c,i)=>`<span style="color:${['#ff8fb4','#ffb27a','#ffe066','#a8f58a','#7af0d0','#8adcff','#c8a8ff','#ff9fe0'][i]}">${c}</span>`).join(''):q.t}</strong><small>${q.mul<1?(early?'EARLY　':'LATE　'):''}威力${fxPct(q.mul-1)}</small>`;j.append(w);
   w.animate(just?[{transform:'scale(2.4)',opacity:0},{transform:'scale(.92)',opacity:1,offset:.22},{transform:'scale(1.08)',offset:.36},{transform:'scale(1)',opacity:1}]:[{transform:'scale(.6)'},{transform:'scale(1.12)',offset:.3},{transform:'scale(1)'}],{duration:just?520:380,easing:'ease-out'})}
 /* ---------- 戦いの中で、技とキャラのくわしい説明を見る ----------
    技のボタンを長押し=その技の説明。歯車の「キャラと技の詳細」=戦っているキャラと、ひかえのキャラ。見るだけで、戦いの計算には何もしない */
@@ -5545,7 +5547,11 @@ const dtR=m=>RTIER(RK3.move.r(m.id));
 const dtNo=(q,m)=>m.sup&&q.supd?'この戦いでは、もう使いました。':q.en<m.cost?`エネルギーが、あと${m.cost-q.en}たりません。`:q.seal&&m.cost>=3&&!m.free?'封じられていて、エネルギー3以上の技は使えません。':q.srest&&isSig(m)&&!m.free?`必殺技は、あと${Math.min(q.srest,REST)}ターン使えません。`:q.kin&&m.id===q.lastm&&!canUse(q,m)?'星の戒めで、同じ技は続けて使えません。':q.grest&&m.id==='guard'&&!canUse(q,m)?'「まもる」は、つづけて使えません。':q.rest&&holds(m)&&!m.free?'止める技、封じる技、かわす技は、つづけて使えません。':'';
 const dtMove=(q,m,t)=>{const k=t?hint(m,t,q):'',no=t?dtNo(q,m):'',cost=m.cost?`消費${m.cost}`:'';return`<div class="dtm" style="--c:${TYPES[m.type].color}"><img alt="" src="${iconOf(m.id)}"><div><b>${m.name}</b><p><strong>${dtBig(q,m)}</strong>${cost?`<span>${cost}</span>`:''}${m.gain?`<span class="dtw">エネルギー+${m.gain}</span>`:''}</p></div></div><p class="dtx">${m.sup?'<b class="ultb">超必殺技</b>':ultB(m.id)}${!m.sup&&q.own&&ownMove(q.id,m.id)?'<strong class="owb">専用技</strong>':''}${tag(m.type)}${mkB(m)}${afB(q.type,m)}${m.sup?'':`<em>${dtR(m)}</em>`}<u>Lv.${dtLv(q,m)}</u>${k}</p><p class="dtx">${moveNote(m,m.heal?movePower(q,m):aidK(q,m))||'追加の効果なし'}</p>${m.heal&&healPct(m,movePower(q,m))!==healPct(m)?`<p class="dty">技を育てた分で、回復${healPct(m)}→${healPct(m,movePower(q,m))}</p>`:''}${m.pow&&Math.round(dtPow(q,m))!==Math.round(m.pow)?`<p class="dty">技を育てた分で、威力${Math.round(m.pow)}→${Math.round(dtPow(q,m))}</p>`:''}${aidK(q,m)>1&&aidNote(m,aidK(q,m))!==m.note?`<p class="dty">かぶった分で${q.mlv[m.id]-1}回強化済み</p>`:''}${no?`<p class="dtn">${no}</p>`:''}`};
 let dtShut=null;
-function dtOpen(m){dtShut?.();const q=chosen?F:P,t=q===P?F:P,el=document.createElement('div');el.id='mvd';el.innerHTML=`<div role="dialog" aria-label="${m.name}の説明">${dtMove(q,m,t)}<button>閉じる</button></div>`;document.body.append(el);
+function dtOpen(m){const q=chosen?F:P;dtWin(m.name,dtMove(q,m,q===P?F:P))}
+/* 覇気のしるしを押した時 */
+const dtHaki=q=>dtWin(q.hz.n,`<div class="hzdt" style="--k:${HK[q.look]?.c||'#ffcf7a'}"><b>${q.hz.n}</b><small>${q.name}</small><ul>${hzText(q.hz).map(t=>`<li>${t}</li>`).join('')}</ul><p>${q.hzx?`今は封じられていて、効きません。あと${q.hzx}ターンで戻ります。`:'戦いの間、ずっと続きます。'}</p></div>`);
+{const go=e=>{const t=e.target.closest?.('.hc .hztg');if(!t||mode!=='fight'||FILM.on)return;const q=t.closest('.hc').classList.contains('foe')?F:P;if(q?.hz){e.preventDefault();se('tap');dtHaki(q)}};document.addEventListener('click',go);document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go(e)})}
+function dtWin(name,html){dtShut?.();const el=document.createElement('div');el.id='mvd';el.innerHTML=`<div role="dialog" aria-label="${name}の説明">${html}<button>閉じる</button></div>`;document.body.append(el);
   /* 技のボタンのすぐ上に出す。せまい時は、まん中 */const box=el.firstChild,top=$('moves').getBoundingClientRect().top,H=innerHeight;if(top>box.offsetHeight+20)box.style.bottom=H-top+10+'px';else{box.style.top='50%';box.style.transform='translateY(-50%)'}
   let down=false;/* 長押しの指をはなしただけでは、とじない */el.addEventListener('pointerdown',()=>down=true);el.addEventListener('click',e=>{if(!down||e.target.closest('[role=dialog]')&&!e.target.closest('button'))return;se('back');dtShut?.()});
   const key=e=>{if(e.key==='Escape')dtShut?.()};addEventListener('keydown',key);dtShut=()=>{dtShut=null;removeEventListener('keydown',key);el.remove()}}
@@ -5686,7 +5692,7 @@ const RK3={
   move:{t:'技',ic:'scroll',max:()=>MAX_SKILL,own:()=>Object.keys(MOVES).filter(id=>S.moves[id]&&(MOVES[id].pow||MOVES[id].heal)),el:k=>MOVES[k].type,r:k=>MOVES[k].t===5.5?5.5:MOVES[k].r,lv:skill,pic:iconOf,name:k=>MOVES[k].name,on:k=>S.chars[S.sel].set.includes(k)||sxOf(S.chars[S.sel],S.sel).includes(k),cost:(k,n)=>rtSum(k,skill,n),
     sort:[['レア度の順',k=>MOVES[k].r*100+skill(k)],['レベルの順',k=>skill(k)*10+MOVES[k].r],['威力の順',k=>MOVES[k].pow?basePow(k)*(MOVES[k].hits||1):0]],
     rows:(k,n)=>{const m=MOVES[k],at=l=>{const v=(m.pow||m.heal)*movePower({mlv:S.moves,skl:{[k]:l}},m);return m.pow?Math.round(v*10)/10+(m.hits?`×${m.hits}`:''):Math.round(v*100)+'%'},l=skill(k);return[...(m.pow?[['強くなる能力',isMag(m)?'魔力':'こうげき']]:[]),[m.pow?'威力':'回復',at(l),at(l+n)],['エネルギー',m.cost?`${m.cost}を使う`:`${m.gain||0}たまる`]]},
-    more:k=>[OWNS[k]?`専用技: ${OWNS[k].map(q=>CHARS[q].r===6&&!S.chars[q]?'？？？':CHARS[q].name).join('、')}が使うと威力${OWNK}倍`:'',moveNote(MOVES[k],healK(k)),S.moves[k]>1?`かぶった分で${S.moves[k]-1}回強化済み`:''].filter(Boolean).join('。')},
+    more:k=>[OWNS[k]?`専用技: ${OWNS[k].map(q=>CHARS[q].r===6&&!S.chars[q]?'？？？':CHARS[q].name).join('、')}が使うと威力${fxPct(OWNK-1)}`:'',moveNote(MOVES[k],healK(k)),S.moves[k]>1?`かぶった分で${S.moves[k]-1}回強化済み`:''].filter(Boolean).join('。')},
   gear:{t:'装備',ic:'ore',max:()=>MAX_GEAR,own:()=>Object.keys(S.gear||{}).filter(g=>GEARS[g]),el:k=>GEARS[k].el||'any',r:k=>GEARS[k].t===5.5?5.5:GEARS[k].r,lv:k=>glOf(k),pic:k=>gearPic(k),name:k=>gearName(k),on:k=>S.chars[S.sel].gear===k,cost:(k,n)=>rtSum(k,glOf,n),
     sort:[['レア度の順',k=>GEARS[k].r*100+glOf(k)],['レベルの順',k=>glOf(k)*10+GEARS[k].r],...STATS.filter(x=>x[1]!=='mag'&&x[1]!=='spd').map(([t,s])=>[t+'の順',k=>gearUp(k,s,S.gear[k],glOf(k))])],
     rows:(k,n)=>{const v=(s,l)=>`+${Math.round(gearUp(k,s,S.gear[k],l)*10)/10}%`,l=glOf(k);return STATS.filter(([,s])=>GEARS[k][s]).map(([t,s])=>[t,v(s,l),v(s,l+n)])},
@@ -5705,9 +5711,11 @@ const FEVS=[['kn','魔王祭',['knc','knm','kng'],['maou','balg']],['xm','クリ
 const fevMap=(()=>{const m={char:{},move:{},gear:{}};for(const[e,,g,l]of FEVS){for(const k of g)for(const p of POOLS[k]||[])m[p.k][p.id]=e;for(const k of l)if(CHARS[k])m.char[k]=e}for(const q in OWNS)for(const k of OWNS[q])if(m.char[k])m.move[q]??=m.char[k];for(const k in m.char){const c=CHARS[k];for(const q of[c.sig,c.sup,c.alt?.sig,c.alt?.sup])if(q&&MOVES[q])m.move[q]??=m.char[k]}return m})();
 const inEv=(f,t,k)=>!f.fe.length||f.fe.includes(fevMap[t][k]),evSift=f=>({t:'イベント',many:f.fe,part:1,o:FEVS.map(e=>[e[0],e[1]])});
 /* 絞り込みの「種類」(技だけ)。1つの技が、2つ以上に入ってもよい(はるさんが決めた7つ、12/26)。チャージは、攻撃しないでエネルギーをためる技 */
-const KNDS=[['ult','必殺技',m=>isUlt(m.id)],['atk','攻撃',m=>m.pow],['chg','チャージ',m=>m.gain&&!m.pow&&!m.guard],['heal','回復',m=>m.heal||m.drain||m.mate?.heal],['buf','バフ',m=>m.up||m.df||m.nx||m.mate?.up],['deb','デバフ・状態異常',m=>m.burn||m.halt||m.stun||m.sleep||m.seal||m.wound||m.wipe||m.steal||m.weak],['grd','守り',m=>m.guard||m.soft||m.df||m.evade]];
+const KNDS=[['ult','必殺技',m=>isUlt(m.id)],['atk','攻撃',m=>m.pow],['chg','チャージ',m=>m.gain>0],['heal','回復',m=>m.heal||m.drain||m.mate?.heal],['buf','バフ',m=>m.up||m.df||m.nx||m.mate?.up],['deb','デバフ・状態異常',m=>m.burn||m.halt||m.stun||m.sleep||m.seal||m.wound||m.wipe||m.steal||m.weak],['grd','守り',m=>m.guard||m.soft||m.df||m.evade]];
 const kndOf=k=>KNDS.find(e=>e[0]===k),inKnd=(f,k)=>!f.kd?.length||f.kd.some(q=>kndOf(q)[2](MOVES[k])),kndSift=(f,l)=>({t:'種類',many:f.kd,part:1,o:KNDS.filter(e=>l.some(k=>e[2](MOVES[k]))).map(e=>[e[0],e[1]])}),kndOn=f=>(f.kd||[]).map(k=>kndOf(k)[1]);
-const rzList=()=>{const K=RK3[growTab],f=RF[growTab],v=K.sort[f.s][1],l=K.own().filter(k=>inF(f.el,K.el(k))&&inF(f.r,K.r(k))&&inEv(f,growTab,k)&&inKnd(f,k)&&(!f.ev||evoAny(k)));return v?l.sort((a,b)=>K.on(b)-K.on(a)||v(b)-v(a)||K.r(b)-K.r(a)):l};
+/* 「チャージ」を選んだ時は、レベルのない技も出す(はるさんの希望、12/26)。最初から使える BASIC と、手に入れた補助の技 */
+const chOnly=f=>!!f.kd?.includes('chg'),noLvs=()=>Object.keys(MOVES).filter(k=>MOVES[k].gain>0&&!canRz(k)&&(S.moves[k]||BASIC.includes(k)));
+const rzList=()=>{const K=RK3[growTab],f=RF[growTab],v=K.sort[f.s][1],l=[...K.own(),...(growTab==='move'&&chOnly(f)?noLvs():[])].filter(k=>inF(f.el,K.el(k))&&inF(f.r,K.r(k))&&inEv(f,growTab,k)&&inKnd(f,k)&&(!f.ev||evoAny(k)));return v?l.sort((a,b)=>(growTab==='move'?canRz(b)-canRz(a):0)||K.on(b)-K.on(a)||v(b)-v(a)||K.r(b)-K.r(a)):l};
 const ELN=e=>e==='any'?'共通':TYPES[e].name,BKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',FUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.500V20l-4-2v-4.500z"/></svg>';
 /* 下のナビの上までを、画面いっぱいに使う */
 const rzFit=()=>{const n=$('nav').getBoundingClientRect();$('grow').style.setProperty('--nb',Math.max(0,innerHeight-n.top+6)+'px')};addEventListener('resize',()=>{if(mode==='grow')rzFit()});
@@ -5733,14 +5741,14 @@ function raiseOf(el,K,id){const f=RF.move,a=ownsOf(id),b=mySet(id),no=[CHARS[id]
   <div class="rl"><h3>専用技</h3><div class="rg">${a.map(card).join('')}</div>${no.length?`<p class="note">「${MOVES[no[0]].name}」は未入手です。</p>`:''}<h3>セット中の技</h3><div class="rg">${b.map(card).join('')}</div></div>`;
   const L=el.querySelector('.rl');L.scrollTop=rzY.move;rzShrink(el);el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{se('tap');growTab=b.dataset.t;raiseBox()});
   L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{se('tap');if(!canRz(b.dataset.k))return mvInfo(id,b.dataset.k);rzY.move=L.scrollTop;growSee=b.dataset.k;rzN=1;raiseBox()});$('rzcv').onclick=()=>{se('tap');f.pk=1;raiseBox()};$('rzca').onclick=()=>{se('back');f.c='';rzY.move=0;raiseBox()}}
-function raiseList(el,K){const f=RF[growTab];if(growTab==='move'){if(f.pk)return raisePick(el);if(f.c&&S.chars[f.c])return raiseOf(el,K,f.c)}const evs=growTab==='char'?K.own().filter(evoAny).length:0;if(!evs)f.ev=0;const l=rzL=rzList(),all=K.own().length,on=[...(f.ev?['進化可能']:[]),...kndOn(f),...f.fe.map(FEVN),...f.el.map(ELN),...f.r.map(RTIER)].join(' '),tab=Object.entries({char:'キャラ',move:'技',gear:'装備'});
+function raiseList(el,K){const f=RF[growTab];if(growTab==='move'){if(f.pk)return raisePick(el);if(f.c&&S.chars[f.c])return raiseOf(el,K,f.c)}const evs=growTab==='char'?K.own().filter(evoAny).length:0;if(!evs)f.ev=0;const l=rzL=rzList(),all=K.own().length+(growTab==='move'&&chOnly(f)?noLvs().length:0),on=[...(f.ev?['進化可能']:[]),...kndOn(f),...f.fe.map(FEVN),...f.el.map(ELN),...f.r.map(RTIER)].join(' '),tab=Object.entries({char:'キャラ',move:'技',gear:'装備'});
   el.className='li';el.innerHTML=`<header><h2>育成</h2><p>${['drop','scroll','ore'].map(k=>`<span aria-label="${GROW[k].name} ${growOf(k)}個">${artOf(k)}${growOf(k)}</span>`).join('')}</p></header>
   <div class="rtab" role="tablist">${tab.map(([k,t])=>`<button role="tab" data-t="${k}" aria-selected="${k===growTab}">${t}</button>`).join('')}</div>
   ${growTab==='move'?`<button class="rvs rcp" id="rzcv"><img alt="" src="${PICS[lookOf(curId())]}"><span>専用技をキャラから選択</span><u>選択</u></button>`:''}<div class="rbar"><button id="rzf" class="${on?'on':''}">${FUN}${on||'絞り込み'}</button><button id="rzs">${K.sort[f.s][0]}<i aria-hidden="true">▾</i></button><span>${on?`${l.length}/${all}`:all}${growTab==='char'?'体':'個'}</span></div>${evs?`<button class="rvs" id="rzev" aria-pressed="${!!f.ev}"><span>進化可能なキャラ <b>${evs}体</b></span><u>${f.ev?'全員を表示':'表示'}</u></button>`:''}
-  <div class="rl"><div class="rg">${l.map(k=>qCard(K,k,K.on(k),growTab==='gear'?GEARS[k].name:K.name(k)).replace('<img',growTab==='char'&&evoAny(k)?`<strong class="rvb">進化可能</strong><img`:'<img')).join('')}</div>${l.length?'':`<p class="note">${all?'ここに出せるものがありません。しぼりこみを「全部」にもどしてください。':`まだ${K.t}がありません。ガシャで手に入ります。`}</p>`}</div>`;
+  <div class="rl"><div class="rg">${l.map(k=>growTab==='move'&&!canRz(k)?qCard(K,k,K.on(k),K.name(k),'<small class="qno">レベルなし</small>').replace('class="','class="qnl '):qCard(K,k,K.on(k),growTab==='gear'?GEARS[k].name:K.name(k)).replace('<img',growTab==='char'&&evoAny(k)?`<strong class="rvb">進化可能</strong><img`:'<img')).join('')}</div>${l.length?'':`<p class="note">${all?'ここに出せるものがありません。しぼりこみを「全部」にもどしてください。':`まだ${K.t}がありません。ガシャで手に入ります。`}</p>`}</div>`;
   const L=el.querySelector('.rl');L.scrollTop=rzY[growTab];rzShrink(el);
   el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{se('tap');rzY[growTab]=L.scrollTop;growTab=b.dataset.t;raiseBox()});
-  L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{se('tap');rzY[growTab]=L.scrollTop;growSee=b.dataset.k;rzN=1;raiseBox()});
+  L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{se('tap');if(growTab==='move'&&!canRz(b.dataset.k))return mvInfo(curId(),b.dataset.k);rzY[growTab]=L.scrollTop;growSee=b.dataset.k;rzN=1;raiseBox()});
   const again=()=>{f.ev=0;rzY[growTab]=0;raiseBox()},els=[...Object.keys(TYPES),...(growTab==='gear'?['any']:[])],rs=[...new Set(K.own().map(K.r))].sort((a,b)=>b-a);
   if($('rzcv'))$('rzcv').onclick=()=>{se('tap');f.pk=1;raiseBox()};
   if($('rzev'))$('rzev').onclick=()=>{se('tap');const v=!f.ev;f.el.length=f.r.length=0;f.ev=v;rzY[growTab]=0;raiseBox()};
@@ -5786,7 +5794,7 @@ let using=false,slot=0,chPick=null,chY=0,undo=null,chSee=0;
 const CF={move:{el:[],r:[],fe:[],kd:[],s:0,w:''},gear:{el:[],r:[],fe:[],s:0,w:''}};
 const powOf=id=>MOVES[id].pow?basePow(id,curId())*(MOVES[id].hits||1):0,powT=id=>{const m=MOVES[id];return m.pow?`威力${Math.round(basePow(id,curId()))}${m.hits?`×${m.hits}`:''}`:m.heal?'回復':'補助'},enT=id=>MOVES[id].cost?`消費${MOVES[id].cost}`:`+${MOVES[id].gain||0}たまる`;
 const CK={
-  move:{K:RK3.move,own:()=>{const ty=CHARS[curId()].type;return Object.keys(MOVES).filter(id=>S.moves[id]||slot>3&&basicOk(id,ty))},on:id=>setOf().includes(id),
+  move:{K:RK3.move,own:()=>{const ty=CHARS[curId()].type;return Object.keys(MOVES).filter(id=>S.moves[id]||(slot>3||chOnly(CF.move))&&basicOk(id,ty))},on:id=>setOf().includes(id),
     sort:[['レア度の順',k=>RK3.move.r(k)*1e3+(MOVES[k].type===CHARS[curId()].type)*500+powOf(k)],['威力の順',powOf],['消費が少ない順',k=>-MOVES[k].cost*1e3+powOf(k)||0],['レベルの順',k=>skill(k)*1e3+powOf(k)]]},
   gear:{K:RK3.gear,own:RK3.gear.own,on:g=>S.chars[curId()].gear===g,
     sort:[...RK3.gear.sort,['素早さの順',k=>gearUp(k,'spd',S.gear[k],glOf(k))]]}};
@@ -5800,7 +5808,7 @@ function chooseBox(msg=''){const el=$('rz'),C=CK[growTab],mv=growTab==='move',f=
   const L=el.querySelector('.rl'),re=t=>{chY=L.scrollTop;chooseBox(t)},top=()=>{chY=0;chooseBox()},Q=s=>el.querySelector(s);L.scrollTop=chY;rzShrink(el);
   Q('[data-b]').onclick=()=>{se('back');growBack()};
   el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{se('tap');slot=+b.dataset.i;chPick=undo=null;chSee=1;re()});
-  L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;se('tap');undo=null;if(mv&&set.includes(k)){slot=set.indexOf(k);chPick=null;chSee=1;return re()}chSee=0;chPick=chPick===k?null:k;re();
+  L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;se('tap');undo=null;if(mv&&set.includes(k)){slot=set.indexOf(k);chPick=null;chSee=1;return re()}chSee=0;chPick=chPick===k?null:k;/* 最初から使える技は、5つめか6つめの枠に入る。空いている方、なければ6つめ */if(mv&&chPick&&slot<4&&BASIC.includes(k))slot=set[4]?5:4;re();
     /* くらべる所が開いて一覧がせまくなった時も、押した札が見えるように */const q=$('rz').querySelector(`.rl [data-k="${k}"]`),r=$('rz').querySelector('.rl');if(q){const a=q.getBoundingClientRect(),z=r.getBoundingClientRect();if(a.bottom>z.bottom)r.scrollTop+=a.bottom-z.bottom+8;else if(a.top<z.top)r.scrollTop-=z.top-a.top+8}});
   const rs=[...new Set(C.own().map(C.K.r))].sort((a,b)=>b-a);
   Q('[data-f]').onclick=()=>{se('tap');siftBox('絞り込み',[...(f.kd?[kndSift(f,C.own())]:[]),elSift(f,[...Object.keys(TYPES),...(mv?[]:['any'])]),{t:'レア度',many:f.r,o:rs.map(r=>[r,RTIER(r)])},evSift(f)],()=>chList().length+'個',top,{v:()=>f.w,set:v=>f.w=v})};
@@ -6070,7 +6078,7 @@ function hakiBurst(at,k,plain){if(!k)return;const H=plain?{...HK[k],tile:HK[k].t
 /* ---------- 覇王進化の覇気が出る場面 ----------
    空気がゆがみ、床が割れ、石がうき上がる。画面の加工(cine.js の post)と、カメラの寄りを使う。輪や星の絵は使わない(安っぽく見えるため)。
    はじめて見るキャラだけ長い形: ★5=1.1秒、極=2.0秒、封印のボス=2.9秒。次の戦いからは、寄らずに0.8秒。画面をさわると飛ばせる */
-const HZMS={5:1100,5.5:2000,7:2900},HZGO=800;let hzSeen=new Set;
+const HZMS={5:2900,5.5:2900,7:2900},HZGO=1500;let hzSeen=new Set;
 const hzTier=h=>h.r===7?'k7':h.r>5?'k55':'k5';
 function hzBand(q,up){const h=q.hz,d=document.createElement('div');d.className='hzband '+hzTier(h)+(up?' up':'');d.style.setProperty('--c',HK[q.look]?.c||'#fff');d.innerHTML=`<b>${h.n}</b><span>${hzText(h).join('、')}</span>`;$('hzs').append(d);return d}
 /* 床からうき上がる石。k=0で床の上、1で頭の高さ。z=大きさ */
@@ -6098,7 +6106,7 @@ function hzap(A,B,c,z){let L=[A.clone(),B.clone()],w=.30*z;for(let e=0;e<4;e++,w
   const seg=(p,q,w,o)=>{const d=q.clone().sub(p),l=d.length()||1e-3,m=p.clone().add(q).multiplyScalar(.5);for(const[W,k,x]of[[w,c,o*.7],[w*.32,'#ffffff',o]])bits.push({x:m.x,y:m.y,z:m.z,vx:d.x/l,vy:d.y/l,vz:d.z/l,t:0,L:.13,s0:W,s1:W*.5,ti:TILE.glow,c0:toRGB(k),c1:toRGB(c),g:0,drag:0,add:.7,ro:0,vr:0,st:l*1.6/W,a:x})};
   for(let i=1;i<L.length;i++){seg(L[i-1],L[i],.10*z*(1.15-.6*i/L.length),1);if(i%5===3){let a=L[i],x=rnd(.12*z),y=rnd(.12*z);for(let b=0;b<3;b++){const e=a.clone().add(V3(x+rnd(.06*z),-.09*z,y+rnd(.06*z)));seg(a,e,.045*z*(1-b*.25),.6);a=e}}}}
 /* 1人分の、長い形 */
-async function hzFilm(a,q,b,up,live){const H=HK[q.look],r=q.hz.r,T0=HZMS[r],G=stageOf(a,b),h=a.h,Z=h/1.75,F0=foot(a),K=(f,q,y)=>G.a(f*Z,q*Z,y*h),M=()=>K(0,0,.55),big=r===7,mid5=r>5,rgb=hex(H.c),mx=Math.max(...rgb),dk=H.s[0],w=T0-(big?900:mid5?620:380);
+async function hzFilm(a,q,b,up,live){const H=HK[q.look],r=q.hz.r,T0=HZMS[r],G=stageOf(a,b),h=a.h,Z=h/1.75,F0=foot(a),K=(f,q,y)=>G.a(f*Z,q*Z,y*h),M=()=>K(0,0,.55),big=r===7,mid5=r>5,rgb=hex(H.c),mx=Math.max(...rgb),dk=H.s[0],w=T0-900;
   FILM.c.copy(M());FILM.tint=rgb.map(v=>.62+.38*v/mx);FILM.bloom=.35;FILM.vig=.55;FILM.sat=.55;FILM.ab=.0012;b.root.visible=false;hzKi(a,0);world3.visible=false;globalThis.noAmb=true;bits.length=0;const bz=[];a.body.traverse(o=>{if(o.geometry?.attributes?.sd&&!o.userData.ki){bz.push([o,o.scale.clone()]);o.scale.setScalar(1e-4)}});fdome.visible=true;const DM=domeMat.uniforms,mxd=(k,o)=>rgb.map(v=>v*k+o);DM.a.value.set(...mxd(.16,.012));DM.b.value.set(...mxd(.05,.010));DM.c.value.set(...mxd(.012,.006));DM.k.value.set(1,0,0,0);cloud.material.uniforms.fm.value=1;
   const fl=add3(plane2,hzFloorMat(),V3(F0.x,.012,F0.z)),U=fl.material.uniforms;fl.rotation.x=-Math.PI/2;fl.scale.setScalar(7*Z);fl.renderOrder=-5;U.c.value.set(...rgb.map(v=>v/mx));U.r.value=.4;U.g.value=.35;
   const rk=hzRocks(F0,big?80:mid5?54:26,'#3c3a42',H.c,1.35*Z,h*.95,.8*Z);
@@ -6120,15 +6128,33 @@ function hzQuick(a,q,up){const H=HK[q.look],r=q.hz.r,p=foot(a);hzBand(q,up);se('
 /* 向かい合った時の効果。起きたことを1文で返す */
 const hzGreet=()=>[[P,F],[F,P]].map(([a,b])=>hzMeet(a,b)?`${a.hz.n}で、${b.name}はやけどした！`:'').filter(Boolean).join('');
 /* short=いつも短い形(オンライン対戦) */
-async function hzShow(l,id=run,short=0){l=l.filter(([a,q])=>a&&q?.hz&&q.hp&&HK[q.look]);if(!l.length)return;let el=$('hzs');if(!el){el=document.createElement('div');el.id='hzs';document.body.append(el)}el.replaceChildren();el.hidden=false;let skip=0;const live=()=>id===run&&!skip,cut=()=>{skip=1;if(FILM.on)FILM.skip=0};
+async function hzShow(l,id=run,short=0){l=l.filter(([a,q])=>a&&q?.hz&&q.hp&&HK[q.look]);if(!l.length)return;const smoke=()=>{for(const[a]of l)a.hzgo=1};let el=$('hzs');if(!el){el=document.createElement('div');el.id='hzs';document.body.append(el)}el.replaceChildren();el.hidden=false;let skip=0;const live=()=>id===run&&!skip,cut=()=>{skip=1;if(FILM.on)FILM.skip=0};
   const L=calm||short?[]:l.filter(([,q])=>!hzSeen.has(q.look));if(!short)for(const[,q]of l)hzSeen.add(q.look);await wait(1);addEventListener('pointerdown',cut,{once:true});const nap=async t=>{for(let k=0;k<t&&live();k+=50)await wait(50)};
   try{for(const[a,q]of L){if(!live())break;el.replaceChildren();FILM.on=1;filmT=[];FILM.fast=0;document.documentElement.classList.add('film','hzf');ringOn(false);shade.visible=false;await Promise.race([hzFilm(a,q,a===foe?me:foe,q===F,live),(async()=>{while(live())await wait(40)})()])}}
   finally{removeEventListener('pointerdown',cut);document.documentElement.classList.remove('hzf');if(FILM.on)filmEnd();for(const x of[me,foe])if(x){x.root.visible=true;hzKi(x,1)}aim()}
   if(id===run&&!skip){const rest=l.filter(x=>!L.includes(x));if(rest.length){el.replaceChildren();for(const[a,q]of rest)calm?hzBand(q,q===F):hzQuick(a,q,q===F);await nap(HZGO)}}
-  el.classList.add('out');await wait(skip?0:140);el.classList.remove('out');el.replaceChildren();el.hidden=true}
+  smoke();el.classList.add('out');await wait(skip?0:140);el.classList.remove('out');el.replaceChildren();el.hidden=true}
 /* 封印のボスの合図: 杭がぬける、一つ目がとじる/ひらく */
 async function exSign(a,q){hud();if(q.kuiN){se('equake');shake(.12);const g=V3(0,a.h*.7,0).add(foot(a));puff({at:g,n:20,r:.5,tile:['smoke','streak'],col:['#4a4650','#ff7a3a','#c8b8a0'],v:4,dir:[0,1,0],spread:.4,size:[.5,.08],life:.7,vr:3});a.flash.value=.6;await line2(`杭が1本ぬけた！${q.name}の攻撃が上がった！（${q.kuiN}/4）`,1100)}
   if(q.eyeN){se('eeye');a.flash.value=q.eyeN===1?.9:.2;if(q.eyeN===1)puff({at:V3(0,a.h*.75,0).add(foot(a)),n:16,r:.2,tile:'streak',col:['#7fffe0','#ffffff'],v:4,size:[.3,.04],life:.5,add:.8});await line2(q.eyeN===1?'一つ目がひらいた！今なら大きなダメージが通る！':'一つ目がとじた！受けるダメージが半分になる！',1100)}}
+/* ---------- 覇気の煙 ----------
+   覇気の演出が終わったあと、覇気が効いている間ずっと、体のうしろと足元から煙のような気が立ちのぼる。
+   封じられている間(hzx)と、映像の間は消える。1人につき板2枚を1回で描くだけなので軽い。色と動きは HK(haki.js)のキャラごとの色と形から決める */
+const hazeGeo=(()=>{const g=new T.BufferGeometry(),P=[],I=[];for(let l=0;l<2;l++){for(const[x,y]of[[-1,0],[1,0],[1,1],[-1,1]])P.push(x,y,l);I.push(l*4,l*4+1,l*4+2,l*4,l*4+2,l*4+3)}g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);return g})();
+/* 形ごとの動き: [のぼる速さ, ねじれ, たてのすじ, ゆらぎ] */
+const HAZEM={tornado:[1.25,.9,.2,.7],whirl:[1.3,.7,.1,.9],flame:[1,.15,0,1],slash:[1.15,-.5,.35,.7],wisp:[.8,.35,0,1.1],ray:[1.2,0,.6,.5],curtain:[.7,.25,.5,.6],obi:[.9,.6,.15,.8],ring:[.85,.3,.1,.8],thorn:[.95,-.2,.15,1]};
+const hazeMat=(H,s)=>new T.ShaderMaterial({uniforms:{nz:{value:noiseTex},t:beat,h:{value:1.8},w:{value:1.62*s},q:{value:0},a:{value:new T.Vector3(...hex(H.s[0]))},b:{value:new T.Vector3(...hex(H.s[1]))},c:{value:new T.Vector3(...hex(H.c))},m:{value:new T.Vector4(...(HAZEM[H.sh?.[0]]||HAZEM.flame))}},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,
+  vertexShader:`uniform float h,w,q;varying vec3 u;void main(){u=position;float l=position.z,k=length(modelMatrix[1].xyz);vec4 o=modelViewMatrix*vec4(0.,position.y*h*mix(1.8,.7,l)*(.6+.4*q)-.04,0.,1.);o.x+=position.x*w*mix(1.25,1.45,l)*k;o.z+=mix(-.55,.62,l)*k;gl_Position=projectionMatrix*o;}`,
+  fragmentShader:NOISE+`uniform float t,q;uniform vec3 a,b,c;uniform vec4 m;varying vec3 u;
+   void main(){float y=u.y,l=u.z,s=t*m.x+l*7.;vec2 p=vec2(u.x*1.15+m.y*sin(y*4.2-s*1.7)*.5,y*mix(1.5,.8,l)-s*.42+l*3.);
+    vec2 r=vec2(fb(p*1.6+vec2(0.,-s*.2)),fb(p*1.6+vec2(5.2,1.3-s*.15)))-.5;float d=fb(p*vec2(2.1+m.z*4.,2.0-m.z)+r*2.2*m.w),e=fb(p*4.6+r*3.1+3.7);
+    /* りんかく: 下は体の幅、上へ行くほどちぎれて細く */float x=abs(u.x+r.x*.55*(.3+y)),W=mix(.66,.50,y)*(.85+.3*l),n=d*.72+e*.38;
+    float f=smoothstep(W+.34,W-.22,x)*smoothstep(0.,.10,y)*(1.-smoothstep(.45,1.,y+(.5-n)*.7)),k=smoothstep(.30,.62,n+f*.16-y*.10)*f;
+    /* 煙の厚い所は暗く、うすいふちは気の色で光る */float g=smoothstep(.0,.34,k)*(1.-smoothstep(.34,.95,k)),v=smoothstep(.36,.72,e+r.y*.5);
+    vec3 o=mix(a,b,v)*1.15+c*(.16*v+.75*g*(.55+.6*e));float A=k*mix(.95,.44,l)*q;gl_FragColor=vec4(o*A,A*.94);}`});
+function runHaze(dt){if(calm)return;for(const[a,q]of[[me,P],[foe,F]]){if(!a?.root)continue;const on=mode==='fight'&&a.hzgo&&q?.hz&&!q.hzx&&q.hp>0&&HK[q.look]&&hakiOf(q.look)===a.body.userData.haki;let z=a.haze;
+  if(!z){if(!on)continue;z=a.haze=new T.Mesh(hazeGeo,hazeMat(HK[q.look],q.hz.r===7?1.2:q.hz.r>5?1.08:1));z.frustumCulled=false;z.renderOrder=1;a.root.add(z)}
+  const u=z.material.uniforms;u.q.value=clamp(u.q.value+(on?dt/.6:-dt/.45));u.h.value=clamp(a.h/a.root.scale.x,1.2,2.6);z.visible=!FILM.on&&u.q.value>.01}}
 /* ---------- 腕と首の動き ----------
    骨のあるキャラ(engine.js の rigCode)の姿勢を決める。姿勢は、腕の向きで書く:
    {L:{u:上腕の向き,f:前腕の向き,h:[回すじく,角度]}, R:…, sp:[前かがみ,ひねり,横], hd:[うつむき,横,かしげ]}。書かない所は、もとの形
@@ -8187,12 +8213,15 @@ const TITLES=[
  {id:'sera10',n:'暗夜の支配者',how:'クリスマスのラスボスに10回勝つ',got:s=>(s.ew||0)>9,c:'#d28cff'},
  {id:'ch1',n:'はじまりの勇者',how:'第1章を最後まで進める',got:s=>(s.stage||0)>20,c:'#8fc4ff'},
  {id:'ch2',n:'果てなき探求者',how:'第2章を最後まで進める',got:s=>(s.stage2||0)>15,c:'#8fc4ff'},
- /* 章の称号: 章をクリアしたら1つ(12/26 はるさんの決まり)。第3〜5章は第6章のあとに足す */
+ /* 章の称号: 章をクリアしたら1つ(12/26 はるさんの決まり)。もうクリアした人も、開いた時に手に入る */
+ {id:'ch3',n:'地の底を照らす者',how:'第3章を最後まで進める',got:s=>(s.stage2||0)>30,c:'#ffd08a'},
+ {id:'ch4',n:'時を越えし者',how:'第4章を最後まで進める',got:s=>(s.stage2||0)>51,c:'#ffe2b0'},
+ {id:'ch5',n:'星海の覇者',how:'第5章を最後まで進める',got:s=>(s.stage2||0)>72,c:'#d9a8ff'},
  {id:'ch6',n:'アパレル店長',how:'第6章を最後まで進める',got:s=>(s.stage2||0)>93,c:'#ffcf5a'},
  /* 図鑑の姿を全て入手。あとからキャラがふえても、手に入れた称号はなくならない */
  {id:'comp',n:'コンプリート',how:'図鑑の姿を全て入手',got:s=>{const[a,n]=formSum(s);return a>=n},c:'#ffffff'},
  ...[['青銅の挑戦者','#e0a070'],['白銀の剣士','#dfe6f5'],['黄金の覇者','#ffd45e'],['白金の騎士','#8fe6da'],['金剛の闘将','#8fb4ff'],['守護神','#d28cff'],['天極の頂','#ff8f7a']].map((k,i)=>({id:'k'+(i+1),n:k[0],how:i<6?`対戦の階級で「${KAI[i+1][0]}」になる`:'対戦の階級で「天極」（上位10人）に入る',c:k[1]}))];
-const titleOf=id=>TITLES.find(t=>t.id===id),tiHas=id=>!!S.ti?.[id],TIH={comp:2,ch6:2,sera:2,sera10:2,k5:2,k6:2,k7:2,xmas:1,k3:1,k4:1},
+const titleOf=id=>TITLES.find(t=>t.id===id),tiHas=id=>!!S.ti?.[id],TIH={comp:2,ch3:1,ch4:1,ch5:1,ch6:2,sera:2,sera10:2,k5:2,k6:2,k7:2,xmas:1,k3:1,k4:1},
   /* 称号のプレート。絵は pic/ttl-id.webp(作り方は source/ttl/)。TIH=豪華さ(2は光が動く) */
   tiTag=id=>{const t=titleOf(id);return t?`<span class="ttl tq${TIH[id]|0}" style="--t:${t.c};background-image:url(pic/ttl-${id}.webp)"><b data-n="${t.n}">${t.n}</b></span>`:''};
 /* 新しく手に入れたものを返す */
@@ -8800,7 +8829,7 @@ new MutationObserver(()=>{if($('opt').open)nickMark()}).observe($('opt'),{attrib
 const EXN=st=>stM(st).need4.map(k=>CHARS[k].name).join('、');
 const EXT=st=>`<b>EX「${stM(st).name}」</b> ${st===EXK?'魔王祭':'クリスマスガシャ'}の極を全員入手すると、封印が解けます。イベントの中で、いちばん強い相手です`,EXG=st=>`EXのボスは、1回目の勝ちから毎回${EXP.join*100}%で仲間になります。進化の素材は${EXP.mat*100}%で、${EXP.n}勝するあいだに出なければ必ず1個もらえます。`;
 const INFO=[{fest:'kn',ev:2,rev:2,pk:['borg','mado','yumi','anko','vald'],lead:'闇の騎士たちのガシャと、4つのステージのイベントを開催中です。',
-  evt:()=>[`4つのステージを、順番に進みます。最後の相手は、${bossOf(MST[3].boss).name}。`,'<b>ステージ4の裏</b> ステージ4に勝つと開きます。ほとんどの人が勝てない、とてつもない強さです。予告をよく見て、攻略法を見つけてください',`<b>イベントバフ</b> 裏もふくめた全部のステージで、魔王祭のキャラは攻撃が${KBUF.atk}倍、受けるダメージが${KBUF.def}倍になります`,EXT(EXK)],
+  evt:()=>[`4つのステージを、順番に進みます。最後の相手は、${bossOf(MST[3].boss).name}。`,'<b>ステージ4の裏</b> ステージ4に勝つと開きます。ほとんどの人が勝てない、とてつもない強さです。予告をよく見て、攻略法を見つけてください',`<b>イベントバフ</b> 裏もふくめた全部のステージで、魔王祭のキャラは攻撃${fxPct(KBUF.atk-1)}、受けるダメージ${fxPct(KBUF.def-1)}になります`,EXT(EXK)],
   need:()=>[['ステージ1','ナイトの★3のキャラ'],['ステージ2','ナイトの★3か★4のキャラ'],['ステージ3、4、4の裏','2体のどちらかに、ナイトのキャラ、技、装備のどれか1つ'],['EX「奈落の封印」',`魔王祭の極4体（${EXN(EXK)}）を全員入手`],],
   get:()=>`最後のボスは、はじめて勝つと必ず仲間になります。2回目からは、第二形態に進化する素材が${MJ.p*100}%で手に入ります。${MJ.n}勝するあいだに出なければ、必ず1個もらえます。${MJ.need}個で進化できます。裏に勝つと、さらに先の姿に進化する素材が、必ず1個もらえます。${EXG(EXK)}`},
  {fest:'xm',ev:1,rev:2,pk:['rein','orfe','auro'],lead:'聖夜のガシャと、クリスマスのイベントを開催中です。',
@@ -8819,6 +8848,8 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:144,d:'12/26',t:'第3〜5章のクリア称号を追加しました',im:'news144',b:['第3章「地の底を照らす者」、第4章「時を越えし者」、第5章「星海の覇者」の称号ができました。章を最後まで進めると手に入ります。もうクリアした人にも入ります。','技「力をこめる」が強くなりました。次の攻撃が+30%から+50%になります。敵の強さは変わりません。','技の絞り込みの「チャージ」で、エネルギーがたまる技が、「なかま」と「育成」の両方に全部出るようになりました。']},
+  {n:143,d:'12/26',t:'覇気の演出がパワーアップ',im:'news143',b:['覇気の演出が終わったあとも、戦いの間ずっと、煙のようなオーラが出るようになりました。演出も少し長くしました。押すと、今までどおり飛ばせます。','覇気のしるしが、そのキャラの覇気の色になりました。押すと、効果の詳細を見られます。','「1.3倍」のように書いていた所を「+30%」の形にそろえました。強さは変わりません。']},
   {n:142,d:'12/26',t:'技を選ぶ画面を見やすくしました',im:'news142',b:['「技を選択」で必殺技を選んだ時も、選んでいる枠に明るい線が出るようになりました。','戦いのしるし「次の攻撃+◯%」を「攻撃+◯%」に短くしました。効果は変わりません。']},
   {n:141,d:'12/26',t:'第4章からの地図が開けない不具合を直しました',b:['第4章からあとで、まだボスを倒していない場所の地図を開くと、ステージの番号や「挑戦」のボタンが出ないことがありました。今は、どの場所でも出ます。ご迷惑をおかけしました。データは、そのまま残っています。']},
   {n:140,d:'12/26',t:'「アパゴキパーリナイ」に専用のアニメーション',im:'news140',b:['黒皇アパゴキブリの必殺技に、専用のアニメーションをつけました。手下のゴキブリたちが集まって、宴が始まります。「SKIP」で飛ばせます。威力と効果は変わりません。','戦いのしるしの「麻痺」と「ねむり」は、「行動不可」にまとめました。']},
@@ -9025,7 +9056,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='4de9e0e5';
+const VER='0f3acc63';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
