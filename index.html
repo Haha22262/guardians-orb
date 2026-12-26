@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><script>window.GV='e8d2c612'</script><meta charset="utf-8">
+<html lang="ja"><head><script>window.GV='4566d21a'</script><meta charset="utf-8">
 <title>ガーディアンズ・オーブ</title>
 <link rel="manifest" href="app.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><script>if(Date.now()<Date.UTC(2027,0,7,15))document.querySelector("link[rel=icon]").href="icon-xmas.png"</script><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ガーディアンズ"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0a1026">
@@ -1220,7 +1220,16 @@ dialog.drd{border:0;padding:0;background:none;color:#fff;width:min(420px,calc(10
 .rrp .pslot[aria-pressed=false]{filter:brightness(.72)}.rrp .pslot[aria-pressed=true]{outline:3px solid #d9a63a;outline-offset:-1px;box-shadow:0 0 16px #ffe27a80}.rrp .pslot[aria-pressed=true]:has(.r1){outline-color:#a873ee;box-shadow:0 0 16px #a873eeb0}.rrp .pslot[aria-pressed=true]:has(.r2){outline-color:#5b9cf0;box-shadow:0 0 16px #5b9cf0b0}
 .pslot strong.rrs.rrz{left:4px;right:auto;background:#7a1f2b;color:#ffe9ad}.mtg strong.rrc{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:3px 1px;border-radius:0 0 6px 6px;font:800 11px/1.2 var(--text);text-align:center;color:#fff;white-space:nowrap;background:#8a6114}.mtg strong.rrc.r1{background:#6a3aa8}.mtg strong.rrc.r2{background:#24579c}
 .ls .rrp .rrw::before{display:none}.ls .rrp .rrw{padding:4px 4px 4px 8px;grid-row:3;grid-column:1}.ls .rrp .rrw p{font-size:12px}.ls .rrp .rrw b{font-size:14px}.ls .rrp .rrw button{min-height:40px;padding:2px 8px;font-size:12.5px}.ls #daily .panel.rrp{grid-template-rows:auto minmax(0,1fr) auto auto}.ls .panel.rrp>h2{display:none}.ls #daily .panel.rrp{grid-template-rows:minmax(0,1fr) auto auto}.ls .rrp>.rrb{grid-row:1/4}.ls .rrp .rrw{grid-row:2}.ls .rrp>#pstart{grid-row:3;grid-column:1}.ls .rrp .pslots.tri{grid-row:1;grid-column:1}
-@media(max-height:700px) and (orientation:portrait){.rrw{padding:4px 6px 4px 10px}.rrw button{min-height:40px}.rrp:has(#gwear)>.rrw,.rrp:has(#gwear) .pslot strong.rrs{display:none}}/* ===== 戦いの、体力とエネルギー(hud.js) ===== 自分=青、相手=赤 */
+@media(max-height:700px) and (orientation:portrait){.rrw{padding:4px 6px 4px 10px}.rrw button{min-height:40px}.rrp:has(#gwear)>.rrw,.rrp:has(#gwear) .pslot strong.rrs{display:none}}
+
+/* レアリティ対戦の選ぶ画面: 枠を小さくして、キャラの一覧を広く */
+.rrg{min-height:18px}.rrg .rry{color:#ffc37a}.rrw p{font-size:12.5px;line-height:1.35}.rrw b{font-size:14.5px}.rrw span{font-size:12px;color:#e6ecff;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4}.ls .rrp .rrw span{font-size:11px;-webkit-line-clamp:2}.rrw button{min-height:36px;padding:2px 10px;font-size:13px}
+.pbox .mtg button:has(.rrc):not([aria-pressed=true]){outline:2px solid #d9a63a;outline-offset:0}.pbox .mtg button:has(.rrc.r1):not([aria-pressed=true]){outline-color:#a873ee}.pbox .mtg button:has(.rrc.r2):not([aria-pressed=true]){outline-color:#5b9cf0}
+.pbox.rrp .pkg button{padding-top:5px;height:94px}.pbox.rrp .pkg img{width:50px;height:50px}.pbox.rrp .icg.pkg{gap:9px 8px;grid-template-columns:repeat(auto-fill,minmax(66px,1fr))}
+html:not(.ls) .panel.rrp>h2{margin:0;padding:3px;font-size:18px}html:not(.ls) .panel.rrp .rrf{margin-top:0}html:not(.ls) .panel.rrp .rrf button{min-height:38px}html:not(.ls) .panel.rrp>.rrb{gap:4px}html:not(.ls) .panel.rrp .phint{margin:2px 0 0}html:not(.ls) .panel.rrp .rrk{margin:0 0 4px}html:not(.ls) .panel.rrp .rrk button{min-height:40px}html:not(.ls) .panel.rrp>#pstart{min-height:48px;margin:0}
+html:not(.ls) .panel.rrp .pslots.tri .pslot{grid-template-columns:40px minmax(0,1fr);grid-auto-rows:max-content;gap:1px 5px;padding:4px 5px;align-items:center;justify-items:center}html:not(.ls) .panel.rrp .pslot .rrl{grid-column:1/3;padding:2px;font-size:12px}html:not(.ls) .panel.rrp .pslot>img{grid-column:1;grid-row:2;width:40px;height:40px}html:not(.ls) .panel.rrp .pslot>span:not(.rrg){display:contents}html:not(.ls) .panel.rrp .pslot b{grid-column:1/3;grid-row:3;font-size:11.5px;line-height:1.25}html:not(.ls) .panel.rrp .pslot i:not(.rrg i){grid-column:2;grid-row:2;display:grid;justify-items:center;gap:2px;font-size:11.5px;line-height:1.2}html:not(.ls) .panel.rrp .pslot:has(.r1,.r2) i q{display:none}html:not(.ls) .panel.rrp .pslot i .tag,html:not(.ls) .panel.rrp .pslot i q{margin:0;font-size:11px;line-height:1.4}html:not(.ls) .panel.rrp .pslot>.rrg{grid-column:1/3;grid-row:4;margin:0}html:not(.ls) .panel.rrp .pslot>.rrg.no u{padding:1px 6px}
+html:not(.ls) .panel.rrp .pslot strong.rrs{top:5px;left:6px;right:auto;padding:1px 3px;font-size:10px}html:not(.ls) .panel.rrp .pslot:has(.rrz) .rrl.r0{text-align:left;padding-left:9px}html:not(.ls) .panel.rrp .pslot strong.rrs.rrz{left:auto;right:6px}
+.ls .pbox.rrp .pslots.tri .pslot b{font-size:12px;white-space:nowrap}/* ===== 戦いの、体力とエネルギー(hud.js) ===== 自分=青、相手=赤 */
 .hc{--e:#5fd0ff;--e2:#1560d8;--e3:#071a4e;--h1:#d6fff4;--h2:#2fe3c0;--h3:#0a8f8a;position:relative;display:grid;grid-template:"f n" auto "f v" auto "h h" auto "p p" auto/46px minmax(0,1fr);column-gap:8px;align-items:center;padding:9px 11px 9px;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 3px 7px #020618a0) drop-shadow(0 0 7px color-mix(in srgb,var(--e2) 55%,#0000));isolation:isolate;color:#fff}
 .hc.foe{--e:#ff9d7a;--e2:#d8281c;--e3:#4e0810;--h1:#ffe6cf;--h2:#ff4d38;--h3:#a30d22;grid-template:"n f" auto "v f" auto "h h" auto "p p" auto/minmax(0,1fr) 46px}
 /* 板: 角を切った金のふちと、色つきの中 */
@@ -1452,7 +1461,7 @@ html.ls{--L:max(10px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset
    先にこの画面だけを出して、絵(pics.json, orbs.json)、3Dの部品、ゲーム本体(game.js)を読む。
    20秒進まないか失敗したら「もう一度」を出す。読めたものは残して、残りだけ読み直す */
 window.PACK={};
-{const $=i=>document.getElementById(i),SIZE={"pics": 174635, "orbs": 246577, "game": 2204152, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
+{const $=i=>document.getElementById(i),SIZE={"pics": 174635, "orbs": 246577, "game": 2204898, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
  const total=Object.values(SIZE).reduce((a,b)=>a+b),mark=()=>{last=Date.now();goal=Object.keys(SIZE).reduce((a,k)=>a+(done[k]?SIZE[k]:Math.min(got[k]||0,SIZE[k]*.98)),0)/total*96};
  const draw=()=>{if(fin&&shown>=100||!$('ld'))return;shown+=Math.max(0,(goal-shown)*.12);if(goal-shown<.3)shown=Math.max(shown,goal);$('ldo').style.setProperty('--p',shown/100);$('ldb').firstElementChild.style.transform=`scaleX(${shown/100})`;$('ldn').textContent=Math.floor(shown)+'%';$('ldb').setAttribute('aria-valuenow',Math.floor(shown));requestAnimationFrame(draw)};
  const read=async(k,url,json)=>{if(done[k])return;const me=round,r=await fetch(url,{cache:'no-cache',signal:quiet.signal});if(!r.ok)throw Error(k);let t;
@@ -1463,8 +1472,8 @@ window.PACK={};
  const fail=()=>{if(fin||dead)return;dead=true;round++;quiet.abort();$('ld').classList.add('bad');$('ldt').textContent='読みこめませんでした。電波のよい所で、もう一度ためしてください。';$('ldr').hidden=false};
  window.LOADED=()=>{if(fin)return;fin=true;goal=100;const e=$('ld');setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),650)},260)};
  async function go(){dead=false;quiet=new AbortController();last=Date.now();$('ld').classList.remove('bad');$('ldr').hidden=true;$('ldt').innerHTML='読みこみ中<span>・・・</span>';const me=round;
-   try{await Promise.all([read('pics','pics.json?v=e8d2c612',1),read('orbs','orbs.json?v=e8d2c612',1),read('game','game.js?v=e8d2c612'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
-     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=e8d2c612');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
+   try{await Promise.all([read('pics','pics.json?v=4566d21a',1),read('orbs','orbs.json?v=4566d21a',1),read('game','game.js?v=4566d21a'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
+     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=4566d21a');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
  $('ldr').onclick=()=>{if(window.GAME_ON)location.reload();else go()};setInterval(()=>{if(!fin&&!dead&&Date.now()-last>20000)fail()},1000);
  requestAnimationFrame(draw);go()}
 </script>
