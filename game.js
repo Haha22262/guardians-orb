@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='8d54ac69'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='8d54ac69'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'8d54ac69',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=8d54ac69');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='08fab2a6'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='08fab2a6'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'08fab2a6',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=08fab2a6');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -4877,14 +4877,14 @@ function fxTags(q,ev){const T=[];
   if(q.guard)T.push(fxTag('up',`受けるダメージ${fxPct(GUARD-1)}`));
   if(q.soft)T.push(fxTag('up',`受けるダメージ${fxPct(q.soft-1)}`));
   /* 装備の「かわす」は確率のものもある。技の「かわす」は、相手が守られている(ward)間は見切られて当たる */
-  if(q.evade>9)T.push(fxTag('up',q.tr?.evade<1?`次の攻撃を${q.tr.evade*100}%でかわす`:'次の攻撃をかわす'));
-  else if(q.evade){const w=(q===P?F:P)?.ward;T.push(w?fxTag('dn','見切られて、かわせない',w>9?0:w):fxTag('up','次の攻撃をかわす',q.evade))}
+  if(q.evade>9)T.push(fxTag('up',q.tr?.evade<1?`${q.tr.evade*100}%で回避可能`:'回避可能'));
+  else if(q.evade){const w=(q===P?F:P)?.ward;T.push(w?fxTag('dn','見切られて、かわせない',w>9?0:w):fxTag('up','回避可能'))}
   if(q.burn)T.push(fxTag('dn',`<u>やけど</u>体力${fxPct(q.boss?-.02:-.06)}`,q.burn));
   if(q.stun)T.push(fxTag('dn',q.slp?'眠り':'1回動けない'));
-  if(q.srest>0)T.push(fxTag('dn','必殺技×',Math.min(q.srest,REST)));
-  if(q.seal)T.push(fxTag('dn',q.boss?'必殺技の威力-20%':'消費3以上の技×',q.seal));
+  if(q.srest>0)T.push(fxTag('dn','必殺技不可'));
+  if(q.seal)T.push(q.boss?fxTag('dn','必殺技の威力-20%',q.seal):fxTag('dn','消費3以上の技不可'));
   if(q.wound)T.push(fxTag('dn','回復できない',q.wound));
-  if(q.swm)T.push(fxTag('dn','むれ',Math.min(3,q.swm)));if(q.grav)T.push(fxTag('dn','おそい方が先',Math.min(3,q.grav)));if(q.kin)T.push(fxTag('dn','同じ技の連続×',Math.min(3,q.kin)));
+  if(q.swm)T.push(fxTag('dn','むれ',Math.min(3,q.swm)));if(q.grav)T.push(fxTag('dn','おそい方が先',Math.min(3,q.grav)));if(q.kin)T.push(fxTag('dn','同じ技の連続不可'));
   if(q.rev)T.push(fxTag('dn','相性がさかさ',Math.min(3,q.rev)));
   if(q.boss&&q.pt==='moguri')T.push(fxTag('up','砂の中'));
   return T.join('')}
@@ -8763,6 +8763,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:138,d:'12/26',t:'戦いのしるしを短くしました',im:'news138',b:['「次の攻撃をかわす」は「回避可能」に、「必殺技×」は「必殺技不可」に変えました。「消費3以上の技×」と「同じ技の連続×」も「不可」に変えています。効果が終わると、しるしも消えます。効果と強さは変わりません。']},
   {n:137,d:'12/26',t:'第6章の開催記念をお届けします',im:'news137',b:['プレゼントボックスに「成長のしずく」を460個お届けしました。キャラ1体を、レベル1から50まで上げられる数です。1人1回、受け取れます。']},
   {n:136,d:'12/26',t:'島の地図が下へずれる不具合を直しました',im:'news136',b:['島の地図で、矢印や章のボタンを押すたびに、窓が少しずつ下へずれていくのを直しました。何回押しても、同じ場所のままです。']},
   {n:135,d:'12/26',t:'第6章「カサカサの伝説」を追加しました',im:'news135',b:['冒険に、第6章「カサカサの伝説」ができました。「朽ち木の大洞」「鉄錆の地下水道」「黒皇の玉座」の3つのワールド、全部で21ステージです。第5章をクリアすると進めます。','ボスは「韋駄天ゴキブリ」「鉄殻ゴキブリ」「黒皇アパゴキブリ」の3体。はじめて勝つと仲間になります(★5)。専用アイテムを3個集めると、覇王進化もできます。アイテムは、そのボスの1回目の勝利で必ず、2回目からは40%で手に入ります。','第6章をクリアすると、称号「アパレル店長」がもらえます。第5章より難しいので、キャラのレベルと装備を育ててからの挑戦がおすすめです。','島の地図で、第5章の島に風景の絵が出ていなかったのを直しました。']},
@@ -8964,7 +8965,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='8ab99e2b';
+const VER='6dc6a487';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
