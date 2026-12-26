@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='c6cf9493'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='c6cf9493'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'c6cf9493',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=c6cf9493');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='754dd02e'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='754dd02e'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'754dd02e',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=754dd02e');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -876,7 +876,7 @@ const uraGive=S=>S.chars.maou?.dk==null&&!(S.mat?.sk>0)&&(addMat(S,'sk'),true),u
 /* ===== EXイベント「封印」 =====
    ステージは EM の番号の続き(30006=奈落の封印 30007=氷棺の封印)。条件の極が全員そろうと封印が解ける(ガシャの幻は条件に入れない)。
    記録: S.seen.ek / S.seen.es=はじめて勝った S.ex={ 番号:{gk:外れた数, nh:.., sh:.., w:勝った数} }。S.mm には入れない(称号や裏の条件が変わらないように) */
-const EXK=EM+6,EXS=EM+7,isEx=st=>st===EXK||st===EXS,EXP={join:.1,mat:.2,n:5};
+const EXK=EM+6,EXS=EM+7,isEx=st=>st===EXK||st===EXS,EXP={join:.1,mat:.2,n:5},/* 素材ごとの確率。はじめの進化の「封獄の鎖」だけ高い(はるさんの決定、12/26 18:28) */exRate=k=>k==='gk'?.4:EXP.mat,/* 必ず落ちるまでの勝ちの数。最後の進化の「奈落の瞳」だけ10勝(はるさんの決定、12/26 18:30) */exPity=k=>k==='nh'?10:EXP.n;
 const MEX=[
   {name:'奈落の封印',ex:1,key:'ek',land:'maof',boss:'bbalg',fields:['maof','maof','maof','maof'],join:'balg',need4:['borg','mado','yumi','anko'],mats:['gk','nh'],gift:[5000,30,30,20],need:'魔王祭の極',pat:'fire',
    before:[['yoru','四つの鍵が、そろった……。大聖堂の床の下で、なにかが動いたよ。'],['maou','よせ。それは、我が国が千年かけて封じたものだ。影ですら、近よらなかった。'],['bbalg','…………四本の、杭。まだ……ぬけぬか。'],['poco','くさりが、ひとりでに切れていくぞ！'],['yoru','杭がぜんぶぬける前に、たおすんだ。姿がかわっても、目をそらさないで！']],
@@ -891,10 +891,11 @@ const KOS=EM+8,KO={n:3,t:8,x:5},KOW={name:'水晶の抜け道',ko:1,land:'geode'
 const exMiss=(S,W)=>W.need4.filter(k=>!S.chars[k]),/* イベントのラスボス(ナイトはステージ4の表、クリスマスは堕天使セラフィ)に勝ったか。もうEXに勝った人、EXのボスを仲間にした人は、そのまま挑める(また閉じない) */exBeat=(S,st)=>st===EXK?S.mm>4:S.xm>LONG*2,exHad=(S,W)=>!!(S.seen[W.key]||S.chars[W.join]||S.ex?.[W.key]?.w),exFree=(S,st)=>exBeat(S,st)||exHad(S,stM(st)),exOpen=(S,st)=>exFree(S,st)&&(exHad(S,stM(st))||!exMiss(S,stM(st)).length);
 /* 勝った時に出るもの。join=仲間 dup=凸 mats=素材 */
 function exTry(S,st,r=Math.random){const W=stM(st),q=S.chars[W.join],R=(S.ex||={})[W.key]||={},o={mats:[]};R.w=(R.w||0)+1;if(!q){if(r()<EXP.join){addChar(S,W.join);o.join=1}}else if(q.n<=MAX_TOTSU&&r()<EXP.join){q.n++;o.dup=q.n-1}
-  for(const k of W.mats)if(exWant(S,W,k)){R[k]=(R[k]||0)+1;if(r()<EXP.mat||R[k]>=EXP.n){addMat(S,k);delete R[k];o.mats.push(k)}}return o}
+  /* 素材は1つずつ、W.mats の順番に落ちる(はるさんの決定、12/26 18:28)。前の素材を手に入れるまで、次の素材は落ちないし、数えない。前に数えた分(R[k])は、そのまま残す */
+  for(const k of W.mats.filter(k=>exWant(S,W,k)).slice(0,1)){R[k]=(R[k]||0)+1;if(r()<exRate(k)||R[k]>=exPity(k)){addMat(S,k);delete R[k];o.mats.push(k)}}return o}
 /* その素材が、まだいるか(使い終わったか、1個持っていれば出ない) */
 const exWant=(S,W,k)=>{const q=S.chars[W.join];return!(S.mat?.[k]>0)&&(k==='nh'?q?.dk==null:!q?.evo)};
-const exOdds=(S,W)=>[!S.chars[W.join]?`${EXP.join*100}%で仲間になる`:S.chars[W.join].n<=MAX_TOTSU&&`${EXP.join*100}%で凸が上がる`,...W.mats.filter(k=>exWant(S,W,k)).map(k=>{const n=EXP.n-(S.ex?.[W.key]?.[k]||0);return`${MATS[k].name} ${EXP.mat*100}%（${n<2?'次の勝ちで必ず':`あと${n}勝で必ず`}）`})].filter(Boolean);
+const exOdds=(S,W)=>[!S.chars[W.join]?`${EXP.join*100}%で仲間になる`:S.chars[W.join].n<=MAX_TOTSU&&`${EXP.join*100}%で凸が上がる`,...W.mats.filter(k=>exWant(S,W,k)).map((k,i,l)=>{if(i)return`${MATS[k].name}（${MATS[l[i-1]].name}の入手後）`;const n=exPity(k)-(S.ex?.[W.key]?.[k]||0);return`${MATS[k].name} ${exRate(k)*100}%（${n<2?'次の勝ちで必ず':`あと${n}勝で必ず`}）`})].filter(Boolean);
 /* ===== 冒険の物語 =====  ここの文章を書きかえると、物語が変わります
    [だれが話すか, せりふ]。だれが: popo=ポポロン(案内役) / キャラのid / ボスのid
    open=ワールドに着いたとき  before=ボス戦の前  after=ボスに勝ったあと
@@ -5025,7 +5026,7 @@ $('cv').addEventListener('wheel',e=>{zoom=Math.min(1.8,Math.max(.55,zoom*(1-e.de
 
 /* ---------- 画面の切りかえ ---------- */
 const SCREENS=['friend','map','home','gacha','grow','join','fight','end','intro','talk'];
-function show(m){mode=m;if(['map','gacha','friend','title','fight'].includes(m))viewId='';for(const i of SCREENS)$(i).hidden=i!==m;$('ui').classList.toggle('one',m==='home'&&$('home').className==='one');const battle=m==='fight'||m==='end',menu=['map','home','grow','gacha','friend'].includes(m);$('title').hidden=m!=='title';$('tcarry').hidden=m!=='title'||!!LAST;$('top').hidden=$('tools').hidden=!battle;$('hbar').hidden=!menu;if(menu){meMark();newsMark();giftMark();dayMark();$('hbar').className=m;$('wname').disabled=m!=='map'}$('nav').hidden=!menu;$('nodes').hidden=m!=='map';$('wprev').hidden=$('wnext').hidden=m!=='map';if(m!=='map')$('evb').hidden=$('rkb').hidden=$('msb').hidden=$('kob').hidden=$('evswp').hidden=true;if(menu){$('coins').textContent=S.coins;if(m!=='map')$('wname').textContent=m==='home'?'なかま':m==='grow'?'育成':'ガシャ';drawNav()}if(!battle&&m!=='intro')mood()}
+function show(m){mode=m;if(['map','gacha','friend','title','fight'].includes(m))viewId='';for(const i of SCREENS)$(i).hidden=i!==m;$('ui').classList.toggle('one',m==='home'&&$('home').className==='one');const battle=m==='fight'||m==='end',menu=['map','home','grow','gacha','friend'].includes(m);/* 【決まりごと 12/26 18:26 はるさん】裏(ura:1 のステージ)は、戦いの間も、地図と同じ赤い霧を出す。これから作る裏も、ura:1 をつければ出る */document.documentElement.classList.toggle('urf',!menu&&m!=='title'&&m!=='join'&&!vs&&!bout&&!!worldOf(stNow)?.ura);$('title').hidden=m!=='title';$('tcarry').hidden=m!=='title'||!!LAST;$('top').hidden=$('tools').hidden=!battle;$('hbar').hidden=!menu;if(menu){meMark();newsMark();giftMark();dayMark();$('hbar').className=m;$('wname').disabled=m!=='map'}$('nav').hidden=!menu;$('nodes').hidden=m!=='map';$('wprev').hidden=$('wnext').hidden=m!=='map';if(m!=='map')$('evb').hidden=$('rkb').hidden=$('msb').hidden=$('kob').hidden=$('evswp').hidden=true;if(menu){$('coins').textContent=S.coins;if(m!=='map')$('wname').textContent=m==='home'?'なかま':m==='grow'?'育成':'ガシャ';drawNav()}if(!battle&&m!=='intro')mood()}
 /* 下のメニュー */
 /* 絵は金の細い線だけ。冒険=羅針盤 なかま=紋章のたて 育成=上向きの矢印 ガシャ=台座のオーブ 友達=交わる剣 */
 const NAV=[['map','冒険','<circle cx="16" cy="16" r="12.5"/><circle cx="16" cy="16" r="9.6" opacity=".45"/><path d="M16 1.5v3M16 27.500v3M1.500 16h3M27.500 16h3"/><path class="f" d="M16 6.500l2.700 6.800 6.800 2.700-6.800 2.700L16 25.500l-2.700-6.800L6.500 16l6.800-2.700z"/>'],['home','なかま','<path d="M16 2.500c3.600 2.400 7.200 3.400 11.500 3.500 .6 11-2.600 18.600-11.500 23.500C7.100 24.600 3.900 17 4.500 6 8.800 5.900 12.400 4.900 16 2.500z"/><path class="f" d="M16 8.500l2 4.700 5 .5-3.800 3.300 1.200 5L16 19.300 11.600 22l1.200-5L9 13.700l5-.5z"/>'],['grow','育成','<path class="f" d="M16 2.500 26 13h-5.500v7h-9v-7H6z"/><path d="M7 25.500 16 21.500l9 4M7 30l9-4 9 4"/>'],['gacha','ガシャ','<circle cx="16" cy="12.500" r="9.500"/><path d="M10.500 11a6 6 0 0 1 4.500-4.300" opacity=".7"/><path class="f" d="M16 7.800l1.300 3.400 3.400 1.300-3.400 1.300L16 17.200l-1.300-3.400-3.400-1.300 3.400-1.300z"/><path d="M8.500 19.500 6.500 25h19l-2-5.500M4.500 29h23M8.500 25v4M23.500 25v4"/>'],['duo','友達','<path class="f" d="M4 3.500l4.500 1L22 18.500 19.500 21 5.500 7.500z"/><path class="f" d="M28 3.500l-4.500 1L10 18.500l2.500 2.500L26.500 7.500z"/><path d="M17 23.500l7.500-7.500M22.300 21.300 27 26M7.500 16l7.500 7.500M9.700 21.300 5 26"/><circle cx="28" cy="27" r="1.800"/><circle cx="4" cy="27" r="1.800"/>']];
@@ -5137,7 +5138,7 @@ const swipeTo=(q,e)=>{if(!q||mode!=='home'||hv!=='one'||choosing===2)return fals
 const FG={el:[],r:[],fe:[],fv:[],s:0,w:''},FD={el:[],r:[],fe:[],own:[],s:0,w:''};let nhY={pick:0,dex:0},formAt=0;
 /* そのキャラの姿。[絵の名前, 名前, 集めたか, ひらき方] */
 /* 進化にいるもの。レベルと素材(前からのキャラで、素材がいらない時は、レベルだけ)。影冠の王は、素材の手に入れ方も書く */
-const evoHow=(id,a)=>{const c=CHARS[id],[m,n]=a?altNeed(id):evoNeed(id),free=!a&&S.chars[id]?.ef,get={mk:`${MATS.mk.name}は、ステージ4のボスに2回目から勝つと、${MJ.p*100}%で手に入ります。`,sk:`${MATS.sk.name}は、裏のステージ4に勝つと手に入ります。`}[m]||(MATB[m]&&`${MATS[m].name}は、${matBText(m)}。`)||(EXMAT[m]&&`${MATS[m].name}は、EXイベント「${EXMAT[m]}」のボスに勝つと、20%で手に入ります。`);return`レベル${evoLv(id,a)}${free?'':`と、${MATS[m].name}${n}個`}で${a||c.evo.hao?'覇王':''}進化${get?`<br>${get}`:''}`};
+const evoHow=(id,a)=>{const c=CHARS[id],[m,n]=a?altNeed(id):evoNeed(id),free=!a&&S.chars[id]?.ef,get={mk:`${MATS.mk.name}は、ステージ4のボスに2回目から勝つと、${MJ.p*100}%で手に入ります。`,sk:`${MATS.sk.name}は、裏のステージ4に勝つと手に入ります。`}[m]||(MATB[m]&&`${MATS[m].name}は、${matBText(m)}。`)||(EXMAT[m]&&`${MATS[m].name}は、${m==='nh'?`「${MATS.gk.name}」を手に入れたあと、`:''}EXイベント「${EXMAT[m]}」のボスに勝つと、${exRate(m)*100}%で手に入ります。`);return`レベル${evoLv(id,a)}${free?'':`と、${MATS[m].name}${n}個`}で${a||c.evo.hao?'覇王':''}進化${get?`<br>${get}`:''}`};
 const formsOf=id=>{const c=CHARS[id],d=S.chars[id];return[[id,c.name,!!d,meetHow(id)],...(c.evo?[[id+'+',c.evo.name,!!d?.evo,evoHow(id)]]:[]),...(c.alt?[[c.alt.look,c.alt.name||c.alt.evo||'もう1つの姿',d?.dk!=null,c.alt.lv?evoHow(id,1):`${c.alt.evo}（${ITEMS[c.alt.item]?.name||'進化のアイテム'}を使う）`]]:[])]};
 const formSum=(s=S)=>{let a=0,n=0;for(const id of DEX){const c=CHARS[id],d=s.chars?.[id];n+=1+!!c.evo+!!c.alt;if(d)a+=1+!!(c.evo&&d.evo)+!!(c.alt&&d.dk!=null)}return[a,n]};
 const nameHit=(f,k)=>{const w=kana(f.w);return!w||S.chars[k]&&[nameOf(k),CHARS[k].name].some(n=>kana(n).includes(w))};
@@ -5964,7 +5965,7 @@ const itemEvo=id=>{const a=CHARS[id].alt,d=S.chars[id];return a&&d&&d.dk==null&&
 /* 進化の呼び名。封印のセラフィは、1回めの進化が覇王進化 */
 const evoWord=(id,a)=>a?CHARS[id].alt.evo:CHARS[id].evo.hao?'覇王進化':'進化';
 const EXMAT={gk:'奈落の封印',nh:'奈落の封印',sh:'氷棺の封印'},MATU={mk:'オルディオス',sk:'オルディオス',gk:'バルゴア',nh:'バルゴア',sh:'大天使セラフィ'};
-const matWhere=k=>EXMAT[k]?`EXイベント「${EXMAT[k]}」のボスに勝つと、20%で落ちる。5勝するあいだに落ちなければ、必ず1個`:MATB[k]?matBText(k):k==='sk'?'イベント「亡国の騎士団」のステージ4の裏に勝つと、必ず1個。裏は、ステージ4に勝つと開く':k==='mk'?'イベント「亡国の騎士団」の「日蝕の玉座」で、ラスボスに2回目から勝つと、20%で落ちる。5勝するあいだに落ちなければ、必ず1個':k==='kg'?'完凸になった極のキャラが、ガシャでもう一度出ると1個。最難関のボスも、まれに落とす':k==='hs'?'極か幻のキャラがかぶるたびに1個。最難関のボスも、まれに落とす':`${TYPES[MATS[k].t].name}属性の${k[0]==='c'?'ボス':'敵'}に勝つと落ちる。1回目は必ず、2回目からは40%`;
+const matWhere=k=>EXMAT[k]?`${k==='nh'?`「${MATS.gk.name}」を手に入れたあと、`:''}EXイベント「${EXMAT[k]}」のボスに勝つと、${exRate(k)*100}%で落ちる。${exPity(k)}勝するあいだに落ちなければ、必ず1個`:MATB[k]?matBText(k):k==='sk'?'イベント「亡国の騎士団」のステージ4の裏に勝つと、必ず1個。裏は、ステージ4に勝つと開く':k==='mk'?'イベント「亡国の騎士団」の「日蝕の玉座」で、ラスボスに2回目から勝つと、20%で落ちる。5勝するあいだに落ちなければ、必ず1個':k==='kg'?'完凸になった極のキャラが、ガシャでもう一度出ると1個。最難関のボスも、まれに落とす':k==='hs'?'極か幻のキャラがかぶるたびに1個。最難関のボスも、まれに落とす':`${TYPES[MATS[k].t].name}属性の${k[0]==='c'?'ボス':'敵'}に勝つと落ちる。1回目は必ず、2回目からは40%`;
 const dropsTo=(d,lv)=>{if(d.lv>=lv)return 0;let x=xpLeft(d);for(let l=d.lv+1;l<lv;l++)x+=needXp(l)*xpMul(l);return Math.max(1,Math.ceil(x/GROW.drop.xp))};
 function evoBox(id){const k=canEvo(id)?'evo':itemEvo(id)?'alt':nextEvo(id);if(!k)return;const c=CHARS[id],d=S.chars[id],a=k==='alt',to=a?c.alt.look:id+'+',ready=a?canAlt(id):canEvo(id),now=mine(id),keep={...d};
   d.evo=1;if(a)d.dk=1;const nx=mine(id);S.chars[id]=Object.assign(d,keep);if(!('evo'in keep))delete d.evo;if(!('dk'in keep))delete d.dk;
@@ -8931,7 +8932,7 @@ new MutationObserver(()=>{if($('opt').open)nickMark()}).observe($('opt'),{attrib
    今やっているガシャとイベントのまとめ。お知らせの「イベント情報」のタブに出る。確率、日数、ラインナップは、ガシャとイベントの設定から読む(ここには書かない)。
    新しいイベントを足す時は INFO に1つ足す。rev をふやすと、もう一度だけ自動で開く。fest=FESTS の id、ev=EVS の k、pk=のせるキャラ(幻は、持っていない間は影になる) */
 const EXN=st=>stM(st).need4.map(k=>CHARS[k].name).join('、');
-const EXT=st=>`<b>EX「${stM(st).name}」</b> ${st===EXK?'魔王祭':'クリスマスガシャ'}の極を全員入手すると、封印が解けます。イベントの中で、いちばん強い相手です`,EXG=st=>`EXのボスは、1回目の勝ちから毎回${EXP.join*100}%で仲間になります。進化の素材は${EXP.mat*100}%で、${EXP.n}勝するあいだに出なければ必ず1個もらえます。`;
+const EXT=st=>`<b>EX「${stM(st).name}」</b> ${st===EXK?'魔王祭':'クリスマスガシャ'}の極を全員入手すると、封印が解けます。イベントの中で、いちばん強い相手です`,EXG=st=>`EXのボスは、1回目の勝ちから毎回${EXP.join*100}%で仲間になります。進化の素材は、${st===EXK?`先に「${MATS.gk.name}」が${exRate('gk')*100}%（${exPity('gk')}勝で必ず）、それを手に入れたあとに「${MATS.nh.name}」が${exRate('nh')*100}%（${exPity('nh')}勝で必ず）で落ちます。`:`${EXP.mat*100}%で、${EXP.n}勝するあいだに出なければ必ず1個もらえます。`}`;
 const INFO=[{fest:'kn',ev:2,rev:2,pk:['borg','mado','yumi','anko','vald'],lead:'闇の騎士たちのガシャと、4つのステージのイベントを開催中です。',
   evt:()=>[`4つのステージを、順番に進みます。最後の相手は、${bossOf(MST[3].boss).name}。`,'<b>ステージ4の裏</b> ステージ4に勝つと開きます。ほとんどの人が勝てない、とてつもない強さです。予告をよく見て、攻略法を見つけてください',`<b>イベントバフ</b> 裏もふくめた全部のステージで、魔王祭のキャラは攻撃${fxPct(KBUF.atk-1)}、受けるダメージ${fxPct(KBUF.def-1)}になります`,EXT(EXK)],
   need:()=>[['ステージ1','ナイトの★3のキャラ'],['ステージ2','ナイトの★3か★4のキャラ'],['ステージ3、4、4の裏','2体のどちらかに、ナイトのキャラ、技、装備のどれか1つ'],['EX「奈落の封印」',`魔王祭の極4体（${EXN(EXK)}）を全員入手`],],
@@ -8952,6 +8953,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:151,d:'12/26',im:'news151',t:'裏の戦いに赤い霧が出ます',b:['裏のステージでは、戦っている間も、地図と同じ赤い霧が出ます。','「奈落の封印」のアイテムは、順番に落ちるようにしました。先に「封獄の鎖」、それを手に入れたあとの勝ちから「奈落の瞳」です。','「封獄の鎖」の確率は、20%から40%に上げました。5勝で必ず落ちるのは、今までと同じです。','「奈落の瞳」は20%のままですが、必ず落ちるまでの数が、5勝から10勝にのびました。もう持っているアイテムと、今まで数えた勝ちの数は、そのまま残ります。']},
   {n:150,d:'12/26',t:'ボスの新しい形態は、初めての1回は最後まで見られます',b:['ボスが新しい形態に変わる時のアニメーションは、形態ごとに、初めて見る1回だけ「SKIP」が出ません。2回目からは、今までどおり飛ばせます。もうそのステージに勝った人は、1回目から飛ばせます。']},
   {n:149,d:'12/26',t:'技の場所の入れ替え方が変わりました',im:'news149',b:['「技を選択」で枠を選んで「場所を入れ替え」を押し、もう1つの枠を押すと、2つの場所が入れ替わります。一覧の「セット中」の技を押すと、前と同じように、その技の詳細が出ます。','攻撃が当たらない時の「かわした」や「はずれ」の文字を、全部「MISS」にそろえました。当たりやすさは変わりません。']},
   {n:148,d:'12/26',t:'「育成」でも名前で検索できるようになりました',im:'news148',b:['「育成」の「絞り込み」に、「なかま」と同じ検索の欄がつきました。キャラ、技、装備のどれでも使えます。ひらがなでも、カタカナの名前が見つかります。']},
@@ -9166,7 +9168,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='27caf9fd';
+const VER='8a049ff6';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
