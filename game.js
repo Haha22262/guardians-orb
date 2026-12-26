@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='d980d546'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='d980d546'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'d980d546',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=d980d546');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='01c059d0'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='01c059d0'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'01c059d0',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=01c059d0');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -681,11 +681,13 @@ const SUPMIN=1.3,supK=(a,b,m,f)=>m.sup&&a.own?Math.max(1,SUPMIN*Math.max(0,...a.
 /* 画面に出す威力(相性と地形をぬいた時)。超必殺技は、上の「必ず強い」も入れる */
 const NOFOE={type:'plain',en:0},powShow=(q,m)=>m.pow*movePower(q,m)*(m.sup?supK(q,NOFOE,m,FIELDS.open):1);
 /* 技を1つ使う。使った結果を返す */
+/* 補助の技(攻撃も回復もしない技): かぶって強化した分だけ、上がる効果が増える。1つで0.08倍ぶん、最大で1.32倍(こうげき1.3倍→1.4倍)。v=もとの倍率 b=増えない所(倍率は1、カウンターは0)。カウンターは強くなりすぎるので、増え方を小さくする(80%→90%) */
+const aidK=(s,m)=>m.pow||m.heal?1:1+(m.counter?.03:.08)*((s.mlv?.[m.id]||1)-1),aidV=(v,k,b=1)=>k===1?v:Math.round((b+(v-b)*k)*100)/100;
 function useMove(a,b,m,timing=1,field='open',rnd=Math.random){
   const f=FIELDS[field],r={hits:[],t:1};if(m.sup)a.supd=1;if(holds(m))a.rest=2;if(isSig(m)&&!m.free)a.srest=REST+1;a.en=clamp(a.en-(m.free?0:m.cost)+(m.gain||0),0,MAX_EN);
-  if(m.guard){a.guard=true;a.counter=m.counter||0;if(m.id==='guard')a.grest=2}
-  if(m.up){a.up=m.up;a.upT=3}if(m.df){a.df=m.df;a.dfT=3}
-  if(m.nx)a.nx=m.nx;if(m.evade&&!m.pow)a.evade=2;
+  const ak=aidK(a,m);if(m.guard){a.guard=true;a.counter=m.counter?aidV(m.counter,ak,0):0;if(m.id==='guard')a.grest=2}
+  if(m.up){a.up=aidV(m.up,ak);a.upT=3}if(m.df){a.df=aidV(m.df,ak);a.dfT=3}
+  if(m.nx)a.nx=aidV(m.nx,ak);if(m.evade&&!m.pow)a.evade=2;
   if(m.heal&&!a.wound){r.heal=Math.min(Math.round(a.max*m.heal*movePower(a,m)*(a.boss?.3:1)*(1+hzV(a,'hup'))*(1-hzV(b,'eheal'))),a.max-a.hp);a.hp+=r.heal}
   if(m.mate){const q=MATE.get(a),t=q?.hp?q:a,s=t===a,v=m.mate;r.mate=s?null:t;if(v.up){t.up=t.df=1+v.up*(s?.5:1);t.upT=t.dfT=3;if(!s)t.bench=1}
     if(v.heal&&!t.wound){const h=Math.min(Math.round(t.max*v.heal*(s?.5:1)),t.max-t.hp);t.hp+=h;if(s)r.heal=h;else r.mheal=h}}
@@ -4442,7 +4444,7 @@ const say=m=>[m.pow?`威力${Math.round(m.pow)}${m.hits?`×${m.hits}`:''}`:'',m.
 /* 技のボタン: 使うエネルギーは「消費 3」、たまるエネルギーは「エネルギー+1」と分けて出す(はるさんの希望、12/25) */
 const costTag=m=>`<b class="ec${m.cost?'':' z'}"><small>消費</small>${m.cost}</b>`,gainTag=m=>m.gain?`<u class="gn"><span class="gl">エネルギー</span>+${m.gain}</u>`:'';
 /* 対戦のボタンに出す短い説明 */
-const brief=m=>[m.pow&&`威力${Math.round(m.pow)}${m.hits?`×${m.hits}`:''}`,m.mate&&(m.mate.up?'味方を強化':'味方を回復'),m.guard&&`被ダメ${fxPct(GUARD-1)}`,m.counter&&'はね返す',m.heal&&`体力+${Math.round(m.heal*100)}%`,m.up&&`攻撃${m.up}倍`,m.nx&&`次の攻撃${m.nx}倍`,m.df&&`守り${m.df}倍`,m.pierce&&'守りをつらぬく',m.burn&&'やけど',m.halt&&(m.halt<1?'高確率で麻痺':'必ず止める'),m.evade&&'次をかわす',m.seal&&'大技を封じる',m.wound&&'回復させない',m.wipe&&'強化を消す',m.stun&&'相手が休むかも',m.sleep&&'眠らせる',m.drain&&'体力をすう',m.steal&&'エネルギーをうばう',m.low&&'ピンチで強い',m.miss&&'外れるかも'].filter(Boolean).slice(0,2).join(' ')+`${gainTag(m)}`;
+const brief=(m,k=1)=>[m.pow&&`威力${Math.round(m.pow)}${m.hits?`×${m.hits}`:''}`,m.mate&&(m.mate.up?'味方を強化':'味方を回復'),m.guard&&`被ダメ${fxPct(GUARD-1)}`,m.counter&&'はね返す',m.heal&&`体力+${Math.round(m.heal*100)}%`,m.up&&`攻撃${aidV(m.up,k)}倍`,m.nx&&`次の攻撃${aidV(m.nx,k)}倍`,m.df&&`守り${aidV(m.df,k)}倍`,m.pierce&&'守りをつらぬく',m.burn&&'やけど',m.halt&&(m.halt<1?'高確率で麻痺':'必ず止める'),m.evade&&'次をかわす',m.seal&&'大技を封じる',m.wound&&'回復させない',m.wipe&&'強化を消す',m.stun&&'相手が休むかも',m.sleep&&'眠らせる',m.drain&&'体力をすう',m.steal&&'エネルギーをうばう',m.low&&'ピンチで強い',m.miss&&'外れるかも'].filter(Boolean).slice(0,2).join(' ')+`${gainTag(m)}`;
 const mine=(id,duel,st)=>{const c=S.chars[id];return newSide(id,duel?{moves:kitOf(c,id),evo:c.evo,dk:c.dk,look:1,duel:1,own:1,au:auraN(c),totsu:totsu(c)}:{...c,own:1,au:auraN(c),bag:S.bag,moves:kitOf(c,id),mlv:S.moves,skl:S.skill,wear:c.gear&&S.gear[c.gear]?{id:c.gear,lv:S.gear[c.gear],gl:S.gl?.[c.gear]}:null})};
 /* x=合計 d=そのうち、装備と、ワールドのアイテムや宝物で増えた分。増えた分は緑で「+」、へった分は赤で「-」 */
 const bar=(n,v,x,d=0)=>{const w=clamp((v-.75)/.6),t=d?clamp(w*x/(x-d)):w,g=d>0?t*d/x:0,c=d>0?' up':d<0?' dn':'';return`<div><span class="sn${c}">${n}${x===undefined?'':`<b>${x}${d?`<small>${d>0?'+':'-'}${Math.abs(d)}</small>`:''}</b>`}</span><div class="bar"><i style="width:${Math.round((t-g)*100)}%"></i>${g?`<i class="pl" style="width:${Math.max(4,Math.round(g*100))}%"></i>`:''}</div></div>`};
@@ -4691,7 +4693,9 @@ $('goevo').addEventListener('click',()=>{se('tap');evoBox(curId())});
 const setOf=()=>{const c=S.chars[curId()];return[...c.set,...sxOf(c,curId())]},putSet=l=>{const c=S.chars[curId()];c.set=l.slice(0,4);c.sx=l.slice(4,6);c.sx=sxOf(c,curId());if(c.sx.join()===sx0(curId()).join())delete c.sx},/* who=使うキャラ。専用技の時に、強くなる分を入れる */basePow=(id,who)=>Math.round(MOVES[id].pow*movePower({mlv:S.moves,skl:S.skill,own:who?1:0,id:who},MOVES[id])*10)/10;
 /* 回復する技の%は、技レベルとかぶりで上がった分も入れる。k=movePower の値。説明の文の中の数字も、これに合わせる */
 const healPct=(m,k=1)=>Math.round(m.heal*k*100)+'%',healK=(id,who)=>movePower({mlv:S.moves,skl:S.skill,own:who?1:0,id:who},MOVES[id]);
-const moveNote=(m,k=1)=>(m.heal?(m.note||'').replace(/体力を\d+%回復/,`体力を${healPct(m,k)}回復`):m.note||'').split('。').filter(t=>t&&!/^エネルギーが\dたまる$/.test(t)).join('。')||(m.pow?'追加の効果なし':'');
+/* 補助の技は、かぶった分で上がった倍率にする。k=aidK の値 */
+const aidNote=(m,k)=>(m.note||'').replace(/(\d\.\d+)倍/g,(_,v)=>aidV(+v,k)+'倍').replace(/80%を返す/,()=>Math.round(aidV(m.counter,k,0)*100)+'%を返す'),noteK=(id,who)=>MOVES[id].heal?healK(id,who):aidK({mlv:S.moves},MOVES[id]);
+const moveNote=(m,k=1)=>(m.heal?(m.note||'').replace(/体力を\d+%回復/,`体力を${healPct(m,k)}回復`):m.pow||k===1?m.note||'':aidNote(m,k)).split('。').filter(t=>t&&!/^エネルギーが\dたまる$/.test(t)).join('。')||(m.pow?'追加の効果なし':'');
 /* 技のしるし。mkB=魔力とこうげきのどちらで強くなるか、afB=キャラと技の属性の合い方(同じ=1.25倍、苦手=0.75倍) */
 const mkB=m=>m.pow?`<span class="mkb${isMag(m)?' mg':''}">${isMag(m)?'魔力':'攻撃'}</span>`:'',afB=(ty,m)=>{const k=m.pow?affin(ty,m):1;return k>1?`<span class="mkb up">属性一致 ${SAMEK}倍</span>`:k<1?`<span class="mkb dn">苦手属性 ${OPPK}倍</span>`:''};
 /* この枠に入れてよいか。だめなら理由 */
@@ -4969,7 +4973,7 @@ const hint=(m,t,q)=>{const k=m.pow?q?edge(q,m,t):match(m.type,t.type):1;return k
 const MXB='<b class="mxb">MAX</b>';
 /* 必殺技 = 専用の演出(epic.js epic2.js epic3.js)がある技。どのキャラがつけても演出が出る。演出を足したら、ここにも足す */
 const ULTS=['seikan','tenrin','tensho','kyokuya','shigure','mugenjin','agito','kaijin','yakumo','sekirai','genesis','daichi','meito','itsuya','eijin','nisshoku','shushoku','shugetsu','seisou','hoshiugachi','tokidachi','meio','shuen0','naraku','kaigan','hyokan','shuten'],/* キャラが1つずつ持つ技は、どれも必殺技と出す(はるさん、12/25) */isUlt=id=>isSig(MOVES[id]),ultB=id=>isUlt(id)?'<b class="ultb">必殺技</b>':'';
-/* 技が5つ以上の時の、小さいボタンに出す短い説明。1つだけ出す。威力は、技レベルとかぶりで上がった分も入れる(dtPow。そろえる対戦では、そろえた後のレベル) */const brief1=(m,q)=>(m.pow?`威力${Math.round(q?dtPow(q,m):m.pow)}${m.hits?`×${m.hits}`:''}`:m.guard?`被ダメ${fxPct(GUARD-1)}`:m.gain>1?m.soft?'被ダメ-30%':m.nx?`次の攻撃${m.nx}倍`:'チャージ':m.heal&&q?`体力+${healPct(m,movePower(q,m))}`:brief(m).split(/<|[\s\u3000・]/)[0])+gainTag(m);
+/* 技が5つ以上の時の、小さいボタンに出す短い説明。1つだけ出す。威力は、技レベルとかぶりで上がった分も入れる(dtPow。そろえる対戦では、そろえた後のレベル) */const brief1=(m,q)=>(m.pow?`威力${Math.round(q?dtPow(q,m):m.pow)}${m.hits?`×${m.hits}`:''}`:m.guard?`被ダメ${fxPct(GUARD-1)}`:m.gain>1?m.soft?'被ダメ-30%':m.nx?`次の攻撃${aidV(m.nx,q?aidK(q,m):1)}倍`:'チャージ':m.heal&&q?`体力+${healPct(m,movePower(q,m))}`:brief(m,q?aidK(q,m):1).split(/<|[\s\u3000・]/)[0])+gainTag(m);
 function ask(q,t){dtShut?.();$('moves').className=q.moves.length>4?'two six':'two six c4';$('moves').replaceChildren(...q.moves.map(id=>{const m=MOVES[id],b=document.createElement('button');const top=q.skl[id]>=MAX_SKILL;b.className='move'+(top?' mx':'')+(isUlt(id)?' ult':'');b.id='mv-'+id;b.style.setProperty('--c',TYPES[m.type].color);b.innerHTML=`<i style="background-image:url(${iconOf(id)})"></i>${top?MXB:''}${ultB(id)}${costTag(m)}<span><u class="nm${[...m.name].length>6?' lg':''}">${m.name}</u><small>${q.srest&&isSig(m)?`あと${q.srest}ターン休み`:q.grest&&id==='guard'&&!canUse(q,m)?'連続使用不可':q.rest&&holds(m)?'あと1回休み':brief1(m,q)}</small></span>${hint(m,q===P?F:P,q)}`;b.addEventListener('click',()=>choose(m));return b}));
   /* 長い名前は、1行に入る大きさまで小さくする */$('moves').querySelectorAll('.nm').forEach(u=>{const r=document.createRange();r.selectNodeContents(u);const w=r.getBoundingClientRect().width,W=u.closest('button').clientWidth-14;if(W>0&&w>W)u.style.fontSize=parseFloat(getComputedStyle(u).fontSize)*W/w+'px'});
   /* 超必殺技: いつも技の上に出しておく。オーブが5個たまると金色に光って押せる。1回の戦いで1度だけ */if(q.sup){const m=MOVES[q.sup],b=document.createElement('button'),go=canUse(q,m),n=Math.min(q.en,MAX_EN);b.id='supb';b.className=q.supd?'done':go?'go':'wait';b.innerHTML=`<i style="background-image:url(${iconOf(m.id)})"></i><span><small>超必殺技</small><b>${m.name}</b></span><u aria-label="オーブ ${n}/${MAX_EN}">${q.supd?'<em>使用済み</em>':`<q>${Array.from({length:MAX_EN},(_,k)=>`<s${k<n?' class="on"':''}></s>`).join('')}</q><em>${go?'5個使用':n<MAX_EN?`オーブあと${MAX_EN-n}個`:q.srest?`あと${q.srest}ターン休み`:'使用不可'}</em>`}</u>`;b.addEventListener('click',()=>choose(m));$('moves').prepend(b)}
@@ -5004,7 +5008,7 @@ const dtLv=(q,m)=>{if(m.sup)return supLv(q.skl,m.id,q.sig);const id=m.id;return 
 const dtR=m=>RTIER(RK3.move.r(m.id));
 /* 今使えない時の理由 */
 const dtNo=(q,m)=>m.sup&&q.supd?'この戦いでは、もう使いました。':q.en<m.cost?`エネルギーが、あと${m.cost-q.en}たりません。`:q.seal&&m.cost>=3&&!m.free?'封じられていて、エネルギー3以上の技は使えません。':q.srest&&isSig(m)&&!m.free?`必殺技は、あと${Math.min(q.srest,REST)}ターン使えません。`:q.grest&&m.id==='guard'&&!canUse(q,m)?'「まもる」は、つづけて使えません。':q.rest&&holds(m)&&!m.free?'止める技、封じる技、かわす技は、つづけて使えません。':'';
-const dtMove=(q,m,t)=>{const k=t?hint(m,t,q):'',no=t?dtNo(q,m):'',cost=m.cost?`消費${m.cost}`:'';return`<div class="dtm" style="--c:${TYPES[m.type].color}"><img alt="" src="${iconOf(m.id)}"><div><b>${m.name}</b><p><strong>${dtBig(q,m)}</strong>${cost?`<span>${cost}</span>`:''}${m.gain?`<span class="dtw">エネルギー+${m.gain}</span>`:''}</p></div></div><p class="dtx">${m.sup?'<b class="ultb">超必殺技</b>':ultB(m.id)}${!m.sup&&q.own&&ownMove(q.id,m.id)?'<strong class="owb">専用技</strong>':''}${tag(m.type)}${mkB(m)}${afB(q.type,m)}${m.sup?'':`<em>${dtR(m)}</em>`}<u>Lv.${dtLv(q,m)}</u>${k}</p><p class="dtx">${moveNote(m,m.heal?movePower(q,m):1)||'追加の効果なし'}</p>${m.heal&&healPct(m,movePower(q,m))!==healPct(m)?`<p class="dty">技を育てた分で、回復${healPct(m)}→${healPct(m,movePower(q,m))}</p>`:''}${m.pow&&Math.round(dtPow(q,m))!==Math.round(m.pow)?`<p class="dty">技を育てた分で、威力${Math.round(m.pow)}→${Math.round(dtPow(q,m))}</p>`:''}${no?`<p class="dtn">${no}</p>`:''}`};
+const dtMove=(q,m,t)=>{const k=t?hint(m,t,q):'',no=t?dtNo(q,m):'',cost=m.cost?`消費${m.cost}`:'';return`<div class="dtm" style="--c:${TYPES[m.type].color}"><img alt="" src="${iconOf(m.id)}"><div><b>${m.name}</b><p><strong>${dtBig(q,m)}</strong>${cost?`<span>${cost}</span>`:''}${m.gain?`<span class="dtw">エネルギー+${m.gain}</span>`:''}</p></div></div><p class="dtx">${m.sup?'<b class="ultb">超必殺技</b>':ultB(m.id)}${!m.sup&&q.own&&ownMove(q.id,m.id)?'<strong class="owb">専用技</strong>':''}${tag(m.type)}${mkB(m)}${afB(q.type,m)}${m.sup?'':`<em>${dtR(m)}</em>`}<u>Lv.${dtLv(q,m)}</u>${k}</p><p class="dtx">${moveNote(m,m.heal?movePower(q,m):aidK(q,m))||'追加の効果なし'}</p>${m.heal&&healPct(m,movePower(q,m))!==healPct(m)?`<p class="dty">技を育てた分で、回復${healPct(m)}→${healPct(m,movePower(q,m))}</p>`:''}${m.pow&&Math.round(dtPow(q,m))!==Math.round(m.pow)?`<p class="dty">技を育てた分で、威力${Math.round(m.pow)}→${Math.round(dtPow(q,m))}</p>`:''}${aidK(q,m)>1&&aidNote(m,aidK(q,m))!==m.note?`<p class="dty">かぶった分で${q.mlv[m.id]-1}回強化済み</p>`:''}${no?`<p class="dtn">${no}</p>`:''}`};
 let dtShut=null;
 function dtOpen(m){dtShut?.();const q=chosen?F:P,t=q===P?F:P,el=document.createElement('div');el.id='mvd';el.innerHTML=`<div role="dialog" aria-label="${m.name}の説明">${dtMove(q,m,t)}<button>閉じる</button></div>`;document.body.append(el);
   /* 技のボタンのすぐ上に出す。せまい時は、まん中 */const box=el.firstChild,top=$('moves').getBoundingClientRect().top,H=innerHeight;if(top>box.offsetHeight+20)box.style.bottom=H-top+10+'px';else{box.style.top='50%';box.style.transform='translateY(-50%)'}
@@ -5272,7 +5276,7 @@ const chCard=(C,k,id,mv)=>{const on=C.on(k),w=mv?0:wearer(k),up=mv?0:STATS.map((
 const ownTag=(k,id)=>{if(ownMove(id,k))return'<strong class="owb qob">専用技</strong>';const o=OWNS[k]?.find(q=>S.chars[q])||OWNS[k]?.[0];if(!o)return'';const no=CHARS[o].r===6&&!S.chars[o];return`<strong class="qwr qof"><img alt="${no?'ほかのキャラ':CHARS[o].name}の専用技"${no?' class="shade"':''} src="${PICS[o]}"></strong>`};
 const ownBy=k=>{const o=OWNS[k]?.find(q=>S.chars[q])||OWNS[k]?.[0];return o?`<strong class="owb owo">${CHARS[o].r===6&&!S.chars[o]?'ほかのキャラ':CHARS[o].name}の専用技</strong>`:''};
 /* 選んでいる技の詳細。セット中の技も、これから入れる技も、同じ形で1つだけ出す(はるさんの希望、12/26) */
-const moveCard=(m,on)=>{const M=MOVES[m];return`<div class="chi"><b>${M.name}</b><strong>${powT(m)}</strong><span>${enT(m)}</span></div><p class="chit">${on?'<strong class="chon">セット中</strong>':''}${ultB(m)}${ownMove(curId(),m)?'<strong class="owb">専用技</strong>':ownBy(m)}${tag(M.type)}${mkB(M)}${afB(CHARS[curId()].type,M)}<em>${RTIER(RK3.move.r(m))}</em>${skill(m)>=MAX_SKILL?MXB:S.moves[m]?`Lv.${skill(m)}`:''}</p>${(n=>n?`<p>${n}</p>`:'')(moveNote(M,M.heal?healK(m,ownMove(curId(),m)?curId():0):1))}`};
+const moveCard=(m,on)=>{const M=MOVES[m];return`<div class="chi"><b>${M.name}</b><strong>${powT(m)}</strong><span>${enT(m)}</span></div><p class="chit">${on?'<strong class="chon">セット中</strong>':''}${ultB(m)}${ownMove(curId(),m)?'<strong class="owb">専用技</strong>':ownBy(m)}${tag(M.type)}${mkB(M)}${afB(CHARS[curId()].type,M)}<em>${RTIER(RK3.move.r(m))}</em>${skill(m)>=MAX_SKILL?MXB:S.moves[m]?`Lv.${skill(m)}`:''}</p>${(n=>n?`<p>${n}</p>`:'')(moveNote(M,noteK(m,ownMove(curId(),m)?curId():0)))}`};
 function moveCmp(set,msg){const now=set[slot],p=chPick,out=slot>3&&now?'<button id="mout">この技を解除</button>':'';
   if(!p)return chSee&&now&&!msg?`<div class="chp">${moveCard(now,1)}${out}</div>`:`<div class="chp"><p role="status">${msg||(now?`「${MOVES[now].name}」とかえる技を、選んでください。`:'この枠に入れる技を、選んでください。')}</p>${undo?'<button id="mundo">元に戻す</button>':out}</div>`;
   const bad=whyNot(p);return`<div class="chp">${moveCard(p)}${bad?`<p class="why">${bad}</p>`:''}<div class="ngf"><button id="mno">再選択</button><button class="main" id="mgo" ${bad?'disabled':''}>入れ替え</button></div></div>`}
@@ -8015,6 +8019,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:127,d:'12/26',t:'補助の技が、かぶった分だけ強くなるようになりました',b:['「もえるエール」や「ヒーロータイム」などの補助の技は、ガシャでかぶっても効果が上がっていませんでした。かぶるたびに、少しずつ強くなります。今までにかぶった分も入ります。','最大まで強化すると、「もえるエール」はこうげき1.3倍→1.4倍、「ヒーロータイム」は1.6倍→1.79倍です。','オンライン対戦の「そろえる」では、今までと同じ強さです。']},
   {n:126,d:'12/26',t:'進化の画面の「閉じる」が押せない不具合を直しました',b:['進化に必要なものを見る画面で、「閉じる」がまん中に出て、押せなくなっていました。もとの場所にもどしました。ご迷惑をおかけしました。']},
   {n:125,d:'12/26',t:'回復する技の数字が、技レベルに合うようになりました',b:['「ひとやすみ」などの回復する技は、レベルを上げると回復する量が増えています。でも、戦いの技ボタンと説明文は、レベル1の数字のままでした。今のレベルの数字が出るように直しました。','回復する量そのものは、変わっていません。']},
   {n:124,d:'12/26',t:'大技の時のカクつきをへらしました',b:['必殺技や超必殺技を出すたびに、光の部品を作り直していたのを直しました。見た目は変わりません。']},
@@ -8205,7 +8210,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='8b6ce0c0';
+const VER='0bed484a';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
