@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='0b731330'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='0b731330'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'0b731330',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=0b731330');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='6329b726'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='6329b726'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'6329b726',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=6329b726');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -4986,7 +4986,13 @@ const FORMT={bkama2:{c:['#e8d8ff','#9a5aff','#2a1050'],d:'#0a0416',a:['……鎧
  bmaou3:{c:['#ffffff','#e8d8b0','#141018'],d:'#020204',a:['光も、影も、いらぬ。','すべてを白く塗りつぶし、終わりとしよう。'],l:'日蝕が、完全になった！'}};
 /* 【決まりごと 12/26 18:21 はるさん】新しい形態に変わるアニメーションは、形態ごとに、初めて見る1回だけスキップできない。
    もうそのステージに勝った人は「見た」あつかい(新しいスマホで t3form がない時も、スキップできる)。セーブデータには何も書かない */
-const formOld=()=>{try{const f=frontOf(S,stNow);return !(stNow>=f)}catch{return true}};
+const stWon=st=>isEx(st)?exHad(S,stM(st)):st<frontOf(S,st),formOld=()=>{try{return stWon(stNow)}catch{return true}};
+/* 【決まりごと 12/26 18:48 はるさん】イベントのボスの第二形態からあとの姿は、まだ知らない人には、幻と同じ黒い影で見せる(名前も出さない)。
+   知っている = その姿を手に入れた / 戦いで見た(t3form) / そのステージに勝った。
+   一覧は、イベントのステージ(MST、MEX、EVENT)のボスの next をたどって自動で作るので、新しいイベントを足しても、ここは変えなくてよい */
+let EVFORM=null;const evForms=()=>{if(EVFORM)return EVFORM;const m={},add=(id,st)=>{for(let k=bossOf(id)?.next;k;k=bossOf(k)?.next){const b=bossOf(k),q=m[b.look||k]||(m[b.look||k]={id:k,st:[]});q.st.push(st)}};
+  MST.forEach((w,i)=>add(w.boss,EM+1+i));MEX.forEach((w,i)=>add(w.boss,EM+1+MST.length+i));[EVENT.W,EVENT.W2].forEach((w,i)=>w&&add(w.boss,EV+(i?LONG*2:LONG)));return EVFORM=m};
+const formHid=look=>{const q=evForms()[look];if(!q)return false;const b=look.replace('+',''),c=CHARS[b]?b:Object.keys(CHARS).find(k=>CHARS[k].alt?.look===look),d=S.chars[c];return!((look.endsWith('+')?d?.evo:d?.dk!=null)||formSeen(q.id)||q.st.some(stWon))};
 async function formUp(live){const nk=F.next,C=FORMT[nk],n=nextForm(F),old=foe,long=!formSeen(nk)&&!calm,M=()=>mid(foe),col=C.c;busy=true;acts.forEach(a=>{if(a.sh)a.root.remove(a.sh);a.sh=null});
   await preload([n.look||n.id]);if(!live())return false;if(FORMLAND[nk])landWarm(FORMLAND[nk]);
   if(!calm){bgm(null);if(FORMF[nk]?.crest)await Promise.race([preload([n.look||n.id]),wait(400)]);FILM.nosk=long&&!formOld();try{await formFilm(nk,n,C,long)}finally{FILM.nosk=0}if(!live())return false;mood('boss');hud();aim(mid(foe),.7);bgm('boss');formSeen(nk,1);await line2(C.l,900);if(!live())return false;await landTell(nk);if(!live())return false;$('msg').textContent=F.name;dim(0);aim();return live()}
@@ -8958,6 +8964,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:153,d:'12/26',im:'news153',t:'イベントのボスの第二形態からは、黒い影で隠れます',b:['イベントのボスの第二形態からあとの姿は、戦いで見るか、手に入れるまで、ランキングやプロフィール、フレンドの画面でも黒い影で出ます。名前は「？？？」です。もう勝った人は、今までどおり見られます。']},
   {n:152,d:'12/26',im:'news152',t:'ガシャを引く前に、コインの確認が出ます',b:['ガシャの「1回」と「10回」を押すと、今のコインと、引いたあとのコインが見える窓が出ます。「引く」を押すまで、コインは減りません。結果の画面の「もう1回」「もう10回」も同じです。']},
   {n:151,d:'12/26',im:'news151',t:'裏の戦いに赤い霧が出ます',b:['裏のステージでは、戦っている間も、地図と同じ赤い霧が出ます。','「奈落の封印」のアイテムは、順番に落ちるようにしました。先に「封獄の鎖」、それを手に入れたあとの勝ちから「奈落の瞳」です。','「封獄の鎖」の確率は、20%から40%に上げました。5勝で必ず落ちるのは、今までと同じです。','「奈落の瞳」は20%のままですが、必ず落ちるまでの数が、5勝から10勝にのびました。もう持っているアイテムと、今まで数えた勝ちの数は、そのまま残ります。']},
   {n:150,d:'12/26',t:'ボスの新しい形態は、初めての1回は最後まで見られます',b:['ボスが新しい形態に変わる時のアニメーションは、形態ごとに、初めて見る1回だけ「SKIP」が出ません。2回目からは、今までどおり飛ばせます。もうそのステージに勝った人は、1回目から飛ばせます。']},
@@ -8967,12 +8974,12 @@ const NEWS_ALL=[
   {n:146,d:'12/26',t:'技の場所を入れ替えられるようになりました',im:'news146',b:['「技を選択」で枠を選んで、下の一覧の「セット中」の技を押すと、2つの場所が入れ替わります。戦いのボタンも同じ順番になります。']},
   {n:145,d:'12/26',t:'「育成ステージ」が登場',big:1,im:'news145',b:['冒険の画面に「育成」のボタンができました。経験値をたくさん持った「コガネツチノコ」と、1日3回戦えます。回数は毎日0時に回復します。','もらえる経験値は、いちばん先に進んだステージの勝ちの5倍で、出した2体の両方に入ります。冒険を進めるほど増えます。','8ターンたつと逃げられますが、減らした体力の分の経験値は手に入ります。','第1章のワールド1をクリアすると挑戦できます。']},
   {n:144,d:'12/26',t:'第3〜5章のクリア称号を追加しました',im:'news144',b:['第3章「地の底を照らす者」、第4章「時を越えし者」、第5章「星海の覇者」の称号ができました。章を最後まで進めると手に入ります。もうクリアした人にも入ります。','技「力をこめる」が強くなりました。次の攻撃が+30%から+50%になります。敵の強さは変わりません。','技の絞り込みの「チャージ」で、エネルギーがたまる技が、「なかま」と「育成」の両方に全部出るようになりました。']},
-  {n:143,d:'12/26',t:'覇気の演出がパワーアップ',im:'news143',b:['覇気の演出が終わったあとも、戦いの間ずっと、煙のようなオーラが出るようになりました。演出も少し長くしました。押すと、今までどおり飛ばせます。','覇気のしるしが、そのキャラの覇気の色になりました。押すと、効果の詳細を見られます。','「1.3倍」のように書いていた所を「+30%」の形にそろえました。強さは変わりません。']},
+  {n:143,d:'12/26',t:'覇気の演出がパワーアップ',im:'news143b',b:['覇気の演出が終わったあとも、戦いの間ずっと、煙のようなオーラが出るようになりました。演出も少し長くしました。押すと、今までどおり飛ばせます。','覇気のしるしが、そのキャラの覇気の色になりました。押すと、効果の詳細を見られます。','「1.3倍」のように書いていた所を「+30%」の形にそろえました。強さは変わりません。']},
   {n:142,d:'12/26',t:'技を選ぶ画面を見やすくしました',im:'news142',b:['「技を選択」で必殺技を選んだ時も、選んでいる枠に明るい線が出るようになりました。','戦いのしるし「次の攻撃+◯%」を「攻撃+◯%」に短くしました。効果は変わりません。']},
   {n:141,d:'12/26',t:'第4章からの地図が開けない不具合を直しました',b:['第4章からあとで、まだボスを倒していない場所の地図を開くと、ステージの番号や「挑戦」のボタンが出ないことがありました。今は、どの場所でも出ます。ご迷惑をおかけしました。データは、そのまま残っています。']},
   {n:140,d:'12/26',t:'「アパゴキパーリナイ」に専用のアニメーション',im:'news140',b:['黒皇アパゴキブリの必殺技に、専用のアニメーションをつけました。手下のゴキブリたちが集まって、宴が始まります。「SKIP」で飛ばせます。威力と効果は変わりません。','戦いのしるしの「麻痺」と「ねむり」は、「行動不可」にまとめました。']},
   {n:139,d:'12/26',t:'戦いのしるしを、さらに短くしました',im:'news139',b:['「回復できない」は「回復不可」に、「1回動けない」は「行動不可」に、「おそい方が先」は「行動順逆転」に変えるなど、9つのしるしを短くしました。効果と強さは変わりません。']},
-  {n:138,d:'12/26',t:'戦いのしるしを短くしました',im:'news138',b:['「次の攻撃をかわす」は「回避可能」に、「必殺技×」は「必殺技不可」に変えました。「消費3以上の技×」と「同じ技の連続×」も「不可」に変えています。効果が終わると、しるしも消えます。効果と強さは変わりません。']},
+  {n:138,d:'12/26',t:'戦いのしるしを短くしました',im:'news138b',b:['「次の攻撃をかわす」は「回避可能」に、「必殺技×」は「必殺技不可」に変えました。「消費3以上の技×」と「同じ技の連続×」も「不可」に変えています。効果が終わると、しるしも消えます。効果と強さは変わりません。']},
   {n:137,d:'12/26',t:'第6章の開催記念をお届けします',im:'news137',b:['プレゼントボックスに「成長のしずく」を460個お届けしました。キャラ1体を、レベル1から50まで上げられる数です。1人1回、受け取れます。']},
   {n:136,d:'12/26',t:'島の地図が下へずれる不具合を直しました',im:'news136',b:['島の地図で、矢印や章のボタンを押すたびに、窓が少しずつ下へずれていくのを直しました。何回押しても、同じ場所のままです。']},
   {n:135,d:'12/26',t:'第6章「カサカサの伝説」を追加しました',im:'news135',b:['冒険に、第6章「カサカサの伝説」ができました。「朽ち木の大洞」「鉄錆の地下水道」「黒皇の玉座」の3つのワールド、全部で21ステージです。第5章をクリアすると進めます。','ボスは「韋駄天ゴキブリ」「鉄殻ゴキブリ」「黒皇アパゴキブリ」の3体。はじめて勝つと仲間になります(★5)。専用アイテムを3個集めると、覇王進化もできます。アイテムは、そのボスの1回目の勝利で必ず、2回目からは40%で手に入ります。','第6章をクリアすると、称号「アパレル店長」がもらえます。第5章より難しいので、キャラのレベルと装備を育ててからの挑戦がおすすめです。','島の地図で、第5章の島に風景の絵が出ていなかったのを直しました。']},
@@ -9174,7 +9181,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='a6c9698a';
+const VER='4f428adb';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
@@ -9380,8 +9387,8 @@ const RKNG=/死ね|しね|シネ|殺す|ころす|コロス|きもい|キモイ|
 /* 知らないキャラや、持っていない幻は、絵と名前を出さない */
 const altOf=look=>Object.values(CHARS).find(c=>c.alt?.look===look);
 /* 3つに分ける: 知っているキャラ / まだ持っていない幻(黒い影の姿で出す。名前は出さない) / この版にいないキャラ(人の形) */
-const rkBase=k=>{const b=String(k||'').replace('+','');return[b,PICS[k]&&(CHARS[b]||altOf(b))]},rkKnow=k=>{const[b,c]=rkBase(k);return!!c&&!(c.r===6&&!S.chars[b])},rkHid=k=>!!rkBase(k)[1]&&!rkKnow(k),
-  rkFace=k=>rkKnow(k)?avatar(k):rkHid(k)?`<span class="av hid"><img class="shade" alt="幻のキャラ" src="${PICS[k]}"></span>`:`<span class="av q">${NOBODY}</span>`,rkPic=k=>rkKnow(k)?`<img alt="" src="${PICS[k]}">`:rkHid(k)?`<img class="shade" alt="" src="${PICS[k]}">`:`<span class="q">${NOBODY}</span>`,rkCName=k=>rkHid(k)?'幻のキャラ':!rkKnow(k)?'新しいキャラ':altOf(k)?altOf(k).alt.name:k.endsWith('+')?CHARS[k.slice(0,-1)].evo.name:CHARS[k].name;
+const rkBase=k=>{const b=String(k||'').replace('+','');return[b,PICS[k]&&(CHARS[b]||altOf(b))]},rkKnow=k=>{const[b,c]=rkBase(k);return!!c&&!(c.r===6&&!S.chars[b])&&!formHid(k)},rkHid=k=>!!rkBase(k)[1]&&!rkKnow(k),
+  rkFace=k=>rkKnow(k)?avatar(k):rkHid(k)?`<span class="av hid"><img class="shade" alt="？？？" src="${PICS[k]}"></span>`:`<span class="av q">${NOBODY}</span>`,rkPic=k=>rkKnow(k)?`<img alt="" src="${PICS[k]}">`:rkHid(k)?`<img class="shade" alt="" src="${PICS[k]}">`:`<span class="q">${NOBODY}</span>`,rkCName=k=>rkHid(k)?rkBase(k)[1].r===6?'幻のキャラ':'？？？':!rkKnow(k)?'新しいキャラ':altOf(k)?altOf(k).alt.name:k.endsWith('+')?CHARS[k.slice(0,-1)].evo.name:CHARS[k].name;
 const rkUse=()=>{const u=jget('t3use')||{},l=Object.keys(u).filter(k=>S.chars[k]).sort((a,b)=>u[b]-u[a]).slice(0,3);return(l.length?l:[S.sel]).map(lookOf)};
 const rkCard=()=>({n:rkName(S.nick),i:myFace(),c:rkUse().join(','),z:formSum()[0],e:Math.min(1e5,S.ew||0),r:rankAt(S.rx).r}),rkSig=o=>[o.n,o.i,o.c,o.z,o.e,o.r||''].join('|');
 const rkVal=v=>typeof v==='number'?{integerValue:String(v)}:{stringValue:v},rkRead=d=>{const f=d.fields||{},g=k=>f[k]?.integerValue!=null?+f[k].integerValue:f[k]?.stringValue??f[k]?.timestampValue;return{id:d.name.split('/').pop(),up:d.updateTime,...Object.fromEntries(['n','i','c','z','e','r','w','t','q'].map(k=>[k,g(k)]))}};
@@ -9532,7 +9539,7 @@ async function frFind(n){n=n.slice(0,8);const f=(op,v)=>({fieldFilter:{field:{fi
   return r.filter(x=>x.document).map(x=>qkRead(x.document)).map(o=>({u:o.id,r:o.r|0,...ntOk({n:o.n,i:o.i}),p:o.p|0})).filter(o=>o.u!==auth.uid).sort((a,b)=>(b.n===n)-(a.n===n)||b.p-a.p)}
 const frPick=(n,l,fl)=>new Promise(done=>{const shut=ntPop('さがした結果',`<div class="panel rkb gmb" id="frl"><div class="rkh"><h2>「${esc(n.slice(0,8))}」の結果</h2><p>同じ名前の人もいます。アイコンとランクで確かめてください。</p></div><div class="gl">${l.map((o,i)=>`<div class="fr"><span class="pa">${ntFace(o.i)}</span><span><b>${esc(o.n)}</b><small>ランク ${o.r||1}</small></span>${fl.some(f=>f.u===o.u)?'<small>フレンド</small>':`<button class="main" data-i="${i}">見る</button>`}</div>`).join('')}</div><button class="wide" id="rkx">とじる</button></div>`),go=v=>{shut();done(v)};$('rkx').onclick=()=>{se('back');go(null)};$('daily').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{se('tap');go(l[+b.dataset.i])})});
 /* 「この方ですか？」。はい=true */
-const frAsk=(u,c,o)=>new Promise(done=>{const all=formSum()[1],shut=ntPop('フレンドの確認',`<div class="panel rkb rkf frq" id="frq"><h2 class="fq">${o?'この方ですか？':'このコードの方ですか？'}</h2>${o?`<div class="rkt">${ntFace(o.i)}<h2>${esc(o.n)}</h2><p id="pti"></p></div><ul class="rks">${o.r?`<li><span>ランク</span><b>${o.r}</b></li>`:''}<li><span>階級</span><b>${o.p==null?'まだ対戦していません':kaiPic(o.p)+kaiName(o.p)}</b></li>${o.z?`<li><span>図鑑の姿</span><b>${Math.min(all,o.z)}<i>/${all}</i></b></li>`:''}</ul>${o.c.length?`<h3>よく使うキャラ</h3><div class="rkc">${o.c.map(k=>`<figure><img alt="" src="${PICS[k]}"><figcaption>${rkCName(k)}</figcaption></figure>`).join('')}</div>`:''}`:`<div class="rkt"><span class="av q">${NOBODY}</span><h2>${c.slice(0,4)}-${c.slice(4)}</h2></div><p class="note">この方は、プロフィールを公開していません。コードが友達のものと同じか、確かめてください。</p>`}<button class="main big wide" id="fqy">申請する</button><button class="wide" id="fqn">ちがいます</button></div>`);const go=v=>{se(v?'ok':'back');shut();done(v)};$('fqy').onclick=()=>go(true);$('fqn').onclick=()=>go(false);if(o)tiInto('pti',u)});
+const frAsk=(u,c,o)=>new Promise(done=>{const all=formSum()[1],shut=ntPop('フレンドの確認',`<div class="panel rkb rkf frq" id="frq"><h2 class="fq">${o?'この方ですか？':'このコードの方ですか？'}</h2>${o?`<div class="rkt">${ntFace(o.i)}<h2>${esc(o.n)}</h2><p id="pti"></p></div><ul class="rks">${o.r?`<li><span>ランク</span><b>${o.r}</b></li>`:''}<li><span>階級</span><b>${o.p==null?'まだ対戦していません':kaiPic(o.p)+kaiName(o.p)}</b></li>${o.z?`<li><span>図鑑の姿</span><b>${Math.min(all,o.z)}<i>/${all}</i></b></li>`:''}</ul>${o.c.length?`<h3>よく使うキャラ</h3><div class="rkc">${o.c.map(k=>`<figure>${rkPic(k)}<figcaption>${rkCName(k)}</figcaption></figure>`).join('')}</div>`:''}`:`<div class="rkt"><span class="av q">${NOBODY}</span><h2>${c.slice(0,4)}-${c.slice(4)}</h2></div><p class="note">この方は、プロフィールを公開していません。コードが友達のものと同じか、確かめてください。</p>`}<button class="main big wide" id="fqy">申請する</button><button class="wide" id="fqn">ちがいます</button></div>`);const go=v=>{se(v?'ok':'back');shut();done(v)};$('fqy').onclick=()=>go(true);$('fqn').onclick=()=>go(false);if(o)tiInto('pti',u)});
 const frOk=async u=>{await nt('PATCH','',{[`fr/${auth.uid}/${u}`]:NTS,[`fr/${u}/${auth.uid}`]:NTS,[`req/${auth.uid}/${u}`]:null});frAt=0};
 function ntPop(label,h){const el=$('daily');el.hidden=false;el.setAttribute('aria-label',label);el.innerHTML=h;return()=>{el.hidden=true;el.innerHTML=''}}
 /* フレンドのプロフィール。よく使うキャラの大きな絵、名前、称号、階級、記録。絵はカットイン用(cut/) */
