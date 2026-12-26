@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='fc72aa6f'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='fc72aa6f'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'fc72aa6f',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=fc72aa6f');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='0efa9275'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='0efa9275'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'0efa9275',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=0efa9275');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -7563,6 +7563,19 @@ function msBox(t){if(typeof t==='string')msTab=t;const L=MST3.filter(x=>x[0]!=='
 /* 受けとったものの合計 */
 function msSum(l){const n={};for(const m of l){if(m.c)n.coin=(n.coin||0)+m.c;for(const k in m.it)n[k]=(n[k]||0)+m.it[k]}const el=$('daily');el.innerHTML=`<div class="panel gsum"><h2>受取完了</h2><p class="note">${l.length===1?l[0].n:`ミッション${l.length}件`}</p><div class="gsl">${Object.entries(n).map(([k,v],i)=>`<p style="--i:${i}">${artOf(k)}<b>${k==='coin'?`${v}コイン`:`${GROW[k].name} ${v}個`}</b></p>`).join('')}</div><button id="msok" class="main wide">閉じる</button></div>`;$('msok').onclick=()=>{se('tap');msBox()}}
 $('msb').addEventListener('click',()=>{if(mode!=='map'||walking)return;se('tap');msBox(['d','n','e'].find(t=>msLeft(t).length)||'d')});
+/* ---------- 長い一覧の、今の場所がわかる細い棒 ----------
+   iPhone は、もとからある棒を動かしている間しか出さないので、自分で出す。さわれない(見るだけ)。
+   はみ出している一覧の右はしに1本ずつ。窓(dialog)の中の時は、その窓の中に置く。一覧をふやしたら SBS に足す */
+const SBS='#agree,#first,#daily .panel,#det,#opt,#gbox,#gcb .cs,#gch,#set,#set .vsm,#own,#gwc,#gwg,#dex,#dtop,#lup,#mvd>div,#nkbody,#sift,#sts,#friend,#friend .panel,.bgs,.dts,.gg,.gl,.icg,.lapl,.chp,.msl,.pfs,.pfsc,.qbody,.rkl,.tls,.rl,dialog.seal,#news .panel,#jot,.panel',sbL=new Map();
+const sbOk=e=>{if(e.scrollHeight-e.clientHeight<24||e.clientHeight<60)return false;const o=getComputedStyle(e);if(!/auto|scroll/.test(o.overflowY)||o.visibility==='hidden')return false;const r=e.getBoundingClientRect(),t=document.elementFromPoint(clamp(r.left+r.width/2,1,innerWidth-1),clamp(r.top+r.height/2,1,innerHeight-1));return!!t&&(e.contains(t))};
+function sbPut(e,b){const r=e.getBoundingClientRect(),box=e.parentElement?.closest('.panel,dialog')||null,q=box?box.getBoundingClientRect():null,room=q&&getComputedStyle(e).overflowY!=='visible'?q.right-r.right:0,x=room>=9?r.right+Math.min(7,room/2)-1.5:e.matches('.panel,dialog')?r.left+e.clientLeft+e.clientWidth+1:r.right-4,y0=Math.max(r.top,0)+5,H=Math.min(r.bottom,innerHeight)-5-y0,max=e.scrollHeight-e.clientHeight,h=clamp(H*e.clientHeight/e.scrollHeight*.35,26,52)/* 短くする(はるさん)。長さは一覧の量で少し変わる */,k=clamp(e.scrollTop/max,0,1);
+  if(b.h!==H)b.el.style.height=(b.h=H)+'px';/* 親が動いて基準がずれる時もあるので、いつも本当の場所と比べて直す */const p=b.el.getBoundingClientRect(),dx=x-p.left,dy=y0-p.top;if(Math.abs(dx)>.5||Math.abs(dy)>.5){b.x=(b.x||0)+dx;b.y=(b.y||0)+dy;b.el.style.left=b.x+'px';b.el.style.top=b.y+'px'}
+  b.el.firstChild.style.cssText=`height:${h}px;transform:translateY(${k*(H-h)}px)`}
+function sbScan(){const on=new Set();if(!document.hidden&&(mode!=='fight'||document.querySelector('dialog[open]')||!$('daily').hidden))for(const e of document.querySelectorAll(SBS))if(!on.has(e)&&sbOk(e))on.add(e);
+  for(const[e,b]of sbL)if(!on.has(e)||!b.el.isConnected){b.el.remove();sbL.delete(e)}
+  for(const e of on){let b=sbL.get(e);if(!b){const i=document.createElement('i');i.className='sbar';i.setAttribute('aria-hidden','true');i.innerHTML='<u></u>';(e.closest('dialog')||document.body).append(i);b={el:i};sbL.set(e,b)}sbPut(e,b)}}
+let sbR=0;addEventListener('scroll',v=>{const e=v.target,b=sbL.get(e);if(!b)return;if(sbR)return;sbR=requestAnimationFrame(()=>{sbR=0;if(b.el.isConnected&&e.isConnected){sbPut(e,b);b.el.classList.add('go');clearTimeout(b.t);b.t=setTimeout(()=>b.el.classList.remove('go'),700)}})},{capture:true,passive:true});
+setInterval(sbScan,350);addEventListener('resize',()=>setTimeout(sbScan,60));
 /* ---------- プレゼントボックス ----------
    だれでも1人1回ずつ受けとれる。新しく配るときは、うしろに1行足す(idは変えない)。
    【決まり、12/25 10:56 はるさん】コインと育成アイテムは1つにまとめず、1種類ずつ分けて配る。...giftSet('id',{c:2000,it:{drop:490}},{name,note,until}) と書くと、id_c id_drop のように分かれる。できたidは全部 short.js の T_GIFT のうしろにも足す。maou1 は受けとった人がいるので、まとめたまま */
@@ -7964,6 +7977,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:115,d:'12/26',t:'一覧の今の場所がわかるようになりました',im:'newsbar',b:['図鑑、育成、ガシャ、プレゼントなどの長い一覧の右はしに、細い棒が出ます。今どのあたりを見ているかと、あとどのくらい続くかがわかります。']},
   {n:114,d:'12/26',t:'ミッションができました',im:'newsms',b:['冒険の地図の左にある「ミッション」から開けます。クリアすると、コインや育成のアイテムを受け取れます。','「デイリー」は、毎日0時に新しくなります。「ノーマル」は、これまでの進みも数えるので、クリア済みの分はすぐに受け取れます。「イベント」は、開催中だけ受け取れます。']},
   {n:113,d:'12/26',t:'ランキングの見た目が新しくなりました',im:'newsrank',b:['1位から3位は、王冠と紋章つきの大きな枠になりました。1位の人は、アイコンのキャラが大きく出ます。','「友達」の「対戦」の画面に、対戦ランキングがそのまま出るようになりました。押すと、その人のプロフィールが見られます。','順位の決め方は、変わっていません。']},
   {n:112,d:'12/26',t:'幻と極の技の絵が新しくなりました',im:'newsart',b:['幻と極の技、極と幻のキャラの必殺技、超必殺技の絵を、1つずつ描き直しました。幻は水色の景色と水色の枠、極はリアルな絵と金色の枠です。','技の強さと効果は、変わっていません。']},
@@ -8142,7 +8156,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='e66d1c3f';
+const VER='6a35c4bf';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
