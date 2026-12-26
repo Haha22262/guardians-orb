@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='324e2d33'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='324e2d33'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'324e2d33',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=324e2d33');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='63c4c047'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='63c4c047'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'63c4c047',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=63c4c047');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -4872,7 +4872,7 @@ function fxTags(q,ev){const T=[];
   if(q.nul)T.push(fxTag('up','状態異常・覇気無効',q.nul));if(q.refl)T.push(fxTag('up','状態異常反射',1));if(q.kn)T.push(fxTag('up',`<u>杭</u>攻撃+${Math.round((1.06**q.kn-1)*100)}%`));if(q.eye)T.push(fxTag(q.shut?'up':'dn',q.shut?'目がとじている 被ダメ-50%':'目がひらいている'));
   if(q.angry)T.push(fxTag('up','<u>怒り</u>攻撃+15%'));
   if(q.upT)T.push(fxTag('up',`攻撃${fxPct(q.up-1)}`,q.upT));
-  if(q.nx)T.push(fxTag('up',`次の攻撃${fxPct(q.nx-1)}`));
+  if(q.nx)T.push(fxTag('up',`攻撃${fxPct(q.nx-1)}`));
   if(q.dfT)T.push(fxTag(q.df<1?'dn':'up',`守り${fxPct(q.df-1)}`,q.dfT));
   if(q.guard)T.push(fxTag('up',`被ダメ${fxPct(GUARD-1)}`));
   if(q.soft)T.push(fxTag('up',`被ダメ${fxPct(q.soft-1)}`));
@@ -8819,6 +8819,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:142,d:'12/26',t:'技を選ぶ画面を見やすくしました',im:'news142',b:['「技を選択」で必殺技を選んだ時も、選んでいる枠に明るい線が出るようになりました。','戦いのしるし「次の攻撃+◯%」を「攻撃+◯%」に短くしました。効果は変わりません。']},
   {n:141,d:'12/26',t:'第4章からの地図が開けない不具合を直しました',b:['第4章からあとで、まだボスを倒していない場所の地図を開くと、ステージの番号や「挑戦」のボタンが出ないことがありました。今は、どの場所でも出ます。ご迷惑をおかけしました。データは、そのまま残っています。']},
   {n:140,d:'12/26',t:'「アパゴキパーリナイ」に専用のアニメーション',im:'news140',b:['黒皇アパゴキブリの必殺技に、専用のアニメーションをつけました。手下のゴキブリたちが集まって、宴が始まります。「SKIP」で飛ばせます。威力と効果は変わりません。','戦いのしるしの「麻痺」と「ねむり」は、「行動不可」にまとめました。']},
   {n:139,d:'12/26',t:'戦いのしるしを、さらに短くしました',im:'news139',b:['「回復できない」は「回復不可」に、「1回動けない」は「行動不可」に、「おそい方が先」は「行動順逆転」に変えるなど、9つのしるしを短くしました。効果と強さは変わりません。']},
@@ -9024,7 +9025,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='1c797d37';
+const VER='4de9e0e5';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
