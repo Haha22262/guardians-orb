@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='b13a8798'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='b13a8798'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'b13a8798',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=b13a8798');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='1240626d'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='1240626d'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'1240626d',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=1240626d');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -5775,7 +5775,9 @@ RK3.sup={t:'キャラ',ic:'scroll',max:()=>MAX_SKILL,own:RK3.char.own,el:k=>MOVE
   rows:(k,n)=>{const l=supL3(k);return[['威力',supK3(k,l),supK3(k,l+n)],['エネルギー',5],['使用回数','1戦に1回']]},more:k=>moveNote(MOVES[supOf(k,S.chars[k])])};
 let rzSup=0,rzBH=0;
 /* しぼりこみと並び順。タブごとに覚える(保存はしない) */
-const RF={char:{el:[],r:[],fe:[],s:0,ev:0},move:{el:[],r:[],fe:[],kd:[],s:0},gear:{el:[],r:[],fe:[],s:0}};
+const RF={char:{el:[],r:[],fe:[],s:0,ev:0,w:''},move:{el:[],r:[],fe:[],kd:[],s:0,w:''},gear:{el:[],r:[],fe:[],s:0,w:''}};
+/* 名前で検索。キャラは進化の名前でも見つかる(なかまと同じ) */
+const rzHit=(f,k)=>{if(!f.w)return true;if(growTab==='char')return nameHit(f,k);return kana((growTab==='gear'?GEARS:MOVES)[k].name).includes(kana(f.w))};
 let rzL=[],rzN=1,rzY={char:0,move:0,gear:0};
 const inF=(l,v)=>!l.length||l.includes(v);
 /* 絞り込みの「イベント」: そのイベントのガシャの物と、イベントで仲間になるキャラ、そのキャラの技。新しいイベントを作ったら、FEVS に足す */
@@ -5787,7 +5789,7 @@ const KNDS=[['ult','必殺技',m=>isUlt(m.id)],['atk','攻撃',m=>m.pow],['chg',
 const kndOf=k=>KNDS.find(e=>e[0]===k),inKnd=(f,k)=>!f.kd?.length||f.kd.some(q=>kndOf(q)[2](MOVES[k])),kndSift=(f,l)=>({t:'種類',many:f.kd,part:1,o:KNDS.filter(e=>l.some(k=>e[2](MOVES[k]))).map(e=>[e[0],e[1]])}),kndOn=f=>(f.kd||[]).map(k=>kndOf(k)[1]);
 /* 「チャージ」を選んだ時は、レベルのない技も出す(はるさんの希望、12/26)。最初から使える BASIC と、手に入れた補助の技 */
 const chOnly=f=>!!f.kd?.includes('chg'),noLvs=()=>Object.keys(MOVES).filter(k=>MOVES[k].gain>0&&!canRz(k)&&(S.moves[k]||BASIC.includes(k)));
-const rzList=()=>{const K=RK3[growTab],f=RF[growTab],v=K.sort[f.s][1],l=[...K.own(),...(growTab==='move'&&chOnly(f)?noLvs():[])].filter(k=>inF(f.el,K.el(k))&&inF(f.r,K.r(k))&&inEv(f,growTab,k)&&inKnd(f,k)&&(!f.ev||evoAny(k)));return v?l.sort((a,b)=>(growTab==='move'?canRz(b)-canRz(a):0)||K.on(b)-K.on(a)||v(b)-v(a)||K.r(b)-K.r(a)):l};
+const rzList=()=>{const K=RK3[growTab],f=RF[growTab],v=K.sort[f.s][1],l=[...K.own(),...(growTab==='move'&&chOnly(f)?noLvs():[])].filter(k=>inF(f.el,K.el(k))&&inF(f.r,K.r(k))&&inEv(f,growTab,k)&&inKnd(f,k)&&(!f.ev||evoAny(k))&&rzHit(f,k));return v?l.sort((a,b)=>(growTab==='move'?canRz(b)-canRz(a):0)||K.on(b)-K.on(a)||v(b)-v(a)||K.r(b)-K.r(a)):l};
 const ELN=e=>e==='any'?'共通':TYPES[e].name,BKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',FUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.500V20l-4-2v-4.500z"/></svg>';
 /* 下のナビの上までを、画面いっぱいに使う */
 const rzFit=()=>{const n=$('nav').getBoundingClientRect();$('grow').style.setProperty('--nb',Math.max(0,innerHeight-n.top+6)+'px')};addEventListener('resize',()=>{if(mode==='grow')rzFit()});
@@ -5813,18 +5815,18 @@ function raiseOf(el,K,id){const f=RF.move,a=ownsOf(id),b=mySet(id),no=[CHARS[id]
   <div class="rl"><h3>専用技</h3><div class="rg">${a.map(card).join('')}</div>${no.length?`<p class="note">「${MOVES[no[0]].name}」は未入手です。</p>`:''}<h3>セット中の技</h3><div class="rg">${b.map(card).join('')}</div></div>`;
   const L=el.querySelector('.rl');L.scrollTop=rzY.move;rzShrink(el);el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{se('tap');growTab=b.dataset.t;raiseBox()});
   L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{se('tap');if(!canRz(b.dataset.k))return mvInfo(id,b.dataset.k);rzY.move=L.scrollTop;growSee=b.dataset.k;rzN=1;raiseBox()});$('rzcv').onclick=()=>{se('tap');f.pk=1;raiseBox()};$('rzca').onclick=()=>{se('back');f.c='';rzY.move=0;raiseBox()}}
-function raiseList(el,K){const f=RF[growTab];if(growTab==='move'){if(f.pk)return raisePick(el);if(f.c&&S.chars[f.c])return raiseOf(el,K,f.c)}const evs=growTab==='char'?K.own().filter(evoAny).length:0;if(!evs)f.ev=0;const l=rzL=rzList(),all=K.own().length+(growTab==='move'&&chOnly(f)?noLvs().length:0),on=[...(f.ev?['進化可能']:[]),...kndOn(f),...f.fe.map(FEVN),...f.el.map(ELN),...f.r.map(RTIER)].join(' '),tab=Object.entries({char:'キャラ',move:'技',gear:'装備'});
+function raiseList(el,K){const f=RF[growTab];if(growTab==='move'){if(f.pk)return raisePick(el);if(f.c&&S.chars[f.c])return raiseOf(el,K,f.c)}const evs=growTab==='char'?K.own().filter(evoAny).length:0;if(!evs)f.ev=0;const l=rzL=rzList(),all=K.own().length+(growTab==='move'&&chOnly(f)?noLvs().length:0),on=[...(f.ev?['進化可能']:[]),...kndOn(f),...f.fe.map(FEVN),...f.el.map(ELN),...f.r.map(RTIER),...(f.w?[`「${esc(f.w)}」`]:[])].join(' '),tab=Object.entries({char:'キャラ',move:'技',gear:'装備'});
   el.className='li';el.innerHTML=`<header><h2>育成</h2><p>${['drop','scroll','ore'].map(k=>`<span aria-label="${GROW[k].name} ${growOf(k)}個">${artOf(k)}${growOf(k)}</span>`).join('')}</p></header>
   <div class="rtab" role="tablist">${tab.map(([k,t])=>`<button role="tab" data-t="${k}" aria-selected="${k===growTab}">${t}</button>`).join('')}</div>
   ${growTab==='move'?`<button class="rvs rcp" id="rzcv"><img alt="" src="${PICS[lookOf(curId())]}"><span>専用技をキャラから選択</span><u>選択</u></button>`:''}<div class="rbar"><button id="rzf" class="${on?'on':''}">${FUN}${on||'絞り込み'}</button><button id="rzs">${K.sort[f.s][0]}<i aria-hidden="true">▾</i></button><span>${on?`${l.length}/${all}`:all}${growTab==='char'?'体':'個'}</span></div>${evs?`<button class="rvs" id="rzev" aria-pressed="${!!f.ev}"><span>進化可能なキャラ <b>${evs}体</b></span><u>${f.ev?'全員を表示':'表示'}</u></button>`:''}
-  <div class="rl"><div class="rg">${l.map(k=>growTab==='move'&&!canRz(k)?qCard(K,k,K.on(k),K.name(k),'<small class="qno">レベルなし</small>').replace('class="','class="qnl '):qCard(K,k,K.on(k),growTab==='gear'?GEARS[k].name:K.name(k)).replace('<img',growTab==='char'&&evoAny(k)?`<strong class="rvb">進化可能</strong><img`:'<img')).join('')}</div>${l.length?'':`<p class="note">${all?'ここに出せるものがありません。しぼりこみを「全部」にもどしてください。':`まだ${K.t}がありません。ガシャで手に入ります。`}</p>`}</div>`;
+  <div class="rl"><div class="rg">${l.map(k=>growTab==='move'&&!canRz(k)?qCard(K,k,K.on(k),K.name(k),'<small class="qno">レベルなし</small>').replace('class="','class="qnl '):qCard(K,k,K.on(k),growTab==='gear'?GEARS[k].name:K.name(k)).replace('<img',growTab==='char'&&evoAny(k)?`<strong class="rvb">進化可能</strong><img`:'<img')).join('')}</div>${l.length?'':`<p class="note">${all?f.w?'あてはまるものがありません。「絞り込み」を「すべて解除」にしてください。':'ここに出せるものがありません。しぼりこみを「全部」にもどしてください。':`まだ${K.t}がありません。ガシャで手に入ります。`}</p>`}</div>`;
   const L=el.querySelector('.rl');L.scrollTop=rzY[growTab];rzShrink(el);
   el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{se('tap');rzY[growTab]=L.scrollTop;growTab=b.dataset.t;raiseBox()});
   L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{se('tap');if(growTab==='move'&&!canRz(b.dataset.k))return mvInfo(curId(),b.dataset.k);rzY[growTab]=L.scrollTop;growSee=b.dataset.k;rzN=1;raiseBox()});
   const again=()=>{f.ev=0;rzY[growTab]=0;raiseBox()},els=[...Object.keys(TYPES),...(growTab==='gear'?['any']:[])],rs=[...new Set(K.own().map(K.r))].sort((a,b)=>b-a);
   if($('rzcv'))$('rzcv').onclick=()=>{se('tap');f.pk=1;raiseBox()};
-  if($('rzev'))$('rzev').onclick=()=>{se('tap');const v=!f.ev;f.el.length=f.r.length=0;f.ev=v;rzY[growTab]=0;raiseBox()};
-  $('rzf').onclick=()=>{se('tap');siftBox('絞り込み',[...(f.kd?[kndSift(f,K.own())]:[]),elSift(f,els),{t:'レア度',many:f.r,o:rs.map(r=>[r,RTIER(r)])},evSift(f)],()=>rzList().length+(growTab==='char'?'体':'個'),again)};
+  if($('rzev'))$('rzev').onclick=()=>{se('tap');const v=!f.ev;f.el.length=f.r.length=0;f.w='';f.ev=v;rzY[growTab]=0;raiseBox()};
+  $('rzf').onclick=()=>{se('tap');siftBox('絞り込み',[...(f.kd?[kndSift(f,K.own())]:[]),elSift(f,els),{t:'レア度',many:f.r,o:rs.map(r=>[r,RTIER(r)])},evSift(f)],()=>rzList().length+(growTab==='char'?'体':'個'),again,{v:()=>f.w,set:v=>f.w=v})};
   $('rzs').onclick=()=>{se('tap');siftBox('並び順',[{t:'',v:()=>f.s,o:K.sort.map(([t],i)=>[i,t]),set:v=>f.s=+v,one:1}],null,again)}}
 /* 長い名前は、2行にするか、字を少し小さくして、最後まで読めるように */
 const rzShrink=el=>{const l=[...el.querySelectorAll('.rg b')].filter(b=>b.scrollWidth>b.clientWidth+1);for(const b of l)b.className='lo'};
@@ -8946,6 +8948,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:148,d:'12/26',t:'「育成」でも名前で検索できるようになりました',im:'news148',b:['「育成」の「絞り込み」に、「なかま」と同じ検索の欄がつきました。キャラ、技、装備のどれでも使えます。ひらがなでも、カタカナの名前が見つかります。']},
   {n:147,d:'12/26',t:'第4章と第5章のボスに「覇王進化」が登場',big:1,im:'news147',b:['サルガス、ネレウス、クロヴァルド、ケトゥス、ガレオス、アステリアが、覇王進化できるようになりました。体力とこうげきが+9%、まもりが+7%になり、覇気もつきます。','進化には、それぞれの専用アイテムが3個いります。そのキャラのボスに勝つと、40%で手に入ります。もうクリアした人も、次に勝った時は必ず1個手に入ります。','進化は「育成」からできます。ステージの敵の強さは変わりません。']},
   {n:146,d:'12/26',t:'技の場所を入れ替えられるようになりました',im:'news146',b:['「技を選択」で枠を選んで、下の一覧の「セット中」の技を押すと、2つの場所が入れ替わります。戦いのボタンも同じ順番になります。']},
   {n:145,d:'12/26',t:'「育成ステージ」が登場',big:1,im:'news145',b:['冒険の画面に「育成」のボタンができました。経験値をたくさん持った「コガネツチノコ」と、1日3回戦えます。回数は毎日0時に回復します。','もらえる経験値は、いちばん先に進んだステージの勝ちの5倍で、出した2体の両方に入ります。冒険を進めるほど増えます。','8ターンたつと逃げられますが、減らした体力の分の経験値は手に入ります。','第1章のワールド1をクリアすると挑戦できます。']},
@@ -9157,7 +9160,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='151d5cf2';
+const VER='53a208fc';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
