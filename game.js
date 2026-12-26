@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='1240626d'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='1240626d'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'1240626d',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=1240626d');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='a97244ff'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='a97244ff'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'a97244ff',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=a97244ff');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -5651,7 +5651,7 @@ async function perform0(a,b,A,B,m,mul,id){const live=()=>id===run,th={...THEME[m
   await(MOVEFX[m.id]||FX[m.act])(a,b,th,big);if(!live())return;
   if(pair&&!onb)pairUp(P,pair);const h0=B.hp,r=useMove(A,B,m,mul,field,rndNow),end=B.hp;
   if(r.dive){c4Sand(foot(b),14,4);if(melee)await goHome(a);dim(0);aim();hud();await line2(`${B.name}は砂の中だ！攻撃がとどかない！`);return}
-  if(r.miss){puff({at:mid(b),n:6,tile:'smoke',col:['#fffdf4'],v:1.5,size:[.4,.8],life:.5});if(r.dodged||r.slip)ghost(b,'#ffffff');pop(b,r.dodged?'かわした':r.slip?'MISS':'はずれ');if(melee)await goHome(a);dim(0);aim();hud();await line2(r.dodged?`${B.name}は攻撃をかわした！`:r.slip?`${B.name}は素早くよけた！`:'技は外れてしまった。');return}
+  if(r.miss){puff({at:mid(b),n:6,tile:'smoke',col:['#fffdf4'],v:1.5,size:[.4,.8],life:.5});if(r.dodged||r.slip)ghost(b,'#ffffff');pop(b,'MISS');if(melee)await goHome(a);dim(0);aim();hud();await line2(r.dodged?`${B.name}は攻撃をかわした！`:r.slip?`${B.name}は素早くよけた！`:'技は外れてしまった。');return}
   if(r.hits.length){if(r.crit)critShow(b);B.hp=h0;for(const d of r.hits){B.hp=Math.max(end,B.hp-d);hud();pop(b,d,r.crit?'numc':mxOn?'numg':'');impact(b,th,big&&r.hits.length<3||m.mega,r.blocked);se(r.blocked?'guard':big&&r.hits.length<3?'big':'hit');if(r.hits.length>1)await wait(140);if(!live())return}
     B.hp=end;hud();if(big)navigator.vibrate?.(60);await Promise.all([hurt(b,big),melee&&goHome(a)]);dim(0);aim();if(!live())return;
     if(r.blocked)await line2(`${B.name}は攻撃をふせいだ！`,500);else if(r.t!==1)await line2(r.t>1?'相性がいい！大ダメージ！':'相性が悪い。ダメージがへった。',650);if(!live())return}
@@ -5864,7 +5864,7 @@ function raiseOne(el,K,id,msg){const chr=growTab==='char',tab0=chr&&supOf(id,S.c
     rzN=1;if(mode==='grow'&&!using&&growTab===tab&&growSee===id)raiseBox(say)}}
 /* ---------- えらぶ画面 ----------
    出陣から開いて、技か装備をかえる。上=今の技(6つの枠)、中=1列に4つの一覧、下=選んだものと今のもののくらべ。形と部品は育成(raise.js)と同じ */
-let using=false,slot=0,chPick=null,chY=0,undo=null,chSee=0;/* 番号(slot)は枠そのもの、見せる順番は orOf(12/26)。undo=[技のならび] に、場所の順番(or)もつける */
+let using=false,slot=0,chPick=null,chY=0,undo=null,chSee=0,swp=false;/* swp=「場所を入れ替え」を押して、もう1つの枠を待っている時。 番号(slot)は枠そのもの、見せる順番は orOf(12/26)。undo=[技のならび] に、場所の順番(or)もつける */
 const CF={move:{el:[],r:[],fe:[],kd:[],s:0,w:''},gear:{el:[],r:[],fe:[],s:0,w:''}};
 const powOf=id=>MOVES[id].pow?basePow(id,curId())*(MOVES[id].hits||1):0,powT=id=>{const m=MOVES[id];return m.pow?`威力${Math.round(basePow(id,curId()))}${m.hits?`×${m.hits}`:''}`:m.heal?'回復':'補助'},enT=id=>MOVES[id].cost?`消費${MOVES[id].cost}`:`+${MOVES[id].gain||0}たまる`;
 const CK={
@@ -5872,22 +5872,22 @@ const CK={
     sort:[['レア度の順',k=>RK3.move.r(k)*1e3+(MOVES[k].type===CHARS[curId()].type)*500+powOf(k)],['威力の順',powOf],['消費が少ない順',k=>-MOVES[k].cost*1e3+powOf(k)||0],['レベルの順',k=>skill(k)*1e3+powOf(k)]]},
   gear:{K:RK3.gear,own:RK3.gear.own,on:g=>S.chars[curId()].gear===g,
     sort:[...RK3.gear.sort,['素早さの順',k=>gearUp(k,'spd',S.gear[k],glOf(k))]]}};
-function openPick(tab,i=0){using=true;growTab=tab;slot=i;chPick=undo=null;chSee=chY=0;if(tab==='gear')chPick=S.chars[curId()].gear||null;growBox()}
+function openPick(tab,i=0){using=true;growTab=tab;slot=i;chPick=undo=null;chSee=chY=0;swp=false;if(tab==='gear')chPick=S.chars[curId()].gear||null;growBox()}
 const chList=()=>{const C=CK[growTab],f=CF[growTab],v=C.sort[f.s][1],w=kana(f.w),id=curId(),mv=growTab==='move',can=g=>growTab==='move'||canWear(g,id);return C.own().filter(k=>inF(f.el,C.K.el(k))&&inF(f.r,C.K.r(k))&&inEv(f,growTab,k)&&inKnd(f,k)&&(!w||kana(C.K.name(k)).includes(w))).sort((a,b)=>/* そのキャラの専用技は、いつもいちばん上 */(mv?ownMove(id,b)-ownMove(id,a):0)||can(b)-can(a)||C.on(b)-C.on(a)||v(b)-v(a)||C.K.r(b)-C.K.r(a))};
 function chooseBox(msg=''){const el=$('rz'),C=CK[growTab],mv=growTab==='move',f=CF[growTab],id=curId(),c=S.chars[id],set=mv?setOf():[],l=chList(),all=C.own().length,on=[...kndOn(f),...f.fe.map(FEVN),...f.el.map(ELN),...f.r.map(RTIER),...(f.w?[`「${esc(f.w)}」`]:[])].join(' ');rzFit();
   el.className=`cho${chPick||mv&&chSee?' pk':''}`;el.innerHTML=nhHead(`${mv?'技':'装備'}を選択`,`<span class="chw"><img alt="" src="${PICS[lookOf(id)]}">${nameOf(id)}</span>`).replace('<button data-b','<button id="gwb" data-b')+
-  (mv?`<div class="cst" role="group" aria-label="今の技">${orOf(c).map(i=>[set[i],i]).map(([m,i])=>m?`<button data-i="${i}" aria-pressed="${i===slot}" class="${isUlt(m)?'ult':''}" style="--c:${TYPES[MOVES[m].type].color}">${ultB(m)}<img alt="" src="${iconOf(m)}">${skill(m)>=MAX_SKILL?MXB:''}<span><b>${MOVES[m].name.replace('チャージ','<wbr>チャージ')}</b><small>${MOVES[m].pow?powT(m):enT(m)}</small></span></button>`:`<button data-i="${i}" aria-pressed="${i===slot}" class="emp"><i>＋</i><span><b>空き</b></span></button>`).join('')}</div>`:'')+
+  (mv?`<div class="cst${swp?' swp':''}" role="group" aria-label="今の技">${orOf(c).map(i=>[set[i],i]).map(([m,i])=>m?`<button data-i="${i}" aria-pressed="${i===slot}" class="${isUlt(m)?'ult':''}" style="--c:${TYPES[MOVES[m].type].color}">${ultB(m)}<img alt="" src="${iconOf(m)}">${skill(m)>=MAX_SKILL?MXB:''}<span><b>${MOVES[m].name.replace('チャージ','<wbr>チャージ')}</b><small>${MOVES[m].pow?powT(m):enT(m)}</small></span></button>`:`<button data-i="${i}" aria-pressed="${i===slot}" class="emp"><i>＋</i><span><b>空き</b></span></button>`).join('')}</div>`:'')+
   nhBar(on,C.sort[f.s][0],`${on?`${l.length}/`:''}${all}個`)+
   `<div class="rl"><div class="rg">${l.map(k=>chCard(C,k,id,mv)).join('')}</div>${l.length?'':all?'<p class="note">ここに出せるものがありません。「絞り込み」を「すべて解除」にしてください。</p>':'<p class="note">まだ装備がありません。「ガシャ」の「装備」で手に入ります。</p>'}</div>${mv?moveCmp(set,msg):gearCmp(id,c,msg,all)}`;
   const L=el.querySelector('.rl'),re=t=>{chY=L.scrollTop;chooseBox(t)},top=()=>{chY=0;chooseBox()},Q=s=>el.querySelector(s);L.scrollTop=chY;rzShrink(el);
+  const B=(s,go)=>{const b=Q(s);if(b)b.onclick=go};
   Q('[data-b]').onclick=()=>{se('back');growBack()};
-  el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;se('tap');slot=i;chPick=undo=null;chSee=1;re()});
-  L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;se('tap');undo=null;/* セット中の技を押すと、選んでいる枠と場所が入れ替わる(はるさんの希望、12/26)。同じ枠なら、詳細を見せるだけ */if(mv&&set.includes(k)){const i=set.indexOf(k);chPick=null;if(i===slot){chSee=1;return re()}const o=[...orOf(c)],x=o.indexOf(slot),y=o.indexOf(i),n=set[slot];undo=[...set];undo.or=c.or;[o[x],o[y]]=[i,slot];if(o.join()===OR0.join())delete c.or;else c.or=o;chSee=0;save();se('ok');re(n?`「${MOVES[n].name}」と「${MOVES[k].name}」の場所を入れ替えました。`:`「${MOVES[k].name}」の場所を変えました。`);if(!calm)for(const j of[slot,i])$('rz').querySelector(`[data-i="${j}"]`).animate([{transform:'scale(1.08)',filter:'brightness(1.8)'},{transform:'none'}],{duration:320});return}chSee=0;chPick=chPick===k?null:k;/* 最初から使える技は、5つめか6つめの枠に入る。空いている方、なければ6つめ */if(mv&&chPick&&slot<4&&BASIC.includes(k))slot=set[4]?5:4;re();
+  el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;/* 場所の入れ替え: 選んでいる枠と、押した枠の、見せる順番をとりかえる(はるさんの希望、12/26) */if(swp){swp=false;if(i===slot){se('back');return re()}const o=[...orOf(c)],x=o.indexOf(slot),y=o.indexOf(i);[o[x],o[y]]=[i,slot];if(o.join()===OR0.join())delete c.or;else c.or=o;save();se('ok');re();if(!calm)for(const j of[slot,i])$('rz').querySelector(`[data-i="${j}"]`).animate([{transform:'scale(1.08)',filter:'brightness(1.8)'},{transform:'none'}],{duration:320});return}se('tap');slot=i;chPick=undo=null;chSee=1;re()});B('#mswp',()=>{se('tap');swp=true;chPick=undo=null;chSee=1;re()});B('#mswx',()=>{se('back');swp=false;re()});
+  L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;se('tap');undo=null;swp=false;if(mv&&set.includes(k)){slot=set.indexOf(k);chPick=null;chSee=1;return re()}chSee=0;chPick=chPick===k?null:k;/* 最初から使える技は、5つめか6つめの枠に入る。空いている方、なければ6つめ */if(mv&&chPick&&slot<4&&BASIC.includes(k))slot=set[4]?5:4;re();
     /* くらべる所が開いて一覧がせまくなった時も、押した札が見えるように */const q=$('rz').querySelector(`.rl [data-k="${k}"]`),r=$('rz').querySelector('.rl');if(q){const a=q.getBoundingClientRect(),z=r.getBoundingClientRect();if(a.bottom>z.bottom)r.scrollTop+=a.bottom-z.bottom+8;else if(a.top<z.top)r.scrollTop-=z.top-a.top+8}});
   const rs=[...new Set(C.own().map(C.K.r))].sort((a,b)=>b-a);
   Q('[data-f]').onclick=()=>{se('tap');siftBox('絞り込み',[...(f.kd?[kndSift(f,C.own())]:[]),elSift(f,[...Object.keys(TYPES),...(mv?[]:['any'])]),{t:'レア度',many:f.r,o:rs.map(r=>[r,RTIER(r)])},evSift(f)],()=>chList().length+'個',top,{v:()=>f.w,set:v=>f.w=v})};
   Q('[data-o]').onclick=()=>{se('tap');siftBox('並び順',[{v:()=>f.s,o:C.sort.map(([t],i)=>[i,t]),set:v=>f.s=+v}],null,top)};
-  const B=(s,go)=>{const b=Q(s);if(b)b.onclick=go};
   B('#mno',()=>{se('back');chPick=null;re()});B('#gogs',()=>{se('ok');kind='gear';openGacha()});
   B('#mgo',()=>{const n=[...set],k=chPick;undo=[...set];undo.or=c.or;n[slot]=k;putSet(n);chPick=null;chSee=0;save();se('ok');re(`${MOVES[k].name}を入れました。`);if(!calm)$('rz').querySelector(`[data-i="${slot}"]`).animate([{transform:'scale(1.08)',filter:'brightness(2)'},{transform:'none'}],{duration:360})});
   B('#mout',()=>{const n=[...set];undo=[...set];undo.or=c.or;n[slot]='';putSet(n);chSee=0;save();se('back');re('はずしました。')});B('#mundo',()=>{putSet(undo);if(undo.or)c.or=undo.or;else delete c.or;undo=null;chSee=0;save();se('back');re('元にもどしました。')});
@@ -5901,7 +5901,8 @@ const ownBy=k=>{const o=OWNS[k]?.find(q=>S.chars[q])||OWNS[k]?.[0];return o?`<st
 /* 選んでいる技の詳細。セット中の技も、これから入れる技も、同じ形で1つだけ出す(はるさんの希望、12/26) */
 const moveCard=(m,on)=>{const M=MOVES[m];return`<div class="chi"><b>${M.name}</b><strong>${powT(m)}</strong><span>${enT(m)}</span></div><p class="chit">${on?'<strong class="chon">セット中</strong>':''}${ultB(m)}${ownMove(curId(),m)?'<strong class="owb">専用技</strong>':ownBy(m)}${tag(M.type)}${mkB(M)}${afB(CHARS[curId()].type,M)}<em>${RTIER(RK3.move.r(m))}</em>${skill(m)>=MAX_SKILL?MXB:S.moves[m]?`Lv.${skill(m)}`:''}</p>${(n=>n?`<p>${n}</p>`:'')(moveNote(M,noteK(m,ownMove(curId(),m)?curId():0)))}`};
 function moveCmp(set,msg){const now=set[slot],p=chPick,out=slot>3&&now?'<button id="mout">この技を解除</button>':'';
-  if(!p)return chSee&&now&&!msg?`<div class="chp">${moveCard(now,1)}${out}</div>`:`<div class="chp"><p role="status">${msg||(now?`「${MOVES[now].name}」とかえる技を、選んでください。`:'この枠に入れる技を、選んでください。')}</p>${undo?'<button id="mundo">元に戻す</button>':out}</div>`;
+  const sw='<button id="mswp">場所を入れ替え</button>';if(swp&&now)return`<div class="chp"><p role="status">「${MOVES[now].name}」と場所を入れ替える枠を、タップしてください。</p><button id="mswx">やめる</button></div>`;
+  if(!p)return chSee&&now&&!msg?`<div class="chp">${moveCard(now,1)}${out?`<div class="ngf">${out}${sw}</div>`:sw}</div>`:`<div class="chp"><p role="status">${msg||(now?`「${MOVES[now].name}」とかえる技を、選んでください。`:'この枠に入れる技を、選んでください。')}</p>${undo?'<button id="mundo">元に戻す</button>':out}</div>`;
   const bad=whyNot(p);return`<div class="chp">${moveCard(p)}${bad?`<p class="why">${bad}</p>`:''}<div class="ngf"><button id="mno">再選択</button><button class="main" id="mgo" ${bad?'disabled':''}>入れ替え</button></div></div>`}
 /* 装備をつけると、強さがどう変わるか */
 function gearCmp(id,c,msg,all){const g=chPick,q=g&&GEARS[g];if(!all)return'<div class="chp"><button class="main wide" id="gogs">装備ガシャへ</button></div>';if(!q)return`<div class="chp"><p role="status">${msg||'つける装備を、選んでください。'}</p></div>`;
@@ -8948,6 +8949,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:149,d:'12/26',t:'技の場所の入れ替え方が変わりました',im:'news149',b:['「技を選択」で枠を選んで「場所を入れ替え」を押し、もう1つの枠を押すと、2つの場所が入れ替わります。一覧の「セット中」の技を押すと、前と同じように、その技の詳細が出ます。','攻撃が当たらない時の「かわした」や「はずれ」の文字を、全部「MISS」にそろえました。当たりやすさは変わりません。']},
   {n:148,d:'12/26',t:'「育成」でも名前で検索できるようになりました',im:'news148',b:['「育成」の「絞り込み」に、「なかま」と同じ検索の欄がつきました。キャラ、技、装備のどれでも使えます。ひらがなでも、カタカナの名前が見つかります。']},
   {n:147,d:'12/26',t:'第4章と第5章のボスに「覇王進化」が登場',big:1,im:'news147',b:['サルガス、ネレウス、クロヴァルド、ケトゥス、ガレオス、アステリアが、覇王進化できるようになりました。体力とこうげきが+9%、まもりが+7%になり、覇気もつきます。','進化には、それぞれの専用アイテムが3個いります。そのキャラのボスに勝つと、40%で手に入ります。もうクリアした人も、次に勝った時は必ず1個手に入ります。','進化は「育成」からできます。ステージの敵の強さは変わりません。']},
   {n:146,d:'12/26',t:'技の場所を入れ替えられるようになりました',im:'news146',b:['「技を選択」で枠を選んで、下の一覧の「セット中」の技を押すと、2つの場所が入れ替わります。戦いのボタンも同じ順番になります。']},
@@ -9160,7 +9162,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='53a208fc';
+const VER='78beb6c5';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
