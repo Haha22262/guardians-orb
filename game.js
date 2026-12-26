@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='88c3f14e'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='88c3f14e'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'88c3f14e',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=88c3f14e');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='94e9829e'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='94e9829e'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'94e9829e',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=94e9829e');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -4689,7 +4689,9 @@ $('goevo').addEventListener('click',()=>{se('tap');evoBox(curId())});
    画面は choose.js。ここは、枠と技の計算だけ */
 /* 今のキャラの6つの枠。5つめと6つめ(sx)は、空のことがある */
 const setOf=()=>{const c=S.chars[curId()];return[...c.set,...sxOf(c,curId())]},putSet=l=>{const c=S.chars[curId()];c.set=l.slice(0,4);c.sx=l.slice(4,6);c.sx=sxOf(c,curId());if(c.sx.join()===sx0(curId()).join())delete c.sx},/* who=使うキャラ。専用技の時に、強くなる分を入れる */basePow=(id,who)=>Math.round(MOVES[id].pow*movePower({mlv:S.moves,skl:S.skill,own:who?1:0,id:who},MOVES[id])*10)/10;
-const moveNote=m=>(m.note||'').split('。').filter(t=>t&&!/^エネルギーが\dたまる$/.test(t)).join('。')||(m.pow?'追加の効果なし':'');
+/* 回復する技の%は、技レベルとかぶりで上がった分も入れる。k=movePower の値。説明の文の中の数字も、これに合わせる */
+const healPct=(m,k=1)=>Math.round(m.heal*k*100)+'%',healK=(id,who)=>movePower({mlv:S.moves,skl:S.skill,own:who?1:0,id:who},MOVES[id]);
+const moveNote=(m,k=1)=>(m.heal?(m.note||'').replace(/体力を\d+%回復/,`体力を${healPct(m,k)}回復`):m.note||'').split('。').filter(t=>t&&!/^エネルギーが\dたまる$/.test(t)).join('。')||(m.pow?'追加の効果なし':'');
 /* 技のしるし。mkB=魔力とこうげきのどちらで強くなるか、afB=キャラと技の属性の合い方(同じ=1.25倍、苦手=0.75倍) */
 const mkB=m=>m.pow?`<span class="mkb${isMag(m)?' mg':''}">${isMag(m)?'魔力':'攻撃'}</span>`:'',afB=(ty,m)=>{const k=m.pow?affin(ty,m):1;return k>1?`<span class="mkb up">属性一致 ${SAMEK}倍</span>`:k<1?`<span class="mkb dn">苦手属性 ${OPPK}倍</span>`:''};
 /* この枠に入れてよいか。だめなら理由 */
@@ -4967,7 +4969,7 @@ const hint=(m,t,q)=>{const k=m.pow?q?edge(q,m,t):match(m.type,t.type):1;return k
 const MXB='<b class="mxb">MAX</b>';
 /* 必殺技 = 専用の演出(epic.js epic2.js epic3.js)がある技。どのキャラがつけても演出が出る。演出を足したら、ここにも足す */
 const ULTS=['seikan','tenrin','tensho','kyokuya','shigure','mugenjin','agito','kaijin','yakumo','sekirai','genesis','daichi','meito','itsuya','eijin','nisshoku','shushoku','shugetsu','seisou','hoshiugachi','tokidachi','meio','shuen0','naraku','kaigan','hyokan','shuten'],/* キャラが1つずつ持つ技は、どれも必殺技と出す(はるさん、12/25) */isUlt=id=>isSig(MOVES[id]),ultB=id=>isUlt(id)?'<b class="ultb">必殺技</b>':'';
-/* 技が5つ以上の時の、小さいボタンに出す短い説明。1つだけ出す。威力は、技レベルとかぶりで上がった分も入れる(dtPow。そろえる対戦では、そろえた後のレベル) */const brief1=(m,q)=>(m.pow?`威力${Math.round(q?dtPow(q,m):m.pow)}${m.hits?`×${m.hits}`:''}`:m.guard?`被ダメ${fxPct(GUARD-1)}`:m.gain>1?m.soft?'被ダメ-30%':m.nx?`次の攻撃${m.nx}倍`:'チャージ':brief(m).split(/<|[\s\u3000・]/)[0])+gainTag(m);
+/* 技が5つ以上の時の、小さいボタンに出す短い説明。1つだけ出す。威力は、技レベルとかぶりで上がった分も入れる(dtPow。そろえる対戦では、そろえた後のレベル) */const brief1=(m,q)=>(m.pow?`威力${Math.round(q?dtPow(q,m):m.pow)}${m.hits?`×${m.hits}`:''}`:m.guard?`被ダメ${fxPct(GUARD-1)}`:m.gain>1?m.soft?'被ダメ-30%':m.nx?`次の攻撃${m.nx}倍`:'チャージ':m.heal&&q?`体力+${healPct(m,movePower(q,m))}`:brief(m).split(/<|[\s\u3000・]/)[0])+gainTag(m);
 function ask(q,t){dtShut?.();$('moves').className=q.moves.length>4?'two six':'two six c4';$('moves').replaceChildren(...q.moves.map(id=>{const m=MOVES[id],b=document.createElement('button');const top=q.skl[id]>=MAX_SKILL;b.className='move'+(top?' mx':'')+(isUlt(id)?' ult':'');b.id='mv-'+id;b.style.setProperty('--c',TYPES[m.type].color);b.innerHTML=`<i style="background-image:url(${iconOf(id)})"></i>${top?MXB:''}${ultB(id)}${costTag(m)}<span><u class="nm${[...m.name].length>6?' lg':''}">${m.name}</u><small>${q.srest&&isSig(m)?`あと${q.srest}ターン休み`:q.grest&&id==='guard'&&!canUse(q,m)?'連続使用不可':q.rest&&holds(m)?'あと1回休み':brief1(m,q)}</small></span>${hint(m,q===P?F:P,q)}`;b.addEventListener('click',()=>choose(m));return b}));
   /* 長い名前は、1行に入る大きさまで小さくする */$('moves').querySelectorAll('.nm').forEach(u=>{const r=document.createRange();r.selectNodeContents(u);const w=r.getBoundingClientRect().width,W=u.closest('button').clientWidth-14;if(W>0&&w>W)u.style.fontSize=parseFloat(getComputedStyle(u).fontSize)*W/w+'px'});
   /* 超必殺技: いつも技の上に出しておく。オーブが5個たまると金色に光って押せる。1回の戦いで1度だけ */if(q.sup){const m=MOVES[q.sup],b=document.createElement('button'),go=canUse(q,m),n=Math.min(q.en,MAX_EN);b.id='supb';b.className=q.supd?'done':go?'go':'wait';b.innerHTML=`<i style="background-image:url(${iconOf(m.id)})"></i><span><small>超必殺技</small><b>${m.name}</b></span><u aria-label="オーブ ${n}/${MAX_EN}">${q.supd?'<em>使用済み</em>':`<q>${Array.from({length:MAX_EN},(_,k)=>`<s${k<n?' class="on"':''}></s>`).join('')}</q><em>${go?'5個使用':n<MAX_EN?`オーブあと${MAX_EN-n}個`:q.srest?`あと${q.srest}ターン休み`:'使用不可'}</em>`}</u>`;b.addEventListener('click',()=>choose(m));$('moves').prepend(b)}
@@ -5002,7 +5004,7 @@ const dtLv=(q,m)=>{if(m.sup)return supLv(q.skl,m.id,q.sig);const id=m.id;return 
 const dtR=m=>RTIER(RK3.move.r(m.id));
 /* 今使えない時の理由 */
 const dtNo=(q,m)=>m.sup&&q.supd?'この戦いでは、もう使いました。':q.en<m.cost?`エネルギーが、あと${m.cost-q.en}たりません。`:q.seal&&m.cost>=3&&!m.free?'封じられていて、エネルギー3以上の技は使えません。':q.srest&&isSig(m)&&!m.free?`必殺技は、あと${Math.min(q.srest,REST)}ターン使えません。`:q.grest&&m.id==='guard'&&!canUse(q,m)?'「まもる」は、つづけて使えません。':q.rest&&holds(m)&&!m.free?'止める技、封じる技、かわす技は、つづけて使えません。':'';
-const dtMove=(q,m,t)=>{const k=t?hint(m,t,q):'',no=t?dtNo(q,m):'',cost=m.cost?`消費${m.cost}`:'';return`<div class="dtm" style="--c:${TYPES[m.type].color}"><img alt="" src="${iconOf(m.id)}"><div><b>${m.name}</b><p><strong>${dtBig(q,m)}</strong>${cost?`<span>${cost}</span>`:''}${m.gain?`<span class="dtw">エネルギー+${m.gain}</span>`:''}</p></div></div><p class="dtx">${m.sup?'<b class="ultb">超必殺技</b>':ultB(m.id)}${!m.sup&&q.own&&ownMove(q.id,m.id)?'<strong class="owb">専用技</strong>':''}${tag(m.type)}${mkB(m)}${afB(q.type,m)}${m.sup?'':`<em>${dtR(m)}</em>`}<u>Lv.${dtLv(q,m)}</u>${k}</p><p class="dtx">${moveNote(m)||'追加の効果なし'}</p>${m.pow&&Math.round(dtPow(q,m))!==Math.round(m.pow)?`<p class="dty">技を育てた分で、威力${Math.round(m.pow)}→${Math.round(dtPow(q,m))}</p>`:''}${no?`<p class="dtn">${no}</p>`:''}`};
+const dtMove=(q,m,t)=>{const k=t?hint(m,t,q):'',no=t?dtNo(q,m):'',cost=m.cost?`消費${m.cost}`:'';return`<div class="dtm" style="--c:${TYPES[m.type].color}"><img alt="" src="${iconOf(m.id)}"><div><b>${m.name}</b><p><strong>${dtBig(q,m)}</strong>${cost?`<span>${cost}</span>`:''}${m.gain?`<span class="dtw">エネルギー+${m.gain}</span>`:''}</p></div></div><p class="dtx">${m.sup?'<b class="ultb">超必殺技</b>':ultB(m.id)}${!m.sup&&q.own&&ownMove(q.id,m.id)?'<strong class="owb">専用技</strong>':''}${tag(m.type)}${mkB(m)}${afB(q.type,m)}${m.sup?'':`<em>${dtR(m)}</em>`}<u>Lv.${dtLv(q,m)}</u>${k}</p><p class="dtx">${moveNote(m,m.heal?movePower(q,m):1)||'追加の効果なし'}</p>${m.heal&&healPct(m,movePower(q,m))!==healPct(m)?`<p class="dty">技を育てた分で、回復${healPct(m)}→${healPct(m,movePower(q,m))}</p>`:''}${m.pow&&Math.round(dtPow(q,m))!==Math.round(m.pow)?`<p class="dty">技を育てた分で、威力${Math.round(m.pow)}→${Math.round(dtPow(q,m))}</p>`:''}${no?`<p class="dtn">${no}</p>`:''}`};
 let dtShut=null;
 function dtOpen(m){dtShut?.();const q=chosen?F:P,t=q===P?F:P,el=document.createElement('div');el.id='mvd';el.innerHTML=`<div role="dialog" aria-label="${m.name}の説明">${dtMove(q,m,t)}<button>閉じる</button></div>`;document.body.append(el);
   /* 技のボタンのすぐ上に出す。せまい時は、まん中 */const box=el.firstChild,top=$('moves').getBoundingClientRect().top,H=innerHeight;if(top>box.offsetHeight+20)box.style.bottom=H-top+10+'px';else{box.style.top='50%';box.style.transform='translateY(-50%)'}
@@ -5145,7 +5147,7 @@ const RK3={
   move:{t:'技',ic:'scroll',max:()=>MAX_SKILL,own:()=>Object.keys(MOVES).filter(id=>S.moves[id]&&(MOVES[id].pow||MOVES[id].heal)),el:k=>MOVES[k].type,r:k=>MOVES[k].t===5.5?5.5:MOVES[k].r,lv:skill,pic:iconOf,name:k=>MOVES[k].name,on:k=>S.chars[S.sel].set.includes(k)||sxOf(S.chars[S.sel],S.sel).includes(k),cost:(k,n)=>rtSum(k,skill,n),
     sort:[['レア度の順',k=>MOVES[k].r*100+skill(k)],['レベルの順',k=>skill(k)*10+MOVES[k].r],['威力の順',k=>MOVES[k].pow?basePow(k)*(MOVES[k].hits||1):0]],
     rows:(k,n)=>{const m=MOVES[k],at=l=>{const v=(m.pow||m.heal)*movePower({mlv:S.moves,skl:{[k]:l}},m);return m.pow?Math.round(v*10)/10+(m.hits?`×${m.hits}`:''):Math.round(v*100)+'%'},l=skill(k);return[...(m.pow?[['強くなる能力',isMag(m)?'魔力':'こうげき']]:[]),[m.pow?'威力':'回復',at(l),at(l+n)],['エネルギー',m.cost?`${m.cost}を使う`:`${m.gain||0}たまる`]]},
-    more:k=>[OWNS[k]?`専用技: ${OWNS[k].map(q=>CHARS[q].r===6&&!S.chars[q]?'？？？':CHARS[q].name).join('、')}が使うと威力${OWNK}倍`:'',moveNote(MOVES[k]),S.moves[k]>1?`かぶった分で${S.moves[k]-1}回強化済み`:''].filter(Boolean).join('。')},
+    more:k=>[OWNS[k]?`専用技: ${OWNS[k].map(q=>CHARS[q].r===6&&!S.chars[q]?'？？？':CHARS[q].name).join('、')}が使うと威力${OWNK}倍`:'',moveNote(MOVES[k],healK(k)),S.moves[k]>1?`かぶった分で${S.moves[k]-1}回強化済み`:''].filter(Boolean).join('。')},
   gear:{t:'装備',ic:'ore',max:()=>MAX_GEAR,own:()=>Object.keys(S.gear||{}).filter(g=>GEARS[g]),el:k=>GEARS[k].el||'any',r:k=>GEARS[k].t===5.5?5.5:GEARS[k].r,lv:k=>glOf(k),pic:k=>gearPic(k),name:k=>gearName(k),on:k=>S.chars[S.sel].gear===k,cost:(k,n)=>rtSum(k,glOf,n),
     sort:[['レア度の順',k=>GEARS[k].r*100+glOf(k)],['レベルの順',k=>glOf(k)*10+GEARS[k].r],...STATS.filter(x=>x[1]!=='mag'&&x[1]!=='spd').map(([t,s])=>[t+'の順',k=>gearUp(k,s,S.gear[k],glOf(k))])],
     rows:(k,n)=>{const v=(s,l)=>`+${Math.round(gearUp(k,s,S.gear[k],l)*10)/10}%`,l=glOf(k);return STATS.filter(([,s])=>GEARS[k][s]).map(([t,s])=>[t,v(s,l),v(s,l+n)])},
@@ -5270,7 +5272,7 @@ const chCard=(C,k,id,mv)=>{const on=C.on(k),w=mv?0:wearer(k),up=mv?0:STATS.map((
 const ownTag=(k,id)=>{if(ownMove(id,k))return'<strong class="owb qob">専用技</strong>';const o=OWNS[k]?.find(q=>S.chars[q])||OWNS[k]?.[0];if(!o)return'';const no=CHARS[o].r===6&&!S.chars[o];return`<strong class="qwr qof"><img alt="${no?'ほかのキャラ':CHARS[o].name}の専用技"${no?' class="shade"':''} src="${PICS[o]}"></strong>`};
 const ownBy=k=>{const o=OWNS[k]?.find(q=>S.chars[q])||OWNS[k]?.[0];return o?`<strong class="owb owo">${CHARS[o].r===6&&!S.chars[o]?'ほかのキャラ':CHARS[o].name}の専用技</strong>`:''};
 /* 選んでいる技の詳細。セット中の技も、これから入れる技も、同じ形で1つだけ出す(はるさんの希望、12/26) */
-const moveCard=(m,on)=>{const M=MOVES[m];return`<div class="chi"><b>${M.name}</b><strong>${powT(m)}</strong><span>${enT(m)}</span></div><p class="chit">${on?'<strong class="chon">セット中</strong>':''}${ultB(m)}${ownMove(curId(),m)?'<strong class="owb">専用技</strong>':ownBy(m)}${tag(M.type)}${mkB(M)}${afB(CHARS[curId()].type,M)}<em>${RTIER(RK3.move.r(m))}</em>${skill(m)>=MAX_SKILL?MXB:S.moves[m]?`Lv.${skill(m)}`:''}</p>${(n=>n?`<p>${n}</p>`:'')(moveNote(M))}`};
+const moveCard=(m,on)=>{const M=MOVES[m];return`<div class="chi"><b>${M.name}</b><strong>${powT(m)}</strong><span>${enT(m)}</span></div><p class="chit">${on?'<strong class="chon">セット中</strong>':''}${ultB(m)}${ownMove(curId(),m)?'<strong class="owb">専用技</strong>':ownBy(m)}${tag(M.type)}${mkB(M)}${afB(CHARS[curId()].type,M)}<em>${RTIER(RK3.move.r(m))}</em>${skill(m)>=MAX_SKILL?MXB:S.moves[m]?`Lv.${skill(m)}`:''}</p>${(n=>n?`<p>${n}</p>`:'')(moveNote(M,M.heal?healK(m,ownMove(curId(),m)?curId():0):1))}`};
 function moveCmp(set,msg){const now=set[slot],p=chPick,out=slot>3&&now?'<button id="mout">この技を解除</button>':'';
   if(!p)return chSee&&now&&!msg?`<div class="chp">${moveCard(now,1)}${out}</div>`:`<div class="chp"><p role="status">${msg||(now?`「${MOVES[now].name}」とかえる技を、選んでください。`:'この枠に入れる技を、選んでください。')}</p>${undo?'<button id="mundo">元に戻す</button>':out}</div>`;
   const bad=whyNot(p);return`<div class="chp">${moveCard(p)}${bad?`<p class="why">${bad}</p>`:''}<div class="ngf"><button id="mno">再選択</button><button class="main" id="mgo" ${bad?'disabled':''}>入れ替え</button></div></div>`}
@@ -8013,6 +8015,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:125,d:'12/26',t:'回復する技の数字が、技レベルに合うようになりました',b:['「ひとやすみ」などの回復する技は、レベルを上げると回復する量が増えています。でも、戦いの技ボタンと説明文は、レベル1の数字のままでした。今のレベルの数字が出るように直しました。','回復する量そのものは、変わっていません。']},
   {n:124,d:'12/26',t:'大技の時のカクつきをへらしました',b:['必殺技や超必殺技を出すたびに、光の部品を作り直していたのを直しました。見た目は変わりません。']},
   {n:123,d:'12/26',t:'技の育成で、キャラから選べるようになりました',im:'newsrcv',b:['育成の「技」で「専用技をキャラから選択」を押すと、そのキャラの専用技と、セット中の技だけを見られます。']},
   {n:122,d:'12/26',t:'絞り込みに「イベント」を足しました',im:'newsfev',b:['育成、キャラ選択、図鑑、技と装備を選ぶ画面で、「魔王祭」と「クリスマス」だけを見られます。','キャラ選択の「お気に入り」の絞り込みが効かなかったのを直しました。']},
@@ -8201,7 +8204,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='1954e0b8';
+const VER='64d828cb';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
