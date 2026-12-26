@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='754dd02e'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='754dd02e'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'754dd02e',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=754dd02e');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='0b731330'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='0b731330'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'0b731330',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=0b731330');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -5497,7 +5497,12 @@ async function fiveScene(o,id){const live=()=>id===run,c=defOf(o),mo=/^kn/.test(
 function kiwami(th){const box=$('myth'),big=box.querySelector('b');box.querySelector('p').textContent='';box.hidden=false;big.hidden=false;big.textContent='極';big.classList.add('kiwa');se('big');navigator.vibrate?.([50,40,120]);crack(V3(),'#ffd84a',1.7);for(let i=0;i<6;i++){const a=i*1.047;pillar(V3(Math.cos(a)*1.25,0,Math.sin(a)*1.25),i%2?th.lite:'#ffd978',.2,3.8,900+i*70)}for(let i=0;i<3;i++)blast(V3(0,1,0),[th.c,'#ffd84a','#ffffff'][i],2.6+i,600+i*220);
   big.animate([{transform:'scale(3.4) rotate(6deg)',opacity:0},{transform:'scale(1) rotate(-4deg)',opacity:1,offset:.2},{transform:'scale(1.05) rotate(-4deg)',opacity:1,offset:.7},{transform:'scale(1.5) rotate(-4deg)',opacity:0}],{duration:1500,easing:'ease-out',fill:'both'}).finished.then(()=>{box.hidden=true;big.hidden=true;big.textContent='幻';big.classList.remove('kiwa')},()=>{})}
 const costOf=n=>n>1?COST10:COST1;
-async function spin10(n){if(S.coins<costOf(n)&&!(n>1&&freeTen(S,kind)))return;window.tally?.(`ガシャ ${TITLE(kind)} ${n>1?'10回':'1回'}`);wake();const out=pull(S,kind,n);msAdd('pull',n);save();return showPull(out,n)}
+/* 引く前の確認(はるさん、12/26 18:40)。今のコインと、引いたあとのコインを見せて、「引く」を押した時だけ引く。全部のガシャの1回と10回、結果の画面の「もう◯回」で同じ */
+let gaskOn=null;
+function pullAsk(n){if(gaskOn)return Promise.resolve(false);const fr=n>1&&freeTen(S,kind),c=fr?0:costOf(n),left=S.coins-c,k=kind,fe=festK(k),el=gaskOn=document.createElement('dialog');if(left<0){gaskOn=null;return Promise.resolve(false)}
+  el.className='gask';el.setAttribute('aria-label','ガシャの確認');el.innerHTML=`<div class="panel"><small class="gka">${TITLE(k)}</small><h2>${n>1?10:1}回引きますか？</h2><div class="gkc"><span><small>今のコイン</small><b>${S.coins}</b></span><i aria-hidden="true"></i><span class="to"><small>引いたあと</small><b>${left}</b></span></div><p class="gkm${fr?' gkf':''}">${fr?'<b>無料</b>コインは減りません':`<img alt="" src="pic/g-coin.webp"><b>-${c}</b>コイン`}</p><div class="gkb"><button class="wide" type="button">戻る</button><button class="main big" type="button">引く</button></div></div>`;
+  document.body.append(el);se('tap');return new Promise(done=>{const end=v=>{if(gaskOn!==el)return;gaskOn=null;el.close();el.remove();/* 開いている間に、期間が終わったガシャは引けない */if(v&&fe&&!festOn(fe)){se('back');v=false;if(mode==='gacha'&&!$('gacha').hidden)gachaList()}else se(v?'ok':'back');done(v)};const[no,go]=el.querySelectorAll('.gkb button');no.onclick=()=>end(false);go.onclick=()=>end(true);el.addEventListener('cancel',e=>{e.preventDefault();end(false)});el.addEventListener('click',e=>{if(e.target===el)end(false)});el.showModal()})}
+async function spin10(n,ok){if(S.coins<costOf(n)&&!(n>1&&freeTen(S,kind)))return;if(!ok&&!await pullAsk(n))return;window.tally?.(`ガシャ ${TITLE(kind)} ${n>1?'10回':'1回'}`);wake();const out=pull(S,kind,n);msAdd('pull',n);save();return showPull(out,n)}
 /* 出たものを見せる。one=ポイントで交換したとき */
 async function showPull(out,n,one){preload(out.filter(o=>o.k==='char'&&special(o)).map(o=>lookOf(o.id)));const M=altarOf(kind),id=++run,live=()=>id===run,hot=out.find(o=>o.r===6&&special(o))||out.find(special);showMachine(kind);ringOn(true);setLand(shrineOf());sureLoad();
   $('gacha').hidden=$('nav').hidden=$('hbar').hidden=true;$('coins').textContent=S.coins;let over=false,shown=false,wakeUp;const sb=$('scenebtn'),hurry=new Promise(r=>wakeUp=r);sb.textContent='スキップ';sb.hidden=false;sb.onclick=()=>{over=true;wakeUp();se('tap')};
@@ -5508,7 +5513,7 @@ async function showPull(out,n,one){preload(out.filter(o=>o.k==='char'&&special(o
   for(let i=0;i<out.length;i++){const o=out[i],c=cards[i];if(!live())return;
     if(special(o)){se('charge');nap=null;if(!calm)crackOrb(c,o.r,900);await wait(calm?200:900);if(!live())return;deal.hidden=true;try{await(o.r===6?mythScene(o,id):fiveScene(o,id))}catch(e){console.error(e);guest.clear();for(const k of['five','myth','gname','scenebtn'])$(k).hidden=true;dim(0)}if(!live())return;setLand(shrineOf());bgm('gacha');deal.hidden=false;openOrb(c);over=false;if(!calm)orbBits(c.querySelector('.sph'),o.r);await rest(320);continue}
     /* 演出で失敗しても、中身は必ず見せて先へ進む */try{await breakOrb(c,o,rest,()=>over)}catch(e){console.error(e);openOrb(c)}}
-  const close=document.createElement('button'),more=document.createElement('button');close.textContent='戻る';more.className='main';more.innerHTML=`もう${n>1?10:1}回<small style="display:block">${costOf(n)}コイン</small>`;more.disabled=S.coins<costOf(n);btns.className=one?'btns':'btns two';btns.replaceChildren(...(one?[close]:[close,more]));const back=()=>{deal.hidden=true;star=null;gachaHome();toGacha()};close.onclick=()=>{se('back');back()};more.onclick=()=>{se('ok');back();spin10(n)}}
+  const close=document.createElement('button'),more=document.createElement('button');close.textContent='戻る';more.className='main';more.innerHTML=`もう${n>1?10:1}回<small style="display:block">${costOf(n)}コイン</small>`;more.disabled=S.coins<costOf(n);btns.className=one?'btns':'btns two';btns.replaceChildren(...(one?[close]:[close,more]));const back=()=>{deal.hidden=true;star=null;gachaHome();toGacha()};close.onclick=()=>{se('back');back()};more.onclick=async()=>{if(!await pullAsk(n))return;back();spin10(n,1)}}
 /* ガシャポイントの交換 */
 function tradeBox(k){kind=k;const el=$('daily'),pt=S.pt?.[k]||0,l=POOLS[k].filter(p=>TRADE[tierOf(p)]).sort((a,b)=>tierOf(a)-tierOf(b));se('tap');el.setAttribute('aria-label','ガシャポイントの交換');
   el.innerHTML=`<div class="panel grow trd"><h2>ガシャポイント</h2><p class="tpt">${TITLE(k)}<b>${pt}</b>ポイント</p>${l.map((p,i)=>{const c=TRADE[tierOf(p)],hid=hidden6(p),max=!canGrow(S,p),kg=p.k==='char'&&(S.chars[p.id]?.n||0)>MAX_TOTSU;return`<section><img alt="" src="${hid?shadeOf(p):p.k==='char'?PICS[p.id]:picOf(p)}" class="${hid?shadeCls(p):''}"><div><h3><i>${rareName(tierOf(p))}</i> ${hid?'？？？':defOf(p).name}</h3><span class="xpg"><s style="width:${Math.min(100,pt/c*100)}%"></s></span><button data-i="${i}" class="${pt>=c&&!max?'main':''}" ${pt<c||max?'disabled':''}>${max?'もう最大です':pt<c?`あと${c-pt}ポイント`:kg?`${c}ポイントで${MATS.kg.name}と交換`:`${c}ポイントで交換`}</button></div></section>`}).join('')}<p class="note">1回引くごとに1ポイントたまります。ポイントは、ガシャごとに別々です。</p><button class="wide" id="gclose">閉じる</button></div>`;el.hidden=false;
@@ -8953,6 +8958,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:152,d:'12/26',im:'news152',t:'ガシャを引く前に、コインの確認が出ます',b:['ガシャの「1回」と「10回」を押すと、今のコインと、引いたあとのコインが見える窓が出ます。「引く」を押すまで、コインは減りません。結果の画面の「もう1回」「もう10回」も同じです。']},
   {n:151,d:'12/26',im:'news151',t:'裏の戦いに赤い霧が出ます',b:['裏のステージでは、戦っている間も、地図と同じ赤い霧が出ます。','「奈落の封印」のアイテムは、順番に落ちるようにしました。先に「封獄の鎖」、それを手に入れたあとの勝ちから「奈落の瞳」です。','「封獄の鎖」の確率は、20%から40%に上げました。5勝で必ず落ちるのは、今までと同じです。','「奈落の瞳」は20%のままですが、必ず落ちるまでの数が、5勝から10勝にのびました。もう持っているアイテムと、今まで数えた勝ちの数は、そのまま残ります。']},
   {n:150,d:'12/26',t:'ボスの新しい形態は、初めての1回は最後まで見られます',b:['ボスが新しい形態に変わる時のアニメーションは、形態ごとに、初めて見る1回だけ「SKIP」が出ません。2回目からは、今までどおり飛ばせます。もうそのステージに勝った人は、1回目から飛ばせます。']},
   {n:149,d:'12/26',t:'技の場所の入れ替え方が変わりました',im:'news149',b:['「技を選択」で枠を選んで「場所を入れ替え」を押し、もう1つの枠を押すと、2つの場所が入れ替わります。一覧の「セット中」の技を押すと、前と同じように、その技の詳細が出ます。','攻撃が当たらない時の「かわした」や「はずれ」の文字を、全部「MISS」にそろえました。当たりやすさは変わりません。']},
@@ -9168,7 +9174,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='8a049ff6';
+const VER='a6c9698a';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
