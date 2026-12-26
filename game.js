@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='712ac7b6'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='712ac7b6'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'712ac7b6',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=712ac7b6');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='2f28e652'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='2f28e652'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'2f28e652',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=2f28e652');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -4729,6 +4729,25 @@ const landWarm=id=>{try{const g=lands[id]??=buildLand(id);world3.add(g);const v=
 const scene3=()=>{let o=world3;while(o.parent)o=o.parent;return o};
 /* 場所が変わったことを伝える */
 const landTell=async nk=>{const f=FIELDS[FORMLAND[nk]];if(f)await line2(`戦いの場所が、「${f.name}」に変わった！`,1000)};
+/* ---------- 使い終わったキャラと地図の片づけ ----------
+   一度出したキャラ(1体 約6MB)と地図(1つ 約12MB)を、ずっと持ち続けると、長く遊んだ時にスマホのメモリが足りなくなる。
+   戦い、ガシャ、映像、読みこみの間は何もしない。それ以外の時に、最近使った分だけを残して、古い順に1つずつ手ばなす。
+   もう一度出す時は、スマホに残っている形から読み直すので、見た目は同じ。保存データにはさわらない */
+{const KEEP=6,KEEPD=24/* なかまの一覧は、見えている分が多いので、多めに残す */,KEEPL=2,FRESH=2e4,seen=new Map,seenL=new Map;
+const texs=(m,f)=>{for(const k in m)m[k]?.isTexture&&f(m[k]);for(const k in m.uniforms||{})m.uniforms[k]?.value?.isTexture&&f(m.uniforms[k].value)};
+const parts=(o,f)=>{for(const k in o){const v=o[k];if(v?.isBufferGeometry||v?.isTexture)f(v);else if(v?.isMesh){/* 目と口 */f(v.geometry);texs(v.material,f)}else if(k==='face'||k==='dec')v&&parts(v,f)}};
+const free=x=>{if(x.isTexture&&/^blob:/.test(x.image?.src||''))URL.revokeObjectURL(x.image.src);x.dispose()};
+/* 今の画面に出ている形か、しらべる */
+const inUse=()=>{const s=new Set;scene.traverse(o=>o.geometry&&s.add(o.geometry));return s};
+const old=(m,keep,n,now)=>[...m].filter(([k,t])=>now-t>FRESH&&!keep(k)).sort((a,b)=>a[1]-b[1]).slice(0,Math.max(0,m.size-n)).map(e=>e[0]);
+const dropModel=id=>{parts(made[id],free);delete made[id];seen.delete(id);for(const k of'cn'){const u=texBox[id+k];if(u&&KNF[id]===2){u.value?.dispose();delete texBox[id+k]}}};
+const dropLand=id=>{const g=lands[id];delete lands[id];seenL.delete(id);world3.remove(g);g.traverse(o=>{o.geometry?.dispose();if(o.isInstancedMesh)o.dispose();for(const m of[o.material].flat())m&&texs(m,x=>x.dispose())})};
+const tidy=()=>{if(!['map','home','grow','friend','title','end'].includes(mode)||bout||FILM.on||busy||document.hidden||Object.keys(wait4).length)return;const now=Date.now(),use=inUse();
+  for(const id in made){let u=!seen.has(id);parts(made[id],g=>{u||=use.has(g)});if(u)seen.set(id,now)}
+  for(const id in lands)if(land?.id===id||!seenL.has(id))seenL.set(id,now);
+  /* 1回に1つずつ。画面が止まらないように */
+  const m=old(seen,k=>!made[k],mode==='home'?KEEPD:KEEP,now)[0];if(m)dropModel(m);const l=old(seenL,k=>k===land?.id,KEEPL,now)[0];if(l)dropLand(l)};
+setInterval(()=>{try{tidy()}catch{}},1000)}
 /* ---------- 聖夜の神殿 ----------
    クリスマスのガシャ(キャラ、技、装備)だけの場所。雪の夜の大聖堂。柱の位置は shrine と同じ(LAMPX)なので、召喚の明かりもそのまま使える */
 const XMK=new Set(['xmc','xmm','xmg']),MOK=new Set(['knc','knm','kng']),shrineOf=(k=kind)=>XMK.has(k)?'yule':MOK.has(k)?'maoh':'shrine',inShrine=()=>['shrine','yule','maoh'].includes(land?.id);
@@ -6277,7 +6296,9 @@ const AURA=['','#58c8ff','#58e07a','#ffd02e','#ff62c0','#ffffff'],auraName=['','
 const altNow=id=>S.chars[id]?.dk===1&&S.chars[id].evo?CHARS[id].alt:null;
 /* 進化できるレベル。CHARS の evo.lv は引きつぎコードと敵の強さにも使うので変えず、育てる時だけここで上げる(はるさんの希望 12/26 2:41。少し上げて、極と幻は特に高く)。a=1 は覇王進化。
    ef の人は、上げる前のレベルでもう進化できていたので、元のレベルのまま(12/26 4:52。上げた時に、進化できなくなっていた) */
-const evoLv=(id,a)=>{const c=CHARS[id],n=!a&&S.chars[id]?.ef?c.evo.lv:c.r===6?Math.max(40,c.evo.lv):c.t?Math.max(35,c.evo.lv):c.r===3?c.evo.lv+2:Math.round(c.evo.lv*1.2);return a?c.alt.lv&&Math.max(c.alt.lv,n):n};
+/* 物語のボスの進化のレベル [進化, 覇王進化]。引きつぎコードの計算が CHARS の evo.lv を使うので、そちらは変えずに、ここで上書きする */
+const EVLV={poco:[12,22],ruri:[12,22],koda:[13,23],yoru:[13,23],yuki:[14,24],sora:[14,24],hoku:[15,25],tomo:[15,25],kirara:[15,25],neji:[16,26],sarg:[16,26],nere:[16,26],krov:[17,27],keto:[17,27],gale:[17,27],aste:[18,28],apas:[18,28],apat:[18,28],apak:[19,29],jemi:[19,29],kale:[19,29],mira:[20,30]};
+const evoLv=(id,a)=>{if(EVLV[id])return EVLV[id][a?1:0];const c=CHARS[id],n=!a&&S.chars[id]?.ef?c.evo.lv:c.r===6?Math.max(40,c.evo.lv):c.t?Math.max(35,c.evo.lv):c.r===3?c.evo.lv+2:Math.round(c.evo.lv*1.2);return a?c.alt.lv&&Math.max(c.alt.lv,n):n};
 const lookOf=id=>altNow(id)?.look||id+(S.chars[id]?.evo?'+':''),nameOf=id=>altNow(id)?.name||(S.chars[id]?.evo?CHARS[id].evo.name:CHARS[id].name),/* 追加の進化ができるか */canAlt=id=>{const c=S.chars[id],a=CHARS[id].alt;return!!(a&&c?.evo&&c.dk==null&&(a.lv?c.lv>=evoLv(id,1)&&matOf(altNeed(id)[0])>=altNeed(id)[1]:S[a.item]))},/* 進化の素材が足りるか。ef=素材ができる前にレベルが届いていたキャラ */matOf=k=>S.mat?.[k]|0,matOk=id=>{const[k,n]=evoNeed(id);return!!S.chars[id]?.ef||matOf(k)>=n},canEvo=id=>{const c=S.chars[id];return!!c&&!c.evo&&c.lv>=evoLv(id)&&matOk(id)},totsu=c=>Math.min(MAX_TOTSU,(c?.n||1)-1);
 /* オーラを選ぶ: S.chars[id].au = 0(なし)〜5。選んでいない時は、いちばん新しい段階の色。見た目だけで、強さは変わらない */
 const auraN=c=>{const n=totsu(c),a=c?.au;return Number.isInteger(a)&&a>=0?Math.min(a,n):n};
@@ -9342,6 +9363,8 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:159,d:'12/26',im:'news159',t:'物語のボスが、進化しやすくなりました',b:['物語のボス22体の、進化と覇王進化に必要なレベルを下げました。進化はLv.12〜20、覇王進化はLv.22〜30です。','必要なアイテムの数は、前と同じです。もう進化しているキャラは、そのままです。']},
+  {n:158,d:'12/26',im:'news158',t:'長く遊んでも、ゲームが落ちにくくなりました',b:['いろいろなキャラや地図を見るほど、スマホのメモリをたくさん使っていました。使い終わった分を、片づけるようにしました。','キャラや地図の見た目と、保存データは変わりません。まだ落ちることがあれば、設定の「お問い合わせ」から教えてください。']},
   {n:157,d:'12/26',im:'news157',t:'画面が近いままになる不具合を直しました',b:['覇気の演出を押してとばすと、戦いの画面が近いままになることがありました。とばしても、ふつうの距離にもどるようにしました。','イベントのラスボスなど、覇気を持つ相手との戦いで起きていました。ご迷惑をおかけしました。']},
   {n:156,d:'12/26',im:'news156',t:'技「カウンター」を調整しました',b:['受けるダメージを減らす量を75%から40%に、返すダメージを80%から70%に下げました。','カウンターで受けた時も、麻痺、ねむり、やけどなどの追加効果を受けるようになりました。「まもる」は、今までどおりふせげます。','攻撃を受けて倒れた時は、カウンターが発動しないようにしました。前より弱い技になります。','ほかの技とステージの敵の強さは変わりません。']},
   {n:155,d:'12/26',t:'第7章「鏡の国」を追加しました',im:'news155',b:['冒険に、第7章「鏡の国」ができました。「さかさの泉」「万華鏡の回廊」「鏡の女王の城」の3つのワールド、全部で21ステージです。第6章をクリアすると進めます。','ボスは「ジェミナス」「カレイド」「ミラディア」の3体。はじめて勝つと仲間になります(★5)。専用アイテムを3個集めると、覇王進化もできます。アイテムは、そのボスの1回目の勝利で必ず、2回目からは40%で手に入ります。','第7章をクリアすると、称号「もうひとりの自分」がもらえます。第6章より難しいので、キャラのレベルと装備を育ててからの挑戦がおすすめです。']},
@@ -9563,7 +9586,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='93892194';
+const VER='0c70266f';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
