@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><script>window.GV='8253386a'</script><meta charset="utf-8">
+<html lang="ja"><head><script>window.GV='0f020fab'</script><meta charset="utf-8">
 <title>ガーディアンズ・オーブ</title>
 <link rel="manifest" href="app.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><script>if(Date.now()<Date.UTC(2027,0,7,15))document.querySelector("link[rel=icon]").href="icon-xmas.png"</script><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ガーディアンズ"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0a1026">
@@ -1159,7 +1159,7 @@ button.ult{border:2px solid #f0c25a!important;background:linear-gradient(100deg,
 #urab{display:none;position:fixed;inset:0;pointer-events:none;background:radial-gradient(80% 42% at 50% 34%,#6a02101f 10%,#4a0310b8 72%,#160005f2)}
 body:has(#map.ura:not([hidden])) #urab{display:block}#map.ura{border-color:#a8323c}
 #top .hc{margin-bottom:12px}#top>:not(.hc),#tools{transform:translateY(var(--tg,0));transition:transform .2s}
-/* 背の低い画面で、タグが3段以上の時は、場所の札がキャラに重なるので消す */@media(max-height:700px){.tgx #field{visibility:hidden}}
+/* 背の低い画面で、タグが3段以上の時は、場所の札がキャラに重なるので消す */@media(max-height:700px){}
 .mup{margin-left:6px;font:800 11px/1 var(--text);font-style:normal;padding:4px;border-radius:3px;color:#fff;background:#1c5a3c;box-shadow:0 0 0 1px #8df0b8;white-space:nowrap}
 
 /* 覇王進化の覇気の帯。レア度が高いほど、太く、光が強い */
@@ -1185,6 +1185,36 @@ dialog.seal{width:100%;height:100%;max-width:none;max-height:none;margin:0;paddi
 @media(max-height:640px){.srow i{height:50px}.sst{min-height:170px}.snd{padding:7px 8px}.swd{margin:5px 0;font-size:13px}.sbt{grid-template-columns:2fr 1fr}}
 @media(orientation:landscape) and (max-height:500px){.sbody{max-width:900px;display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-content:center}.sbody .sst{grid-row:1/6;grid-column:1;height:86vh;margin:0}.sbody>:not(.sst){grid-column:2}}
 @media(prefers-reduced-motion:reduce){.seal *{animation:none!important}}
+
+/* ===== 戦いの画面(12/26 はるさんの希望): キャラを大きく見せるために、体力の枠、控え、技の箱を小さくする =====
+   歯車は前と同じ、交代の下の右はし */
+#fight{position:relative;overflow:visible!important}#fight #msg{margin:-7px 0 5px;min-height:24px;font-size:15px;line-height:1.35}
+html:not(.ls) #fight{margin-bottom:-6px}
+html:not(.ls) .hc,html:not(.ls) .hc.foe{padding:6px 10px 7px;column-gap:7px;margin-bottom:0!important}html:not(.ls) .hc{grid-template-columns:38px minmax(0,1fr)}html:not(.ls) .hc.foe{grid-template-columns:minmax(0,1fr) 38px}
+html:not(.ls) .hf,html:not(.ls) .hf .av{width:38px;height:38px}html:not(.ls) .hf em{min-width:17px;height:17px;line-height:16px;font-size:10px}
+html:not(.ls) .hn{font-size:13px;line-height:1.15}html:not(.ls) .hn.lng span{font-size:10.5px;line-height:1.05}html:not(.ls) .hn u{font-size:10px;padding:2px 6px 2px 5px}
+html:not(.ls) .hv{line-height:1}html:not(.ls) .hv b{font-size:18px!important}html:not(.ls) .hv small{font-size:10.5px}
+html:not(.ls) #top .hc .hp,html:not(.ls) #top.b .hc.foe .hp{height:10px;margin-top:4px}html:not(.ls) #top .hc .pips{margin-top:5px;min-height:13px}html:not(.ls) .hc .pips .pl{font-size:10px}
+html:not(.ls) #top .hc .pips>i,html:not(.ls) #top.b .hc.foe .pips>i{width:12px;height:12px}
+html:not(.ls) #top{row-gap:15px}
+/* 控えは、細い1段 */
+html:not(.ls) #swap{min-height:36px;padding:1px 4px 1px 8px}html:not(.ls) #swap img{width:28px;height:28px}html:not(.ls) #swap .hp{height:7px}html:not(.ls) #swap b{padding:4px 14px}
+#gear2{width:42px;height:42px;min-height:42px;margin-left:auto}html:not(.ls) #tools{margin-top:8px!important}#tools.on #ptm{margin:0 auto 0 calc(50% - 44px);padding:5px 12px;font-size:16px}#tools.on #stb{width:42px;height:42px;min-height:42px}#tools.on #gear2{margin-left:0}
+html:not(.ls) .sw3 button,html:not(.ls) .sw3 p{min-height:36px;padding:1px 5px}html:not(.ls) .sw3 img{width:28px;height:28px}html:not(.ls) .sw3 b{font-size:12px}html:not(.ls) .sw3 .hp{height:6px}
+/* 技: 1段めが絵と、使う(たまる)エネルギー。2段めが名前、3段めが威力 */
+html:not(.ls) #moves.six{gap:9px 6px}
+html:not(.ls) .six .move,html:not(.ls) .six .move.ult{min-height:64px!important;padding:4px 7px!important;grid-template:21px auto/21px minmax(0,1fr)!important;gap:1px 5px;align-content:center!important;font-size:13px;line-height:1.18}
+html:not(.ls) .six .move i{width:21px!important;height:21px!important}html:not(.ls) .six .move small{font-size:12px!important;margin:0;line-height:1.25}html:not(.ls) .six .ec{font-size:15px}html:not(.ls) .six .move .ec small{font-size:11px!important}
+html:not(.ls) .six .move:has(.gn) .ec.z{visibility:hidden}html:not(.ls) .six .gn{position:absolute;right:8px;top:6px;font-size:14px;line-height:1.2}html:not(.ls) .six .move .gl{display:inline-block;width:11px;height:11px;margin-right:3px;vertical-align:-1px;overflow:hidden;text-indent:20px;border-radius:50%;background:radial-gradient(circle at 34% 26%,#fff 0 9%,#dff6ff 17%,#0000 34%),radial-gradient(circle,#58c8ff 0,#1a62e8 52%,#0a1f78 88%);box-shadow:0 0 0 1px #ffe19a}
+html:not(.ls) .six .move{position:relative}html:not(.ls) #supb{min-height:38px;padding-block:1px}html:not(.ls) #supb i{width:28px;height:28px}
+/* オーブがたまっても、大きさと場所は変えない。金色と光だけで伝える(はるさんの希望、12/26) */
+html:not(.ls) #supb.go{min-height:38px;border-width:1px}html:not(.ls) #supb.go i{width:28px;height:28px}#supb.go b{font-size:15px!important}.ls #supb.go{min-height:36px}.ls #supb.go i{width:28px;height:28px}
+.ls #fight{position:fixed}.ls #fight #msg{display:block;margin:0 0 4px;padding:0;min-height:1.3em;font-size:14px}
+/* 横画面: 控えは自分の体力の下、歯車は右はし */
+.ls #tools,.ls #tools.on{top:calc(var(--T) + 134px)!important}.ls #tools.on #ptm{margin:0 0 0 auto}
+.ls #top>.ally:not(.sw2):not(.sw3){top:calc(var(--T) + 132px)!important;bottom:auto!important;min-height:38px!important}.ls #swap{padding-block:0}
+/* 横画面: しるしが2段以上になっても、交代と歯車は動かさない(下げると技の箱に隠れて押せなくなる) */
+.ls #tools,.ls #top>.ally,.ls #top>#swap{transform:none!important}.ls #top>.ally,.ls #top>#swap{z-index:4}
 /* ---------- 横画面(iPhoneを横にした時) ----------  見た目は縦と同じで、並べ方だけを変える。html に ls がついた時だけ効く */
 html.ls{--L:max(10px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset-right));--N:calc(var(--L) + 74px);--T:max(8px,env(safe-area-inset-top));--B:max(10px,env(safe-area-inset-bottom))}
 .ls #ui{padding:0}.ls #ui>*{max-width:none;margin:0}.ls #footline{display:none!important}
@@ -1261,7 +1291,7 @@ html.ls{--L:max(10px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset
    先にこの画面だけを出して、絵(pics.json, orbs.json)、3Dの部品、ゲーム本体(game.js)を読む。
    20秒進まないか失敗したら「もう一度」を出す。読めたものは残して、残りだけ読み直す */
 window.PACK={};
-{const $=i=>document.getElementById(i),SIZE={"pics": 87847, "orbs": 246577, "game": 1779915, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
+{const $=i=>document.getElementById(i),SIZE={"pics": 87847, "orbs": 246577, "game": 1782261, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
  const total=Object.values(SIZE).reduce((a,b)=>a+b),mark=()=>{last=Date.now();goal=Object.keys(SIZE).reduce((a,k)=>a+(done[k]?SIZE[k]:Math.min(got[k]||0,SIZE[k]*.98)),0)/total*96};
  const draw=()=>{if(fin&&shown>=100||!$('ld'))return;shown+=Math.max(0,(goal-shown)*.12);if(goal-shown<.3)shown=Math.max(shown,goal);$('ldo').style.setProperty('--p',shown/100);$('ldb').firstElementChild.style.transform=`scaleX(${shown/100})`;$('ldn').textContent=Math.floor(shown)+'%';$('ldb').setAttribute('aria-valuenow',Math.floor(shown));requestAnimationFrame(draw)};
  const read=async(k,url,json)=>{if(done[k])return;const me=round,r=await fetch(url,{cache:'no-cache',signal:quiet.signal});if(!r.ok)throw Error(k);let t;
@@ -1272,8 +1302,8 @@ window.PACK={};
  const fail=()=>{if(fin||dead)return;dead=true;round++;quiet.abort();$('ld').classList.add('bad');$('ldt').textContent='読みこめませんでした。電波のよい所で、もう一度ためしてください。';$('ldr').hidden=false};
  window.LOADED=()=>{if(fin)return;fin=true;goal=100;const e=$('ld');setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),650)},260)};
  async function go(){dead=false;quiet=new AbortController();last=Date.now();$('ld').classList.remove('bad');$('ldr').hidden=true;$('ldt').innerHTML='読みこみ中<span>・・・</span>';const me=round;
-   try{await Promise.all([read('pics','pics.json?v=8253386a',1),read('orbs','orbs.json?v=8253386a',1),read('game','game.js?v=8253386a'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
-     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=8253386a');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
+   try{await Promise.all([read('pics','pics.json?v=0f020fab',1),read('orbs','orbs.json?v=0f020fab',1),read('game','game.js?v=0f020fab'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
+     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=0f020fab');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
  $('ldr').onclick=()=>{if(window.GAME_ON)location.reload();else go()};setInterval(()=>{if(!fin&&!dead&&Date.now()-last>20000)fail()},1000);
  requestAnimationFrame(draw);go()}
 </script>
@@ -1286,7 +1316,7 @@ window.PACK={};
   <div id="head">
     <button id="evb" hidden></button><button id="rkb" hidden></button><div id="hbar" hidden><button id="me" aria-label="名前とアイコン"><span id="mepic"></span><span class="mt"><b id="mename"></b><small id="merank"></small><span class="coin" id="coins"></span></span></button><button id="wname"></button><button id="newsbtn" class="sq"></button><button id="daybtn" class="sq"></button><button id="giftbtn" class="sq"></button><button id="gear" class="sq" aria-label="設定"></button><i class="br"></i><button id="wprev" class="sq" aria-label="前のワールド">◀</button><button id="wnext" class="sq" aria-label="次のワールド">▶</button></div>
     <div id="top" hidden></div>
-    <div id="tools" hidden><p id="field"><span></span></p><button id="gear2" class="sq" aria-label="設定"></button></div>
+    <div id="tools" hidden><button id="gear2" class="sq" aria-label="設定"></button></div>
   </div>
   <div id="foot">
     <section id="map" class="panel" hidden><div id="mfoe"></div><div id="gorow"><button class="main big" id="gomap"></button></div></section>
