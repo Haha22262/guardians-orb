@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='17a875bf'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='17a875bf'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'17a875bf',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=17a875bf');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='712ac7b6'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='712ac7b6'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'712ac7b6',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=712ac7b6');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -5085,7 +5085,7 @@ const WIDE=1,LS=()=>WIDE&&innerWidth>innerHeight*1.4&&innerHeight<=500;/* 1.4: �
 function openArea(){const W=innerWidth,H=fullH(),r=q=>{const e=$(q);return e&&!e.hidden&&e.offsetWidth?e.getBoundingClientRect():null},n=r('nav'),h=$('head').getBoundingClientRect(),R=mode==='map'?r('map'):mode==='home'&&choosing===2?r('hp'):mode==='join'?r('join'):mode==='end'?r('end'):null,f=mode==='fight'?r('fight'):null;const c=mode==='home'&&choosing===1?r('card'):null;if(f)return[0,W,34,f.top];return[c?c.right-24:n?n.right:0,R?R.left:W,h.bottom-(c?40:0),f?f.top:H]}
 /* キャラの画面で、名前の字の下のはし。キャラの頭は、ここより下に置く */
 const nameLow=()=>{const b=$('nkname').firstElementChild;return b?b.getBoundingClientRect().bottom-4:46};
-function frameArena(){if(FILM.cam)return filmCam();if(LS()&&['map','home','fight','end','join','intro'].includes(mode))return frameWide();const W=innerWidth,H=fullH(),top=(mode==='map'?52:mode==='home'&&$('home').className==='one'?nameLow():/* 戦いでは、歯車の段は数えない(横によけてあるので、キャラを大きくできる) */mode==='fight'?$('top').getBoundingClientRect().bottom:$('head').offsetHeight)+14,bot=(mode==='home'?H-$($('home').className==='two'?'hp':'nav').getBoundingClientRect().top:$('foot').offsetHeight)+14,free=Math.max(H*(mode==='home'?.2:.28),H-top-bot);
+function frameArena(){/* 映像が終わったあとに、映像のカメラが残っていたら、ふつうのカメラにもどす */if(FILM.cam&&!FILM.on&&!window.FILMTEST){FILM.cam=null;cam.fov=45;cam.updateProjectionMatrix()}if(FILM.cam)return filmCam();if(LS()&&['map','home','fight','end','join','intro'].includes(mode))return frameWide();const W=innerWidth,H=fullH(),top=(mode==='map'?52:mode==='home'&&$('home').className==='one'?nameLow():/* 戦いでは、歯車の段は数えない(横によけてあるので、キャラを大きくできる) */mode==='fight'?$('top').getBoundingClientRect().bottom:$('head').offsetHeight)+14,bot=(mode==='home'?H-$($('home').className==='two'?'hp':'nav').getBoundingClientRect().top:$('foot').offsetHeight)+14,free=Math.max(H*(mode==='home'?.2:.28),H-top-bot);
   const tan=Math.tan(rad(cam.fov/2)),ga=mode==='gacha'||mode==='join',home=!['fight','end','intro'].includes(mode),hh=ga?2.3:foe?Math.max(me.h,foe.h):me?.h||1.8,big=foe?.z===BOSS_SIZE&&!ga;
   if(mode==='map'||mode==='talk'){const el=mode==='map'?.74:.2,mf=mode==='map'?mapFit(W,H,tan,el):null,d=mf?mf.d:9,L=mode==='map'?spot(0,-.05,.1):V3(0,1.6,0),a=VIEW+clamp(spin,-.45,.45);cam.position.set(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el)).multiplyScalar(d).add(L);cam.lookAt(L);cam.setViewOffset(W,H,0,mf?mf.y:0,W,H);return}
   let dist=(1-close*.38)*Math.max((home?hh*1.22+.35:hh*1.05+2)/(2*tan*free/H),(home?big?5.1:4.3:(big?5:4.7))/(2*tan*cam.aspect))/zoom+.8;
@@ -5301,7 +5301,7 @@ function tick(now){if(rest3D()){last=now;requestAnimationFrame(tick);return}ease
   warmStep();if(!vsOver(now))R.render(scene,cam);vsDraw();if(FILM.on){post.run();brk.run()}keepShaders();requestAnimationFrame(tick)}
 /* 指でドラッグ=回す、2本指=大きさ */
 const pts=new Map();let gap=0;
-$('cv').addEventListener('pointerdown',e=>{pts.set(e.pointerId,e);gap=0;tapAt=pts.size===1?{x:e.clientX,y:e.clientY,t:e.timeStamp}:null;$('cv').setPointerCapture(e.pointerId)});
+$('cv').addEventListener('pointerdown',e=>{/* 1本目の指なら、前の指の残りを消す(2本指の拡大とまちがえないように) */if(e.isPrimary)pts.clear();pts.set(e.pointerId,e);gap=0;tapAt=pts.size===1?{x:e.clientX,y:e.clientY,t:e.timeStamp}:null;$('cv').setPointerCapture(e.pointerId)});
 $('cv').addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointerId,e);
   if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(gap)zoom=Math.min(1.8,Math.max(.55,zoom*d/gap));gap=d}
   else{const k=(e.clientX-o.clientX)*.008;spin-=k}});
@@ -6559,7 +6559,7 @@ function rigPt(a,k,p){const r=rigOf(a),v=new T.Vector3(...p);if(!r)return v;cons
    cam=カメラ {p:場所 l:見る所 f:画角 r:かたむき} / bloom=光のにじみ / rad=中心へ流れるぼけ / ab=色ずれ / rays=光のすじ
    shock()=空気のゆがみ / punch()=一瞬だけ白黒の決めごま / fdome=まわりを包む空間
    重いスマホでは lite になり、画面の加工だけを休む */
-const FILM={on:0,cam:null,bloom:0,rad:0,ab:0,rays:0,vig:0,neg:0,negT:0,sat:1,shk:0,tint:[1,1,1],c:V3(),fast:0,lite:0,slow:1},SHK={t:9,p:V3(),a:0};
+const FILM={on:0,no:0,cam:null,bloom:0,rad:0,ab:0,rays:0,vig:0,neg:0,negT:0,sat:1,shk:0,tint:[1,1,1],c:V3(),fast:0,lite:0,slow:1},SHK={t:9,p:V3(),a:0};
 const FV='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',NOISE='uniform sampler2D nz;float n(vec2 p){return texture2D(nz,p/64.).r;}float fb(vec2 p){return n(p)*.5+n(p*2.03+7.1)*.27+n(p*4.1+3.7)*.15+n(p*8.3+1.3)*.08;}';
 /* ---- 画面の加工。描き終わった画面を写し取り、明るい所だけをにじませて重ねる ---- */
 const post=(()=>{let W=0,H=0,A=null,L=[],ok=true;const sc=new T.Scene(),oc=new T.OrthographicCamera(-1,1,1,-1,0,1),q=new T.Mesh(new T.PlaneGeometry(2,2));q.frustumCulled=false;sc.add(q);
@@ -6645,12 +6645,13 @@ const eio=k=>k*k*(3-2*k),eout=k=>1-(1-k)**3,mixV3=(a,b,k)=>a.clone().lerp(b,k);
 /* 超必殺技の長さを、必殺技と同じ(約7秒)にする。SUPCUT[技]=カットごとの長さの倍率。0は、そのカットを写さず、状態だけ最後まで進める(音とつぶも出さない) */
 const filmCut=(ms,b)=>(globalThis.__cl?.push((b||"")+ms),FILM.cut)?FILM.cut[FILM.ci++]??1:1;
 const shot=(ms,A,B,each,ez=eio)=>{const m=filmCut(ms);if(!m){const s=FILM.skip;FILM.skip=1;try{each?.(0);each?.(1)}finally{FILM.skip=s}return Promise.resolve()}return shot0(ms*m,A,B,each,ez)};
-const shot0=(ms,A,B,each,ez)=>tween(ms,k=>{const q=ez(k);FILM.cam={p:mixV3(A.p,B.p||A.p,q),l:mixV3(A.l,B.l||A.l,q),f:(A.f||45)+((B.f||A.f||45)-(A.f||45))*q,r:(A.r||0)+((B.r??A.r??0)-(A.r||0))*q};each?.(k)});
+/* 映像がとちゅうで終わったら(押してとばした時など)、残りの動きはカメラにさわらない。no=何本めの映像か */
+const shot0=(ms,A,B,each,ez,no=FILM.no)=>tween(ms,k=>{if(no!==FILM.no||!FILM.on&&!window.FILMTEST)return;const q=ez(k);FILM.cam={p:mixV3(A.p,B.p||A.p,q),l:mixV3(A.l,B.l||A.l,q),f:(A.f||45)+((B.f||A.f||45)-(A.f||45))*q,r:(A.r||0)+((B.r??A.r??0)-(A.r||0))*q};each?.(k)});
 function filmCam(){const c=FILM.cam,s=FILM.shk+shakeA*.7,h=calm?0:.006;const j=(a,b)=>Math.sin(clock*a)*h+rnd(s);cam.position.set(c.p.x+j(1.7),c.p.y+j(2.3),c.p.z+j(1.3));cam.up.set(0,1,0);cam.lookAt(c.l.x+rnd(s),c.l.y+rnd(s),c.l.z);if(c.r)cam.rotateZ(c.r);const tall=innerHeight>innerWidth?1:.72;if(cam.fov!==c.f*tall){cam.fov=c.f*tall;cam.updateProjectionMatrix()}cam.clearViewOffset()}
 let filmT=[],kiHid=[];
 function filmTick(dt){if(!FILM.on)return;if(mode!=='fight'&&!window.FILMTEST)return filmEnd();FILM.shk*=Math.exp(-dt*6);fxLight.intensity=Math.min(fxLight.intensity,3.4);if(FILM.negT>0&&(FILM.negT-=dt)<=0)FILM.neg=0;SHK.t+=dt*1.7;
   /* 1秒に22コマを切るスマホでは、画面の加工を休む */filmT.push(dt);if(filmT.length>14){filmT.sort((a,b)=>a-b);if(filmT[7]>.045)FILM.lite=1;filmT=[]}}
-function filmEnd(){if(!FILM.on)return;duck(0);cloud.material.uniforms.fm.value=0;for(const a of acts)if(a.wink>4)a.wink=1;Object.assign(FILM,{on:0,cam:null,bloom:0,rad:0,ab:0,rays:0,vig:0,neg:0,sat:1,shk:0,fast:0,skip:0,cut:null});$('skip').hidden=true;SHK.t=9;fdome.visible=false;world3.visible=true;ringOn(true,STAGE_K);cam.fov=45;cam.updateProjectionMatrix();for(const o of kiHid)o.visible=true;kiHid=[];document.documentElement.classList.remove('film');shade.visible=true}
+function filmEnd(){if(!FILM.on)return;FILM.no++;duck(0);cloud.material.uniforms.fm.value=0;for(const a of acts)if(a.wink>4)a.wink=1;Object.assign(FILM,{on:0,cam:null,bloom:0,rad:0,ab:0,rays:0,vig:0,neg:0,sat:1,shk:0,fast:0,skip:0,cut:null});$('skip').hidden=true;SHK.t=9;fdome.visible=false;world3.visible=true;ringOn(true,STAGE_K);cam.fov=45;cam.updateProjectionMatrix();for(const o of kiHid)o.visible=true;kiHid=[];document.documentElement.classList.remove('film');shade.visible=true}
 async function film(a,b,[c0,c1,c2],body,tint=[1,1,1]){if(calm)return body();loadCues(1);duck(1);FILM.tint=tint;FILM.on=1;filmT=[];FILM.fast=FILM.skip=0;$('skip').hidden=!!FILM.nosk;FILM.bloom=.85;FILM.vig=.75;FILM.ab=.002;cloud.material.uniforms.fm.value=1;dim(0);world3.visible=false;ringOn(false);fdome.visible=true;domeMat.uniforms.a.value.set(...hex(c0));domeMat.uniforms.b.value.set(...hex(c1));domeMat.uniforms.c.value.set(...hex(c2));domeMat.uniforms.k.value.set(1,0,0,0);
   for(const x of[a,b])x.body.traverse(o=>{if((o.userData.ki||o.geometry?.attributes?.sd)&&o.visible){o.visible=false;kiHid.push(o)}});document.documentElement.classList.add('film');try{await body()}finally{globalThis.noAmb=false;filmEnd()}}
 addEventListener('pointerdown',()=>{if(FILM.on)FILM.fast=1},{passive:true});
@@ -9341,6 +9342,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:157,d:'12/26',im:'news157',t:'画面が近いままになる不具合を直しました',b:['覇気の演出を押してとばすと、戦いの画面が近いままになることがありました。とばしても、ふつうの距離にもどるようにしました。','イベントのラスボスなど、覇気を持つ相手との戦いで起きていました。ご迷惑をおかけしました。']},
   {n:156,d:'12/26',im:'news156',t:'技「カウンター」を調整しました',b:['受けるダメージを減らす量を75%から40%に、返すダメージを80%から70%に下げました。','カウンターで受けた時も、麻痺、ねむり、やけどなどの追加効果を受けるようになりました。「まもる」は、今までどおりふせげます。','攻撃を受けて倒れた時は、カウンターが発動しないようにしました。前より弱い技になります。','ほかの技とステージの敵の強さは変わりません。']},
   {n:155,d:'12/26',t:'第7章「鏡の国」を追加しました',im:'news155',b:['冒険に、第7章「鏡の国」ができました。「さかさの泉」「万華鏡の回廊」「鏡の女王の城」の3つのワールド、全部で21ステージです。第6章をクリアすると進めます。','ボスは「ジェミナス」「カレイド」「ミラディア」の3体。はじめて勝つと仲間になります(★5)。専用アイテムを3個集めると、覇王進化もできます。アイテムは、そのボスの1回目の勝利で必ず、2回目からは40%で手に入ります。','第7章をクリアすると、称号「もうひとりの自分」がもらえます。第6章より難しいので、キャラのレベルと装備を育ててからの挑戦がおすすめです。']},
   {n:154,d:'12/26',im:'news154',t:'冷笑スタンプ追加',b:['グループのチャットと、オンライン対戦のスタンプに、「どわーw」「うおw」「かっけw」の3つを足しました。']},
@@ -9561,7 +9563,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='66c30641';
+const VER='93892194';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
