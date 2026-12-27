@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><script>window.GV='d8837386'</script><meta charset="utf-8">
+<html lang="ja"><head><script>window.GV='1de233c2'</script><meta charset="utf-8">
 <title>ガーディアンズ・オーブ</title>
 <link rel="manifest" href="app.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><script>if(Date.now()<Date.UTC(2027,0,7,15))document.querySelector("link[rel=icon]").href="icon-xmas.png"</script><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ガーディアンズ"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0a1026">
@@ -1059,6 +1059,15 @@ button.ult{border:2px solid #f0c25a!important;background:linear-gradient(100deg,
 .cst.swp button:not([aria-pressed=true]){border:2px dashed #ffe08a!important;animation:swpk 1s ease-in-out infinite alternate}@keyframes swpk{to{border-color:#ffe08a66}}@media(prefers-reduced-motion:reduce){.cst.swp button{animation:none!important}}
 
 .mvxb{display:flex;flex-direction:column;gap:8px;max-height:100%}.mvxb .note{margin:0;flex:none}.mvxl{display:grid;gap:6px;overflow-y:auto;min-height:92px}.mvxl>div{display:grid;grid-template-columns:58px 1fr;gap:10px;align-items:center;padding:6px 10px;border:1px solid #c9a55a55;border-radius:4px;background:#0c1433}.mvxl img{width:58px;height:58px;object-fit:contain}.mvxl b{display:block;font-size:15px}.mvxl small{display:block;font-size:13px;line-height:1.5;color:#aab3d0}.mvxl small+small{color:#ffe9ad}.mvxl i{font-style:normal;margin-right:4px}.mvxb>*{flex:none}.mvxb>.mvxl{flex:0 1 auto}
+
+/* お気に入りの星のボタン(.fvb。fvw=文字つき)と、一覧の札のしるし(.qfv) */
+:is(#rz,#mvd) button.fvb{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border:1.5px solid #e7c46a;border-radius:6px;background:#18224a;color:#fff;font:700 14px/1.2 var(--text);box-shadow:none;white-space:nowrap}
+:is(#rz,#mvd) .fvb svg{flex:none;width:21px;height:21px;color:#8d96bd}:is(#rz,#mvd) button.fvb.fvw{width:auto;padding:0 11px}:is(#rz,#mvd) .fvw svg{width:17px;height:17px}
+:is(#rz,#mvd) button.fvb[aria-pressed=true]{background:linear-gradient(#ffe9ad,#d9a93f);color:#2a1a04}:is(#rz,#mvd) .fvb[aria-pressed=true] svg{color:#8e1c1f}
+#rz header .fvb{margin-left:auto}:is(#rz .chi,#rz .cnm):has(.fvb){position:relative;min-height:38px;padding-right:54px}#rz .chp .fvb{position:absolute;right:0;top:0;height:38px;min-height:38px}@media(max-height:480px) and (orientation:landscape){#rz header button.fvw{width:44px;padding:0;gap:0;font-size:0}#rz header .fvw svg{width:21px;height:21px}}
+.rg .qfv{position:absolute;left:3px;top:24px;z-index:2;width:18px;height:18px;margin:0;padding:0;color:#ffd75a;background:none;filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px #000)}.rg .qfv svg{display:block;width:100%;height:100%}
+.cho .rg button:has(.qmb) .qfv{top:43px}
+#mvd button.fvw{margin:0 0 8px auto}
 /* オンライン対戦、フレンド、階級 */
 .nt{display:grid;grid-template-columns:repeat(3,1fr);margin:-2px 0 12px!important}.nt button{margin:0}.nt [aria-selected=true]{background:linear-gradient(#0000,#f3d68c40);color:#ffe9ad;box-shadow:inset 0 -3px #ffd45e}
 .kc{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;padding:12px;border:1px solid #c9a55a88;border-radius:4px;background:linear-gradient(120deg,#5a3d1055,#0c1433 60%)}.kc .kai{width:104px;height:108px;filter:drop-shadow(0 4px 12px #0009)}.kc small{font-size:13px;color:#d9d2bf}.kc h3{margin:0!important;padding:0!important;border:0!important;font:800 26px/1.2 var(--head)!important;color:#ffe9ad}.kc p{margin:6px 0 0;font-size:14px}.kb{height:9px;margin:8px 0 3px;border-radius:5px;background:#060a1c;border:1px solid #c9a55a88;overflow:hidden}.kb i{display:block;height:100%;background:linear-gradient(90deg,#c98a1e,#ffe69a)}
@@ -1466,7 +1475,7 @@ html.ls{--L:max(10px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset
    先にこの画面だけを出して、絵(pics.json, orbs.json)、3Dの部品、ゲーム本体(game.js)を読む。
    20秒進まないか失敗したら「もう一度」を出す。読めたものは残して、残りだけ読み直す */
 window.PACK={};
-{const $=i=>document.getElementById(i),SIZE={"pics": 174635, "orbs": 246577, "game": 2206516, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
+{const $=i=>document.getElementById(i),SIZE={"pics": 174635, "orbs": 246577, "game": 2209753, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
  const total=Object.values(SIZE).reduce((a,b)=>a+b),mark=()=>{last=Date.now();goal=Object.keys(SIZE).reduce((a,k)=>a+(done[k]?SIZE[k]:Math.min(got[k]||0,SIZE[k]*.98)),0)/total*96};
  const draw=()=>{if(fin&&shown>=100||!$('ld'))return;shown+=Math.max(0,(goal-shown)*.12);if(goal-shown<.3)shown=Math.max(shown,goal);$('ldo').style.setProperty('--p',shown/100);$('ldb').firstElementChild.style.transform=`scaleX(${shown/100})`;$('ldn').textContent=Math.floor(shown)+'%';$('ldb').setAttribute('aria-valuenow',Math.floor(shown));requestAnimationFrame(draw)};
  const read=async(k,url,json)=>{if(done[k])return;const me=round,r=await fetch(url,{cache:'no-cache',signal:quiet.signal});if(!r.ok)throw Error(k);let t;
@@ -1477,8 +1486,8 @@ window.PACK={};
  const fail=()=>{if(fin||dead)return;dead=true;round++;quiet.abort();$('ld').classList.add('bad');$('ldt').textContent='読みこめませんでした。電波のよい所で、もう一度ためしてください。';$('ldr').hidden=false};
  window.LOADED=()=>{if(fin)return;fin=true;goal=100;const e=$('ld');setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),650)},260)};
  async function go(){dead=false;quiet=new AbortController();last=Date.now();$('ld').classList.remove('bad');$('ldr').hidden=true;$('ldt').innerHTML='読みこみ中<span>・・・</span>';const me=round;
-   try{await Promise.all([read('pics','pics.json?v=d8837386',1),read('orbs','orbs.json?v=d8837386',1),read('game','game.js?v=d8837386'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
-     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=d8837386');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
+   try{await Promise.all([read('pics','pics.json?v=1de233c2',1),read('orbs','orbs.json?v=1de233c2',1),read('game','game.js?v=1de233c2'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
+     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=1de233c2');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
  $('ldr').onclick=()=>{if(window.GAME_ON)location.reload();else go()};setInterval(()=>{if(!fin&&!dead&&Date.now()-last>20000)fail()},1000);
  requestAnimationFrame(draw);go()}
 </script>
