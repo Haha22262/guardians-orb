@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='52b03c68'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='52b03c68'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'52b03c68',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=52b03c68');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='ecf33978'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='ecf33978'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'ecf33978',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=ecf33978');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -518,7 +518,7 @@ const ITEMS={
 /* 育てるアイテム。成長のしずくはキャラ用、技の巻物は技用 */
 const GROW={drop:{name:'成長のしずく',xp:200,note:'キャラの経験値+200'},scroll:{name:'技の巻物',note:'技のレベルを上げる。1レベルで威力や回復+3%'},ore:{name:'鍛錬石',note:'装備のレベルを上げる。1レベルで、上がる強さが5%ふえる'}},MAX_SKILL=20,
   /* レベルを1つ上げるのに使う数。1〜10は合計25、10から先は急に増える(合計146) */
-  UPCOST=[1,1,2,2,3,3,4,4,5,6,7,8,10,12,14,17,20,24,28],scrollCost=lv=>UPCOST[Math.min(lv,UPCOST.length)-1];
+  UPCOST=[1,1,2,2,3,3,4,4,5,6,7,8,10,12,14,17,20,24,28],/* 技の巻物は、鍛錬石の約半分(はるさんの決定、12/27) */SKCOST=[1,1,1,1,1,1,2,2,2,3,3,4,5,6,7,8,10,12,14],scrollCost=lv=>SKCOST[Math.min(lv,SKCOST.length)-1];
 /* ステージに勝つともらえる数 [しずく,巻物]。初めて勝ったときと、2回目からで変える */
 const growDrop=(first,boss,rnd=Math.random)=>boss?first?[3,2,3]:[1,1,1]:first?[1,rnd()<.4?1:0,rnd()<.5?1:0]:[...(rnd()<.5?[1,0]:[0,1]),rnd()<.35?1:0];
 /* 技の強さ: かぶって強化したぶん × 技のレベルのぶん */
@@ -6087,7 +6087,7 @@ const glOf=g=>S.gl?.[g]||1;
 /* ---------- 育成 ----------
    選ぶ画面(1列に4つの一覧)と、育てる画面(1つを大きく)に分けている。一覧を押すと育てる画面へ、もどると一覧の同じ場所へ。
    キャラ、技、装備の3つとも同じ形。RK3 に、それぞれのちがう所だけを書く */
-const RTIER=r=>r===6?'幻':r===5.5?'極':'★'+r,rtSum=(id,l,n)=>{let s=0;for(let i=0;i<n;i++)s+=scrollCost(l(id)+i);return s};
+const RTIER=r=>r===6?'幻':r===5.5?'極':'★'+r,rtSum=(id,l,n,c=scrollCost)=>{let s=0;for(let i=0;i<n;i++)s+=c(l(id)+i);return s};
 /* キャラを n レベル上げるのに、しずくが何個いるか。本番と同じ gainXp で数えるので、ずれない */
 const dropsFor=(id,n)=>{const c=S.chars[id],goal=Math.min(MAX_LV,c.lv+n);let x=xpLeft(c);for(let l=c.lv+1;l<goal;l++)x+=needXp(l)*xpMul(l);let k=Math.max(1,Math.floor(x/GROW.drop.xp));for(;;k++){const q={lv:c.lv,xp:c.xp};gainXp(q,k*GROW.drop.xp);if(q.lv>=goal)return k}};
 const RK3={
@@ -6099,7 +6099,7 @@ const RK3={
     sort:[['レア度の順',k=>MOVES[k].r*100+skill(k)],['レベルの順',k=>skill(k)*10+MOVES[k].r],['威力の順',k=>MOVES[k].pow?basePow(k)*(MOVES[k].hits||1):0]],
     rows:(k,n)=>{const m=MOVES[k],at=l=>{const v=(m.pow||m.heal)*movePower({mlv:S.moves,skl:{[k]:l}},m);return m.pow?Math.round(v*10)/10+(m.hits?`×${m.hits}`:''):Math.round(v*100)+'%'},l=skill(k);return[...(m.pow?[['攻撃の種類',isMag(m)?'呪文(魔力)':'物理(こうげき)']]:[]),[m.pow?'威力':'回復',at(l),at(l+n)],['エネルギー',m.cost?`${m.cost}を使う`:`${m.gain||0}たまる`]]},
     more:k=>[({x:q=>`専用技: ${owHid(q)?'持ち主':owSN(q)}だけが使用可能。威力${fxPct(OWNK-1)}`,c:q=>`${owNm(k)}: どのキャラも使用可能。${owHid(q)?'持ち主':owSN(q)}が使うと威力${fxPct(OWNK-1)}`,a:()=>''})[owK(k)](owWho(k)),moveNote(MOVES[k],healK(k)),S.moves[k]>1?`かぶった分で${S.moves[k]-1}回強化済み`:''].filter(Boolean).join('。')},
-  gear:{t:'装備',ic:'ore',max:()=>MAX_GEAR,own:()=>Object.keys(S.gear||{}).filter(g=>GEARS[g]),el:k=>GEARS[k].el||'any',r:k=>GEARS[k].t===5.5?5.5:GEARS[k].r,lv:k=>glOf(k),pic:k=>gearPic(k),name:k=>gearName(k),on:k=>S.chars[S.sel].gear===k,cost:(k,n)=>rtSum(k,glOf,n),
+  gear:{t:'装備',ic:'ore',max:()=>MAX_GEAR,own:()=>Object.keys(S.gear||{}).filter(g=>GEARS[g]),el:k=>GEARS[k].el||'any',r:k=>GEARS[k].t===5.5?5.5:GEARS[k].r,lv:k=>glOf(k),pic:k=>gearPic(k),name:k=>gearName(k),on:k=>S.chars[S.sel].gear===k,cost:(k,n)=>rtSum(k,glOf,n,lv=>UPCOST[Math.min(lv,UPCOST.length)-1]),
     sort:[['レア度の順',k=>GEARS[k].r*100+glOf(k)],['レベルの順',k=>glOf(k)*10+GEARS[k].r],...STATS.filter(x=>x[1]!=='mag'&&x[1]!=='spd').map(([t,s])=>[t+'の順',k=>gearUp(k,s,S.gear[k],glOf(k))])],
     rows:(k,n)=>{const v=(s,l)=>`+${Math.round(gearUp(k,s,S.gear[k],l)*10)/10}%`,l=glOf(k);return STATS.filter(([,s])=>GEARS[k][s]).map(([t,s])=>[t,v(s,l),v(s,l+n)])},
     more:k=>GEARS[k].tr?`特性「${GEARS[k].tr.name}」${GEARS[k].tr.note}`:''}};
@@ -9438,6 +9438,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:175,d:'12/27',im:'news175',t:'技のレベルが、2倍上がりやすくなりました',b:['レベルを上げるのに必要な「技の巻物」が、約半分になりました。Lv.1からMAXまでの合計は171個→84個です。超必殺技も同じです。','1レベルごとの強さと、今の技レベル、持っている巻物は変わりません。']},
   {n:174,d:'12/27',im:'news174',t:'対戦の「ルール内容」が見られるようになりました',b:['ノーマル対戦とレアリティ対戦の見出しの横に「ルール内容」のボタンがつきました。装備をつけられる枠や、★3の能力が上がる条件、階級のポイントを確認できます。','対戦のルールは、今までと同じです。']},
   {n:173,d:'12/27',im:'news173',t:'対戦のキャラを選ぶ窓に、戻る矢印がつきました',b:['「対戦に出す3体」と「レアリティ対戦」の窓で、見出しの左の矢印を押すと、選んだ3体を変えずに戻れます。']},
   {n:172,d:'12/27',im:'news172',t:'「成長のしずく」で、レベルが上がりやすくなりました',b:['「成長のしずく」1個の経験値が、50から200になりました。レベル1から99まで上げるのに必要な個数は、1987個から497個になります。','今持っている「成長のしずく」も、同じように1個で経験値200になります。今のレベルと、敵の強さは変わりません。']},
@@ -9680,7 +9681,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='ac983469';
+const VER='3c8c7a31';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
