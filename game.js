@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='a3079201'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='a3079201'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'a3079201',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=a3079201');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='9b608ac0'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='9b608ac0'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'9b608ac0',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=9b608ac0');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -1342,8 +1342,8 @@ const formSide=(id,x)=>{const d=bossOf(id),m=d.fm||[1,1],f=newSide(d.id,{def:d,l
 /* レベルごとの体力の倍率 [[レベル, 倍率],...]。間は、まっすぐつなぐ */const hlAt=(l,L)=>{let a=l[0];for(const b of l){if(L<=b[0])return b===a?b[1]:a[1]+(b[1]-a[1])*(L-a[0])/(b[0]-a[0]);a=b}return a[1]};
 function foeM(st){const m=EVM[st-EM-1],L=m.up!=null?Math.max(m.lv,evLv(st)):m.lv,g=m.up!=null?1+Math.min(L,60)*.007+Math.max(0,L-55)*m.top:1;return formSide(stM(st).boss,{lv:L+(m.up||0),hp:m.hl?hlAt(m.hl,L):m.hp*g,atk:m.atk*g,sx:m.sx,px:m.px,per:m.per,mix:m.mix,nb:m.nb})}
 /* 正月。相手は、戦うキャラと同じくらいのレベルになる(下は lv まで)。場所ごとの [体力, こうげき] とボス。勝率は nysim.js */
-const NYF=[{lv:10,hp:.95,atk:.72,hp1:.03,atk1:.015},{lv:14,hp:1.2,atk:.88,hp1:.04,atk1:.02},{lv:20,hp:1.5,atk:1.02,hp1:.05,atk1:.025}],NYB3=[{up:2,hp:2.2,atk:1.05},{up:4,hp:2.1,atk:1.08},/* 今のEXの2体より強く(はるさんの決定、12/27 21:26)。勝率は FOE=20035 node exsim.js */{up:9,hp:3,atk:11,hl:[[20,.7],[50,.9],[80,1.52],[99,2.25]],/* Lv80より上だけ、こうげきを足す(はるさんの決定、12/28 10:14): Lv99、2凸の終天セラフィ→バルゴアで、勝率65%くらい。測るのは gosim.sh */al:[[80,1],[99,1.59]],sx:5.5,px:2.7,per:3}],/* 育ちきっていない人ほど、相手も弱くする [レベル, 倍率] */NYL=[[1,.6],[15,.66],[30,.76],[50,.9],[70,1],[99,1.12]];
-function foeNy(st){const i=evW(st)-2,W=NYE.W[i],q=NYF[i],n=nodeAt(st),L=Math.max(q.lv,evLv(st)),g=(1+Math.min(L,60)*.007)*hlAt(NYL,L);if(isBoss(st)){const b=NYB3[i],k=b.hl?hlAt(b.hl,L):g;return formSide(W.boss,{lv:L+b.up,hp:b.hp*k,atk:b.atk*k*(b.al?hlAt(b.al,L):1),n:1,...(b.sx?{sx:b.sx,px:b.px,per:b.per}:{})})}
+const NYF=[{lv:10,hp:.95,atk:.72,hp1:.03,atk1:.015},{lv:14,hp:1.2,atk:.88,hp1:.04,atk1:.02},{lv:20,hp:1.5,atk:1.02,hp1:.05,atk1:.025}],NYB3=[{up:2,hp:2.2,atk:1.05},{up:4,hp:2.1,atk:1.08},/* 今のEXの2体より強く(はるさんの決定、12/27 21:26)。勝率は FOE=20035 node exsim.js */{up:9,hp:3,atk:17.5,/* 一律で強く(はるさんの決定、12/28 10:32)。Lv99、2凸の終天セラフィ→バルゴアで65%くらい、育てるほど勝ちにくくならない形に。測るのは golv.sh */hl:[[20,1.2],[30,1.4],[50,1.72],[70,1.95],[80,2.05],[90,2.15],[99,2.26]],sx:5.5,px:2.7,per:3}],/* 育ちきっていない人ほど、相手も弱くする [レベル, 倍率] */NYL=[[1,.6],[15,.66],[30,.76],[50,.9],[70,1],[99,1.12]];
+function foeNy(st){const i=evW(st)-2,W=NYE.W[i],q=NYF[i],n=nodeAt(st),L=Math.max(q.lv,evLv(st)),g=(1+Math.min(L,60)*.007)*hlAt(NYL,L);if(isBoss(st)){const b=NYB3[i],k=b.hl?hlAt(b.hl,L):g;return formSide(W.boss,{lv:L+b.up,hp:b.hp*k,atk:b.atk*k,n:1,...(b.sx?{sx:b.sx,px:b.px,per:b.per}:{})})}
   const f=W.foes[n],c=CHARS[f.id];return newSide(f.id,{lv:Math.max(1,L-1+i+(n>>1)),evo:L>=c.evo.lv,look:1,hp:(q.hp+q.hp1*n)*g,atk:(c.r===3?1.06:c.r===5?.8:1)*(q.atk+q.atk1*n)*g*(noFree(f.moves)?.74:1),moves:f.moves,wear:{id:f.gear[0],lv:f.gear[1]}})}
 function foeEv(st){if(isM(st))return foeM(st);if(isNy(st))return foeNy(st);if(needX(st))return foeEv2(st);const n=nodeAt(st),L=evLv(st),W=EVENT.W,g=1+Math.min(L,60)*.007;if(isBoss(st)){const d=bossOf(W.boss);return newSide(d.id,{def:d,lv:L+2,hp:2.35*g,atk:.76*g,boss:1,moves:d.moves})}
   const q=W.foes[n],c=CHARS[q.id];return newSide(q.id,{lv:Math.max(1,L-2+n),evo:L>=c.evo.lv,look:1,hp:(.92+.06*n)*g,atk:(c.r===3?1:.9)*[.78,.76,.74,.72,.64,.56][n]*g,moves:q.moves,wear:{id:q.gear[0],lv:q.gear[1]}})}
@@ -10110,7 +10110,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='a9f40ac1';
+const VER='1490261a';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
