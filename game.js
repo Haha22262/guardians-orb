@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='95c171d8'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='95c171d8'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'95c171d8',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=95c171d8');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='c5fb46b1'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='c5fb46b1'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'c5fb46b1',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=c5fb46b1');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -45,7 +45,7 @@ const MOVES={
   drain: {name:'養分ドレイン',type:'leaf',r:4,cost:3,pow:38,drain:0.5,act:'beam',was:{pow: 30},note:'ダメージの50%を回復'},
   thorn: {name:'トゲトゲの庭',type:'leaf',r:4,cost:2,pow:10,hits:3,df:1.2,act:'quake',was:{df: 0, pow: 9.5},note:'3ターン、まもり+20%'},
   breaker: {name:'ガードくずし',type:'plain',r:4,cost:2,pow:28,pierce:1,weak:0.8,act:'lunge',was:{weak: 0, pow: 26},note:'3ターン、相手のまもり-20%'},
-  counter:{name:'カウンター',   type:'plain',r:4,cost:1,guard:1,gr:.6,thru:1,counter:.7,act:'guard',note:'受けるダメージを40%へらし、受けるはずだったダメージの70%を返す。追加効果と「貫通」の技はふせげない'},
+  counter:{name:'カウンター',   type:'plain',r:4,cost:2,guard:1,gr:.6,thru:1,counter:.7,act:'guard',note:'受けるダメージを40%へらし、受けるはずだったダメージの70%を返す。追加効果と「貫通」の技はふせげない'},
   rage: {name:'ピンチパンチ',type:'plain',r:4,low:1,cost:2,pow:26,act:'lunge',was:{pow: 20},note:'体力が少ないほど強い（最大+100%）'},
   thief: {name:'ちからドロボウ',type:'plain',r:4,cost:1,pow:12,steal:2,act:'lunge',note:'相手のエネルギーを2うばう'},
   flare: {name:'太陽フレア',    type:'fire', r:5,cost:5,pow:68,burn:3,act:'beam',note:'3ターンやけどさせる'},
@@ -849,15 +849,15 @@ function newSide(id,o={}){const c=o.def||CHARS[id],st=o.duel&&c.duel||c.st,lv=o.
 const CRIT=.08,CRITX=1.5;
 const SLEEP=3,WAKE=.6,HOLD=5,DODGE=4,guardUp=(s,n)=>{s.ward=Math.max(s.ward||0,n)};
 /* 相手に攻撃させない技(休み、封じる、かわす)。使った次の自分の番は、この仲間の技をどれも使えない */
-const holds=m=>!!(m.halt||m.stun||m.sleep||m.seal||m.evade)&&m.cost>0;/* 貫通の技の説明は、全部この言葉にそろえる */for(const m of Object.values(MOVES))if(m.pierce)m.note=(m.note?m.note+'。':'')+`「貫通」(まもるにはダメージ${Math.round((PGRD-1)*100)}%)`;for(const m of Object.values(MOVES))if((m.steal||m.ens)&&m.note&&!m.foe)m.note+='。先に動いて、相手の技のエネルギーが足りなくなると、その技はキャンセル。相手のエネルギーが0の時は、自分のエネルギー+1';for(const m of Object.values(MOVES))if(holds(m)&&m.note)m.note+='。次の自分の番は、止める技、封じる技、かわす技を使えない。一度きいた相手には、しばらくきかない'+(m.halt||m.stun||m.sleep?'。先に動いて止めると、相手のこのターンの行動も取り消せる':'');
+const ENLOW=2,holds=m=>!!(m.halt||m.stun||m.sleep||m.seal||m.evade)&&m.cost>0;/* 貫通の技の説明は、全部この言葉にそろえる */for(const m of Object.values(MOVES))if(m.pierce)m.note=(m.note?m.note+'。':'')+`「貫通」(まもるにはダメージ${Math.round((PGRD-1)*100)}%)`;for(const m of Object.values(MOVES))if((m.steal||m.ens)&&m.cost<=ENLOW&&m.note&&!m.foe)m.note+='。先に動いて、相手の技のエネルギーが足りなくなると、その技はキャンセル。相手のエネルギーが0の時は、自分のエネルギー+1';for(const m of Object.values(MOVES))if(holds(m)&&m.note)m.note+='。次の自分の番は、止める技、封じる技、かわす技を使えない。一度きいた相手には、しばらくきかない'+(m.halt||m.stun||m.sleep?'。先に動いて止めると、相手のこのターンの行動も取り消せる':'');
 /* 大技を封じられている間は、エネルギー3以上の技を使えない */
 const REST=3;
 /* 必殺技 = キャラが1つずつ持っている技(sig)と、超必殺技。ガシャでも出る、エネルギー2以下の軽い技(火山キックなど)はふくめない。どれか1つを使うと、そのあと REST ターンは、どの必殺技も使えない(はるさんの決定、12/25。1ターンから3ターンに 12/26)。
    srest=あと何ターンか(使ったターンも数える)。ボスが予告して出す技(free)は数えない */
 let SIGS=null;const isSig=m=>!!m&&(!!m.sup||(SIGS||=new Set(Object.values(CHARS).map(c=>c.sig).filter(i=>MOVES[i].boss||MOVES[i].cost>=3))).has(m.id));
-/* 先に動いた相手にエネルギーを奪われたり消されたりして、えらんだ技の分に足りなくなったか。足りなければ、その技はキャンセル(エネルギーは減らない)。ためてある予告の大技(free)と、keep の付いた技は止まらない。2台の計算(on-rules.js)でも同じものを使う */
+/* 先に動いた相手にエネルギーを奪われたり消されたりして、えらんだ技の分に足りなくなったか。足りなければ、その技はキャンセル(エネルギーは減らない)。キャンセルと、奪えない時の恩恵は、消費 ENLOW 以下の技だけ(はるさんの決定、12/29)。enx=このターンに、その技で減らされた印。ためてある予告の大技(free)と、keep の付いた技は止まらない。2台の計算(on-rules.js)でも同じものを使う */
 const enSafe=s=>s.own&&!s.duel,/* ステージでは、敵に奪われても自分の技は止まらない(難しさを前と同じにするため)。対戦では、おたがいに止まる */
-  noEn=(s,m)=>!!m&&!enSafe(s)&&!m.free&&!m.keep&&!m.charge&&!m.guard&&!m.swap&&s.en<(m.cost||0),
+  noEn=(s,m)=>!!m&&!!s.enx&&!enSafe(s)&&!m.free&&!m.keep&&!m.charge&&!m.guard&&!m.swap&&s.en<(m.cost||0),
   /* キャンセルの後始末。ボスの超必殺技は、もう一度予告からやり直す。止められるのは1回だけ(ずっと動けなくならないように) */enCut=(s,m)=>{if(m.sup&&s.boss){s.supw=0;s.supc=1}};
 const canUse=(s,m)=>s.en>=m.cost&&/* 星の戒め。ほかに使える技がない時は使える */!(s.kin&&m.id===s.lastm&&!m.free&&s.moves.some(i=>i!==m.id&&canUse(s,MOVES[i])))&&!(s.srest&&!m.free&&isSig(m))&&/* 「まもる」は、つづけて使えない(はるさんの決定、12/26)。ほかに使える技が1つもない時だけは、動けなくならないように使える */!(s.grest&&m.id==='guard'&&s.moves.some(i=>i!=='guard'&&canUse(s,MOVES[i])))&&/* 超必殺技は、1回の戦いで1体1度だけ(はるさんの決定、12/25) */!(m.sup&&s.supd)&&!(s.seal&&m.cost>=3&&!m.free)&&!(s.rest&&holds(m)&&!m.free);
 /* ===== 魔力(はるさんの決定、12/25) =====
@@ -890,7 +890,7 @@ const NOFOE={type:'plain',en:0},powShow=(q,m)=>m.pow*movePower(q,m)*(m.sup?supK(
 const aidK=(s,m)=>m.pow||m.heal?1:1+(m.counter?.03:.08)*((s.mlv?.[m.id]||1)-1),aidV=(v,k,b=1)=>k===1?v:Math.round((b+(v-b)*k)*100)/100;
 /* 相手のエネルギーが0で、奪えない、消せない時の恩恵: 自分のエネルギー+1 */
 /* ステージの敵には、つかない(難しさを前と同じにするため) */
-const enGift=(a,r)=>{if(a.own&&a.en<MAX_EN){a.en++;r.engot=1}};
+const enGift=(a,r,m)=>{if(m.cost<=ENLOW&&a.own&&a.en<MAX_EN){a.en++;r.engot=1}};
 function useMove(a,b,m,timing=1,field='open',rnd=Math.random){
   const f=FIELDS[field],r={hits:[],t:1};/* kin=同じ技を続けて使えない間に、くらべるための「前に使った技」 */a.lastm=m.id;/* 黒い星: 予告のあとに体力を crk の割合だけけずられていると、弱くなる */if(m.crk&&(a.bs??a.hp)-a.hp>=a.max*m.crk){r.crk=true;m={...m,pow:m.pow*.35}}/* 海神の寝がえり: ボスは、相手が必殺技を使った回数(din)をおぼえている。3回分まで */if(m.loud){r.loud=Math.min(3,a.din||0);m={...m,pow:m.pow*(1+.45*r.loud)};a.din=0}if(b.boss&&(isSig(m)||m.sup))b.din=(b.din||0)+1;/* 赤熱の甲羅割り: 水の技で冷めていると弱い */if(m.id==='neppa8'&&a.cool8){r.cool=true;m={...m,pow:m.pow*.4}}/* 千彩: 相手の苦手な属性になる */if(m.pris)m={...m,type:Object.keys(TYPES).find(t=>TYPES[t].beats===b.type)||m.type};/* 鏡うつし: 相手がさいごに使った技の威力を返す */if(m.mir){const k=MOVES[b.lastm],v=k?.pow?clamp(k.pow*(k.hits||1)*1.15,28,72):18;r.mir=k?.pow?k.name:'';m={...m,pow:v}}/* 覇皇の号令: むれがいる相手には強い */if(m.swk&&b.swm){r.swk=true;m={...m,pow:m.pow*m.swk}}/* bad=状態異常の相手に強い(麻痺は、動けない番まで) */if(m.bad&&illOf(b)){r.bad=true;m={...m,pow:m.pow*m.bad}}/* exk=EXイベントのボスに強い */if(m.exk&&exBoss(b)){r.exk=true;m={...m,pow:m.pow*m.exk}}/* evk=ふつうのイベントのボスに強い */if(m.evk&&evBoss(b)){r.evk=true;m={...m,pow:m.pow*m.evk}}if(m.sup)a.supd=1;if(holds(m))a.rest=2;if(isSig(m)&&!m.free)a.srest=REST+1;a.en=clamp(a.en-(m.free?0:m.cost)+(m.gain||0),0,MAX_EN);
   const ak=aidK(a,m);if(m.guard){a.guard=true;/* gr=守った時に受ける割合(ない技は GUARD) */a.gr=m.gr||GUARD;/* thru=守っても、追加効果は受ける */a.thru=m.thru||0;a.counter=m.counter?aidV(m.counter,ak,0):0;if(m.id==='guard')a.grest=2;/* 「まもる」で、まとわりつくむれを追いはらう */if(a.swm){a.swm=0;r.shoo=1}}
@@ -916,7 +916,7 @@ function useMove(a,b,m,timing=1,field='open',rnd=Math.random){
   const sum=r.hits.reduce((x,y)=>x+y,0);b.hitT=true;/* 熱い甲羅に攻撃すると、やけどする。水の技なら冷ます */if(b.hot&&m.pow&&b.hp){if(m.type==='water')b.cool8=r.cooled=1;else if(a.hp&&!a.tr?.cool&&!hzRes(a)){a.burn=Math.max(a.burn||0,3);r.hot=true}}if(b.slp&&b.hp&&rnd()<WAKE){b.slp=0;b.stun=false;r.woke=true}
   if(!b.hp)r.saved=rescue(b);
   const suck=(m.drain||0)*(a.boss?.5:1)+(a.tr?.drain||0)+hzV(a,'drain')*(a.boss?.5:1);if(suck&&!a.wound){r.heal=Math.min(Math.round(sum*suck*(1+hzV(a,'hup'))*(1-hzV(b,'eheal'))),a.max-a.hp);a.hp+=r.heal}
-  if(m.steal&&!shut){r.stole=Math.min(m.steal,b.en);b.en-=r.stole;a.en=Math.min(MAX_EN,a.en+r.stole);if(!r.stole)enGift(a,r)}
+  if(m.steal&&!shut){r.stole=Math.min(m.steal,b.en);b.en-=r.stole;if(r.stole&&m.cost<=ENLOW)b.enx=1;a.en=Math.min(MAX_EN,a.en+r.stole);if(!r.stole)enGift(a,r,m)}
   /* 封印のボスの行動: 解除、無効、反転 */
   if(m.tie&&!shut&&b.hp){b.tie=m.tie+1;r.tie=true}
   if(m.clean){r.clean=badOn(a);a.burn=a.wound=a.seal=a.rev=a.kin=a.swm=0}if(m.weak&&!shut&&b.hp){b.df=m.weak;b.dfT=4;r.weak=true}
@@ -931,11 +931,11 @@ function useMove(a,b,m,timing=1,field='open',rnd=Math.random){
   const free=b.ward;if(!shut&&b.hp&&(m.halt&&(m.halt>=1||rnd()<m.halt)||m.stun&&rnd()<m.stun*(b.boss?.5:1))){if(free)r.warded=true;else if(hzRes(b))r.hres=true;else{b.stun=r.stun=true;b.stunBy=m.type;guardUp(b,m.halt&&b.duel?99:HOLD)}}
   /* 眠り: 自分の番を2回(ボスは1回)休む。攻撃を受けると、60%で目をさます(wakeUp) */
   if(m.sleep&&!shut&&b.hp&&rnd()<m.sleep*(b.boss?.5:1)){if(free)r.warded=true;else if(hzRes(b))r.hres=true;else{b.stun=r.slept=true;b.slp=b.boss?SLEEP-1:SLEEP;b.stunBy='sleep';guardUp(b,HOLD+1)}}
-  if(b.stun)b.stn=2;/* ens=動きを止められなかった時は、かわりに相手のエネルギーをへらす */if(m.ens&&!shut&&b.hp&&!r.stun&&!r.slept){if(b.en){r.ens=Math.min(b.en,m.ens);b.en-=r.ens}else enGift(a,r)}
+  if(b.stun)b.stn=2;/* ens=動きを止められなかった時は、かわりに相手のエネルギーをへらす */if(m.ens&&!shut&&b.hp&&!r.stun&&!r.slept){if(b.en){r.ens=Math.min(b.en,m.ens);b.en-=r.ens;if(m.cost<=ENLOW)b.enx=1}else enGift(a,r,m)}
   if(m.seal&&!shut&&b.hp&&!free&&!(hzRes(b)&&(r.hres=true))){b.seal=m.seal+1;r.seal=true;guardUp(b,m.seal+HOLD-1)}else if(m.seal&&free&&!shut&&b.hp)r.warded=true;if(m.wound&&!shut&&b.hp&&!(hzRes(b)&&(r.hres=true))){b.wound=m.wound+1;r.wound=true}
   back();return r}
 /* ターンの終わり: やけどのダメージと、効果の残りターン */
-function endTurn(s){let d=0;s.swd=0;if(s.slp){if(--s.slp)s.stun=true;else if(s.stun&&s.stunBy==='sleep')s.stun=false}s.guard=s.hitT=false;s.soft=0;s.counter=0;s.rose=s.mend=0;if(s.burn&&s.hp){s.burn--;d=Math.max(1,Math.round(s.max*(s.boss?.02:.06)));s.hp=Math.max(0,s.hp-d);if(!s.hp)s.rose=rescue(s)}
+function endTurn(s){let d=0;s.swd=s.enx=0;if(s.slp){if(--s.slp)s.stun=true;else if(s.stun&&s.stunBy==='sleep')s.stun=false}s.guard=s.hitT=false;s.soft=0;s.counter=0;s.rose=s.mend=0;if(s.burn&&s.hp){s.burn--;d=Math.max(1,Math.round(s.max*(s.boss?.02:.06)));s.hp=Math.max(0,s.hp-d);if(!s.hp)s.rose=rescue(s)}
   /* むれ(ch6): swd=このターンにけずられた分 */if(s.swm&&s.hp){s.swm--;s.swd=Math.max(1,Math.round(s.max*(s.boss?.015:.045)));s.hp=Math.max(0,s.hp-s.swd);d+=s.swd;if(!s.hp)s.rose=rescue(s)}
   if(s.tr?.regen&&s.hp&&!s.wound){s.mend=Math.min(Math.round(s.max*s.tr.regen),s.max-s.hp);s.hp+=s.mend}
   {const g=hzV(s,'regen')*(s.boss?.5:1);if(g&&s.hp&&!s.wound){const h=Math.min(Math.round(s.max*g),s.max-s.hp);s.mend+=h;s.hp+=h}}if(s.hzx)s.hzx--;
@@ -5566,6 +5566,8 @@ async function summon(m,best,hot,stop,kiw,out=[]){/* 確定演出: 極か幻が�
   puff({at,n:26,tile:'rock',col:[c,l,'#ffffff'],v:6.5,size:[.24,.08],life:1,g:6,vr:7});puff({at,n:hot?70:40,tile:['star','spark'],col:['#ffffff',l,'#ffe9ad'],v:7.5,size:[.4,.04],life:1.1,vr:5,add:.5,drag:1.2});if(best>=5)puff({at:V3(0,3.6,0),n:40,r:2.4,tile:[mao?'leaf':'petal','star'],col:mao?['#b48cff','#1a1030','#ffffff','#8a5aff']:['#ff9fe0','#8ff4ff','#ffe27a','#ffffff'],v:1,dir:[0,-1,0],spread:.5,size:[.26,.18],life:2.4,vr:3});
   await T1(420,()=>{})}
 /* kind: numc=クリティカル(虹色) numg=技レベルMAX(金色)。字のふちと色を2枚に分けて重ねる */
+/* ターンの終わりのダメージ: やけど=赤(numb)、むれ(どくのように少しずつへる)=紫(nump)。両方の時は、2つに分けて出す */
+function dotPop(a,d,w=0){if(d>w)pop(a,d-w,'numb');if(w)setTimeout(()=>pop(a,w,'nump'),d>w?260:0)}
 function pop(a,txt,kind){const v=arena.localToWorld(mid(a).add(new T.Vector3((Math.random()-.5)*.5,.7,0))).project(cam),d=document.createElement('div');
   d.className='pop'+(kind?' dm2 '+kind:'');if(kind)d.innerHTML=`<i aria-hidden="true">${txt}</i><b>${txt}</b>`;else d.textContent=txt;d.style.left=Math.min(innerWidth-50,Math.max(50,(v.x+1)/2*innerWidth))+'px';d.style.top=Math.max(120,(1-v.y)/2*fullH())+'px';document.body.append(d);setTimeout(()=>d.remove(),900)}
 /* クリティカル: 虹色の文字と、星形のひかり */
@@ -6554,7 +6556,7 @@ async function perform0(a,b,A,B,m,mul,id){const live=()=>id===run,th={...THEME[m
   if(r.first)await line2(`特性「${A.tr.name}」！ ${A.name}の先制攻撃！`,600);
   if(r.saved&&!await saveShow(b,B,id))return;
   if(r.back){pop(a,r.back);hud();await hurt(a);await line2(`カウンター！${r.back}ダメージを返した！`);if(r.rose&&!await saveShow(a,A,id))return}
-  if(r.heal){if(m.pow)se('heal');pop(a,'+'+r.heal);hud();await wait(450)}
+  if(r.heal){if(m.pow)se('heal');pop(a,'+'+r.heal,'numh');hud();await wait(450)}
   if(!live())return;const t=[m.mate&&(r.mate?m.mate.up?`${r.mate.name}は、出てきた時に強くなる！`:r.mheal?`${r.mate.name}の体力が${r.mheal}回復した！`:`${r.mate.name}の体力はいっぱいだ。`:m.mate.up&&`${A.name}の攻撃と守りが上がった！`),m.soft&&`${A.name}は守りをかためて、エネルギーをためた！`,m.up&&`${A.name}のこうげきが上がった！`,m.nx&&`次の攻撃に、力をこめた！`,m.df&&`${A.name}のまもりが上がった！`,r.burn&&`${B.name}はやけどした！`,r.broke&&`攻撃で、影の繭がくだけた！`,r.wiped&&`${B.name}の強化が消えた！`,m.evade&&(A.evade?A.evade<9&&B.ward?`相手に見切られている！次はかわせない！`:`${A.name}は次の攻撃をかわすかまえだ！`:m.evade<1&&!r.miss&&A.hp&&`かわすかまえは、とれなかった`),r.stun&&`${B.name}は次のターン動けない！`,r.slept&&`${B.name}は眠ってしまった！`,r.woke&&`${B.name}は目をさました！`,r.warded&&`${B.name}には、まだ止める技がきかない！`,r.seal&&`${B.name}の大技を封じた！`,r.wound&&`${B.name}は体力を回復できなくなった！`,r.mir&&`鏡が、「${r.mir}」をうつして返した！`,r.mir===''&&`鏡には、弱い光しかうつっていなかった！`,r.swk&&`むれが、号令にこたえた！威力が上がった！`,r.swm&&`${B.name}に、手下のむれがまとわりついた！`,r.shoo&&`${A.name}は、むれを追いはらった！`,r.crk&&(m.id==='shako8'?`攻撃で、かまえがくずれていた！威力が下がった！`:`攻撃で、黒い星がくだけていた！威力が下がった！`),r.loud&&`必殺技のひびきで、海神が大きく動いた！威力が上がった！`,r.loud===0&&`海神は、しずかにねむっている。威力は低い！`,r.hot&&`熱い甲羅にふれて、${A.name}はやけどした！`,r.cooled&&`水の技で、甲羅の熱が冷めた！`,r.cool&&`冷めた甲羅で、威力が下がった！`,r.tie&&pair?.hp&&`海藻がからみついて、交代できなくなった！`,r.plun&&`${A.name}は、${B.name}の強化をうばった！`,m.grav&&`星の重力で、おそい方が先に動くようになった！`,r.kin&&`${B.name}は、同じ技を続けて使えなくなった！`,r.clean&&`${A.name}の状態異常が、全て消えた！`,m.id==='mukou'&&`状態異常と覇気が、2ターン効かなくなった！`,m.id==='hanten'&&`このターンの状態異常は、かけた側に返る！`,r.weak&&`${B.name}の守りが下がった！`,r.nul&&`${B.name}には、状態異常が効かない！`,r.refl&&`状態異常が、${A.name}に返ってきた！`,r.hres&&`${B.hz.n}で、状態異常を無効にした！`,r.stole&&`エネルギーを${r.stole}うばった！`,r.ens&&`${B.name}のエネルギーが${r.ens}へった！`,r.engot&&`相手のエネルギーが0なので、かわりに${A.name}のエネルギーが1たまった！`,r.bad&&`状態異常の相手に、威力が上がった！`,r.evk&&`イベントボスに、威力が上がった！`,r.exk&&`EXボスに、威力が上がった！`,m.rev&&'潮がさかさになった！属性の有利と不利が、入れかわった！',m.modo&&(r.nomodo?`${A.name}は時を巻きもどせない！回復がふうじられている！`:`${A.name}は、時を巻きもどした！`)].filter(Boolean);hud();if(r.stun)zapHit(b,B);for(const x of t){await line2(x);if(!live())return}}
 /* 装備の特性で、倒れずにこらえた */
 async function saveShow(a,A,id){if(id!==run)return false;se('charge');hud();circle(foot(a),'#ffcf3a',1.1,1100);pillar(foot(a),'#ffe9ad',.8,3.6,1100);pop(a,A.tr.name);await line2(A.tr.revive?`特性「${A.tr.name}」！ ${A.name}は光につつまれて復活した！`:`特性「${A.tr.name}」！ ${A.name}はこらえた！`,1200);return id===run}
@@ -6576,9 +6578,9 @@ async function turn(m,fm){busy=true;turns++;const id=run,live=()=>id===run;const
     if(!await rage(live))return}
   if(ally){await allyTurn(id);if(!live()||!await rage(live))return}
   acts.forEach(a=>{if(a.sh)a.root.remove(a.sh);a.sh=null});
-  for(const [q,a] of[[P,me],[F,foe]]){const live0=(P.hp||pair?.hp)&&F.hp,d=live0?endTurn(q):0;if(d){pop(a,d);puff({at:mid(a),n:12,r:.4,tile:'flame',col:THEME.fire.col,v:1.4,dir:[0,1,0],spread:.4,size:[.45,.05],life:.6,add:.5});a.flash.value=.5;hud();await line2(q.swd?q.swd<d?`${q.name}は、やけどとむれのダメージを受けた。`:`${q.name}は、むれに体力をけずられた。`:`${q.name}はやけどのダメージを受けた。`);if(!live())return}
+  for(const [q,a] of[[P,me],[F,foe]]){const live0=(P.hp||pair?.hp)&&F.hp,d=live0?endTurn(q):0;if(d){dotPop(a,d,q.swd);puff({at:mid(a),n:12,r:.4,tile:'flame',col:THEME.fire.col,v:1.4,dir:[0,1,0],spread:.4,size:[.45,.05],life:.6,add:.5});a.flash.value=.5;hud();await line2(q.swd?q.swd<d?`${q.name}は、やけどとむれのダメージを受けた。`:`${q.name}は、むれに体力をけずられた。`:`${q.name}はやけどのダメージを受けた。`);if(!live())return}
     if(live0&&q.hp&&(q.kuiN||q.eyeN)){await exSign(a,q);if(!live())return}
-    if(q.rose&&!await saveShow(a,q,id))return;if(live0&&q.mend){pop(a,'+'+q.mend);puff({at:mid(a),n:8,r:.4,tile:'plus',col:['#8ff0c0','#ffffff'],v:1,dir:[0,1,0],spread:.3,size:[.24,.05],life:.7,add:.4});hud()}}
+    if(q.rose&&!await saveShow(a,q,id))return;if(live0&&q.mend){pop(a,'+'+q.mend,'numh');puff({at:mid(a),n:8,r:.4,tile:'plus',col:['#8ff0c0','#ffffff'],v:1,dir:[0,1,0],spread:.3,size:[.24,.05],life:.7,add:.4});hud()}}
   if(!F.hp&&F.next&&!await rage(live))return;F.fresh=0;
   if(!P.hp&&F.hp&&pair?.hp&&!await swapIn(id,1))return;
   if(!P.hp||!F.hp)return finish(id);
@@ -9767,8 +9769,8 @@ async function onShow(ma,mb){const o=onb,R=o.R,id=run,live=()=>id===run;busy=tru
   for(const k of onFirst(R)){const A=onNow(R[k]),B=onNow(R[ot[k]]),m=mv[k],a=act(k),b=act(ot[k]);if(!A.hp||!B.hp)continue;if(m?.guard||m?.swap)continue;if(m&&A.stun){zapHit(a,A);hud();await line2(`${A.name}の動きが止まった！`,900);if(!live())return;continue}if(!m){const st=A.stun;A.stun=false;if(st)zapHit(a,A);hud();await line2(st?`${A.name}は${A.slp?'眠っている……':'動けない！'}`:`${A.name}は様子を見ている。`,900);if(!live())return;continue}if(noEn(A,m)){enCut(A,m);if(!await enMiss(a,A,m,live))return;continue}await wait(250);if(!live())return;
     A.late=A.stun;onAid(R[k],m);rndNow=R.rnd;try{await perform(a,b,A,B,m,onMul(R.n),id)}finally{rndNow=undefined}A.late=false;if(!live())return}
   acts.forEach(a=>{if(a.sh)a.root.remove(a.sh);a.sh=null});
-  if(!onOver(R))for(const k of ks){const q=onNow(R[k]),a=act(k),d=endTurn(q);if(d){pop(a,d);puff({at:mid(a),n:12,r:.4,tile:'flame',col:THEME.fire.col,v:1.4,dir:[0,1,0],spread:.4,size:[.45,.05],life:.6,add:.5});a.flash.value=.5;hud();await line2(q.swd?q.swd<d?`${q.name}は、やけどとむれのダメージを受けた。`:`${q.name}は、むれに体力をけずられた。`:`${q.name}はやけどのダメージを受けた。`);if(!live())return}
-    if(q.rose&&!await saveShow(a,q,id))return;if(q.mend){pop(a,'+'+q.mend);puff({at:mid(a),n:8,r:.4,tile:'plus',col:['#8ff0c0','#ffffff'],v:1,dir:[0,1,0],spread:.3,size:[.24,.05],life:.7,add:.4});hud()}}
+  if(!onOver(R))for(const k of ks){const q=onNow(R[k]),a=act(k),d=endTurn(q);if(d){dotPop(a,d,q.swd);puff({at:mid(a),n:12,r:.4,tile:'flame',col:THEME.fire.col,v:1.4,dir:[0,1,0],spread:.4,size:[.45,.05],life:.6,add:.5});a.flash.value=.5;hud();await line2(q.swd?q.swd<d?`${q.name}は、やけどとむれのダメージを受けた。`:`${q.name}は、むれに体力をけずられた。`:`${q.name}はやけどのダメージを受けた。`);if(!live())return}
+    if(q.rose&&!await saveShow(a,q,id))return;if(q.mend){pop(a,'+'+q.mend,'numh');puff({at:mid(a),n:8,r:.4,tile:'plus',col:['#8ff0c0','#ffffff'],v:1,dir:[0,1,0],spread:.3,size:[.24,.05],life:.7,add:.4});hud()}}
   if(!onOver(R))for(const k of ks)if(onNeed(R[k])&&!await onFall(k,id))return;
   for(const k of ks)if(!onNow(R[k]).hp&&onNext(R[k])>=0&&!onNeed(R[k])){R[k].at=onNext(R[k]);onNow(R[k]).bench=0;if(!await onSwap(k,id,1))return}
   hud();const w=onOver(R);if(w)return o.end(w==='d'?'void':w===o.k?'win':'lose','ko');onAsk()}
@@ -10353,7 +10355,8 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。from=出しはじめ to=消す時 until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
-  {n:186,d:'1/1',from:NYE.from,im:'news178',t:'正月イベント「初日の出の龍宮」を開催',b:['1/15 23:59まで、3つの場所、全部で21ステージのイベントを開催します。冒険の画面の上から挑戦できます。相手の強さは、出すキャラのレベルに合わせて変わります。','ラスボスの「暁天龍ゴウライ」にはじめて勝つと、必ず仲間になります。2回目からは、進化に使うアイテムが落ちます。覇王進化には、アイテムが3個いります。','「プレゼントボックス」で、お年玉も受け取れます。コイン20000、成長のしずく200個、技の巻物100個、鍛錬石100個です。','ステージをはじめてクリアすると手に入る宝物が3つと、称号が1つ増えます。','正月のログインボーナスと、イベントのミッションもあります。ログインボーナスは、1/15までに7日分受け取れます。']},
+  {n:187,d:'1/1',from:NYE.from,im:'news178',t:'正月イベント「初日の出の龍宮」を開催',b:['1/15 23:59まで、3つの場所、全部で21ステージのイベントを開催します。冒険の画面の上から挑戦できます。相手の強さは、出すキャラのレベルに合わせて変わります。','ラスボスの「暁天龍ゴウライ」にはじめて勝つと、必ず仲間になります。2回目からは、進化に使うアイテムが落ちます。覇王進化には、アイテムが3個いります。','「プレゼントボックス」で、お年玉も受け取れます。コイン20000、成長のしずく200個、技の巻物100個、鍛錬石100個です。','ステージをはじめてクリアすると手に入る宝物が3つと、称号が1つ増えます。','正月のログインボーナスと、イベントのミッションもあります。ログインボーナスは、1/15までに7日分受け取れます。']},
+  {n:186,d:'12/29',im:'news186w',t:'戦いの数字の色と、技の一部を変えました',b:['戦いの数字の色を、回復は緑、やけどは赤、「むれ」のダメージは紫に分けました。','「カウンター」の消費エネルギーが、1から2になりました。前より使いにくくなります。','エネルギーを奪う技、消す技で、「相手の技をキャンセルする」と「相手が0の時に自分のエネルギー+1」は、消費2以下の技だけの効果になりました。消費3以上の技は、奪う、消す効果だけになります。']},
   {n:185,d:'12/29',im:'news182',t:'第8章のキャラが表示されない不具合を直しました',b:['第8章のキャラの絵が出ず、戦いの読みこみで画面が長く止まり、ボタンがきかなくなることがありました。原因を直し、ほかの章と同じ速さで表示されるようになりました。','セーブデータや、キャラの強さは変わりません。']},
   /* 告知(黒い影)。始まったら自動で消える(12/27 22:26 はるさん) */{n:184,d:'12/27',to:NYE.from,im:'news177',t:'何かが、来る。',b:['2027年1月1日 0:00、夜明けとともに。']},
   {n:183,d:'12/28',im:'news182',t:'物語に、第8章「眠る海神」を追加しました',b:['海の底へ向かう、4つの場所、全部で28ステージの新しい章です。第7章を最後まで進めると挑戦できます。','ボスの4体に勝つと、仲間になります。新しい必殺技4個、ノーマル技3個、宝物4個も手に入ります。4体とも、専用の素材3個で覇王進化します。','仲間になる場面の★の数が、キャラの★の数と合っていなかった所を直しました。']},
@@ -10614,7 +10617,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='4dfee619';
+const VER='2c9e8b7c';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
