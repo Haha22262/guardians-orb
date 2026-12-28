@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='c5fb46b1'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='c5fb46b1'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'c5fb46b1',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=c5fb46b1');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='3ade6658'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='3ade6658'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'3ade6658',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=3ade6658');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -68,13 +68,13 @@ const MOVES={
   senju: {name:'千年樹の槍',type:'leaf',r:5,cost:4,pow:48,pierce:1,weak:.8,act:'quake',note:'3ターン、相手のまもり-20%'},
   tenken: {name:'天剣降臨',type:'plain',r:5,cost:5,pow:70,pierce:1,act:'rain',note:''},
   /* ここから下はボスを倒すと手に入る技。ガシャでは出ません */
-  erupt: {name:'大噴火',type:'fire',r:5,boss:1,cost:4,pow:58,burn:3,weak:0.8,act:'quake',was:{weak: 0, pow: 52},note:'3ターンやけどさせる。3ターン、相手のまもり-20%'},
-  tentacle: {name:'千本の触手',type:'water',r:5,boss:1,cost:4,pow:8.5,hits:7,stun:0.35,drain:0.2,ens:1,act:'shots',was:{stun: 0, ens: 0, drain: 0, pow: 8},note:'35%で相手が1回休み。休みにできなかった時は、相手のエネルギー-1。ダメージの20%を回復'},
+  erupt: {name:'大噴火',type:'fire',r:5,boss:1,cost:4,pow:51,burn:3,weak:0.8,act:'quake',was:{pow:52,weak:0},note:'3ターンやけどさせる。3ターン、相手のまもり-20%'},
+  tentacle: {name:'千本の触手',type:'water',r:5,boss:1,cost:4,pow:7.5,hits:7,stun:0.3,drain:0.2,act:'shots',was:{pow:8,stun:0,drain:0},note:'30%で相手が1回休み。ダメージの20%を回復'},
   judge: {name:'森のさばき',type:'leaf',r:5,boss:1,cost:4,pow:50,drain:0.6,act:'rain',was:{pow: 42},note:'ダメージの60%を回復'},
   hole: {name:'ブラックホール',type:'plain',r:5,boss:1,cost:4,pow:54,steal:5,evk:1.3,act:'beam',was:{cost: 5, evk: 0},note:'相手のエネルギーを全部うばう。イベントボスには、威力+30%'},
   /* 第2章のボスを倒すと手に入る技 */
-  blizzard: {name:'氷狼の大吹雪',type:'water',r:5,boss:1,cost:4,pow:14.5,hits:4,stun:0.4,pierce:1,ens:1,weak:0.8,act:'rain',was:{stun: 0.35, ens: 0, weak: 0, pierce: 0, pow: 12.5},note:'40%で相手が1回休み。休みにできなかった時は、相手のエネルギー-1。3ターン、相手のまもり-20%'},
-  skyfall: {name:'天空の裁き',type:'plain',r:5,boss:1,cost:4,pow:56,stun:0.35,pierce:1,ens:1,act:'beam',was:{stun: 0, ens: 0, pow: 54},note:'35%で相手が1回休み。休みにできなかった時は、相手のエネルギー-1'},
+  blizzard: {name:'氷狼の大吹雪',type:'water',r:5,boss:1,cost:4,pow:12.6,hits:4,stun:0.4,pierce:1,act:'rain',was:{pow:12.5,stun:0.35,pierce:0},note:'40%で相手が1回休み'},
+  skyfall: {name:'天空の裁き',type:'plain',r:5,boss:1,cost:4,pow:56,stun:0.35,pierce:1,act:'beam',was:{pow:54,stun:0},note:'35%で相手が1回休み'},
   /* 爬虫類ガシャのキャラのとくい技 */
   hinoto: {name:'炎刃の舞',type:'fire',r:3,boss:1,cost:3,pow:13,hits:3,bad:1.5,act:'lunge',was:{bad: 0, pow: 12.5},note:'状態異常の相手には、威力+50%'},
   doku: {name:'しびれ水弾',type:'water',r:3,boss:1,cost:2,pow:36,stun:0.4,ens:1,act:'shots',was:{ens: 0, pow: 14},note:'40%で相手が1回休み。休みにできなかった時は、相手のエネルギー-1'},
@@ -107,7 +107,7 @@ const MOVES={
   okibaku:{name:'熾火大爆発',    type:'fire', r:5,gx:'mv2',cost:4,pow:51,burn:3,act:'quake',note:'3ターンやけどさせる'},
   enryu: {name:'煙龍昇天',       type:'plain',r:5,t:5.5,gx:'mv2',cost:5,pow:80,pierce:1,act:'beam',note:''},
   kokuen:{name:'黒焔終幕',       type:'fire', r:6,gx:'mv2',cost:5,pow:100,burn:3,steal:3,wound:3,act:'rain',note:'3ターンやけどと回復できない効果をあたえ、エネルギーを3うばう'},
-  susu: {name:'万年の煤けむり',type:'fire',r:5,boss:1,cost:4,pow:48,burn:3,steal:2,evk:1.3,act:'quake',was:{burn: 2, evk: 0, pow: 47},note:'3ターンやけどさせる。相手のエネルギーを2うばう。イベントボスには、威力+30%'},
+  susu: {name:'万年の煤けむり',type:'fire',r:5,boss:1,cost:4,pow:51,burn:3,evk:1.3,act:'quake',was:{pow:47,burn:2,steal:2,evk:0},note:'3ターンやけどさせる。イベントボスには、威力+30%'},
   /* 武将ガシャのキャラのとくい技。halt=次のターンを必ず止める evade=次の攻撃をかわす seal=大技を封じる wound=回復できなくする wipe=相手の強化を消す */
   takeyari: {name:'竹槍三段突き',type:'leaf',r:3,boss:1,cost:3,pow:14,hits:3,pierce:1,act:'lunge',was:{pierce: 0, pow: 12.5},note:''},
   sazanami: {name:'さざなみ薙ぎ',type:'water',r:3,boss:1,cost:2,pow:35,drain:0.5,act:'wave',was:{drain: 0.3, pow: 19},note:'ダメージの50%を回復'},
@@ -230,46 +230,46 @@ const MOVES={
   homura:{name:'焔車',           type:'fire', r:5,gx:'mv3',cost:4,pow:10.5,hits:5,wound:2,act:'rain',note:'2ターン、相手は体力を回復できない'},
   fudo:  {name:'不動の刻',       type:'plain',r:5,t:5.5,gx:'mv3',cost:5,pow:72,pierce:1,halt:HALT,act:'lunge',note:'70%の確率で次のターン相手を止める'},
   tenrai:{name:'天下布雷',       type:'plain',r:6,gx:'mv3',cost:5,pow:102,pierce:1,halt:HALT,seal:2,act:'rain',note:'70%の確率で次のターン相手を止め、2ターン大技も封じる'},
-  hoshi: {name:'夢見の胞子嵐',type:'leaf',r:5,boss:1,cost:4,pow:12.5,hits:4,sleep:0.5,wound:2,drain:0.3,act:'rain',was:{sleep: 0.25, drain: 0},note:'50%で相手を眠らせる。2ターン回復させない。ダメージの30%を回復'},
-  shoran: {name:'晶嵐のブレス',type:'water',r:5,boss:1,cost:4,pow:52,seal:1,steal:3,odds:{seal: 0.5},act:'beam',was:{seal: 0, odds: 0, pow: 50},note:'50%で、次のターン、エネルギー3以上の技を封じる。相手のエネルギーを3うばう'},
-  kaimon: {name:'機神開門砲',type:'plain',r:5,boss:1,cost:4,pow:56,stun:0.35,wipe:1,pierce:1,ens:1,weak:0.8,evk:1.3,act:'beam',was:{stun: 0, ens: 0, weak: 0, evk: 0, pow: 51},note:'相手の強化を消す。35%で相手が1回休み。休みにできなかった時は、相手のエネルギー-1。3ターン、相手のまもり-20%。イベントボスには、威力+30%'},
+  hoshi: {name:'夢見の胞子嵐',type:'leaf',r:5,boss:1,cost:4,pow:12.5,hits:4,sleep:0.4,wound:2,act:'rain',was:{sleep:0.25},note:'40%で相手を眠らせる。2ターン回復させない'},
+  shoran: {name:'晶嵐のブレス',type:'water',r:5,boss:1,cost:4,pow:52,steal:3,act:'beam',was:{pow:50},note:'相手のエネルギーを3うばう'},
+  kaimon: {name:'機神開門砲',type:'plain',r:5,boss:1,cost:4,pow:56,pierce:1,evk:1.3,act:'beam',was:{pow:51,wipe:1,evk:0},note:'イベントボスには、威力+30%'},
   seiya: {name:'聖夜の氷鐘',     type:'water',r:5,boss:1,cost:4,pow:49,stun:.4,act:'pillar',note:'40%で相手を1回休みにする'},
   /* 第4章 */
-  sasou: {name:'砂葬・大蠍衝',type:'fire',r:5,boss:1,cost:4,pow:56,burn:4,pierce:1,bad:1.5,exk:1.3,act:'pillar',was:{burn: 3, bad: 0, exk: 0, pow: 54},note:'4ターンやけどさせる。状態異常の相手には、威力+50%。EXボスには、威力+30%'},
-  kaisho: {name:'逆潮・星海瀑',type:'water',r:5,boss:1,cost:4,pow:58,seal:1,drain:0.4,wipe:1,odds:{seal: 0.5},exk:1.3,act:'wave',was:{drain: 0.3, seal: 0, odds: 0, exk: 0, pow: 57},note:'相手の強化を消す。50%で、次のターン、エネルギー3以上の技を封じる。ダメージの40%を回復。EXボスには、威力+30%'},
-  kokudan: {name:'刻断・終の秒針',type:'plain',r:5,boss:1,cost:4,pow:58,stun:0.35,wound:2,pierce:1,ens:1,exk:1.3,act:'lunge',was:{stun: 0, ens: 0, exk: 0},note:'35%で相手が1回休み。休みにできなかった時は、相手のエネルギー-1。2ターン回復させない。EXボスには、威力+30%'},
+  sasou: {name:'砂葬・大蠍衝',type:'fire',r:5,boss:1,cost:4,pow:50,burn:3,exk:1.3,act:'pillar',was:{pow:54,pierce:1,exk:0},note:'3ターンやけどさせる。EXボスには、威力+30%'},
+  kaisho: {name:'逆潮・星海瀑',type:'water',r:5,boss:1,cost:4,pow:50,drain:0.3,wipe:1,act:'wave',was:{pow:57},note:'相手の強化を消す。ダメージの30%を回復'},
+  kokudan: {name:'刻断・終の秒針',type:'plain',r:5,boss:1,cost:4,pow:51,stun:0.35,exk:1.3,act:'lunge',was:{pow:58,stun:0,wound:2,pierce:1,exk:0},note:'35%で相手が1回休み。EXボスには、威力+30%'},
   /* 第4章のボスの特別な行動(前のターンに予告する。PATC と同じ名前) */
   moguri:{name:'流砂の顎',type:'fire', r:5,boss:1,foe:1,cost:0,pow:80,nc:1,act:'pillar',note:'砂の下から飛びだす。「まもる」で受けられる'},
   gyakucho:{name:'逆潮',type:'water',r:5,boss:1,foe:1,cost:0,pow:44,nc:1,rev:3,act:'wave',note:'3ターン、属性の有利と不利がさかさまになる'},
   shikoku:{name:'止刻',type:'plain',r:5,boss:1,foe:1,cost:0,pow:34,nc:1,halt:1,act:'pillar',note:'「まもる」で受けないと、次のターン動けない'},
   modosi:{name:'巻きもどし',type:'plain',r:5,boss:1,foe:1,cost:0,modo:.3,late:1,act:'aura',note:'時を巻きもどし、体力を30%取りもどす'},
   /* 第5章 */
-  suisei: {name:'彗尾・隕星墜',type:'fire',r:5,boss:1,cost:4,pow:56,burn:4,pierce:1,bad:1.5,weak:0.8,exk:1.3,act:'rain',was:{burn: 3, bad: 0, weak: 0, exk: 0},note:'4ターンやけどさせる。3ターン、相手のまもり-20%。状態異常の相手には、威力+50%。EXボスには、威力+30%'},
-  igari: {name:'錨鎖・亡霊船団',type:'leaf',r:5,boss:1,cost:4,pow:58,steal:1,drain:0.3,plun:1,exk:1.3,act:'lunge',was:{plun: 0, exk: 0},note:'相手の強化をうばう。相手のエネルギーを1うばう。ダメージの30%を回復。EXボスには、威力+30%'},
-  tenkyu: {name:'星図・天球崩し',type:'water',r:5,boss:1,cost:4,pow:60,seal:1,wipe:1,pierce:1,df:1.4,odds:{seal: 0.5},exk:1.3,act:'pillar',was:{seal: 0, df: 0, odds: 0, exk: 0},note:'相手の強化を消す。50%で、次のターン、エネルギー3以上の技を封じる。3ターン、まもり+40%。EXボスには、威力+30%'},
+  suisei: {name:'彗尾・隕星墜',type:'fire',r:5,boss:1,cost:4,pow:49,burn:3,pierce:1,act:'rain',was:{pow:56},note:'3ターンやけどさせる'},
+  igari: {name:'錨鎖・亡霊船団',type:'leaf',r:5,boss:1,cost:4,pow:50,drain:0.3,plun:1,act:'lunge',was:{pow:58,steal:1,plun:0},note:'相手の強化をうばう。ダメージの30%を回復'},
+  tenkyu: {name:'星図・天球崩し',type:'water',r:5,boss:1,cost:4,pow:51,pierce:1,df:1.25,act:'pillar',was:{pow:60,wipe:1,df:0},note:'3ターン、まもり+25%'},
   /* 第5章のボスの特別な行動 */
   juryo: {name:'星の重力',type:'fire', r:5,boss:1,foe:1,cost:0,pow:72,nc:1,grav:3,act:'quake',note:'3ターン、素早さがおそい方が先に動く'},
   ryaku: {name:'亡者の略奪',type:'leaf',r:5,boss:1,foe:1,cost:0,pow:74,nc:1,plun:1,act:'lunge',note:'相手の強化を、全部うばって自分のものにする。「まもる」で防げる'},
   kinsei:{name:'星の戒め',type:'water',r:5,boss:1,foe:1,cost:0,pow:64,nc:1,kin:3,act:'beam',note:'3ターン、同じ技を続けて使えなくする。「まもる」で防げる'},
   kuroh: {name:'黒い星',type:'water',r:5,boss:1,foe:1,cost:0,pow:96,nc:1,late:1,crk:.1,act:'rain',note:'落ちてくる前に、相手の体力を10%けずると、威力が大きく下がる'},
   /* 第6章。swm=手下のむれが、3ターンまとわりつく(「まもる」で追いはらえる) swk=むれがいる相手への倍率 */
-  hayate: {name:'韋駄天・黒疾風',type:'leaf',r:5,boss:1,cost:4,pow:15,hits:4,stun:0.35,pierce:1,evade:0.4,ens:1,exk:1.3,act:'lunge',was:{stun: 0, ens: 0, evade: 0, pierce: 0, exk: 0},note:'35%で相手が1回休み。休みにできなかった時は、相手のエネルギー-1。40%で次の攻撃をかわす。EXボスには、威力+30%'},
-  tekko: {name:'鉄城・天守落とし',type:'water',r:5,boss:1,cost:4,pow:56,stun:0.35,pierce:1,df:1.4,exk:1.3,act:'quake',was:{stun: 0, exk: 0, pow: 54},note:'35%で相手が1回休み。3ターン、まもり+40%。EXボスには、威力+30%'},
-  aparty: {name:'アパゴキパーリナイ',type:'plain',r:5,boss:1,cost:4,pow:60,drain:0.3,bad:1.5,swm:4,exk:1.3,act:'rain',was:{swm: 3, bad: 0, drain: 0, exk: 0},note:'4ターン、手下のむれが体力をけずる。ダメージの30%を回復。状態異常の相手には、威力+50%。EXボスには、威力+30%'},
+  hayate: {name:'韋駄天・黒疾風',type:'leaf',r:5,boss:1,cost:4,pow:12.8,hits:4,pierce:1,evade:0.35,act:'lunge',was:{pow:15,pierce:0,evade:0},note:'35%で次の攻撃をかわす'},
+  tekko: {name:'鉄城・天守落とし',type:'water',r:5,boss:1,cost:4,pow:46,df:1.3,exk:1.3,act:'quake',was:{pow:54,pierce:1,df:1.4,exk:0},note:'3ターン、まもり+30%。EXボスには、威力+30%'},
+  aparty: {name:'アパゴキパーリナイ',type:'plain',r:5,boss:1,cost:4,pow:50,swm:3,exk:1.3,act:'rain',was:{pow:60,exk:0},note:'3ターン、手下のむれが体力をけずる。EXボスには、威力+30%'},
   /* 第6章のボスの特別な行動 */
   zanei: {name:'黒影の残像',type:'leaf',r:5,boss:1,foe:1,cost:0,pow:44,nc:1,evade:1,act:'lunge',note:'残像を作り、次の攻撃を1回かわす'},
   rojo:  {name:'鉄殻の籠城',type:'water',r:5,boss:1,foe:1,cost:0,pow:40,nc:1,df:1.5,act:'quake',note:'3ターン、まもりを大きく上げる'},
   mure:  {name:'黒いむれ',type:'plain',r:5,boss:1,foe:1,cost:0,pow:40,nc:1,swm:3,act:'rain',note:'3ターン、手下のむれがまとわりつく。「まもる」で追いはらえる'},
   haorei:{name:'覇皇の号令',type:'plain',r:5,boss:1,foe:1,cost:0,pow:52,nc:1,swk:1.8,act:'beam',note:'手下のむれがいる相手には、威力が大きく上がる'},
   /* 第7章。pris=いつも、相手の苦手な属性になる mir=相手がさいごに使った技の威力を、うつして返す */
-  kyojitsu: {name:'虚実ふたえ舞',type:'leaf',r:5,boss:1,cost:4,pow:29,hits:2,stun:0.35,drain:0.2,evade:0.4,exk:1.3,act:'lunge',was:{stun: 0, drain: 0, exk: 0},note:'35%で相手が1回休み。40%で次の攻撃をかわす。ダメージの20%を回復。EXボスには、威力+30%'},
-  sensai: {name:'千彩万華鏡',type:'fire',r:5,boss:1,pris:1,cost:4,pow:19,hits:3,burn:4,drain:0.3,bad:1.5,exk:1.3,act:'rain',was:{burn: 0, bad: 0, drain: 0, exk: 0, pow: 14},note:'いつも相手の苦手な属性になる。4ターンやけどさせる。ダメージの30%を回復。状態異常の相手には、威力+50%。EXボスには、威力+30%'},
-  bansho: {name:'万象の鏡',type:'water',r:5,boss:1,cost:4,pow:60,wound:4,drain:0.3,wipe:1,pierce:1,bad:1.5,exk:1.3,act:'beam',was:{pierce: 0, wound: 0, bad: 0, drain: 0, exk: 0, pow: 58},note:'相手の強化を消す。4ターン回復させない。ダメージの30%を回復。状態異常の相手には、威力+50%。EXボスには、威力+30%'},
+  kyojitsu: {name:'虚実ふたえ舞',type:'leaf',r:5,boss:1,cost:4,pow:24.5,hits:2,stun:0.35,evade:0.35,act:'lunge',was:{pow:29,stun:0,evade:0.4},note:'35%で相手が1回休み。35%で次の攻撃をかわす'},
+  sensai: {name:'千彩万華鏡',type:'fire',r:5,boss:1,cost:4,pow:16,hits:3,pris:1,burn:2,act:'rain',was:{pow:14,burn:0},note:'いつも相手の苦手な属性になる。2ターンやけどさせる'},
+  bansho: {name:'万象の鏡',type:'water',r:5,boss:1,cost:4,pow:54,wipe:1,bad:1.5,act:'beam',was:{pow:58,bad:0},note:'相手の強化を消す。状態異常の相手には、威力+50%'},
   /* 第8章。loud=相手が必殺技を使うほど強い crk=予告のあとに体力をけずると弱い tie=交代をふせぐ hot8=予告の間に攻撃すると、やけどする */
-  kenran8: {name:'虹閃百烈拳',type:'plain',r:5,boss:1,cost:4,pow:12,hits:5,pierce:1,stun:.35,bad:1.5,exk:1.3,act:'lunge',was:{stun:0,bad:0,pierce:0,exk:0},note:'35%で相手が1回休み。状態異常の相手には、威力+50%。EXボスには、威力+30%'},
-  uzuso8: {name:'蒼嵐の大渦槍',type:'leaf',r:5,boss:1,cost:4,pow:60,weak:.8,steal:2,drain:.3,bad:1.5,exk:1.3,act:'lunge',was:{weak:0,steal:0,drain:0,bad:0,exk:0},note:'3ターン、相手のまもり-20%。相手のエネルギーを2うばう。ダメージの30%を回復。状態異常の相手には、威力+50%。EXボスには、威力+30%'},
-  rohou8: {name:'炉心砕きの大槌',type:'fire',r:5,boss:1,cost:4,pow:62,burn:4,df:1.3,bad:1.5,exk:1.3,act:'quake',was:{burn:0,df:0,bad:0,exk:0},note:'4ターンやけどさせる。3ターン、まもり+30%。状態異常の相手には、威力+50%。EXボスには、威力+30%'},
-  utage8: {name:'海神の子守歌',type:'water',r:5,boss:1,cost:4,pow:60,sleep:.3,ens:1,wipe:1,drain:.3,bad:1.5,exk:1.3,act:'wave',was:{ens:0,drain:0,bad:0,exk:0},note:'相手の強化を消す。30%で相手を眠らせる。休みにできなかった時は、相手のエネルギー-1。ダメージの30%を回復。状態異常の相手には、威力+50%。EXボスには、威力+30%'},
+  kenran8: {name:'虹閃百烈拳',type:'plain',r:5,boss:1,cost:4,pow:10.3,hits:5,pierce:1,bad:1.5,act:'lunge',was:{pow:12,pierce:0,bad:0},note:'状態異常の相手には、威力+50%'},
+  uzuso8: {name:'蒼嵐の大渦槍',type:'leaf',r:5,boss:1,cost:4,pow:50,weak:0.8,steal:2,act:'lunge',was:{pow:60,steal:0,weak:0},note:'3ターン、相手のまもり-20%。相手のエネルギーを2うばう'},
+  rohou8: {name:'炉心砕きの大槌',type:'fire',r:5,boss:1,cost:4,pow:48,burn:3,exk:1.3,act:'quake',was:{pow:62,burn:0,exk:0},note:'3ターンやけどさせる。EXボスには、威力+30%'},
+  utage8: {name:'海神の子守歌',type:'water',r:5,boss:1,cost:4,pow:51,sleep:0.35,wipe:1,act:'wave',was:{pow:60,sleep:0.3},note:'相手の強化を消す。35%で相手を眠らせる'},
   awahaji: {name:'泡はじき',type:'plain',r:4,boss:1,mid:'syako',cost:2,pow:12,hits:3,steal:1,weak:.8,act:'lunge',note:'相手のエネルギーを1うばう。3ターン、相手のまもり-20%'},
   mogarami: {name:'藻がらみ突き',type:'leaf',r:4,boss:1,mid:'tatuo',cost:2,pow:33,wound:3,drain:.3,act:'lunge',note:'3ターン回復させない。ダメージの30%を回復'},
   hibasami: {name:'赤熱ばさみ',type:'fire',r:4,boss:1,mid:'kajik',cost:2,pow:34,burn:3,df:1.2,act:'lunge',note:'3ターンやけどさせる。3ターン、まもり+20%'},
@@ -10355,7 +10355,8 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。from=出しはじめ to=消す時 until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
-  {n:187,d:'1/1',from:NYE.from,im:'news178',t:'正月イベント「初日の出の龍宮」を開催',b:['1/15 23:59まで、3つの場所、全部で21ステージのイベントを開催します。冒険の画面の上から挑戦できます。相手の強さは、出すキャラのレベルに合わせて変わります。','ラスボスの「暁天龍ゴウライ」にはじめて勝つと、必ず仲間になります。2回目からは、進化に使うアイテムが落ちます。覇王進化には、アイテムが3個いります。','「プレゼントボックス」で、お年玉も受け取れます。コイン20000、成長のしずく200個、技の巻物100個、鍛錬石100個です。','ステージをはじめてクリアすると手に入る宝物が3つと、称号が1つ増えます。','正月のログインボーナスと、イベントのミッションもあります。ログインボーナスは、1/15までに7日分受け取れます。']},
+  {n:188,d:'1/1',from:NYE.from,im:'news178',t:'正月イベント「初日の出の龍宮」を開催',b:['1/15 23:59まで、3つの場所、全部で21ステージのイベントを開催します。冒険の画面の上から挑戦できます。相手の強さは、出すキャラのレベルに合わせて変わります。','ラスボスの「暁天龍ゴウライ」にはじめて勝つと、必ず仲間になります。2回目からは、進化に使うアイテムが落ちます。覇王進化には、アイテムが3個いります。','「プレゼントボックス」で、お年玉も受け取れます。コイン20000、成長のしずく200個、技の巻物100個、鍛錬石100個です。','ステージをはじめてクリアすると手に入る宝物が3つと、称号が1つ増えます。','正月のログインボーナスと、イベントのミッションもあります。ログインボーナスは、1/15までに7日分受け取れます。']},
+  {n:187,d:'12/29',im:'news187b',t:'物語のボスの必殺技を調整しました',b:['物語のボスの必殺技24個を、前より弱くしました。追加効果は1つの技に2つまでになり、威力も下がります。「休みにできなかった時は、相手のエネルギー-1」の効果もなくなりました。','弱くなるのは、仲間が使う時です。敵のボスが使う技の強さは、前と同じです。','持っている技と、技のレベルは、そのまま残ります。ガシャのキャラの専用技と、「技ガシャ」の技は変わりません。']},
   {n:186,d:'12/29',im:'news186w',t:'戦いの数字の色と、技の一部を変えました',b:['戦いの数字の色を、回復は緑、やけどは赤、「むれ」のダメージは紫に分けました。','「カウンター」の消費エネルギーが、1から2になりました。前より使いにくくなります。','エネルギーを奪う技、消す技で、「相手の技をキャンセルする」と「相手が0の時に自分のエネルギー+1」は、消費2以下の技だけの効果になりました。消費3以上の技は、奪う、消す効果だけになります。']},
   {n:185,d:'12/29',im:'news182',t:'第8章のキャラが表示されない不具合を直しました',b:['第8章のキャラの絵が出ず、戦いの読みこみで画面が長く止まり、ボタンがきかなくなることがありました。原因を直し、ほかの章と同じ速さで表示されるようになりました。','セーブデータや、キャラの強さは変わりません。']},
   /* 告知(黒い影)。始まったら自動で消える(12/27 22:26 はるさん) */{n:184,d:'12/27',to:NYE.from,im:'news177',t:'何かが、来る。',b:['2027年1月1日 0:00、夜明けとともに。']},
@@ -10617,7 +10618,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='2c9e8b7c';
+const VER='a8cc5097';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
