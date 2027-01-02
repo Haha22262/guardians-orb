@@ -1,4 +1,4 @@
-window.GAME_ON=1;if(window.GV!=='aeae1ab9'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='aeae1ab9'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'aeae1ab9',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=aeae1ab9');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
+window.GAME_ON=1;if(window.GV!=='45d23ea6'){let o={};try{o=JSON.parse(localStorage.t3st||'{}')}catch{}const n=o.v==='45d23ea6'?o.n:0;if(n<3){try{localStorage.t3st=JSON.stringify({v:'45d23ea6',n:n+1})}catch{}const u=location.origin+location.pathname+location.search;let done=0;const go=()=>{if(!done++){if(n)location.replace(location.pathname+'?u=45d23ea6');else location.reload()}};if(localStorage.t3st){fetch(u,{cache:'reload'}).then(r=>r.text()).then(go,go);setTimeout(go,6000);throw Error('new version')}}}
 
 /* キャラクターの絵(3Dモデルから作った画像) */const PICS=PACK.pics;
 /* ===== ゲームのルール（数字を変えると強さが変わります） ===== */
@@ -10715,6 +10715,7 @@ function infoBind(el,close){const on=(k,f)=>el.querySelectorAll(`[data-${k}]`).f
    新しい版を出すたびに、NEWS_ALL の先頭に足す(n は1ずつふやす)。from=出しはじめ to=消す時 until=イベントの終わり(すぎると「終了」と出る)。big=開いた時に1回だけ自動で出す。
    im=小さい画像(pic/名前.webp。絵で伝わる時は必ずつける。幻は黒い影のまま)。どこまで読んだかは、このスマホの中だけに置く(t3news)。引きつぎコードには入れない */
 const NEWS_ALL=[
+  {n:193,d:'1/2',t:'レベルが上げられない不具合を直しました',b:['育成の画面で「レベルアップ」などを押すと、タイプの説明が開いてしまう不具合を直しました。']},
   /* 正月EXの告知(黒い影)。1/3 12:00で自動で消える */{n:192,d:'1/2',to:Date.parse('2027-01-03T12:00:00+09:00'),im:'news192',t:'それを、起こすな。',b:['2027年1月3日 12:00、太陽が欠ける時。']},
   {n:191,d:'1/2',im:'news191',t:'スタンプが5つ増えました',b:['「一服」「いらっしゃい」「お相手します」「火いる？」「ヤニ切れた」の5つです。オンライン対戦とグループのチャットで使えます。','前の修正で難しくなっていたEXの封印2つ(バルゴア、セラフィ)を、修正前と同じくらいの難しさに戻しました。']},
   {n:190,d:'1/2',im:'news190',t:'キャラの能力と、戦いの見やすさを見直しました',b:['全キャラの能力を、速攻、攻撃、魔法、守備、体力の5つのタイプに分け、得意な所と苦手な所の差を大きくしました。タイプは「絞り込み」で選べます。くわしく見る画面のしるしを押すと、説明が出ます。★4は★3より、★5は★4より高くなるようにそろえ、レアリティ対戦も★3が強くなりすぎないように直しました。','装備で上がる数値を、これまでの半分にしました。その分、冒険とイベントの敵も弱くしています。「気合いため」は廃止し、持っていた方には技の巻物50個をプレゼントボックスにお送りしました。','幻のキャラは、5凸で「完凸効果」がつきます。技ガシャには、相手の素早さを下げる技を6つ追加しました。使うと、効果が切れた次のターンまで休みになります。敵の技でエネルギーが足りなくなると、こちらの技もキャンセルされます。','イベントバフは、魔王祭ではナイト、クリスマスでは聖夜のキャラだけにつきます。かぶって強化したキャラ、技、装備と専用技に、しるしをつけました。回復できない時や動けない時は、理由を表示します。']},
@@ -10982,7 +10983,7 @@ soften(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='cha
 /* ---------- データを守る ----------
    保存の名前(tenohira3)は変えない。新しい版で初めて開いた時は、前のデータをそのまま tenohira3_bak に控える。
    読めないデータは上書きせず tenohira3_bad に残し、控えがあれば控えで続ける */
-const VER='d4879200';
+const VER='539f84e1';
 function openSave(){const get=k=>{const raw=store.get(k);try{const o=JSON.parse(raw||'null');return o?.chars&&o.moves?{raw,o}:{raw,o:null}}catch{return{raw,o:null}}},m=get('tenohira3');
   if(m.o){if(store.get('tenohira3_ver')!==VER){if(store.set('tenohira3_bak',m.raw))store.set('tenohira3_ver',VER)}return m}
   if(m.raw)store.set('tenohira3_bad',m.raw);const b=get('tenohira3_bak');return b.o?{raw:null,o:b.o}:m}
