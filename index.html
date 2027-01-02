@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><script>window.GV='61b306e9'</script><meta charset="utf-8">
+<html lang="ja"><head><script>window.GV='dc863d54'</script><meta charset="utf-8">
 <title>ガーディアンズ・オーブ</title>
 <link rel="manifest" href="app.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><script>if(Date.now()<Date.UTC(2027,0,7,15))document.querySelector("link[rel=icon]").href="icon-xmas.png"</script><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ガーディアンズ"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0a1026">
@@ -106,7 +106,7 @@ details{margin-top:8px;font-size:14px}summary{cursor:pointer;font-weight:700;min
 #ring .goal{border:12px solid var(--paper);outline:3px solid var(--line);box-shadow:inset 0 0 0 3px var(--line)}
 #ring .go{border:7px solid var(--red)}
 #ring b{grid-area:1/1;translate:0 118px;background:var(--night);color:#fff;border-radius:99px;padding:6px 18px}
-.pop{position:fixed;font:800 34px/1 var(--head);color:var(--paper);-webkit-text-stroke:7px var(--night);paint-order:stroke fill;pointer-events:none;translate:-50% -50%;animation:pop .9s forwards}
+.pop{position:fixed;font:800 34px/1 var(--head);color:var(--paper);-webkit-text-stroke:7px var(--night);paint-order:stroke fill;pointer-events:none;translate:-50% -50%;animation:pop .9s forwards}.pop.numh{animation-duration:1.2s}
 @keyframes pop{0%{scale:.4}20%{scale:1.2}35%{scale:1}100%{margin-top:-70px;opacity:0}}
 #tools{display:flex;justify-content:flex-end;gap:8px;margin-top:8px!important}
 #tools button{min-height:44px;font-size:14px;box-shadow:none;border-width:2px}
@@ -1110,16 +1110,19 @@ small>.dpb{margin-left:5px!important}.ultb.exu{display:inline-block}.ultb.exu i{
 .cst small>.dpb{position:absolute;right:2px;top:-3px;margin:0!important}.cst button>.ultb.exu{left:3px;translate:none;padding:0 4px 0 0!important}.ngm button>.ultb.exu{padding:0 3px 0 0!important;letter-spacing:-.02em}.ngm .ultb.exu i,.cst .ultb.exu i{padding:0 3px!important;margin-right:3px}
 .lc em.lcd{border-color:#fff3c4;background:linear-gradient(100deg,#fff8d8,#ffd24a 45%,#e08a1a);color:#3a1c00}
 html .six .move .mtg .ultb.exu i{width:auto!important;height:auto!important;min-height:0;box-shadow:none}
-/* 能力のタイプ */.tpb{display:inline-block;padding:1px 6px 0;border:1px solid #aebbe8;border-radius:3px;background:#141c40;color:#e6ecff!important;font:700 12px/1.45 var(--text)!important;font-style:normal;white-space:nowrap}.tpb[data-t="速攻"]{border-color:#7fe0ff;color:#bff2ff!important}.tpb[data-t="攻撃"]{border-color:#ff8a70;color:#ffc4b4!important}.tpb[data-t="魔法"]{border-color:#c99aff;color:#e6d0ff!important}.tpb[data-t="守備"]{border-color:#9fb4d8;color:#dbe6ff!important}.tpb[data-t="体力"]{border-color:#7fdc8a;color:#c8ffce!important}
+/* 能力のタイプ */.tpb{display:inline-block;padding:1px 6px 0;border:1px solid #aebbe8;border-radius:3px;background:#141c40;color:#e6ecff!important;font:700 12px/1.45 var(--text)!important;font-style:normal;white-space:nowrap}.tpb[data-t="素早さ"]{border-color:#7fe0ff;color:#bff2ff!important}.tpb[data-t="攻撃"]{border-color:#ff8a70;color:#ffc4b4!important}.tpb[data-t="魔法"]{border-color:#c99aff;color:#e6d0ff!important}.tpb[data-t="守備"]{border-color:#9fb4d8;color:#dbe6ff!important}.tpb[data-t="体力"]{border-color:#7fdc8a;color:#c8ffce!important}
 .mxe{display:inline-block;margin-right:4px;padding:0 6px;border-radius:3px;background:#3a4060;color:#d8deef;font:800 11.5px/1.5 var(--text)}.mxe.on{background:linear-gradient(96deg,#ff9ab0,#ffd98a 28%,#b8f5a8 50%,#9fd6ff 74%,#d8b4ff);color:#10152c}
 .qtg .tpb,.ngn .tpb{background:#141c40!important;height:auto!important}
 .ngn p>*{flex:none}.ls .ngn p .pips{display:none}.ls .cst small>.dpb{right:auto;left:1px;top:auto;bottom:1px;padding:0 3px;font-size:10px!important}
 /* 能力のタイプ: 絵つきのしるし(押すと説明)と、説明の窓 */
 /* #rz .qtg の position:static に負けると、::after が箱全体に広がって、どこを押しても説明が開く(1/2 12:49 はるさん) */.tpb{cursor:pointer;position:relative!important}.tpb::after{content:"";position:absolute;inset:-9px -4px}.tpb svg,#sift button>svg{width:1em;height:1em;margin-right:3px;vertical-align:-.13em;flex:none}
 .tpl{display:grid;gap:7px;margin:10px 0 4px}.tpl p{display:flex;align-items:center;gap:12px;margin:0;padding:8px 12px;border:1px solid #33407c;border-left:4px solid var(--c);border-radius:8px;background:#121a40;text-align:left}.tpl p.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 20%,#121a40)}
-.tpl b{display:flex;align-items:center;flex:none;width:72px;color:var(--c);font:800 18px/1.2 var(--text)}.tpl b svg{width:20px;height:20px;margin-right:6px}.tpl span{font:700 14px/1.45 var(--text);color:#fff}.tpl small{display:block;color:#b9c3ea;font:600 12.5px/1.4 var(--text)}
+.tpl b{display:flex;align-items:center;flex:none;width:88px;white-space:nowrap;color:var(--c);font:800 18px/1.2 var(--text)}.tpl b svg{width:20px;height:20px;margin-right:6px}.tpl span{font:700 14px/1.45 var(--text);color:#fff}.tpl small{display:block;color:#b9c3ea;font:600 12.5px/1.4 var(--text)}
 #sift>div.tpl:not(.two){grid-template-columns:1fr;gap:7px}.qpic .tpb{background:#141c40!important}
 .move .mtg:has(.exu){left:1px;gap:1px}.move .mtg .ultb.exu{font-size:10px!important;padding-right:3px!important}html .six .move .mtg .ultb.exu i{padding-left:3px;padding-right:3px}.ls .rtab button{white-space:nowrap;letter-spacing:0;font-size:15px}
+#nh.go .ngs.t1{padding:5px 12px 8px}#nh.go .ngs.t1 p{margin-bottom:3px;font-size:12px;line-height:1.15}#nh.go .ngs.t1 p:last-child{margin:0}#nh.go .ngs.t1 p b{font-size:16px;line-height:1.05}#nh.go .ngs.t1 p:first-child b{font-size:17px}#nh.go .ngs.t1 i{height:3px;margin-top:1px}#nh.go .ngs:is(.t2,.t3){padding:4px 11px}#nh.go .ngs:is(.t2,.t3) i{display:none}#nh.go .ngs:is(.t2,.t3) p{margin-bottom:1px;font-size:12px;line-height:1.2}#nh.go .ngs:is(.t2,.t3) p:last-child{margin:0}#nh.go .ngs:is(.t2,.t3) p b{font-size:16px;line-height:1.1}#nh.go .ngs.t3{top:2px;padding:2px 10px}#nh.go .ngs.t3 p{font-size:11px;margin:0}#nh.go .ngs.t3 p b{font-size:14px!important;line-height:1}
+.ngb h3 small{margin-left:8px;font:700 11.5px/1 var(--text);color:#b9c4ec}.ngm button{user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.dpw{display:block;margin-top:3px;color:#b8f5cf}.dpw i{font-style:normal;display:inline-block}.dpw b{color:#7dff9a;font-weight:900}.dty .dpw{margin:0;color:inherit}
 /* オンライン対戦、フレンド、階級 */
 .nt{display:grid;grid-template-columns:repeat(3,1fr);margin:-2px 0 12px!important}.nt button{margin:0}.nt [aria-selected=true]{background:linear-gradient(#0000,#f3d68c40);color:#ffe9ad;box-shadow:inset 0 -3px #ffd45e}
 .kc{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;padding:12px;border:1px solid #c9a55a88;border-radius:4px;background:linear-gradient(120deg,#5a3d1055,#0c1433 60%)}.kc .kai{width:104px;height:108px;filter:drop-shadow(0 4px 12px #0009)}.kc small{font-size:13px;color:#d9d2bf}.kc h3{margin:0!important;padding:0!important;border:0!important;font:800 26px/1.2 var(--head)!important;color:#ffe9ad}.kc p{margin:6px 0 0;font-size:14px}.kb{height:9px;margin:8px 0 3px;border-radius:5px;background:#060a1c;border:1px solid #c9a55a88;overflow:hidden}.kb i{display:block;height:100%;background:linear-gradient(90deg,#c98a1e,#ffe69a)}
@@ -1342,7 +1345,7 @@ svg.tri3{display:block;width:16px!important;height:16px!important;margin:auto}sv
 #top .hc .pips.max>i.on::after{background:conic-gradient(from 0deg,#0000 0 20%,#fffc 34%,#0000 48% 68%,#ffe9ad 82%,#0000);animation-duration:1.6s}
 .hc .st{position:absolute;left:0;right:0;top:calc(100% - 7px);margin:0;display:flex;flex-wrap:wrap;align-items:flex-start;gap:3px;z-index:2;white-space:nowrap;pointer-events:none}.hc.foe .st{justify-content:flex-end}
 .hc .st s{text-decoration:none;font:800 11px/1 var(--text);letter-spacing:-.04em;margin:0;padding:4px;border-radius:3px;color:#fff;background:#1c5a3cf2;box-shadow:0 0 0 1px #8df0b8}.hc .st s u{all:unset;color:#ffe9ad;margin-right:4px}.hc .st s i{all:unset;margin-left:4px;color:#ffe9ad}
-.hc .st .dn{background:#8a1a2af2;box-shadow:0 0 0 1px #ff9a8a}.hc .st .ev{background:#4a2ab0f2;box-shadow:0 0 0 1px #c9b0ff}.hc .st .fst{color:#1a1408;background:linear-gradient(#ffe9ad,#d9a441);box-shadow:0 0 0 1px #fff3c4}
+.hc .st .dn{background:#8a1a2af2;box-shadow:0 0 0 1px #ff9a8a}.hc .st .ev{background:#4a2ab0f2;box-shadow:0 0 0 1px #c9b0ff}.hc .st .fst{color:#1a1408;background:linear-gradient(#ffe9ad,#d9a441);box-shadow:0 0 0 1px #fff3c4}.hc .st .rv,.dtf s.rv{background:#0f4fb8f2;box-shadow:0 0 0 1px #8fd0ff}
 .hc .who{position:absolute;left:8px;top:-15px;margin:0;z-index:2;font-size:12px;text-shadow:0 1px 3px #000,0 0 3px #000;max-width:92%}.hc.foe .who{left:auto;right:8px;flex-direction:row-reverse}.hc .who .av{width:21px;height:21px}#top:has(.hw){margin-top:13px}
 /* ボス戦も、自分が左、ボスが右。ボスは、ふちが赤く光る */
 #top.b,.ls #top.b{grid-template-columns:repeat(2,minmax(0,1fr))}#top.b .hc.own{order:-2}#top.b .hc.foe{order:-1;background:none;border:0;box-shadow:none;filter:drop-shadow(0 3px 7px #020618a0) drop-shadow(0 0 9px #ff4a2ecc)}
@@ -1539,7 +1542,7 @@ html.ls{--L:max(10px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset
    先にこの画面だけを出して、絵(pics.json, orbs.json)、3Dの部品、ゲーム本体(game.js)を読む。
    20秒進まないか失敗したら「もう一度」を出す。読めたものは残して、残りだけ読み直す */
 window.PACK={};
-{const $=i=>document.getElementById(i),SIZE={"pics": 262887, "orbs": 246577, "game": 2695833, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
+{const $=i=>document.getElementById(i),SIZE={"pics": 262887, "orbs": 246577, "game": 2708577, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
  const total=Object.values(SIZE).reduce((a,b)=>a+b),mark=()=>{last=Date.now();goal=Object.keys(SIZE).reduce((a,k)=>a+(done[k]?SIZE[k]:Math.min(got[k]||0,SIZE[k]*.98)),0)/total*96};
  const draw=()=>{if(fin&&shown>=100||!$('ld'))return;shown+=Math.max(0,(goal-shown)*.12);if(goal-shown<.3)shown=Math.max(shown,goal);$('ldo').style.setProperty('--p',shown/100);$('ldb').firstElementChild.style.transform=`scaleX(${shown/100})`;$('ldn').textContent=Math.floor(shown)+'%';$('ldb').setAttribute('aria-valuenow',Math.floor(shown));requestAnimationFrame(draw)};
  const read=async(k,url,json)=>{if(done[k])return;const me=round,r=await fetch(url,{cache:'no-cache',signal:quiet.signal});if(!r.ok)throw Error(k);let t;
@@ -1550,8 +1553,8 @@ window.PACK={};
  const fail=()=>{if(fin||dead)return;dead=true;round++;quiet.abort();$('ld').classList.add('bad');$('ldt').textContent='読みこめませんでした。電波のよい所で、もう一度ためしてください。';$('ldr').hidden=false};
  window.LOADED=()=>{if(fin)return;fin=true;goal=100;const e=$('ld');setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),650)},260)};
  async function go(){dead=false;quiet=new AbortController();last=Date.now();$('ld').classList.remove('bad');$('ldr').hidden=true;$('ldt').innerHTML='読みこみ中<span>・・・</span>';const me=round;
-   try{await Promise.all([read('pics','pics.json?v=61b306e9',1),read('orbs','orbs.json?v=61b306e9',1),read('game','game.js?v=61b306e9'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
-     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=61b306e9');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
+   try{await Promise.all([read('pics','pics.json?v=dc863d54',1),read('orbs','orbs.json?v=dc863d54',1),read('game','game.js?v=dc863d54'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
+     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=dc863d54');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
  $('ldr').onclick=()=>{if(window.GAME_ON)location.reload();else go()};setInterval(()=>{if(!fin&&!dead&&Date.now()-last>20000)fail()},1000);
  requestAnimationFrame(draw);go()}
 </script>
