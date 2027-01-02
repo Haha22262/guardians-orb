@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><script>window.GV='1d846bfb'</script><meta charset="utf-8">
+<html lang="ja"><head><script>window.GV='4f20aed7'</script><meta charset="utf-8">
 <title>ガーディアンズ・オーブ</title>
 <link rel="manifest" href="app.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><script>if(Date.now()<Date.UTC(2027,0,7,15))document.querySelector("link[rel=icon]").href="icon-xmas.png"</script><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ガーディアンズ"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0a1026">
@@ -1306,7 +1306,8 @@ svg.tri3{display:block;width:16px!important;height:16px!important;margin:auto}sv
 .rlt{display:grid;border:1px solid #c9a55a88;border-radius:7px;overflow:hidden;background:#0c1330}.rlt>div{display:grid;grid-template-columns:86px repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:center;min-height:36px;border-top:1px solid #ffffff1c}.rlt>div:first-child{border:0;background:#1b2658;min-height:42px}.rlt i{padding:0 4px 0 8px;font:700 13px/1.25 var(--text);color:#e6dcc0}.rlt b,.rlt span{text-align:center;font:800 14px/1.25 var(--text);color:#fff}.rlt .ok{color:#8ff0b8}.rlt .no{color:#a9b1d6}.rls .rrl{position:static;display:inline-block;margin:0;padding:2px 8px;border-radius:4px;font-size:13px;font-style:normal;line-height:1.4;width:auto}
 .rlu{padding:10px;border:1.5px solid #3f9a68;border-radius:7px;background:#0e3324;text-align:center}.rlu p{margin:0;font:700 14px/1.7 var(--text);color:#fff}.rlu strong{display:block;margin-top:2px;font:900 26px/1.2 var(--text);color:#8ff0b8}
 .rre.rrt6{grid-template-columns:auto repeat(6,minmax(0,1fr));gap:4px}.rre.rrt6 button{padding:2px 0}
-@media(max-height:620px) and (orientation:portrait){.rre.rrt6{display:none}}/* ===== 戦いの、体力とエネルギー(hud.js) ===== 自分=青、相手=赤 */
+@media(max-height:620px) and (orientation:portrait){.rre.rrt6{display:none}}
+.stm em.l6{font-size:16.5px;white-space:nowrap;letter-spacing:-.02em}.cbar .stm em.l6{font-size:11.5px}#sts .stm em.l6{font-size:11.5px}/* ===== 戦いの、体力とエネルギー(hud.js) ===== 自分=青、相手=赤 */
 .hc{--e:#5fd0ff;--e2:#1560d8;--e3:#071a4e;--h1:#d6fff4;--h2:#2fe3c0;--h3:#0a8f8a;position:relative;display:grid;grid-template:"f n" auto "f v" auto "h h" auto "p p" auto/46px minmax(0,1fr);column-gap:8px;align-items:center;padding:9px 11px 9px;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 3px 7px #020618a0) drop-shadow(0 0 7px color-mix(in srgb,var(--e2) 55%,#0000));isolation:isolate;color:#fff}
 .hc.foe{--e:#ff9d7a;--e2:#d8281c;--e3:#4e0810;--h1:#ffe6cf;--h2:#ff4d38;--h3:#a30d22;grid-template:"n f" auto "v f" auto "h h" auto "p p" auto/minmax(0,1fr) 46px}
 /* 板: 角を切った金のふちと、色つきの中 */
@@ -1538,7 +1539,7 @@ html.ls{--L:max(10px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset
    先にこの画面だけを出して、絵(pics.json, orbs.json)、3Dの部品、ゲーム本体(game.js)を読む。
    20秒進まないか失敗したら「もう一度」を出す。読めたものは残して、残りだけ読み直す */
 window.PACK={};
-{const $=i=>document.getElementById(i),SIZE={"pics": 262600, "orbs": 246577, "game": 2609237, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
+{const $=i=>document.getElementById(i),SIZE={"pics": 262600, "orbs": 246577, "game": 2609746, "three": 670000},CDN='three.min.js?v=160',got={},done={};let shown=0,goal=0,last=Date.now(),dead=false,fin=false,round=0,quiet=null;
  const total=Object.values(SIZE).reduce((a,b)=>a+b),mark=()=>{last=Date.now();goal=Object.keys(SIZE).reduce((a,k)=>a+(done[k]?SIZE[k]:Math.min(got[k]||0,SIZE[k]*.98)),0)/total*96};
  const draw=()=>{if(fin&&shown>=100||!$('ld'))return;shown+=Math.max(0,(goal-shown)*.12);if(goal-shown<.3)shown=Math.max(shown,goal);$('ldo').style.setProperty('--p',shown/100);$('ldb').firstElementChild.style.transform=`scaleX(${shown/100})`;$('ldn').textContent=Math.floor(shown)+'%';$('ldb').setAttribute('aria-valuenow',Math.floor(shown));requestAnimationFrame(draw)};
  const read=async(k,url,json)=>{if(done[k])return;const me=round,r=await fetch(url,{cache:'no-cache',signal:quiet.signal});if(!r.ok)throw Error(k);let t;
@@ -1549,8 +1550,8 @@ window.PACK={};
  const fail=()=>{if(fin||dead)return;dead=true;round++;quiet.abort();$('ld').classList.add('bad');$('ldt').textContent='読みこめませんでした。電波のよい所で、もう一度ためしてください。';$('ldr').hidden=false};
  window.LOADED=()=>{if(fin)return;fin=true;goal=100;const e=$('ld');setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),650)},260)};
  async function go(){dead=false;quiet=new AbortController();last=Date.now();$('ld').classList.remove('bad');$('ldr').hidden=true;$('ldt').innerHTML='読みこみ中<span>・・・</span>';const me=round;
-   try{await Promise.all([read('pics','pics.json?v=1d846bfb',1),read('orbs','orbs.json?v=1d846bfb',1),read('game','game.js?v=1d846bfb'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
-     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=1d846bfb');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
+   try{await Promise.all([read('pics','pics.json?v=4f20aed7',1),read('orbs','orbs.json?v=4f20aed7',1),read('game','game.js?v=4f20aed7'),three()]);if(me!==round)return;goal=98;if(PACK.started)return;PACK.started=1;await new Promise(r=>setTimeout(r,120));
+     await tag(null,PACK.game);if(!window.GAME_ON)await tag('game.js?v=4f20aed7');if(!window.GAME_ON)throw Error('game');PACK.game=null}catch(e){console.warn(e);PACK.started=0;if(me===round)fail()}}
  $('ldr').onclick=()=>{if(window.GAME_ON)location.reload();else go()};setInterval(()=>{if(!fin&&!dead&&Date.now()-last>20000)fail()},1000);
  requestAnimationFrame(draw);go()}
 </script>
