@@ -10,3 +10,6 @@ home.mp3  = Enchanted Valley   なかま、友達の画面         75秒
 snow.mp3  = Frost Waltz        こおりの霊峰の冒険の画面   58秒
 fight2.mp3 = Heroic Age        第2章のふつうの対戦        14秒目あたりから66秒
 編集: 上の部分を切り出し、最初と最後をつなげて、音の大きさをそろえた。
+
+lose.mp3  = 自作の曲(負けた時)。楽器の音: tonejs-instruments の piano, cello, violin (CC BY 3.0) https://github.com/nbrosowsky/tonejs-instruments
+majin1〜3.mp3 = 自作の曲(正月EXの魔人の、第一〜第三形態)。作り方: bgmsrc/majin.py、master.py。楽器の音: MuseScore General SoundFont (MIT License、S. Christian Collins、Frank Wen ほか)
